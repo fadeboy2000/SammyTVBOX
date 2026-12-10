@@ -31,6 +31,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
       # 執行環境已內建 Android SDK，只需接受授權；缺少的平台由 Gradle 自動下載
       - name: Accept Android SDK licenses
         run: |
@@ -48,6 +52,7 @@ jobs:
             echo "keyAlias=ci"
             echo "storePassword=android"
             echo "sdk.dir=$ANDROID_HOME"
+            echo "buildPython=$(which python3.10 || which python3)"
           } > local.properties
 
       - name: Build debug APKs
