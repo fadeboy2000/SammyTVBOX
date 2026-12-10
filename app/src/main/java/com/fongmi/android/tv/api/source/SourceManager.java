@@ -1,0 +1,266 @@
+package com.fongmi.android.tv.api.source;
+
+import android.app.Activity;
+import android.text.TextUtils;
+
+import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.ResUtil;
+import com.github.catvod.net.OkHttp;
+import com.github.catvod.utils.Prefers;
+import com.github.catvod.utils.Task;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * 自動倉口：定期檢測、評分、失效時自動切換。
+ * <p>
+ * 切換規則：
+ * 1. 目前倉口載入失敗 → VodConfig 立即改用分數最高的健康倉口（failover）。
+ * 2. 目前倉口連續 2 次定期檢測失敗 → 若在首頁就立即切換，否則下次開啟 App 時切換。
+ * 3. 尚未設定任何倉口 → 檢測完成後自動載入分數最高的倉口。
+ */
+public class SourceManager {
+
+    public static final int MIN_SCORE = 40;
+    public static final int FAIL_STREAK = 2;
+
+    private static final String KEY_PENDING = "source_auto_pending";
+    private static final long FIRST_DELAY = TimeUnit.SECONDS.toMillis(20);
+    private static final int THREADS = 4;
+
+    public interface Listener {
+
+        void onProgress(int done, int total);
+
+        void onFinish();
+    }
+
+    private final List<Listener> listeners = new CopyOnWriteArrayList<>();
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private final Runnable periodic = this::onPeriodic;
+    private volatile ExecutorService pool;
+    private volatile int done;
+    private volatile int total;
+
+    public static SourceManager get() {
+        return Loader.INSTANCE;
+    }
+
+    public void start() {
+        long remain = SourceSetting.getIntervalMillis() - (System.currentTimeMillis() - SourceSetting.getLastCheck());
+        schedule(Math.max(FIRST_DELAY, remain));
+    }
+
+    public void reschedule() {
+        start();
+    }
+
+    private void schedule(long delay) {
+        App.removeCallbacks(periodic);
+        App.post(periodic, delay);
+    }
+
+    private void onPeriodic() {
+        if (SourceSetting.isEnabled() && SourceSetting.isCheckDue()) checkAll(true);
+        schedule(SourceSetting.getIntervalMillis());
+    }
+
+    public boolean isRunning() {
+        return running.get();
+    }
+
+    public int getDone() {
+        return done;
+    }
+
+    public int getTotal() {
+        return total;
+    }
+
+    public void addListener(Listener listener) {
+        if (!listeners.contains(listener)) listeners.add(listener);
+    }
+
+    public void removeListener(Listener listener) {
+        listeners.remove(listener);
+    }
+
+    /**
+     * @param auto true 表示背景排程觸發，完成後會依規則自動切換倉口。
+     */
+    public void checkAll(boolean auto) {
+        if (!running.compareAndSet(false, true)) return;
+        done = 0;
+        total = 0;
+        Task.execute(() -> {
+            try {
+                runChecks();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            } finally {
+                SourceSetting.putLastCheck(System.currentTimeMillis());
+                running.set(false);
+                App.post(this::notifyFinish);
+                if (auto && SourceSetting.isEnabled()) App.post(this::evaluateCurrent);
+            }
+        });
+    }
+
+    public void cancel() {
+        ExecutorService executor = pool;
+        if (executor != null) executor.shutdownNow();
+        OkHttp.cancel(SourceChecker.TAG);
+    }
+
+    private void runChecks() throws InterruptedException {
+        List<SourceCatalog.Candidate> candidates = SourceCatalog.collect();
+        total = candidates.size();
+        App.post(this::notifyProgress);
+        if (candidates.isEmpty()) return;
+        ExecutorService executor = pool = Executors.newFixedThreadPool(THREADS);
+        AtomicInteger counter = new AtomicInteger();
+        for (SourceCatalog.Candidate item : candidates) {
+            executor.execute(() -> {
+                SourceHealth.Result result = SourceChecker.check(item.url());
+                SourceStore.get().obtain(item.url(), item.name(), item.origin()).apply(result);
+                done = counter.incrementAndGet();
+                App.post(this::notifyProgress);
+            });
+        }
+        executor.shutdown();
+        executor.awaitTermination(10, TimeUnit.MINUTES);
+        pool = null;
+        SourceStore.get().save();
+    }
+
+    private void notifyProgress() {
+        for (Listener listener : listeners) listener.onProgress(done, total);
+    }
+
+    private void notifyFinish() {
+        for (Listener listener : listeners) listener.onFinish();
+    }
+
+    /**
+     * 分數最高、可用、且不在排除清單中的倉口。
+     */
+    public SourceHealth pickBest(Collection<String> exclude) {
+        for (SourceHealth item : SourceStore.get().getRanked()) {
+            if (!item.isOk() || item.getScore() < MIN_SCORE) continue;
+            if (exclude != null && exclude.contains(item.getUrl())) continue;
+            return item;
+        }
+        return null;
+    }
+
+    public List<SourceHealth> failoverCandidates(String failedUrl, int max) {
+        List<SourceHealth> items = new ArrayList<>();
+        Set<String> exclude = new HashSet<>();
+        exclude.add(failedUrl);
+        for (SourceHealth item : SourceStore.get().getRanked()) {
+            if (items.size() >= max) break;
+            if (!item.isOk() || item.getScore() < MIN_SCORE || exclude.contains(item.getUrl())) continue;
+            items.add(item);
+        }
+        return items;
+    }
+
+    /**
+     * 多倉清單中挑分數最高的倉；沒有檢測資料時維持原本的第一個。
+     */
+    public Config pickDepot(List<Config> configs) {
+        Config best = configs.get(0);
+        int bestScore = -1;
+        for (Config config : configs) {
+            SourceHealth health = SourceStore.get().find(config.getUrl());
+            if (health == null || !health.isOk()) continue;
+            if (health.getScore() > bestScore) {
+                bestScore = health.getScore();
+                best = config;
+            }
+        }
+        return best;
+    }
+
+    public void onLoadFailed(Config config, Throwable e) {
+        if (config == null || config.isEmpty()) return;
+        String msg = e == null || e.getMessage() == null ? ResUtil.getString(R.string.source_error_download) : e.getMessage();
+        SourceStore.get().obtain(config.getUrl(), config.getName(), SourceCatalog.ORIGIN_HISTORY).apply(SourceHealth.Result.fail(0, msg));
+        SourceStore.get().save();
+    }
+
+    /**
+     * App 啟動時呼叫：若上次背景檢測判定目前倉口失效，改用已選好的替代倉口。
+     */
+    public Config resolveStartup(Config config) {
+        String pending = Prefers.getString(KEY_PENDING);
+        if (TextUtils.isEmpty(pending)) return config;
+        Prefers.remove(KEY_PENDING);
+        if (!SourceSetting.isEnabled() || pending.equals(config.getUrl())) return config;
+        SourceHealth health = SourceStore.get().find(pending);
+        String name = health == null ? "" : health.getName();
+        Config next = Config.find(pending, name, 0);
+        String from = config.getDesc();
+        App.post(() -> Notify.show(ResUtil.getString(R.string.source_switched_from, from, next.getDesc())), 1500);
+        return next;
+    }
+
+    private void evaluateCurrent() {
+        Config current = VodConfig.get().getConfig();
+        if (current.isEmpty()) {
+            SourceHealth best = pickBest(null);
+            if (best != null) switchTo(best);
+            return;
+        }
+        SourceHealth health = SourceStore.get().find(current.getUrl());
+        if (health == null || health.getFailStreak() < FAIL_STREAK) return;
+        Set<String> exclude = new HashSet<>();
+        exclude.add(current.getUrl());
+        SourceHealth best = pickBest(exclude);
+        if (best == null) return;
+        if (isHomeForeground()) switchTo(best);
+        else Prefers.put(KEY_PENDING, best.getUrl());
+    }
+
+    private boolean isHomeForeground() {
+        Activity activity = App.activity();
+        return activity != null && "HomeActivity".equals(activity.getClass().getSimpleName());
+    }
+
+    /**
+     * 手動或自動切換到指定倉口。
+     */
+    public void switchTo(SourceHealth item) {
+        Config config = Config.find(item.getUrl(), item.getName(), 0);
+        VodConfig.load(config, new Callback() {
+            @Override
+            public void success() {
+                Notify.show(ResUtil.getString(R.string.source_switched, config.getDesc()));
+            }
+
+            @Override
+            public void error(String msg) {
+                Notify.show(msg);
+            }
+        });
+    }
+
+    private static class Loader {
+        static volatile SourceManager INSTANCE = new SourceManager();
+    }
+}

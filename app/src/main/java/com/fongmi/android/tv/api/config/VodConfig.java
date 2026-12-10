@@ -5,8 +5,13 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.api.node.NodeRuntime;
+import com.fongmi.android.tv.api.source.ConfigCache;
+import com.fongmi.android.tv.api.source.SourceHealth;
+import com.fongmi.android.tv.api.source.SourceManager;
+import com.fongmi.android.tv.api.source.SourceSetting;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Depot;
 import com.fongmi.android.tv.bean.Parse;
@@ -16,6 +21,8 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.bean.Header;
@@ -75,7 +82,7 @@ public class VodConfig extends BaseConfig {
     }
 
     public VodConfig init() {
-        return config(Config.vod());
+        return config(SourceManager.get().resolveStartup(Config.vod()));
     }
 
     public VodConfig config(Config config) {
@@ -140,6 +147,58 @@ public class VodConfig extends BaseConfig {
 
     @Override
     protected void load(Config config) throws Throwable {
+        try {
+            loadDirect(config);
+        } catch (Throwable e) {
+            if (isCanceled(e) || config.isEmpty() || NodeRuntime.isConfig(config.getUrl())) throw e;
+            SourceManager.get().onLoadFailed(config, e);
+            if (SourceSetting.isEnabled() && failover(config)) return;
+            this.config = config;
+            if (loadCache(config)) return;
+            throw e;
+        }
+    }
+
+    /**
+     * 自動倉口：目前倉口載入失敗時，依檢測分數改用其他健康倉口（最多嘗試 3 個）。
+     */
+    private boolean failover(Config failed) throws Throwable {
+        for (SourceHealth item : SourceManager.get().failoverCandidates(failed.getUrl(), 3)) {
+            try {
+                clear();
+                Config next = Config.find(item.getUrl(), item.getName(), VOD);
+                loadDirect(this.config = next);
+                next.update();
+                String from = failed.getDesc();
+                App.post(() -> Notify.show(ResUtil.getString(R.string.source_switched_from, from, next.getDesc())));
+                return true;
+            } catch (Throwable e) {
+                if (isCanceled(e)) throw e;
+                SourceManager.get().onLoadFailed(this.config, e);
+            }
+        }
+        clear();
+        return false;
+    }
+
+    /**
+     * 離線備份：網路暫時不通時，用上次成功載入的配置先開起來。
+     */
+    private boolean loadCache(Config config) {
+        String json = ConfigCache.read(config.getUrl());
+        if (json.isEmpty()) return false;
+        try {
+            clear();
+            checkJson(config, Json.parse(json).getAsJsonObject(), null);
+            App.post(() -> Notify.show(R.string.source_offline));
+            return true;
+        } catch (Throwable e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private void loadDirect(Config config) throws Throwable {
         boolean node = NodeRuntime.isConfig(config.getUrl());
         NodeRuntime runtime = NodeRuntime.get();
         if (!node) runtime.clear();
@@ -149,6 +208,7 @@ public class VodConfig extends BaseConfig {
             String json = node ? loaded.json() : Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
             runtime.prune(loaded, Config.getAll(VOD).stream().map(Config::getUrl).toList(), config.getUrl());
             checkJson(config, Json.parse(json).getAsJsonObject(), loaded);
+            if (!node) ConfigCache.save(config.getUrl(), json);
         } catch (Throwable e) {
             if (node) runtime.fail(loaded);
             throw e;
@@ -176,7 +236,7 @@ public class VodConfig extends BaseConfig {
     private void parseDepot(Config config, List<Depot> items) throws Throwable {
         List<Config> configs = new ArrayList<>();
         for (Depot item : items) configs.add(Config.find(item, VOD));
-        load(this.config = configs.get(0));
+        load(this.config = SourceManager.get().pickDepot(configs));
         Config.delete(config.getUrl());
     }
 

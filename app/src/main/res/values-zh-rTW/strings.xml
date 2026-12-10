@@ -686,4 +686,33 @@
     <string name="content_translation_ocr_korean">韓文</string>
     <string name="content_translation_ocr_progress">正在辨識字幕 %1$d</string>
 
+    <string name="source_title">自動倉口</string>
+    <string name="source_setting">自動倉口</string>
+    <string name="source_on">開</string>
+    <string name="source_off">關</string>
+    <string name="source_never">尚未檢測</string>
+    <string name="source_summary">%1$s · %2$d/%3$d 可用 · 上次 %4$s</string>
+    <string name="source_auto">自動切換：%1$s</string>
+    <string name="source_interval">每 %1$d 小時</string>
+    <string name="source_catalogs">目錄網址</string>
+    <string name="source_catalogs_hint">每行一個目錄網址（多倉 JSON、網址清單或純文字）</string>
+    <string name="source_proxy_hint">GitHub 加速前綴（選填），例如 https://gh-proxy.org/</string>
+    <string name="source_reset">還原預設</string>
+    <string name="source_check_now">立即檢測</string>
+    <string name="source_cancel">停止</string>
+    <string name="source_checking">檢測中 %1$d/%2$d…</string>
+    <string name="source_empty">尚無檢測結果，按「立即檢測」開始。</string>
+    <string name="source_item_ok">可用 · %1$d 分 · %2$d ms · %3$d 個站點</string>
+    <string name="source_item_fail">失效 · %1$s</string>
+    <string name="source_item_current">使用中</string>
+    <string name="source_switched">已切換到倉口：%1$s</string>
+    <string name="source_switched_from">倉口「%1$s」無法使用，已自動切換到「%2$s」</string>
+    <string name="source_offline">網路連線不穩，已使用上次成功的配置</string>
+    <string name="source_error_download">下載失敗</string>
+    <string name="source_error_json">不是有效的配置 JSON</string>
+    <string name="source_error_parse">無法解析配置</string>
+    <string name="source_error_depot">這是多倉清單，請加到目錄網址</string>
+    <string name="source_error_sites">沒有任何站點</string>
+    <string name="source_error_node">Node.js 配置不支援背景檢測</string>
+
 </resources>

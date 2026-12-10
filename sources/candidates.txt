@@ -1,0 +1,10 @@
+# 自動倉口候選清單
+#
+# 每行一筆，格式可以是：
+#   https://example.com/tv.json            單倉配置網址
+#   名稱,https://example.com/tv.json        帶名稱的單倉配置
+#   https://example.com/multi.json         多倉清單（內含 "urls"），會展開後逐一檢測
+#
+# GitHub Actions 每天 07:30（台北時間）檢測一次，結果發布到 sources 分支的 healthy.json。
+# App 的「自動倉口」預設讀取那份 healthy.json。
+# 這份清單由專案擁有者自行維護，本專案不內建任何第三方倉口。

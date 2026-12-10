@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import okhttp3.HttpUrl;
+import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
@@ -27,9 +28,17 @@ public class Decoder {
         return load(url, tag, null);
     }
 
+    public static String getJson(String url, String tag, long timeoutMillis) throws Exception {
+        return load(OkHttp.client(timeoutMillis), url, tag, null).text();
+    }
+
     public static Content load(String url, String tag, Auth.Context auth) throws Exception {
+        return load(OkHttp.client(), url, tag, auth);
+    }
+
+    private static Content load(OkHttpClient client, String url, String tag, Auth.Context auth) throws Exception {
         Request request = new Request.Builder().url(url).tag(tag).tag(Auth.Context.class, auth).build();
-        try (Response res = OkHttp.client().newCall(request).execute()) {
+        try (Response res = client.newCall(request).execute()) {
             HttpUrl httpUrl = res.request().url();
             int size = HttpUrl.parse(url).querySize();
             if (httpUrl.querySize() == size) url = httpUrl.toString();

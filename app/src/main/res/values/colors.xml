@@ -26,5 +26,8 @@
     <color name="white_80">#CCFFFFFF</color>
     <color name="white_90">#E6FFFFFF</color>
     <color name="splash_background">#141218</color>
+    <color name="source_good">#4CAF50</color>
+    <color name="source_warn">#FFC107</color>
+    <color name="source_bad">#F44336</color>
 
 </resources>

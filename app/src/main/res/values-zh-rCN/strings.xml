@@ -686,4 +686,33 @@
     <string name="content_translation_ocr_korean">韩文</string>
     <string name="content_translation_ocr_progress">正在识别字幕 %1$d</string>
 
+    <string name="source_title">自动仓库</string>
+    <string name="source_setting">自动仓库</string>
+    <string name="source_on">开</string>
+    <string name="source_off">关</string>
+    <string name="source_never">尚未检测</string>
+    <string name="source_summary">%1$s · %2$d/%3$d 可用 · 上次 %4$s</string>
+    <string name="source_auto">自动切换：%1$s</string>
+    <string name="source_interval">每 %1$d 小时</string>
+    <string name="source_catalogs">目录地址</string>
+    <string name="source_catalogs_hint">每行一个目录地址（多仓 JSON、地址列表或纯文本）</string>
+    <string name="source_proxy_hint">GitHub 加速前缀（选填），例如 https://gh-proxy.org/</string>
+    <string name="source_reset">恢复默认</string>
+    <string name="source_check_now">立即检测</string>
+    <string name="source_cancel">停止</string>
+    <string name="source_checking">检测中 %1$d/%2$d…</string>
+    <string name="source_empty">暂无检测结果，按「立即检测」开始。</string>
+    <string name="source_item_ok">可用 · %1$d 分 · %2$d ms · %3$d 个站点</string>
+    <string name="source_item_fail">失效 · %1$s</string>
+    <string name="source_item_current">使用中</string>
+    <string name="source_switched">已切换到仓库：%1$s</string>
+    <string name="source_switched_from">仓库「%1$s」无法使用，已自动切换到「%2$s」</string>
+    <string name="source_offline">网络不稳定，已使用上次成功的配置</string>
+    <string name="source_error_download">下载失败</string>
+    <string name="source_error_json">不是有效的配置 JSON</string>
+    <string name="source_error_parse">无法解析配置</string>
+    <string name="source_error_depot">这是多仓列表，请加到目录地址</string>
+    <string name="source_error_sites">没有任何站点</string>
+    <string name="source_error_node">Node.js 配置不支持后台检测</string>
+
 </resources>

@@ -723,4 +723,33 @@
     <string name="content_translation_ocr_korean">Korean</string>
     <string name="content_translation_ocr_progress">Recognizing subtitles %1$d</string>
 
+    <string name="source_title">Auto source</string>
+    <string name="source_setting">Auto source</string>
+    <string name="source_on">On</string>
+    <string name="source_off">Off</string>
+    <string name="source_never">not checked yet</string>
+    <string name="source_summary">%1$s · %2$d/%3$d available · last %4$s</string>
+    <string name="source_auto">Auto switch: %1$s</string>
+    <string name="source_interval">Every %1$d h</string>
+    <string name="source_catalogs">Catalogs</string>
+    <string name="source_catalogs_hint">One catalog URL per line (multi-depot JSON, URL list or plain text)</string>
+    <string name="source_proxy_hint">GitHub proxy prefix (optional), e.g. https://gh-proxy.org/</string>
+    <string name="source_reset">Reset</string>
+    <string name="source_check_now">Check now</string>
+    <string name="source_cancel">Stop</string>
+    <string name="source_checking">Checking %1$d/%2$d…</string>
+    <string name="source_empty">No results yet. Press \"Check now\" to start.</string>
+    <string name="source_item_ok">Available · score %1$d · %2$d ms · %3$d sites</string>
+    <string name="source_item_fail">Unavailable · %1$s</string>
+    <string name="source_item_current">In use</string>
+    <string name="source_switched">Switched to source: %1$s</string>
+    <string name="source_switched_from">Source \"%1$s\" is unavailable, switched to \"%2$s\"</string>
+    <string name="source_offline">Network unstable, using the last working config</string>
+    <string name="source_error_download">Download failed</string>
+    <string name="source_error_json">Not a valid config JSON</string>
+    <string name="source_error_parse">Unable to parse config</string>
+    <string name="source_error_depot">This is a multi-depot list, add it as a catalog</string>
+    <string name="source_error_sites">No sites</string>
+    <string name="source_error_node">Node.js configs are not checked in background</string>
+
 </resources>

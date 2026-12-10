@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""每日檢測 TVBox 倉口，產生 healthy.json（多倉格式）與 report.json。
+
+用法：
+    python3 scripts/source_health.py --candidates sources/candidates.txt --out publish
+
+只用標準函式庫；若安裝了 cryptography 也能解開 AES-CBC 加密的配置。
+評分規則與 App 內 SourceHealth.computeScore() 一致。
+"""
+
+import argparse
+import base64
+import concurrent.futures
+import json
+import random
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+UA = "okhttp/5.0"
+CONFIG_TIMEOUT = 10
+PROBE_TIMEOUT = 8
+SAMPLE_SIZE = 3
+HISTORY_SIZE = 10
+MIN_SCORE = 40
+MAX_CANDIDATES = 200
+BASE64_PREFIX = re.compile(r"[A-Za-z0-9]{8}\*\*")
+
+
+def http_get(url, timeout, limit=None, headers=None):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        data = res.read(limit) if limit else res.read()
+        return res.status, data
+
+
+def decode_config(url, raw):
+    text = raw.decode("utf-8", errors="ignore").strip()
+    if text.startswith("{") or text.startswith("["):
+        return fix_relative(url, text)
+    if "**" in text:
+        m = BASE64_PREFIX.search(text)
+        if m and m.end() < len(text):
+            text = base64.b64decode(text[m.end():] + "===").decode("utf-8", errors="ignore")
+    if text.startswith("2423"):
+        text = decrypt_cbc(re.sub(r"\s+", "", text))
+    return fix_relative(url, text)
+
+
+def decrypt_cbc(data):
+    try:
+        from cryptography.hazmat.primitives import padding
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    except ImportError:
+        raise ValueError("需要 cryptography 才能解密")
+    decode = bytes.fromhex(data).decode("utf-8", errors="ignore").lower()
+    key = decode[decode.index("$#") + 2:decode.index("#$")].ljust(16, "0")[:16]
+    iv = decode[-13:].ljust(16, "0")[:16]
+    body = bytes.fromhex(data[data.index("2324") + 4:len(data) - 26])
+    dec = Cipher(algorithms.AES(key.encode()), modes.CBC(iv.encode())).decryptor()
+    plain = dec.update(body) + dec.finalize()
+    unpad = padding.PKCS7(128).unpadder()
+    return (unpad.update(plain) + unpad.finalize()).decode("utf-8", errors="ignore")
+
+
+def fix_relative(url, text):
+    base = url.rsplit("/", 1)[0] + "/"
+    parent = urllib.parse.urljoin(base, "../")
+    return text.replace('"../', '"' + parent).replace('"./', '"' + base)
+
+
+def parse_json(text):
+    # TVBox 配置常帶 // 註解
+    cleaned = re.sub(r"(?m)^\s*//.*$", "", text)
+    return json.loads(cleaned)
+
+
+def read_candidates(path):
+    items = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            row = line.strip()
+            if not row or row.startswith("#") or row.startswith("//"):
+                continue
+            idx = row.rfind(",http")
+            if idx > 0:
+                items.append({"name": row[:idx].strip(), "url": row[idx + 1:].strip()})
+            elif row.startswith("http"):
+                items.append({"name": "", "url": row})
+    return items
+
+
+def probe(url, expect=None):
+    try:
+        headers = {"Range": "bytes=0-1023"} if expect is None else {}
+        status, body = http_get(url, PROBE_TIMEOUT, 64 * 1024, headers)
+        if status >= 400:
+            return False
+        if expect is None:
+            return True
+        text = body.decode("utf-8", errors="ignore")
+        if expect == "json":
+            return '"list"' in text or '"class"' in text
+        return "<list" in text or "<rss" in text or "<class" in text
+    except Exception:
+        return False
+
+
+def inspect(obj, latency):
+    if not isinstance(obj, dict):
+        return {"ok": False, "latency": latency, "error": "不是有效的配置 JSON"}
+    sites = obj.get("sites") or []
+    if not sites:
+        return {"ok": False, "latency": latency, "error": obj.get("msg") or "沒有任何站點"}
+    result = {"ok": True, "latency": latency, "sites": len(sites), "spider": -1, "samplePass": 0, "sampleTotal": 0}
+    spider = str(obj.get("spider") or "").split(";")[0].strip()
+    if spider.startswith("img+"):
+        spider = spider[4:]
+    if spider.startswith("http"):
+        result["spider"] = 1 if probe(spider) else 0
+    cms = [s for s in sites if isinstance(s, dict) and s.get("type") in (0, 1) and str(s.get("api", "")).startswith("http")]
+    random.shuffle(cms)
+    for site in cms[:SAMPLE_SIZE]:
+        result["sampleTotal"] += 1
+        api = site["api"]
+        url = api + ("&" if "?" in api else "?") + "ac=list"
+        if probe(url, "json" if site.get("type") == 1 else "xml"):
+            result["samplePass"] += 1
+    return result
+
+
+def fetch(url):
+    start = time.monotonic()
+    try:
+        status, raw = http_get(url, CONFIG_TIMEOUT)
+        latency = int((time.monotonic() - start) * 1000)
+        if status >= 400:
+            return None, {"ok": False, "latency": latency, "error": f"HTTP {status}"}
+        return parse_json(decode_config(url, raw)), latency
+    except Exception as e:
+        return None, {"ok": False, "latency": int((time.monotonic() - start) * 1000), "error": str(e)[:80] or "下載失敗"}
+
+
+def check(item):
+    obj, latency = fetch(item["url"])
+    if obj is None:
+        return item, latency, []
+    if isinstance(obj, dict) and isinstance(obj.get("urls"), list):
+        children = [{"name": c.get("name", ""), "url": c.get("url", "")} for c in obj["urls"] if isinstance(c, dict) and c.get("url")]
+        return item, None, children
+    return item, inspect(obj, latency), []
+
+
+def score(entry):
+    if not entry.get("ok"):
+        return 0
+    total = weight = 0.0
+    if entry.get("spider", -1) >= 0:
+        total += 20 * entry["spider"]
+        weight += 20
+    if entry.get("sampleTotal", 0) > 0:
+        total += 30 * entry["samplePass"] / entry["sampleTotal"]
+        weight += 30
+    lat = entry.get("latency", 0)
+    speed = 1.0 if lat <= 1000 else 0.0 if lat >= 10000 else 1 - (lat - 1000) / 9000
+    total += 20 * speed
+    weight += 20
+    hist = entry.get("history") or []
+    rate = sum(1 for h in hist if h) / len(hist) if hist else (1.0 if entry.get("ok") else 0.0)
+    total += 30 * rate
+    weight += 30
+    return round(total / weight * 100)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--candidates", required=True)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+
+    previous = {}
+    try:
+        with open(f"{args.out}/report.json", encoding="utf-8") as f:
+            for e in json.load(f).get("items", []):
+                previous[e["url"]] = e
+    except (OSError, ValueError):
+        pass
+
+    queue = read_candidates(args.candidates)
+    seen, results = set(), {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        while queue and len(seen) < MAX_CANDIDATES:
+            batch = []
+            for item in queue:
+                if item["url"] in seen:
+                    continue
+                seen.add(item["url"])
+                batch.append(item)
+            queue = []
+            for item, result, children in pool.map(check, batch):
+                if children:
+                    queue.extend(children)
+                    continue
+                results[item["url"]] = (item, result)
+
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    items = []
+    for url, (item, result) in results.items():
+        prev = previous.get(url, {})
+        hist = (prev.get("history") or []) + [bool(result.get("ok"))]
+        entry = {"url": url, "name": item.get("name") or prev.get("name") or url, **result, "history": hist[-HISTORY_SIZE:], "time": now}
+        entry["score"] = score(entry)
+        items.append(entry)
+    items.sort(key=lambda e: (-e["score"], e.get("latency", 0)))
+
+    healthy = [{"name": e["name"], "url": e["url"]} for e in items if e.get("ok") and e["score"] >= MIN_SCORE]
+    with open(f"{args.out}/healthy.json", "w", encoding="utf-8") as f:
+        json.dump({"urls": healthy}, f, ensure_ascii=False, indent=2)
+    with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
+        json.dump({"updated": now, "total": len(items), "healthy": len(healthy), "items": items}, f, ensure_ascii=False, indent=2)
+    print(f"checked {len(items)} sources, {len(healthy)} healthy")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
