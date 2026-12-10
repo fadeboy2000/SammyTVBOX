@@ -12,13 +12,22 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- 換站點：不等起播逾時，直接換到其他站點的同一部片。 -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/switchSite"
+            style="@style/Control"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ag_space_2"
+            android:nextFocusLeft="@id/ending"
+            android:text="@string/site_switch" />
+
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/next"
             style="@style/Control"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_2"
-            android:nextFocusLeft="@id/ending"
             android:text="@string/play_next" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -177,7 +186,7 @@
             style="@style/Control"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:nextFocusRight="@id/next"
+            android:nextFocusRight="@id/switchSite"
             android:text="@string/play_ed" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>

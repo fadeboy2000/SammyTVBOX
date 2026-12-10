@@ -353,6 +353,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.reverse.setOnClickListener(view -> onReverse());
         mBinding.director.setOnClickListener(view -> onDirector());
         mBinding.change.setOnClickListener(view -> onChange());
+        mBinding.control.switchSite.setOnClickListener(view -> onChange());
         mBinding.content.setOnLongClickListener(view -> onCopy());
         mBinding.control.back.setOnClickListener(view -> onBack());
         mBinding.control.cast.setOnClickListener(view -> onCast());

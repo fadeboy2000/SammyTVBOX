@@ -137,7 +137,7 @@
     <string name="error_no_playable_line">该站源无可播放线路</string>
     <string name="site_manage_disable_confirm">停用全部站源？停用后无法播放</string>
     <string name="site_manage_count_short">%1$d / %2$d</string>
-    <string name="detail_change">换源</string>
+    <string name="detail_change">换站点</string>
     <string name="detail_switch_searching">正在查找其他站源…</string>
     <string name="list_no_more">没有更多了</string>
     <string name="error_retry_hint">点击重试</string>

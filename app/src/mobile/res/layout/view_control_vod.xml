@@ -57,6 +57,19 @@
                 android:scaleType="center"
                 android:src="@drawable/ic_control_cast" />
 
+            <!-- 換站點：不等起播逾時，直接換到其他站點的同一部片。 -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/switchSite"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/site_switch"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/info"
                 android:layout_width="48dp"

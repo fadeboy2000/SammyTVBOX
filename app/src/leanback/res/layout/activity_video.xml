@@ -256,7 +256,7 @@
             android:nextFocusUp="@id/video"
             android:nextFocusDown="@id/flag"
             android:singleLine="true"
-            android:text="@string/play_change"
+            android:text="@string/site_switch"
             app:drawableStartCompat="@drawable/ic_detail_change" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
