@@ -1,0 +1,60 @@
+name: Check TVBox sources
+
+# 每天 07:30（台北時間）自動從 sources/discovery.txt 列出的導航站（如 tvbox.shenzjd.com）
+# 擷取倉口，連同 sources/candidates.txt 一起檢測，
+# 把可用清單發布到 sources 分支的 healthy.json（標準多倉格式）。
+on:
+  schedule:
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+  push:
+    branches: [fongmi, "claude/**"]
+    paths:
+      - "sources/**"
+      - "scripts/source_health.py"
+      - ".github/workflows/source-health.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: source-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install optional decryptor
+        run: pip install cryptography
+
+      - name: Prepare sources branch
+        run: |
+          if git fetch origin sources; then
+            git worktree add -B sources publish origin/sources
+          else
+            git worktree add --orphan -b sources publish
+          fi
+
+      - name: Check sources
+        run: python3 scripts/source_health.py --candidates sources/candidates.txt --discovery sources/discovery.txt --out publish
+
+      - name: Publish
+        working-directory: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add healthy.json report.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update source health $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin sources
