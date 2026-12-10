@@ -29,9 +29,18 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
     private DialogSourceBinding binding;
     private SourceAdapter adapter;
     private Runnable onChanged;
+    private boolean quick;
 
     public static SourceDialog create() {
         return new SourceDialog();
+    }
+
+    /**
+     * 首頁「換倉口」用的精簡模式：只列出可用的倉口，點一下就切換。
+     */
+    public SourceDialog quick() {
+        this.quick = true;
+        return this;
     }
 
     public SourceDialog onChanged(Runnable onChanged) {
@@ -72,6 +81,11 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
         adapter = new SourceAdapter(this);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setAdapter(adapter);
+        if (quick) {
+            binding.title.setText(R.string.source_pick);
+            binding.actions.setVisibility(android.view.View.GONE);
+            binding.actions2.setVisibility(android.view.View.GONE);
+        }
         refresh();
     }
 
@@ -89,7 +103,10 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
         setWidth(getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT ? 0.94f : 0.75f);
         SourceManager.get().addListener(this);
         if (SourceManager.get().isRunning()) onProgress(SourceManager.get().getDone(), SourceManager.get().getTotal());
-        binding.check.requestFocus();
+        if (quick) binding.recycler.post(() -> {
+            if (binding != null && binding.recycler.getChildCount() > 0) binding.recycler.getChildAt(0).requestFocus();
+        });
+        else binding.check.requestFocus();
     }
 
     @Override
@@ -103,9 +120,16 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
         binding.interval.setText(getString(R.string.source_interval, SourceSetting.getIntervalHours()));
         binding.check.setText(SourceManager.get().isRunning() ? R.string.source_cancel : R.string.source_check_now);
         List<SourceHealth> items = SourceStore.get().getRanked();
+        if (quick) items = usable(items);
         adapter.setItems(items, VodConfig.getUrl());
         binding.status.setText(items.isEmpty() ? getString(R.string.source_empty) : getSummary());
         if (onChanged != null) onChanged.run();
+    }
+
+    private static List<SourceHealth> usable(List<SourceHealth> items) {
+        List<SourceHealth> result = new java.util.ArrayList<>();
+        for (SourceHealth item : items) if (item.isOk()) result.add(item);
+        return result;
     }
 
     private void toggleAuto() {

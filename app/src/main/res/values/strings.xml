@@ -470,6 +470,8 @@
     <string name="update_speed_left">%1$s/s · about %2$d s left</string>
     <string name="update_progress_text">%1$s / %2$s</string>
 
+    <string name="source_switch">Switch source</string>
+    <string name="source_pick">Choose a source</string>
     <string name="source_title">Auto source</string>
     <string name="source_setting">Auto source</string>
     <string name="source_on">On</string>

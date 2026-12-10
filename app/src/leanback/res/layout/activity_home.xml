@@ -62,6 +62,25 @@
                  全仓没有"时间设置行"，唯一恒显示的就是首页标题区（R99/R100 定案），故落在这里。
                  视觉全部复用既有令牌：白胶囊（selector_item_round）+ 主色焦点环 + 聚焦主色字；
                  ⛔ 不新增 style / color / dimen。 -->
+            <!-- 換倉口：列出自動倉口檢測為可用的倉口，點一下切換。樣式同「刷新」。 -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/switchSource"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/ag_icon_48"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:background="@drawable/selector_item_round"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:minWidth="@dimen/ag_space_16"
+                android:nextFocusDown="@id/recycler"
+                android:paddingStart="@dimen/ag_space_4"
+                android:paddingEnd="@dimen/ag_space_4"
+                android:singleLine="true"
+                android:text="@string/source_switch"
+                android:textColor="@color/text"
+                android:textSize="@dimen/ag_text_body" />
+
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/refresh"
                 android:layout_width="wrap_content"

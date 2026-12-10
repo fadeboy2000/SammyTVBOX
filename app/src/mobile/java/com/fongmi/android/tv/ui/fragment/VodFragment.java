@@ -204,8 +204,14 @@ public class VodFragment extends BaseFragment implements ConfigListener, FilterL
         if (mAdapter.getItemCount() > 0) FilterDialog.create().filter(mAdapter.get(mBinding.pager.getCurrentItem()).getFilters()).show(this);
     }
 
+    private void onSwitchSource() {
+        if (com.fongmi.android.tv.utils.ElderLock.isLocked()) Notify.show(R.string.elder_site_blocked);
+        else com.fongmi.android.tv.ui.dialog.SourceDialog.create().quick().show(requireActivity());
+    }
+
     private boolean onMenuItemClick(MenuItem item) {
-        if (item.getItemId() == R.id.keep) KeepActivity.start(requireActivity());
+        if (item.getItemId() == R.id.switchSource) onSwitchSource();
+        else if (item.getItemId() == R.id.keep) KeepActivity.start(requireActivity());
         else if (item.getItemId() == R.id.search) SearchActivity.start(requireActivity());
         else if (item.getItemId() == R.id.history) HistoryActivity.start(requireActivity());
         return true;

@@ -718,6 +718,11 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             bootInteracted = true;
             forceRefreshHome();
         });
+        mBinding.switchSource.setOnClickListener(view -> {
+            bootInteracted = true;
+            if (com.fongmi.android.tv.utils.ElderLock.isLocked()) Notify.show(R.string.elder_site_blocked);
+            else com.fongmi.android.tv.ui.dialog.SourceDialog.create().quick().show(this);
+        });
         // ⚠ 2026-10-17 取消标题的点击注册：标题与头像一律**纯装饰、无功能**。
         // 换源入口全站唯一 = 「设置 → 长辈设置 → 一键锁定」（ElderLockActivity，入口见 ElderSettingsActivity）。
         // ⛔ 2026-10-29（R99）：标题已退化为纯 MaterialTextView（CustomTitleView 整个类已删除），

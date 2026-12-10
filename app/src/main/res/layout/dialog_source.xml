@@ -7,6 +7,7 @@
     android:padding="24dp">
 
     <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/title"
         style="@style/SourceText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -24,6 +25,7 @@
         android:textSize="14sp" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
@@ -54,6 +56,7 @@
     </androidx.appcompat.widget.LinearLayoutCompat>
 
     <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/actions2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"

@@ -50,6 +50,15 @@ shot 01-home 12
 # 不給任何設定，等自動倉口自己找到並載入可用倉口
 shot 02-home-auto 90
 
+# 首頁「換倉口」按鍵
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_id switchSource home-switch && key KEYCODE_DPAD_CENTER && shot 02b-switch-source 3
+else
+  tap_id switchSource home-switch && shot 02b-switch-source 3
+fi
+key KEYCODE_BACK
+sleep 2
+
 if [ -n "${CONFIG_URL:-}" ]; then
   adb forward tcp:9978 tcp:9978
   curl -s --max-time 10 -d "do=setting" --data-urlencode "text=$CONFIG_URL" http://127.0.0.1:9978/action || true
