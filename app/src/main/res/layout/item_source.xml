@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="@color/white"
+            android:textColor="@color/source_text"
             tools:text="倉口名稱" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="middle"
             android:maxLines="2"
-            android:textColor="@color/white"
+            android:textColor="@color/source_text"
             android:textSize="13sp"
             tools:text="可用 · 86 分 · 320 ms · 42 個站點" />
 
@@ -48,7 +48,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:text="@string/source_item_current"
-        android:textColor="@color/white"
+        android:textColor="@color/source_text"
         android:textSize="13sp"
         android:textStyle="bold"
         android:visibility="gone" />

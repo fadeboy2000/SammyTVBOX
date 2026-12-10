@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/source_title"
-        android:textColor="@color/white"
+        android:textColor="@color/source_text"
         android:textStyle="bold" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="16dp"
-        android:textColor="@color/white"
+        android:textColor="@color/source_text"
         android:textSize="14sp" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
@@ -37,7 +37,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:singleLine="true"
-            android:textColor="@color/white"
+            android:textColor="@color/source_text"
             android:textSize="15sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -48,7 +48,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:singleLine="true"
-            android:textColor="@color/white"
+            android:textColor="@color/source_text"
             android:textSize="15sp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -69,7 +69,7 @@
             android:gravity="center"
             android:singleLine="true"
             android:text="@string/source_catalogs"
-            android:textColor="@color/white"
+            android:textColor="@color/source_text"
             android:textSize="15sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -81,7 +81,7 @@
             android:gravity="center"
             android:singleLine="true"
             android:text="@string/source_check_now"
-            android:textColor="@color/white"
+            android:textColor="@color/source_text"
             android:textSize="15sp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>

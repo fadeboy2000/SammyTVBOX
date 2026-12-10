@@ -27,4 +27,6 @@
     <!-- 注意：电视版（leanback）的 ag_* 设计令牌已迁至
          app/src/leanback/res/values/colors.xml，本文件仅保留全端共用色值。 -->
 
+    <color name="source_text">@color/white</color>
+    <color name="source_unknown">@color/white_30</color>
 </resources>

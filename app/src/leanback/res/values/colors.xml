@@ -65,4 +65,6 @@
          壁纸退为隐约纹理，所有页面的次级文字对比恢复到 ≥4.5:1。 -->
     <color name="wall_scrim">#E0F1F3F6</color>
 
+    <color name="source_text">@color/ag_text</color>
+    <color name="source_unknown">@color/ag_text_hint</color>
 </resources>

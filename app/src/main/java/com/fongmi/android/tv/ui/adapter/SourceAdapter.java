@@ -73,7 +73,7 @@ public class SourceAdapter extends RecyclerView.Adapter<SourceAdapter.ViewHolder
 
     private GradientDrawable getDot(View view, SourceHealth item) {
         int color;
-        if (!item.isChecked()) color = R.color.white_30;
+        if (!item.isChecked()) color = R.color.source_unknown;
         else if (!item.isOk()) color = R.color.source_bad;
         else if (item.getScore() < SourceManager.MIN_SCORE) color = R.color.source_warn;
         else color = R.color.source_good;
