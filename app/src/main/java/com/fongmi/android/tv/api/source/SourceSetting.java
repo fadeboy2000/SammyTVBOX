@@ -21,6 +21,7 @@ public class SourceSetting {
     private static final String KEY_CATALOGS = "source_auto_catalogs";
     private static final String KEY_PROXY = "source_auto_github_proxy";
     private static final String KEY_LAST_CHECK = "source_auto_last_check";
+    private static final String KEY_DEPOT_FALLBACK = "source_depot_fallback";
 
     public static boolean isEnabled() {
         return Prefers.getBoolean(KEY_ENABLED, true);
@@ -28,6 +29,15 @@ public class SourceSetting {
 
     public static void putEnabled(boolean enabled) {
         Prefers.put(KEY_ENABLED, enabled);
+    }
+
+    /** 播放時目前倉口找不到影片，是否自動換到下一個可用倉口再搜（與自動換站點各自獨立）。 */
+    public static boolean isDepotFallback() {
+        return Prefers.getBoolean(KEY_DEPOT_FALLBACK, true);
+    }
+
+    public static void putDepotFallback(boolean enabled) {
+        Prefers.put(KEY_DEPOT_FALLBACK, enabled);
     }
 
     public static int getIntervalHours() {

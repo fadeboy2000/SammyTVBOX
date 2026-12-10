@@ -81,6 +81,25 @@
                 android:textColor="@color/text"
                 android:textSize="@dimen/ag_text_body" />
 
+            <!-- 換站點：只換目前倉口裡的首頁站點。 -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/switchSite"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/ag_icon_48"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:background="@drawable/selector_item_round"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:minWidth="@dimen/ag_space_16"
+                android:nextFocusDown="@id/recycler"
+                android:paddingStart="@dimen/ag_space_4"
+                android:paddingEnd="@dimen/ag_space_4"
+                android:singleLine="true"
+                android:text="@string/site_switch"
+                android:textColor="@color/text"
+                android:textSize="@dimen/ag_text_body" />
+
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/refresh"
                 android:layout_width="wrap_content"

@@ -246,7 +246,7 @@ class VodFallbackPolicy {
      * @return true 表示已開始換倉口，結果由載入回呼接手
      */
     private boolean tryNextDepot(boolean manual, String msg) {
-        if (!SourceSetting.isEnabled() || depotHops >= MAX_DEPOT_HOPS) return false;
+        if (!SourceSetting.isDepotFallback() || depotHops >= MAX_DEPOT_HOPS) return false;
         String current = VodConfig.getUrl();
         if (current != null) triedDepots.add(current);
         SourceHealth next = SourceManager.get().pickBest(triedDepots);
@@ -296,7 +296,10 @@ class VodFallbackPolicy {
         if (!Setting.isAutoFallback() && !host.getSite().isIndex()) {
             // msg 为空 = 这个源压根没有可播的东西（详情空 / 没有线路），不是超时也不是网络问题，
             // 提示「连接超时」会把老人往错误的方向上引，所以要分开说。
-            host.resetPlaybackForError(msg.isEmpty() ? ResUtil.getString(R.string.error_no_playable_line) : msg);
+            String error = msg.isEmpty() ? ResUtil.getString(R.string.error_no_playable_line) : msg;
+            // 自動換站點關閉時，若自動換倉口仍開著，直接到下一個倉口找同一部片。
+            if (tryNextDepot(false, error)) return;
+            host.resetPlaybackForError(error);
             return;
         }
         if (fallbackToNextLine()) return;

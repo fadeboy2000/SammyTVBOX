@@ -85,6 +85,7 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
             binding.title.setText(R.string.source_pick);
             binding.actions.setVisibility(android.view.View.GONE);
             binding.actions2.setVisibility(android.view.View.GONE);
+            binding.actions3.setVisibility(android.view.View.GONE);
         }
         refresh();
     }
@@ -95,6 +96,14 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
         binding.interval.setOnClickListener(v -> nextInterval());
         binding.catalog.setOnClickListener(v -> editCatalog());
         binding.check.setOnClickListener(v -> checkNow());
+        binding.fallbackSite.setOnClickListener(v -> {
+            com.fongmi.android.tv.setting.Setting.putAutoFallback(!com.fongmi.android.tv.setting.Setting.isAutoFallback());
+            refresh();
+        });
+        binding.fallbackDepot.setOnClickListener(v -> {
+            SourceSetting.putDepotFallback(!SourceSetting.isDepotFallback());
+            refresh();
+        });
     }
 
     @Override
@@ -117,6 +126,8 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
 
     private void refresh() {
         binding.auto.setText(getString(R.string.source_auto, getString(SourceSetting.isEnabled() ? R.string.source_on : R.string.source_off)));
+        binding.fallbackSite.setText(getString(R.string.source_fallback_site, getString(com.fongmi.android.tv.setting.Setting.isAutoFallback() ? R.string.source_on : R.string.source_off)));
+        binding.fallbackDepot.setText(getString(R.string.source_fallback_depot, getString(SourceSetting.isDepotFallback() ? R.string.source_on : R.string.source_off)));
         binding.interval.setText(getString(R.string.source_interval, SourceSetting.getIntervalHours()));
         binding.check.setText(SourceManager.get().isRunning() ? R.string.source_cancel : R.string.source_check_now);
         List<SourceHealth> items = SourceStore.get().getRanked();

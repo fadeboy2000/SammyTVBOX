@@ -58,6 +58,14 @@ else
 fi
 key KEYCODE_BACK
 sleep 2
+# 首頁「換站點」按鍵
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_id switchSite home-site && key KEYCODE_DPAD_CENTER && shot 02c-switch-site 3
+else
+  tap_id switchSite home-site && shot 02c-switch-site 3
+fi
+key KEYCODE_BACK
+sleep 2
 
 if [ -n "${CONFIG_URL:-}" ]; then
   adb forward tcp:9978 tcp:9978

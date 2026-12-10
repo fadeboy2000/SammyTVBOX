@@ -204,6 +204,19 @@ public class VodFragment extends BaseFragment implements ConfigListener, FilterL
         if (mAdapter.getItemCount() > 0) FilterDialog.create().filter(mAdapter.get(mBinding.pager.getCurrentItem()).getFilters()).show(this);
     }
 
+    /** 換站點：只換目前倉口裡的首頁站點，不換倉口。 */
+    private void onSwitchSite() {
+        if (com.fongmi.android.tv.utils.ElderLock.isLocked()) {
+            Notify.show(R.string.elder_site_blocked);
+            return;
+        }
+        requireActivity().getSupportFragmentManager().setFragmentResultListener(com.fongmi.android.tv.ui.dialog.SitePickDialog.RESULT_KEY, getViewLifecycleOwner(), (key, bundle) -> {
+            String siteKey = bundle.getString(com.fongmi.android.tv.ui.dialog.SitePickDialog.ARG_KEY);
+            if (siteKey != null) com.fongmi.android.tv.api.config.VodConfig.get().setHome(com.fongmi.android.tv.api.config.VodConfig.get().getSite(siteKey));
+        });
+        com.fongmi.android.tv.ui.dialog.SitePickDialog.create().current(com.fongmi.android.tv.api.config.VodConfig.get().getHome().getKey()).show(requireActivity());
+    }
+
     private void onSwitchSource() {
         if (com.fongmi.android.tv.utils.ElderLock.isLocked()) Notify.show(R.string.elder_site_blocked);
         else com.fongmi.android.tv.ui.dialog.SourceDialog.create().quick().show(requireActivity());
@@ -211,6 +224,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, FilterL
 
     private boolean onMenuItemClick(MenuItem item) {
         if (item.getItemId() == R.id.switchSource) onSwitchSource();
+        else if (item.getItemId() == R.id.switchSite) onSwitchSite();
         else if (item.getItemId() == R.id.keep) KeepActivity.start(requireActivity());
         else if (item.getItemId() == R.id.search) SearchActivity.start(requireActivity());
         else if (item.getItemId() == R.id.history) HistoryActivity.start(requireActivity());

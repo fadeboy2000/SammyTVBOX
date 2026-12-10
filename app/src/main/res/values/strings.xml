@@ -473,13 +473,16 @@
     <string name="source_switch">Switch source</string>
     <string name="source_pick">Choose a source</string>
     <string name="source_search_depot">Not found here. Searching in source %1$s…</string>
+    <string name="source_fallback_site">Failed: switch site %1$s</string>
+    <string name="source_fallback_depot">Failed: switch source %1$s</string>
+    <string name="site_switch">Switch site</string>
     <string name="source_title">Auto source</string>
     <string name="source_setting">Auto source</string>
     <string name="source_on">On</string>
     <string name="source_off">Off</string>
     <string name="source_never">not checked yet</string>
     <string name="source_summary">%1$s · %2$d/%3$d available · last %4$s</string>
-    <string name="source_auto">Auto switch: %1$s</string>
+    <string name="source_auto">Auto check: %1$s</string>
     <string name="source_interval">Every %1$d h</string>
     <string name="source_catalogs">Catalogs</string>
     <string name="source_catalogs_hint">One catalog URL per line (multi-depot JSON, URL list or plain text)</string>

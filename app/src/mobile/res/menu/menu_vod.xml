@@ -10,6 +10,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/switchSite"
+        android:icon="@drawable/ic_action_site"
+        android:title="@string/site_switch"
+        app:iconTint="@color/white"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/search"
         android:icon="@drawable/ic_action_search"
         android:title="@string/menu_search"

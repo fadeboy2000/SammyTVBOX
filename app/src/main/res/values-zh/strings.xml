@@ -1816,13 +1816,16 @@
     <string name="source_switch">换仓口</string>
     <string name="source_pick">选择仓口</string>
     <string name="source_search_depot">本仓口找不到这部片，正在到「%1$s」搜索…</string>
+    <string name="source_fallback_site">播放失败换站点：%1$s</string>
+    <string name="source_fallback_depot">播放失败换仓口：%1$s</string>
+    <string name="site_switch">换站点</string>
     <string name="source_title">自动仓口</string>
     <string name="source_setting">自动仓口</string>
     <string name="source_on">开</string>
     <string name="source_off">关</string>
     <string name="source_never">尚未检测</string>
     <string name="source_summary">%1$s · %2$d/%3$d 可用 · 上次 %4$s</string>
-    <string name="source_auto">自动切换：%1$s</string>
+    <string name="source_auto">自动检测：%1$s</string>
     <string name="source_interval">每 %1$d 小时</string>
     <string name="source_catalogs">目录地址</string>
     <string name="source_catalogs_hint">每行一个目录地址（多仓 JSON、地址列表或纯文本）</string>

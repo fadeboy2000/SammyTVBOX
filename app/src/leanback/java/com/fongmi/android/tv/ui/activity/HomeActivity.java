@@ -718,6 +718,15 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             bootInteracted = true;
             forceRefreshHome();
         });
+        getSupportFragmentManager().setFragmentResultListener(com.fongmi.android.tv.ui.dialog.SitePickDialog.RESULT_KEY, this, (key, bundle) -> {
+            String siteKey = bundle.getString(com.fongmi.android.tv.ui.dialog.SitePickDialog.ARG_KEY);
+            if (siteKey != null) VodConfig.get().setHome(VodConfig.get().getSite(siteKey));
+        });
+        mBinding.switchSite.setOnClickListener(view -> {
+            bootInteracted = true;
+            if (com.fongmi.android.tv.utils.ElderLock.isLocked()) Notify.show(R.string.elder_site_blocked);
+            else com.fongmi.android.tv.ui.dialog.SitePickDialog.create().current(VodConfig.get().getHome().getKey()).show(this);
+        });
         mBinding.switchSource.setOnClickListener(view -> {
             bootInteracted = true;
             if (com.fongmi.android.tv.utils.ElderLock.isLocked()) Notify.show(R.string.elder_site_blocked);
