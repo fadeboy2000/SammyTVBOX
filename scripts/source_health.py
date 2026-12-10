@@ -2,7 +2,13 @@
 """每日檢測 TVBox 倉口，產生 healthy.json（多倉格式）與 report.json。
 
 用法：
-    python3 scripts/source_health.py --candidates sources/candidates.txt --out publish
+    python3 scripts/source_health.py --candidates sources/candidates.txt \
+        --discovery sources/discovery.txt --out publish
+
+候選倉口有兩個來源：
+1. candidates.txt：手動指定的倉口（選填）。
+2. discovery.txt：自動探索。從 tvbox.shenzjd.com 等導航站擷取頁面上的所有網址，
+   並往下抓一層同站詳情頁，再交給檢測判斷是不是有效配置。
 
 只用標準函式庫；若安裝了 cryptography 也能解開 AES-CBC 加密的配置。
 評分規則與 App 內 SourceHealth.computeScore() 一致。
@@ -26,11 +32,33 @@ PROBE_TIMEOUT = 8
 SAMPLE_SIZE = 3
 HISTORY_SIZE = 10
 MIN_SCORE = 40
-MAX_CANDIDATES = 200
+MAX_CANDIDATES = 400
 BASE64_PREFIX = re.compile(r"[A-Za-z0-9]{8}\*\*")
 
 
+URL_RE = re.compile(r"https?://[^\s\"'<>(){}\[\]，。、；：「」|\\^`]+")
+IGNORE_HOST = re.compile(r"(^|\.)(w3\.org|schema\.org|googleapis\.com|gstatic\.com|google\.com|t\.me|telegram\.me|github\.com|vercel\.com|cloudflare\.com|jsdelivr\.net|unpkg\.com|googletagmanager\.com)$")
+IGNORE_PATH = re.compile(r"(?i)\.(css|js|mjs|ico|svg|woff2?|ttf|map|m3u8?|mp4|apk|zip)(\?.*)?$|/_next/")
+DETAIL_RE = re.compile(r"(?i)/(source|detail|item|s)/[\w-]+/?$")
+MAX_DETAIL_PAGES = 150
+
+
+def to_ascii(url):
+    """把中文網域轉成 punycode、中文路徑做百分比編碼，urllib 才能連線。"""
+    parts = urllib.parse.urlsplit(url)
+    host = parts.hostname or ""
+    try:
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        pass
+    netloc = host + (f":{parts.port}" if parts.port else "")
+    path = urllib.parse.quote(parts.path, safe="/%:@!$&'()*+,;=-._~")
+    query = urllib.parse.quote(parts.query, safe="=&%:@!$'()*+,;/?-._~")
+    return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, ""))
+
+
 def http_get(url, timeout, limit=None, headers=None):
+    url = to_ascii(url)
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as res:
         data = res.read(limit) if limit else res.read()
@@ -91,6 +119,70 @@ def read_candidates(path):
             elif row.startswith("http"):
                 items.append({"name": "", "url": row})
     return items
+
+
+def extract_urls(page, text):
+    """擷取文字或網頁中的網址；回傳 (候選倉口, 同站詳情頁)。"""
+    own = (urllib.parse.urlsplit(page).hostname or "").lower()
+    candidates, details = [], []
+    for m in URL_RE.finditer(text):
+        url = m.group().rstrip(".,;:!?)']")
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+        if not host or IGNORE_HOST.search(host) or IGNORE_PATH.search(url):
+            continue
+        if host == own:
+            if DETAIL_RE.search(urllib.parse.urlsplit(url).path):
+                details.append(url)
+            continue
+        candidates.append(url)
+    # 網頁連結常是相對路徑，例如 href="/source/41"
+    for m in re.finditer(r'href="(/[^"]+)"', text):
+        if DETAIL_RE.search(m.group(1)):
+            details.append(urllib.parse.urljoin(page, m.group(1)))
+    return candidates, details
+
+
+def discover(path):
+    """從導航站自動找出候選倉口。"""
+    pages = []
+    with open(path, encoding="utf-8") as f:
+        pages = [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
+    found, details_seen = {}, set()
+    for page in pages:
+        try:
+            _, raw = http_get(page, CONFIG_TIMEOUT)
+        except Exception as e:
+            print(f"discovery failed: {page}: {e}")
+            continue
+        text = raw.decode("utf-8", errors="ignore")
+        try:
+            obj = parse_json(text)
+            if isinstance(obj, dict) and isinstance(obj.get("urls"), list):
+                for c in obj["urls"]:
+                    if isinstance(c, dict) and c.get("url"):
+                        found.setdefault(c["url"], c.get("name", ""))
+                continue
+        except ValueError:
+            pass
+        urls, details = extract_urls(page, text)
+        direct = len(urls)
+        for u in urls:
+            found.setdefault(u, "")
+        details = [d for d in dict.fromkeys(details) if d not in details_seen][:MAX_DETAIL_PAGES]
+        details_seen.update(details)
+
+        def fetch_detail(d):
+            try:
+                return extract_urls(page, http_get(d, CONFIG_TIMEOUT)[1].decode("utf-8", errors="ignore"))[0]
+            except Exception:
+                return []
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            for more in pool.map(fetch_detail, details):
+                for u in more:
+                    found.setdefault(u, "")
+        print(f"discovery {page}: {direct} urls, {len(details)} detail pages, total {len(found)}")
+    return [{"name": n, "url": u, "discovered": True} for u, n in found.items()]
 
 
 def probe(url, expect=None):
@@ -154,6 +246,12 @@ def check(item):
     return item, inspect(obj, latency), []
 
 
+def short_name(url):
+    parts = urllib.parse.urlsplit(url)
+    tail = urllib.parse.unquote(parts.path.rstrip("/").rsplit("/", 1)[-1]) if parts.path.strip("/") else ""
+    return f"{parts.hostname}/{tail}" if tail else (parts.hostname or url)
+
+
 def score(entry):
     if not entry.get("ok"):
         return 0
@@ -178,6 +276,7 @@ def score(entry):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--candidates", required=True)
+    ap.add_argument("--discovery", default="")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -190,6 +289,8 @@ def main():
         pass
 
     queue = read_candidates(args.candidates)
+    if args.discovery:
+        queue += discover(args.discovery)
     seen, results = set(), {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         while queue and len(seen) < MAX_CANDIDATES:
@@ -211,7 +312,7 @@ def main():
     for url, (item, result) in results.items():
         prev = previous.get(url, {})
         hist = (prev.get("history") or []) + [bool(result.get("ok"))]
-        entry = {"url": url, "name": item.get("name") or prev.get("name") or url, **result, "history": hist[-HISTORY_SIZE:], "time": now}
+        entry = {"url": url, "name": item.get("name") or prev.get("name") or short_name(url), **result, "history": hist[-HISTORY_SIZE:], "time": now, "discovered": bool(item.get("discovered") or prev.get("discovered"))}
         entry["score"] = score(entry)
         items.append(entry)
     items.sort(key=lambda e: (-e["score"], e.get("latency", 0)))

@@ -1,15 +1,16 @@
 name: Check TVBox sources
 
-# 每天 07:30（台北時間）檢測 sources/candidates.txt 內的倉口，
+# 每天 07:30（台北時間）自動從 sources/discovery.txt 列出的導航站（如 tvbox.shenzjd.com）
+# 擷取倉口，連同 sources/candidates.txt 一起檢測，
 # 把可用清單發布到 sources 分支的 healthy.json（標準多倉格式）。
 on:
   schedule:
     - cron: "30 23 * * *"
   workflow_dispatch:
   push:
-    branches: [fongmi]
+    branches: [fongmi, "claude/**"]
     paths:
-      - "sources/candidates.txt"
+      - "sources/**"
       - "scripts/source_health.py"
       - ".github/workflows/source-health.yml"
 
@@ -43,7 +44,7 @@ jobs:
           fi
 
       - name: Check sources
-        run: python3 scripts/source_health.py --candidates sources/candidates.txt --out publish
+        run: python3 scripts/source_health.py --candidates sources/candidates.txt --discovery sources/discovery.txt --out publish
 
       - name: Publish
         working-directory: publish

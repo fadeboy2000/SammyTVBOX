@@ -7,4 +7,5 @@
 #
 # GitHub Actions 每天 07:30（台北時間）檢測一次，結果發布到 sources 分支的 healthy.json。
 # App 的「自動倉口」預設讀取那份 healthy.json。
-# 這份清單由專案擁有者自行維護，本專案不內建任何第三方倉口。
+# 平常不需要填：倉口會自動從 sources/discovery.txt 列出的導航站抓取。
+# 這裡只放你想額外固定檢測的倉口。

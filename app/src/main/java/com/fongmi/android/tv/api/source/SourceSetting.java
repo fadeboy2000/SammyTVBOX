@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class SourceSetting {
 
-    public static final String DEFAULT_CATALOG = "https://raw.githubusercontent.com/fadeboy2000/SammyTVBOX/sources/healthy.json";
+    public static final String DEFAULT_CATALOG = "https://raw.githubusercontent.com/fadeboy2000/SammyTVBOX/sources/healthy.json\nhttps://tvbox.shenzjd.com/";
     public static final int[] INTERVALS = {6, 12, 24};
 
     private static final String KEY_ENABLED = "source_auto_enabled";

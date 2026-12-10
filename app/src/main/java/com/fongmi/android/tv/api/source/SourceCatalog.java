@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.api.source;
 
+import android.net.Uri;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.bean.Config;
@@ -12,7 +13,10 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 收集候選倉口：目錄網址（healthy.json、多倉 JSON、網址清單）＋使用者的歷史倉口。
@@ -24,7 +28,10 @@ public class SourceCatalog {
 
     private static final String TAG = "SourceCatalog";
     private static final long TIMEOUT = 10_000;
-    private static final int MAX_CANDIDATES = 60;
+    private static final int MAX_CANDIDATES = 80;
+    private static final Pattern URL = Pattern.compile("https?://[^\\s\"'<>(){}\\[\\]，。、；：「」|\\\\^`]+");
+    private static final Pattern IGNORE_HOST = Pattern.compile("(^|\\.)(w3\\.org|schema\\.org|googleapis\\.com|gstatic\\.com|google\\.com|t\\.me|telegram\\.me|github\\.com|vercel\\.com|cloudflare\\.com|jsdelivr\\.net|unpkg\\.com)$");
+    private static final Pattern IGNORE_PATH = Pattern.compile("(?i)\\.(css|js|mjs|ico|svg|woff2?|ttf|map|m3u8?|mp4|apk|zip)(\\?.*)?$|/_next/");
 
     public record Candidate(String url, String name, String origin) {
     }
@@ -83,10 +90,35 @@ public class SourceCatalog {
             String row = line.trim();
             if (row.isEmpty() || row.startsWith("#") || row.startsWith("//")) continue;
             int index = row.lastIndexOf(",http");
-            if (index > 0) items.add(new Candidate(row.substring(index + 1).trim(), row.substring(0, index).trim(), ORIGIN_CATALOG));
-            else if (row.startsWith("http")) items.add(new Candidate(row, "", ORIGIN_CATALOG));
+            if (index > 0 && !row.contains("<")) items.add(new Candidate(row.substring(index + 1).trim(), row.substring(0, index).trim(), ORIGIN_CATALOG));
+            else extractUrls(catalog, row, items);
         }
         return items;
+    }
+
+    /**
+     * 從網頁或任意文字中擷取網址，例如 tvbox.shenzjd.com 這類自檢測導航站。
+     * 排除導航站本身、圖示與樣式檔；其餘交給 SourceChecker 判斷是不是有效配置。
+     */
+    private static void extractUrls(String catalog, String text, List<Candidate> items) {
+        String self = host(catalog);
+        Matcher matcher = URL.matcher(text);
+        while (matcher.find()) {
+            String url = matcher.group().replaceAll("[.,;:!?)'\\]]+$", "");
+            String host = host(url);
+            if (host.isEmpty() || host.equals(self) || IGNORE_HOST.matcher(host).find()) continue;
+            if (IGNORE_PATH.matcher(url).find()) continue;
+            items.add(new Candidate(url, "", ORIGIN_CATALOG));
+        }
+    }
+
+    private static String host(String url) {
+        try {
+            String host = Uri.parse(url).getHost();
+            return host == null ? "" : host.toLowerCase(Locale.ROOT);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private static void parseArray(JsonArray array, List<Candidate> items) {
