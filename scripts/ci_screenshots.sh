@@ -28,12 +28,27 @@ tap_id() {
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
 
+# 依畫面文字找到元件中心點並點擊
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$2.xml" >/dev/null 2>&1
+  local b
+  b=$(grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" "$OUT/$2.xml" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')
+  [ -z "$b" ] && { echo "text $1 not found"; return 1; }
+  read -r x1 y1 x2 y2 <<< "$(echo "$b" | tr -c '0-9' ' ')"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
 key() {
   for k in "$@"; do adb shell input keyevent "$k"; sleep 0.6; done
 }
 
+# 預先允許「所有檔案存取」，避免手機版開啟時被權限頁擋住
+adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 adb shell am start -W -n "$PKG/.ui.activity.HomeActivity"
 shot 01-home 12
+# 不給任何設定，等自動倉口自己找到並載入可用倉口
+shot 02-home-auto 90
 
 if [ -n "${CONFIG_URL:-}" ]; then
   adb forward tcp:9978 tcp:9978
@@ -42,15 +57,12 @@ if [ -n "${CONFIG_URL:-}" ]; then
 fi
 
 if [ "$FLAVOR" = "leanback" ]; then
-  # 首頁功能列：點播、搜尋、收藏、推送、設定（無直播時）
-  key KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
-  key KEYCODE_DPAD_CENTER
+  tap_text Setting home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER; }
   shot 03-setting 4
-  key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
-  shot 04-auto-source 3
+  tap_id source setting-ui && shot 04-auto-source 3
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
-  tap_id setting home-ui && shot 03-setting 4
+  { tap_id setting home-ui || tap_text Setting home-ui2; } && shot 03-setting 4
   tap_id source setting-ui && shot 04-auto-source 3
 fi
 

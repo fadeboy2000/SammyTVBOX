@@ -41,6 +41,7 @@ public class SourceManager {
 
     private static final String KEY_PENDING = "source_auto_pending";
     private static final long FIRST_DELAY = TimeUnit.SECONDS.toMillis(20);
+    private static final long FIRST_RUN_DELAY = TimeUnit.SECONDS.toMillis(3);
     private static final int THREADS = 4;
 
     public interface Listener {
@@ -63,7 +64,9 @@ public class SourceManager {
 
     public void start() {
         long remain = SourceSetting.getIntervalMillis() - (System.currentTimeMillis() - SourceSetting.getLastCheck());
-        schedule(Math.max(FIRST_DELAY, remain));
+        // 第一次安裝（從未檢測過）時盡快開始，讓空白的 App 自己找到可用倉口。
+        boolean firstRun = SourceSetting.getLastCheck() == 0;
+        schedule(firstRun ? FIRST_RUN_DELAY : Math.max(FIRST_DELAY, remain));
     }
 
     public void reschedule() {
@@ -109,7 +112,7 @@ public class SourceManager {
         total = 0;
         Task.execute(() -> {
             try {
-                runChecks();
+                runChecks(auto);
             } catch (Throwable e) {
                 e.printStackTrace();
             } finally {
@@ -127,7 +130,8 @@ public class SourceManager {
         OkHttp.cancel(SourceChecker.TAG);
     }
 
-    private void runChecks() throws InterruptedException {
+    private void runChecks(boolean auto) throws InterruptedException {
+        AtomicBoolean quick = new AtomicBoolean(!auto || !SourceSetting.isEnabled() || !VodConfig.get().getConfig().isEmpty());
         List<SourceCatalog.Candidate> candidates = SourceCatalog.collect();
         total = candidates.size();
         App.post(this::notifyProgress);
@@ -137,7 +141,12 @@ public class SourceManager {
         for (SourceCatalog.Candidate item : candidates) {
             executor.execute(() -> {
                 SourceHealth.Result result = SourceChecker.check(item.url());
-                SourceStore.get().obtain(item.url(), item.name(), item.origin()).apply(result);
+                SourceHealth health = SourceStore.get().obtain(item.url(), item.name(), item.origin());
+                health.apply(result);
+                // 目前沒有任何倉口時，不等全部檢測完，第一個合格的就先載入。
+                if (health.isOk() && health.getScore() >= MIN_SCORE && quick.compareAndSet(false, true)) App.post(() -> {
+                    if (VodConfig.get().getConfig().isEmpty()) switchTo(health);
+                });
                 done = counter.incrementAndGet();
                 App.post(this::notifyProgress);
             });
