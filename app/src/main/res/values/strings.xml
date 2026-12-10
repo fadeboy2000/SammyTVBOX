@@ -472,6 +472,7 @@
 
     <string name="source_switch">Switch source</string>
     <string name="source_pick">Choose a source</string>
+    <string name="source_search_depot">Not found here. Searching in source %1$s…</string>
     <string name="source_title">Auto source</string>
     <string name="source_setting">Auto source</string>
     <string name="source_on">On</string>

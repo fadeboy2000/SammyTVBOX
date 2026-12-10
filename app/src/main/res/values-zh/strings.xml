@@ -1815,6 +1815,7 @@
 
     <string name="source_switch">换仓口</string>
     <string name="source_pick">选择仓口</string>
+    <string name="source_search_depot">本仓口找不到这部片，正在到「%1$s」搜索…</string>
     <string name="source_title">自动仓口</string>
     <string name="source_setting">自动仓口</string>
     <string name="source_on">开</string>

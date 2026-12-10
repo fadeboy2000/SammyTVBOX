@@ -10,8 +10,17 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.ResUtil;
 
+import com.fongmi.android.tv.api.source.SourceHealth;
+import com.fongmi.android.tv.api.source.SourceManager;
+import com.fongmi.android.tv.api.source.SourceSetting;
+import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.Notify;
+
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 播放回退的唯一规则：一个顺序推进器。
@@ -39,6 +48,12 @@ class VodFallbackPolicy {
     private final VodPlaybackState state;
     private final VodPlaybackHost host;
     private final VodDataSource dataSource;
+
+    /** 本倉口所有站點都找不到這部片時，最多再換幾個倉口去搜（自動倉口開啟時）。 */
+    private static final int MAX_DEPOT_HOPS = 3;
+    /** 這部片已經搜過的倉口網址，避免來回換。 */
+    private final Set<String> triedDepots = new HashSet<>();
+    private int depotHops;
 
     /**
      * 同一个「起播尝试」只允许推进一格（R171 取代了原来的 1 秒去抖）。
@@ -217,8 +232,49 @@ class VodFallbackPolicy {
             return;
         }
         String msg = ResUtil.getString(R.string.error_no_matching_source);
+        if (tryNextDepot(manual, msg)) return;
         if (manual) host.showDetailMessage(msg);
         else host.resetPlaybackForError(msg);
+    }
+
+    /**
+     * 目前倉口的所有站點都找不到這部片：換到下一個檢測可用的倉口，再用片名搜一次。
+     *
+     * <p>只在「自動倉口」開啟時生效；每部片最多換 {@link #MAX_DEPOT_HOPS} 個倉口，
+     * 已搜過的倉口不會再換回去。換倉口後首頁也會跟著使用新的倉口。</p>
+     *
+     * @return true 表示已開始換倉口，結果由載入回呼接手
+     */
+    private boolean tryNextDepot(boolean manual, String msg) {
+        if (!SourceSetting.isEnabled() || depotHops >= MAX_DEPOT_HOPS) return false;
+        String current = VodConfig.getUrl();
+        if (current != null) triedDepots.add(current);
+        SourceHealth next = SourceManager.get().pickBest(triedDepots);
+        if (next == null) return false;
+        depotHops++;
+        triedDepots.add(next.getUrl());
+        String keyword = host.getVodName();
+        Config config = Config.find(next.getUrl(), next.getName(), 0);
+        String hint = ResUtil.getString(R.string.source_search_depot, config.getDesc());
+        if (manual) host.showDetailMessage(hint);
+        else Notify.show(hint);
+        VodConfig.load(config, new Callback() {
+            @Override
+            public void success() {
+                if (host.isHostFinishing()) return;
+                state.clearSources();
+                search(keyword, manual);
+            }
+
+            @Override
+            public void error(String error) {
+                if (host.isHostFinishing()) return;
+                if (tryNextDepot(manual, msg)) return;
+                if (manual) host.showDetailMessage(msg);
+                else host.resetPlaybackForError(msg);
+            }
+        });
+        return true;
     }
 
     /**
