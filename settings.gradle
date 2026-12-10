@@ -1,5 +1,8 @@
 pluginManagement {
     repositories {
+        maven { url = "https://maven.aliyun.com/repository/gradle-plugin" }
+        maven { url = "https://maven.aliyun.com/repository/public" }
+        maven { url = "https://maven.aliyun.com/repository/google" }
         gradlePluginPortal()
         mavenCentral()
         google()
@@ -13,6 +16,8 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven { url = "https://maven.aliyun.com/repository/public" }
+        maven { url = "https://maven.aliyun.com/repository/google" }
         mavenCentral()
         google()
         flatDir { dirs "$rootDir/app/libs" }
@@ -23,7 +28,5 @@ dependencyResolutionManagement {
 include ':app'
 include ':catvod'
 include ':chaquo'
-include ':nodejs'
 include ':quickjs'
-include ':thunder'
 rootProject.name = "TV"

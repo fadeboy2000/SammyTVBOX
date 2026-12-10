@@ -13,6 +13,9 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
+import com.fongmi.android.tv.utils.SiteVisibility;
+
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -67,8 +70,15 @@ public class Keep implements Diffable<Keep> {
         AppDatabase.get().getKeepDao().delete(key);
     }
 
+    /** 收藏（点播）：与 {@link History#get(int)} 同一口径 —— 用户关掉的站源，其收藏一并隐藏。 */
     public static List<Keep> getVod() {
-        return AppDatabase.get().getKeepDao().getVod();
+        List<Keep> items = AppDatabase.get().getKeepDao().getVod();
+        if (items == null || items.isEmpty()) return items == null ? Collections.emptyList() : items;
+        java.util.Set<String> disabled = SiteVisibility.disabledSnapshot();
+        if (disabled.isEmpty()) return items;
+        List<Keep> visible = new ArrayList<>(items.size());
+        for (Keep item : items) if (!disabled.contains(item.getSiteKey())) visible.add(item);
+        return visible;
     }
 
     public static List<Keep> getLive() {
@@ -148,11 +158,25 @@ public class Keep implements Diffable<Keep> {
     }
 
     public String getSiteKey() {
-        return getKey().split(AppDatabase.SYMBOL)[0];
+        return keyPart(0);
     }
 
     public String getVodId() {
-        return getKey().split(AppDatabase.SYMBOL)[1];
+        return keyPart(1);
+    }
+
+    /**
+     * 取 key 的第 index 段。
+     *
+     * <p>key 的正常格式是 {@code siteKey@@@vodId@@@cid}。历史遗留或异常数据里 key 可能为空、
+     * 也可能不含分隔符，此时原来的 {@code split(...)[1]} 会直接抛 StringIndexOutOfBoundsException；
+     * 这里退化成返回整个 key —— 查询大概率找不到内容，但绝不会闪退。</p>
+     */
+    private String keyPart(int index) {
+        String key = getKey();
+        if (key == null) return "";
+        String[] split = key.split(AppDatabase.SYMBOL);
+        return index < split.length ? split[index] : key;
     }
 
     public void save(int cid) {

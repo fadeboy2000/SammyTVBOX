@@ -13,18 +13,18 @@
         android:id="@+id/number"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
+        android:layout_marginEnd="@dimen/ag_space_3"
         android:duplicateParentState="true"
         android:fontFeatureSettings="tnum"
-        android:textColor="@color/text"
-        android:textSize="16sp"
+        android:textColor="@color/text_on_dark"
+        android:textSize="@dimen/ag_live_channel_text"
         tools:text="01" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/logo"
-        android:layout_width="48dp"
-        android:layout_height="36dp"
-        android:layout_marginEnd="12dp"
+        android:layout_width="@dimen/ag_icon_48"
+        android:layout_height="@dimen/ag_icon_36"
+        android:layout_marginEnd="@dimen/ag_space_3"
         android:visibility="gone" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -34,8 +34,8 @@
         android:duplicateParentState="true"
         android:ellipsize="marquee"
         android:singleLine="true"
-        android:textColor="@color/text"
-        android:textSize="16sp"
+        android:textColor="@color/text_on_dark"
+        android:textSize="@dimen/ag_live_channel_text"
         tools:text="CNN" />
 
 </com.fongmi.android.tv.ui.custom.CustomLeftRightLayout>

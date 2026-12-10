@@ -38,15 +38,8 @@ public class EpgDataAdapter extends RecyclerView.Adapter<EpgDataAdapter.ViewHold
     }
 
     public void setSelected(EpgData selected) {
-        for (int i = 0; i < mItems.size(); i++) updateSelection(i, selected);
-    }
-
-    private void updateSelection(int position, EpgData selected) {
-        EpgData item = mItems.get(position);
-        boolean shouldSelect = selected.equals(item);
-        if (item.isSelected() == shouldSelect) return;
-        item.setSelected(shouldSelect);
-        notifyItemChanged(position, Boolean.TRUE);
+        for (EpgData item : mItems) item.setSelected(selected);
+        notifyDataSetChanged();
     }
 
     @Override
@@ -70,12 +63,27 @@ public class EpgDataAdapter extends RecyclerView.Adapter<EpgDataAdapter.ViewHold
         holder.binding.getRoot().setOnClickListener(v -> {
             if (!item.isFuture()) mListener.onItemClick(item);
         });
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
-        if (!payloads.isEmpty() && payloads.stream().allMatch(Boolean.TRUE::equals)) holder.binding.getRoot().setSelected(mItems.get(position).isSelected());
-        else onBindViewHolder(holder, position);
+        // 超长文字滚动显示而非盲目截断：title/time 是 ellipsize=marquee + singleLine，
+        // 而 TextView 的 marquee 只由「自身 isFocused() || isSelected()」驱动。
+        //
+        // ⚠️ 早期版本为触发滚动，把行焦点「委托」给 title（setFocusable(true)+requestFocus()），
+        // 这会破坏遥控器按键分发：焦点落到 title（TextView）后，行容器自身失去 FOCUSED，
+        // ViewGroup.dispatchKeyEvent 只把事件交给焦点子视图 title，而 TextView 不消费任何
+        // 方向键/确定键并直接 return false（不会回退给行容器）—— 上下键无法在节目间移动、
+        // 确定键点不动，用户表现为「节目单里不能换台」。
+        // 现改为：**焦点始终留在行容器 CustomLeftRightLayout 上**（左右键拦截、上下键换行、
+        // 确定键 onClick 全部走原有路径），只把 marquee 挂到 title/time 自身的 selected 上。
+        holder.binding.title.setMarqueeRepeatLimit(-1);
+        holder.binding.time.setMarqueeRepeatLimit(-1);
+        android.view.View root = holder.binding.getRoot();
+        android.view.View title = holder.binding.title;
+        android.view.View time = holder.binding.time;
+        title.setSelected(root.isFocused() || item.isSelected());
+        time.setSelected(root.isFocused() || item.isSelected());
+        root.setOnFocusChangeListener((v, hasFocus) -> {
+            title.setSelected(hasFocus || item.isSelected());
+            time.setSelected(hasFocus || item.isSelected());
+        });
     }
 
     public interface OnClickListener {

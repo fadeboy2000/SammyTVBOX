@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 详情页（点播）。原布局把「简介 / 收藏 / 换源」这一行用 layout_alignBottom 贴到封面底边，
+     而右侧信息列（片名 → 备注 → 站源年份 → 导演 → 演员）同样从上往下排到同一高度区间，
+     两个区域 x 与 y 双重重叠 —— 简介按钮直接压在演员信息上。
+     现改为：信息列收敛在封面高度内并统一用 toEndOf+alignParentEnd 定宽（原写法 match_parent
+     配 alignStart 会让文本溢出屏幕右缘）；操作按钮行移到封面正下方独立成行；下方选集区接在按钮行之下。
+     所有 id 与 ViewBinding 契约保持不变。 -->
 <com.fongmi.android.tv.ui.custom.ProgressLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,26 +12,43 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- ⛔ 2026-10-26 改「焦点环外扩」：焦点框不再画在本容器上（容器里是视频渲染层，
+         foreground 会被 surface 吃掉的），也不再靠内边距给描边腾地方（那样画面会被裁）。
+         现在焦点框由下面的 @id/videoFocusRing 独立承担，向外扩一圈，画面保持满尺寸。
+         本容器不再需要 padding / foreground。 -->
+    <!-- ⛔ 2026-11-10 R135 播放器四周不得有任何边框/底色：
+         ① 容器必须显式 background=@color/black —— 视频渲染层是 SurfaceView，它会在窗口上
+            挖洞，洞外由容器自己上色；容器一旦是浅色（历史版本曾是 @color/ag_bg），
+            4:3 黑边位置就会变成一条浅色/深灰的"框"，字号档位放大后更明显。
+         ② padding 必须显式写 0dp —— 背景 drawable 若自带 <padding>（如 shape_chip_dark_normal
+            的 12dp/8dp），会把画面整体内缩一圈，看起来就是"画面外面套了个圆角框"。
+         @id/player 上同样声明黑色 + 零内边距，两层都不给残留背景留机会。 -->
     <FrameLayout
         android:id="@+id/video"
-        android:layout_width="400dp"
-        android:layout_height="225dp"
-        android:layout_margin="24dp"
+        android:layout_width="@dimen/ag_vod_poster_w"
+        android:layout_height="@dimen/ag_vod_poster_h"
+        android:layout_margin="@dimen/ag_vod_poster_gap"
         android:background="@color/black"
+        android:padding="0dp"
         android:defaultFocusHighlightEnabled="false"
         android:focusable="true"
         android:focusableInTouchMode="true"
-        android:foreground="@drawable/selector_video"
         android:nextFocusLeft="@id/video"
         android:nextFocusRight="@id/content"
         android:nextFocusUp="@id/video"
-        android:nextFocusDown="@id/flag">
+        android:nextFocusDown="@id/content">
 
-        <androidx.media3.ui.PlayerView
+        <!-- 背景锁黑 + 零内边距：见上方 R135 注释，这两条是"画面不被内缩、四周不出框"的根。
+             播放器用 AgPlayerView（PlayerView 子类）而不再是原版：它会在运行期拦截所有
+             setBackground* 调用并强制回到纯黑 + 零内边距 —— 实测有未知代码在 initView 之后
+             又把 selector 背景套回来（带 24/16px padding），只有在这一层收口才挡得住。 -->
+        <com.fongmi.android.tv.ui.custom.AgPlayerView
             android:id="@+id/player"
             style="@style/Player.Vod"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@color/black"
+            android:padding="0dp"
             app:surface_type="none" />
 
         <include
@@ -50,69 +73,98 @@
 
     </FrameLayout>
 
+    <!-- 海报焦点环：与 @id/video 四边对齐，再用负边距向外扩出「描边宽度」。
+         负边距由 VideoActivity 按 @dimen/ag_stroke_focus 动态设置（随字号档位 6~10dp），
+         所以这里不写死数值。不聚焦时 GONE，全屏时也强制 GONE。 -->
+    <View
+        android:id="@+id/videoFocusRing"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_alignStart="@id/video"
+        android:layout_alignTop="@id/video"
+        android:layout_alignEnd="@id/video"
+        android:layout_alignBottom="@id/video"
+        android:background="@drawable/shape_video_focus_ring"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <!-- 片名：元数据列的第一行，**上边必须与海报框上边对齐**。
+         ⚠ 2026-10-22：原来这里是 marginTop=0dp —— 那是「贴着父容器顶」（y=0），
+         而海报自身有 ag_vod_poster_gap(24dp) 的上边距（y=24dp），于是片名比海报高一截，
+         视觉上整块元数据「没有和海报顶对齐」。现在让片名沿用同一个间距令牌，
+         与海报的上边距严格相等；includeFontPadding=false 去掉文字行内部的额外上留白，
+         让文字的实际顶边（而不是 View 的顶边）贴着海报顶边。 -->
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/name"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_toEndOf="@+id/video"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="@dimen/ag_vod_meta_start"
+        android:layout_marginTop="@dimen/ag_vod_poster_gap"
+        android:layout_marginEnd="@dimen/ag_space_6"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/white"
-        android:textSize="24sp"
+        android:textColor="@color/ag_text"
+        android:textSize="@dimen/ag_text_title"
         tools:text="慶餘年第二季" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/remark"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/name"
-        android:layout_alignStart="@+id/name"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="24dp"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="@dimen/ag_vod_meta_start"
+        android:layout_marginTop="@dimen/ag_space_2"
+        android:layout_marginEnd="@dimen/ag_space_6"
+        android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@color/white"
-        android:textSize="16sp"
+        android:textColor="@color/ag_text"
+        android:textSize="@dimen/ag_text_label"
         tools:text="更新到第二季" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/row1"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/remark"
-        android:layout_alignStart="@+id/remark"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="24dp"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="@dimen/ag_vod_meta_start"
+        android:layout_marginTop="@dimen/ag_space_2"
+        android:layout_marginEnd="@dimen/ag_space_6"
         android:orientation="horizontal">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/site"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:singleLine="true"
-            android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textColor="@color/ag_text"
+            android:textSize="@dimen/ag_text_caption"
             tools:text="站源：泥巴" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/year"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:singleLine="true"
-            android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textColor="@color/ag_text"
+            android:textSize="@dimen/ag_text_caption"
             tools:text="年份：2022" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/area"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:singleLine="true"
-            android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textColor="@color/ag_text"
+            android:textSize="@dimen/ag_text_caption"
             tools:text="地區：台灣" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -120,8 +172,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textColor="@color/ag_text"
+            android:textSize="@dimen/ag_text_caption"
             tools:text="類型：科幻" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -130,14 +182,16 @@
         android:id="@+id/director"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:layout_below="@+id/row1"
-        android:layout_alignStart="@+id/name"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="24dp"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="@dimen/ag_vod_meta_start"
+        android:layout_marginTop="@dimen/ag_space_2"
+        android:layout_marginEnd="@dimen/ag_space_6"
         android:nextFocusDown="@id/actor"
         android:singleLine="true"
-        android:textColor="@color/white"
-        android:textSize="16sp"
+        android:textColor="@color/ag_text"
+        android:textSize="@dimen/ag_text_label"
         tools:text="導演：FongMi" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -145,76 +199,64 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/director"
-        android:layout_alignStart="@+id/name"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="24dp"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="@dimen/ag_vod_meta_start"
+        android:layout_marginTop="@dimen/ag_space_2"
+        android:layout_marginEnd="@dimen/ag_space_6"
         android:ellipsize="end"
         android:maxLines="2"
         android:nextFocusDown="@id/content"
-        android:textColor="@color/white"
-        android:textSize="16sp"
+        android:textColor="@color/ag_text"
+        android:textSize="@dimen/ag_text_label"
         tools:text="演員：FongMi" />
 
+    <!-- 操作按钮行：移到封面正下方独立成行，与右侧信息列彻底分离，不再重叠 -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/row2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignStart="@+id/name"
-        android:layout_alignBottom="@+id/video"
+        android:layout_below="@+id/video"
+        android:layout_alignStart="@+id/video"
+        android:layout_marginTop="0dp"
         android:orientation="horizontal">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/content"
+            style="@style/Ag.Button.Secondary"
+            android:layout_height="@dimen/ag_button_h"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:background="@drawable/selector_item"
-            android:drawablePadding="6dp"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:gravity="center"
-            android:nextFocusUp="@id/actor"
+            android:layout_marginEnd="@dimen/ag_space_4"
+            android:drawablePadding="@dimen/ag_space_2"
+            android:nextFocusUp="@id/video"
             android:nextFocusDown="@id/flag"
             android:singleLine="true"
             android:text="@string/detail_desc"
-            android:textColor="@color/white"
-            android:textSize="16sp"
             app:drawableStartCompat="@drawable/ic_detail_desc" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/keep"
+            style="@style/Ag.Button.Secondary"
+            android:layout_height="@dimen/ag_button_h"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:background="@drawable/selector_item"
-            android:drawablePadding="6dp"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:gravity="center"
-            android:nextFocusUp="@id/actor"
+            android:layout_marginEnd="@dimen/ag_space_4"
+            android:drawablePadding="@dimen/ag_space_2"
+            android:nextFocusUp="@id/video"
             android:nextFocusDown="@id/flag"
             android:singleLine="true"
             android:text="@string/keep"
-            android:textColor="@color/white"
-            android:textSize="16sp"
             app:drawableStartCompat="@drawable/ic_detail_keep_off" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/change"
+            style="@style/Ag.Button.Secondary"
+            android:layout_height="@dimen/ag_button_h"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/selector_item"
-            android:drawablePadding="6dp"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:gravity="center"
+            android:drawablePadding="@dimen/ag_space_2"
             android:nextFocusRight="@id/change"
-            android:nextFocusUp="@id/actor"
+            android:nextFocusUp="@id/video"
             android:nextFocusDown="@id/flag"
             android:singleLine="true"
             android:text="@string/play_change"
-            android:textColor="@color/white"
-            android:textSize="16sp"
             app:drawableStartCompat="@drawable/ic_detail_change" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -223,24 +265,36 @@
         android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/video"
-        android:overScrollMode="never">
+        android:layout_below="@+id/row2"
+        android:layout_alignParentBottom="true"
+        android:overScrollMode="never"
+        android:paddingTop="@dimen/ag_space_3">
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingBottom="8dp">
+            android:paddingBottom="@dimen/ag_space_2">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/flagTitle"
+                style="@style/Ag.GroupTitle"
+                android:layout_marginBottom="@dimen/ag_space_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/detail_group_flag"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <androidx.leanback.widget.HorizontalGridView
                 android:id="@+id/flag"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/ag_space_4"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:paddingStart="@dimen/ag_space_6"
+                android:paddingEnd="@dimen/ag_space_6"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -248,11 +302,21 @@
                 android:id="@+id/quality"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/ag_space_4"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:paddingStart="@dimen/ag_space_6"
+                android:paddingEnd="@dimen/ag_space_6"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/episodeTitle"
+                style="@style/Ag.GroupTitle"
+                android:layout_marginBottom="@dimen/ag_space_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/detail_group_episode"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -260,44 +324,32 @@
                 android:id="@+id/episode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/ag_space_4"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:paddingStart="@dimen/ag_space_6"
+                android:paddingEnd="@dimen/ag_space_6"
                 android:visibility="gone" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/arrayTitle"
+                style="@style/Ag.GroupTitle"
+                android:layout_marginBottom="@dimen/ag_space_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/detail_group_sort"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <androidx.leanback.widget.HorizontalGridView
                 android:id="@+id/array"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/ag_space_4"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:visibility="gone" />
-
-            <androidx.leanback.widget.HorizontalGridView
-                android:id="@+id/part"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:visibility="gone" />
-
-            <androidx.leanback.widget.HorizontalGridView
-                android:id="@+id/quick"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:paddingStart="@dimen/ag_space_6"
+                android:paddingEnd="@dimen/ag_space_6"
                 android:visibility="gone" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>

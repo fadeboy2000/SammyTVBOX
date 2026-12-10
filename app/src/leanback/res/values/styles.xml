@@ -1,84 +1,53 @@
 <resources>
 
-    <dimen name="settings_list_inset">24dp</dimen>
-    <dimen name="translation_service_header_row_height">36dp</dimen>
+    <!-- ================================================================
+         ⛔⛔ 铁律（2026-11-05 R108）：**布局属性（layout_width / layout_height /
+         layout_margin* / layout_weight）一律写在布局 XML 里，不要写进 style。**
 
-    <style name="SettingsRowProgress" parent="SettingsRowProgress.Base">
-        <item name="trackColor">@color/white_20</item>
-    </style>
+         原因：ViewGroup.LayoutParams 是从 AttributeSet 直接读的，
+         `obtainStyledAttributes` 那套只作用于 View 自身的属性和子类 LayoutParams 的专有项
+         （weight / gravity / singleLine 等）—— 所以写进 style 的 layout_width / layout_height
+         会**静默失效**，控件退化成 MATCH_PARENT。
 
-    <dimen name="playback_dialog_inset">24dp</dimen>
-    <dimen name="playback_dialog_spacing">8dp</dimen>
-    <dimen name="playback_dialog_switch_width">47dp</dimen>
-    <dimen name="playback_dialog_tab_content_spacing">16dp</dimen>
+         代价实例：Ag.Button.* 曾在 style 里写 layout_height=72dp，一键锁定页那个按钮落在竖向容器里
+         ⇒ 高度变 MATCH_PARENT ⇒ 吃掉整块剩余空间。而 layout_weight 写在 style 里反而是生效的，
+         一失效一生效，最难排查。
+         ================================================================ -->
 
-    <integer name="playback_action_spacing">16</integer>
-    <integer name="mpv_script_item_spacing">16</integer>
 
-    <style name="TranslationServiceToolbar">
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:gravity">top</item>
-        <item name="android:minHeight">0dp</item>
-        <item name="android:paddingTop">24dp</item>
-        <item name="android:paddingBottom">16dp</item>
-        <item name="contentInsetStart">24dp</item>
-        <item name="maxButtonHeight">@dimen/translation_service_header_row_height</item>
-        <item name="titleMarginTop">0dp</item>
-        <item name="titleMarginBottom">0dp</item>
-        <item name="titleTextColor">@color/white</item>
-    </style>
-
-    <style name="TranslationServiceText">
-        <item name="android:textSize">18sp</item>
-    </style>
-
-    <style name="TranslationServiceTabs" parent="Widget.Material3.TabLayout.OnSurface">
-        <item name="android:layout_height">@dimen/translation_service_header_row_height</item>
-    </style>
-
-    <style name="TranslationServiceItem">
-        <item name="android:background">@drawable/selector_item</item>
-        <item name="android:focusable">true</item>
-    </style>
-
-    <style name="Theme.Base" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/white</item>
-        <item name="materialSwitchStyle">@style/Widget.Tv.MaterialSwitch</item>
+    <!-- 电视版老人友好浅色主题：所有界面统一使用，播放/直播画面浮层保持深色（功能性要求，非风格混搭） -->
+    <style name="Theme.Base" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ag_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/ag_primary_bg</item>
+        <item name="colorOnPrimaryContainer">@color/ag_primary_text</item>
+        <item name="colorSecondary">@color/ag_primary</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/ag_card</item>
+        <item name="colorOnSurface">@color/ag_text</item>
+        <item name="colorSurfaceVariant">@color/ag_btn_bg</item>
+        <item name="colorOnSurfaceVariant">@color/ag_text_sub</item>
+        <item name="android:colorBackground">@color/ag_bg</item>
+        <item name="colorOnBackground">@color/ag_text</item>
+        <item name="colorOutline">@color/ag_stroke</item>
+        <item name="colorOutlineVariant">@color/ag_stroke</item>
+        <item name="colorError">@color/ag_warn_text</item>
+        <item name="colorOnError">@color/white</item>
+        <item name="android:colorAccent">@color/ag_primary</item>
+        <item name="android:windowBackground">@color/ag_bg</item>
+        <item name="android:textColorPrimary">@color/ag_text</item>
+        <item name="android:textColorSecondary">@color/ag_text_sub</item>
+        <item name="android:textColorHint">@color/ag_text_hint</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowTranslucentStatus">true</item>
         <item name="android:windowTranslucentNavigation">true</item>
         <item name="android:windowAnimationStyle">@style/NoAnim</item>
     </style>
 
-    <style name="Widget.Tv.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
-        <item name="thumbTint">@color/selector_switch_thumb</item>
-        <item name="trackTint">@color/selector_switch_track</item>
-        <item name="trackDecoration">@null</item>
-    </style>
-
-    <style name="DialogButton">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:background">@drawable/selector_button</item>
-        <item name="android:focusable">true</item>
-        <item name="android:focusableInTouchMode">true</item>
-        <item name="android:gravity">center</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-
-    <style name="Theme.Splash" parent="Theme.SplashScreen">
-        <item name="postSplashScreenTheme">@style/Theme.App</item>
-        <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-    </style>
-
     <style name="Theme.App" parent="Theme.Base" />
 
     <style name="Theme.Crash" parent="Theme.Base">
-        <item name="android:windowBackground">@color/grey_800</item>
+        <item name="android:windowBackground">@color/ag_bg</item>
         <item name="android:windowDisablePreview">true</item>
     </style>
 
@@ -96,106 +65,151 @@
         <item name="android:shadowRadius">2</item>
     </style>
 
+    <!-- 播放器控制条按钮（位于视频画面上，使用浅色文字 + 大字号） -->
     <style name="Control">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/selector_chip</item>
+        <!-- 深色控制条专用芯片：普通深灰面/聚焦主色面，白字全程高对比 -->
+        <item name="android:background">@drawable/selector_chip_dark</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
         <item name="android:nextFocusUp">@id/exo_progress</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_on_dark</item>
+        <item name="android:textSize">@dimen/ag_text_caption</item>
     </style>
 
-    <style name="Control.Script" parent="Control">
-        <item name="android:layout_marginEnd">8dp</item>
+    <!-- ================================================================
+         长辈友好组件样式（统一按钮 / 卡片 / 列表项 / 分组标题 / 筛选标签 / 分割线）
+         目的：消除 41 个 drawable 碎片化与逐处硬编码，改一处即全站生效。
+         ================================================================ -->
+
+    <!-- 长辈组件样式树的根节点。
+         AAPT2 会按「去掉最后一段」推导隐式父样式：Ag.ListItem / Ag.Divider 会去找
+         Ag，Ag.Button.Primary 会去找 Ag.Button，Ag.Keypad.Key 会去找 Ag.Keypad。
+         这些中间节点若不存在，资源链接会直接失败（error: resource style/Ag not found）。
+         因此整棵样式树必须显式成立，不能只写叶子节点。 -->
+    <style name="Ag" />
+
+    <!-- 分组标题：左侧主色竖条 + 大字 -->
+
+    <!-- 详情页 chips 区的小节标题（线路 / 清晰度 / 选集 / 排序）：次文字色 + 加粗，随行显隐。
+         字号对齐首页行头（adapter_header.xml 的 ag_text_title = 32sp）的下沿：取 headline 28sp，
+         保留 bold 与次文字色 —— 它是「小节标签」语义，与首页行头的「内容标题」不同，
+         所以不做 32sp / 主文字色 的完全复制，只补足此前 22sp 与首页差 2 档的层级断裂。
+         ⚠ 全项目仅 activity_video.xml 引用本样式（3 处），改动不波及其它页面。 -->
+    <style name="Ag.GroupTitle" parent="Ag.Text.Headline">
+        <item name="android:textColor">@color/ag_text_sub</item>
+        <item name="android:paddingStart">@dimen/ag_space_6</item>
+        <item name="android:paddingEnd">@dimen/ag_space_6</item>
     </style>
 
-    <style name="PlaybackDialogHeader">
-        <item name="android:paddingStart">@dimen/playback_dialog_inset</item>
-        <item name="android:paddingTop">16dp</item>
-        <item name="android:paddingEnd">@dimen/playback_dialog_inset</item>
-        <item name="android:paddingBottom">@dimen/playback_dialog_spacing</item>
-    </style>
-
-    <style name="PlaybackDialogTitle">
-        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-
-    <style name="PlaybackDialogAction" parent="Widget.Material3.Button.TonalButton">
-        <item name="strokeColor">@color/selector_playback_dialog_action</item>
-        <item name="strokeWidth">1.5dp</item>
-    </style>
-
-    <style name="PlaybackDialogTabs">
-        <item name="android:layout_marginStart">@dimen/playback_dialog_inset</item>
-        <item name="android:layout_marginEnd">@dimen/playback_dialog_inset</item>
-        <item name="android:layout_marginBottom">@dimen/playback_dialog_spacing</item>
-        <item name="selectionRequired">true</item>
-        <item name="singleSelection">true</item>
-    </style>
-
-    <style name="PlaybackDialogTab" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="strokeColor">@color/selector_playback_dialog_tab</item>
-        <item name="strokeWidth">1.5dp</item>
-    </style>
-
-    <style name="PlaybackDialogSwitch" parent="Widget.Tv.MaterialSwitch">
-        <item name="android:background">@drawable/ripple_switch</item>
-        <item name="android:layout_width">52dp</item>
-        <item name="android:layout_height">32dp</item>
-        <item name="android:layout_gravity">center</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:scaleX">0.75</item>
-        <item name="android:scaleY">0.75</item>
-    </style>
-
-    <style name="PlaybackDialogSwitchContainer">
-        <item name="android:layout_width">@dimen/playback_dialog_switch_width</item>
-        <item name="android:layout_height">32dp</item>
-        <item name="android:addStatesFromChildren">true</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
-        <item name="android:foreground">@drawable/selector_playback_dialog_switch</item>
-    </style>
-
-    <style name="PlaybackDialogFirstRow">
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">@dimen/playback_dialog_inset</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingEnd">@dimen/playback_dialog_inset</item>
-        <item name="android:paddingBottom">8dp</item>
-    </style>
-
-    <style name="PlaybackDialogTextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox" />
-
-    <style name="PlaybackDialogBody">
-        <item name="android:paddingBottom">@dimen/playback_dialog_inset</item>
-    </style>
-
-    <style name="PlaybackContentAction" parent="PlaybackDialogAction" />
-
-    <style name="PlaybackContentCurrentAction" parent="PlaybackContentAction">
+    <!-- 通用可聚焦列表项 / 卡片 -->
+    <!-- 行高恒定 64dp：minHeight = touch_min，上下各 8dp（R105 由 12dp 下调）。
+         图标按钮 Ag.IconButton 同步降到 48dp ⇒ 带图标的行 = max(64, 48+16) = 64，
+         与纯文字行等高。上下 12dp 时带图标的行会被撑到 88dp（比邻行高 24dp）。 -->
+    <style name="Ag.ListItem" parent="Ag">
+        <item name="android:minHeight">@dimen/ag_touch_min</item>
+        <item name="android:background">@drawable/selector_item</item>
+        <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
-        <item name="android:textColor">@color/selector_content_current</item>
+        <item name="android:paddingStart">@dimen/ag_space_4</item>
+        <item name="android:paddingEnd">@dimen/ag_space_4</item>
+        <item name="android:paddingTop">@dimen/ag_space_2</item>
+        <item name="android:paddingBottom">@dimen/ag_space_2</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
 
-    <style name="PlaybackContentTab" parent="PlaybackDialogTab" />
+    <!-- 圆角列表项（面板 / 弹窗内使用） -->
 
-    <style name="PlaybackContentItem">
-        <item name="android:background">@drawable/selector_chip_round</item>
+
+    <!-- 图标按钮（设置页行尾小图标）：48dp 最小触控 + 图标居中，与列表行视觉协调 -->
+    <!-- 图标按钮：24dp 图标 + 12dp padding = 48dp，正好等于 ag_icon_48；
+         原来 minHeight = touch_min(64) 会把宿主行撑到 88dp。 -->
+    <style name="Ag.IconButton" parent="Ag">
+        <item name="android:minWidth">@dimen/ag_icon_48</item>
+        <item name="android:minHeight">@dimen/ag_icon_48</item>
+        <item name="android:background">@drawable/selector_item</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:padding">@dimen/ag_space_3</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- 按钮基类：所有按钮共有的「可聚焦 + 居中 + 最小宽度」，避免逐处重复 -->
+    <style name="Ag.Button" parent="Ag">
+        <item name="android:minWidth">@dimen/ag_space_16</item>
+        <item name="android:gravity">center</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
     </style>
 
-    <style name="PlaybackContentText">
-        <item name="android:textColor">@color/text</item>
+    <!-- 主按钮（主色实底 + 白色大字）。
+         必须用 selector_button_primary —— 若沿用浅色 selector_button，
+         白底配白字会彻底看不见（这正是「按钮像不存在」的根因之一）。 -->
+    <style name="Ag.Button.Primary" parent="Ag.Button">
+        <item name="android:background">@drawable/selector_button_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/ag_text_body</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingStart">@dimen/ag_space_6</item>
+        <item name="android:paddingEnd">@dimen/ag_space_6</item>
     </style>
 
-    <style name="MpvScriptItem">
-        <item name="android:background">@drawable/selector_chip</item>
+    <!-- 次要按钮（浅底深字，用于并列的次级操作） -->
+    <style name="Ag.Button.Secondary" parent="Ag.Button">
+        <item name="android:background">@drawable/selector_button</item>
+        <item name="android:textColor">@color/ag_text</item>
+        <item name="android:textSize">@dimen/ag_text_body</item>
+        <item name="android:paddingStart">@dimen/ag_space_6</item>
+        <item name="android:paddingEnd">@dimen/ag_space_6</item>
+    </style>
+
+    <!-- 危险按钮（删除/清空等不可逆操作）：淡红面红字，聚焦红实底白字 -->
+    <style name="Ag.Button.Danger" parent="Ag.Button">
+        <item name="android:background">@drawable/selector_button_danger</item>
+        <item name="android:textColor">@color/danger_button_text</item>
+        <item name="android:textSize">@dimen/ag_text_body</item>
+        <item name="android:paddingStart">@dimen/ag_space_6</item>
+        <item name="android:paddingEnd">@dimen/ag_space_6</item>
+    </style>
+
+    <!-- 分组卡片内的「当前取值」：靠右、单行省略、主色加粗 -->
+    <style name="Ag.Text.Value" parent="Ag.Text.Primary">
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">middle</item>
+    </style>
+
+    <!-- ================================================================
+         弹窗输入框（2026-11-05 R107）
+         原来五处输入框三种做法：selector_ag_field / shape_danmaku_search_keyword /
+         background=@null（连框都没有，老人不知道这里能打字）。统一走这一条。
+         ================================================================ -->
+    <style name="Ag.Field">
+        <item name="android:background">@drawable/selector_ag_field</item>
+        <item name="android:textSize">@dimen/ag_text_body</item>
+        <item name="android:textColor">@color/ag_text</item>
+        <item name="android:textColorHint">@color/ag_text_hint</item>
+    </style>
+
+    <!-- 胶囊 chip（2026-11-05 R107）：横向单选（播放器内核 / 筛选值等）。
+         三态背景由 selector_chip_round 提供，四态文字色由 @color/text 提供。
+         ⛔ 不在这里加 padding / minHeight —— chip 的 shape 已自带 12/8 内边距，
+            再加一层会把它撑胖，改变现有观感。 -->
+    <style name="Ag.Chip.Round" parent="Ag">
+        <item name="android:background">@drawable/selector_chip_round</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/ag_text_body</item>
+        <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">true</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- 站源管理页标题（电视版）：与手机版同名同结构，颜色/字号走本端 ag_* 令牌。
+         flavor 各自一份定义，SiteManageActivity 才能一份代码双端复用。 -->
+    <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">@dimen/ag_text_title</item>
+        <item name="android:textColor">@color/ag_text</item>
+        <item name="titleTextColor">@color/ag_text</item>
     </style>
 
 </resources>

@@ -1,48 +1,35 @@
 package com.fongmi.android.tv.player.mpv;
 
+import android.content.Context;
 import android.net.Uri;
-
-import androidx.annotation.Nullable;
-import androidx.media3.mpvplayer.MpvConfigFileInspector;
 
 import com.github.catvod.utils.Path;
 
 import java.io.File;
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 public final class MpvConfigFile {
 
     private static final String MPV_CONF = "mpv.conf";
 
+    public static File file() {
+        return Path.mpv(MPV_CONF);
+    }
+
     public static String read() {
-        return Path.read(Path.mpv(MPV_CONF));
+        return Path.read(file());
     }
 
-    public static String read(Uri uri) throws IOException {
-        try (InputStream input = Path.open(uri, "Unable to open mpv.conf")) {
-            InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8.newDecoder());
-            StringBuilder content = new StringBuilder();
-            char[] buffer = new char[8192];
-            int count;
-            while ((count = reader.read(buffer)) != -1) content.append(buffer, 0, count);
-            return content.toString();
-        }
+    public static void write(String content) {
+        String value = content == null ? "" : content;
+        Path.write(file(), value.getBytes(StandardCharsets.UTF_8));
     }
 
-    @Nullable
-    public static File getSubtitleFontsDirectory() {
-        return new MpvConfigFileInspector(Path.mpv()).readSubtitleFontsDirectory();
-    }
-
-    public static boolean write(String content) {
-        try {
-            Path.writeAtomically(Path.mpv(MPV_CONF), content.getBytes(StandardCharsets.UTF_8));
-            return true;
-        } catch (IOException | SecurityException e) {
-            return false;
+    public static void importFrom(Context context, Uri uri) {
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+            Path.write(file(), in);
+        } catch (Exception ignored) {
         }
     }
 }

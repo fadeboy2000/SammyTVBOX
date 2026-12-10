@@ -1,249 +1,70 @@
 package com.fongmi.android.tv.ui.activity;
 
-import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.PendingIntent;
-import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
-import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.util.Log;
-import android.util.SparseBooleanArray;
-import android.view.KeyEvent;
-import android.view.MotionEvent;
-import android.view.TextureView;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.TextView;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.C;
-import androidx.media3.common.DiscMenuController;
-import androidx.media3.common.DiscMenuState;
-import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
-import androidx.media3.common.MimeTypes;
 import androidx.media3.common.Player;
 import androidx.media3.common.VideoSize;
+import androidx.media3.exoplayer.drm.FrameworkMediaDrm;
 import androidx.media3.session.MediaController;
+import androidx.media3.session.SessionToken;
 import androidx.media3.ui.PlayerSeekView;
 import androidx.media3.ui.PlayerView;
-import androidx.media3.ui.SubtitleView;
 import androidx.media3.ui.TimeBar;
-import androidx.media3.ui.danmaku.Danmaku;
 import androidx.media3.ui.danmaku.DanmakuConfig;
-import androidx.media3.ui.danmaku.DanmakuPlayerViewController;
 
-import com.fongmi.android.tv.App;
-import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.playback.PlaybackIntent;
-import com.fongmi.android.tv.player.LiveDanmaku;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.media.PlaySpec;
-import com.fongmi.android.tv.player.subtitle.SubtitleExport;
-import com.fongmi.android.tv.player.subtitle.SubtitleTranslation;
 import com.fongmi.android.tv.service.PlaybackService;
-import com.fongmi.android.tv.service.PlaybackServiceConnection;
 import com.fongmi.android.tv.setting.DanmakuSetting;
-import com.fongmi.android.tv.setting.OutputSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.SubtitleSetting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
-import com.fongmi.android.tv.ui.custom.BrowserWebView;
-import com.fongmi.android.tv.ui.dialog.CloudflareDialog;
-import com.fongmi.android.tv.utils.Notify;
-import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.ResUtil;
-import com.fongmi.android.tv.utils.UrlUtil;
-import com.fongmi.android.tv.utils.Util;
-import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
-import com.github.catvod.utils.Task;
-import com.github.catvod.utils.UriUtil;
 import com.google.common.util.concurrent.ListenableFuture;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 public abstract class PlaybackActivity extends BaseActivity implements MediaController.Listener, Player.Listener, ServiceConnection {
 
-    private static final String STATE_SUBTITLE_EXPORT = "subtitleExport";
-    private static final String STATE_SUBTITLE_EXPORT_ID = "subtitleExportId";
-
-    private final ActivityResultLauncher<Intent> subtitleExport = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onSubtitleExportResult);
-    @Nullable private PendingSubtitleExport pendingSubtitleExport;
-    private final DanmakuPlayerViewController danmakuController = new DanmakuPlayerViewController();
-    private final LiveDanmaku liveDanmaku = new LiveDanmaku(danmakuController::post, this::onDanmakuState);
     private final List<ServiceReadyObserver<?>> serviceReadyObservers = new ArrayList<>();
-    private final MutableLiveData<PlayerManager> playbackPlayerState = new MutableLiveData<>(null);
     private final List<Runnable> foreverObserverRemovers = new ArrayList<>();
-    private final SparseBooleanArray discMenuHeldKeys = new SparseBooleanArray();
-    private boolean playbackEndHandled;
     private ListenableFuture<MediaController> mControllerFuture;
     private MediaController mController;
     private PlaybackService mService;
-    private PlaybackServiceConnection serviceConnection;
-    private PlaybackResume pendingResume;
-    private boolean playbackReplaced;
-    @Nullable private BrowserWebView webView;
-    @Nullable private CloudflareDialog webChallengeDialog;
-    @Nullable private ViewGroup webChallengeParent;
-    @Nullable private ViewGroup.LayoutParams webChallengeParams;
-    private int webChallengeIndex;
-    private boolean resumeWebPlaybackOnResume;
-    private int webPlaybackState;
     private boolean initialized;
     private boolean audioOnly;
     private boolean scrubbing;
     private boolean redirect;
+    private boolean bound;
     private boolean stop;
     private boolean lock;
 
-    @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (savedInstanceState == null) return;
-        String name = savedInstanceState.getString(STATE_SUBTITLE_EXPORT);
-        String id = savedInstanceState.getString(STATE_SUBTITLE_EXPORT_ID);
-        if (name != null && id != null) {
-            File file = new File(getCacheDir(), name);
-            SubtitleTranslation.retainExport(id, file);
-            pendingSubtitleExport = new PendingSubtitleExport(id, file);
-        }
-    }
-
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (pendingSubtitleExport != null) {
-            outState.putString(STATE_SUBTITLE_EXPORT, pendingSubtitleExport.file().getName());
-            outState.putString(STATE_SUBTITLE_EXPORT_ID, pendingSubtitleExport.id());
-        }
-    }
-
-    public void exportTranslatedSubtitle(MediaItem.SubtitleConfiguration subtitle) {
-        if (pendingSubtitleExport != null || !SubtitleTranslation.isTranslated(subtitle.id) || !"file".equals(subtitle.uri.getScheme())) return;
-        String path = subtitle.uri.getPath();
-        if (path == null) return;
-        File file = new File(path);
-        if (!getCacheDir().equals(file.getParentFile()) || !file.isFile()) {
-            Notify.show(R.string.error_file_save);
-            return;
-        }
-        String filename = getSubtitleExportFilename(subtitle);
-        PendingSubtitleExport export = new PendingSubtitleExport(UUID.randomUUID().toString(), file);
-        SubtitleTranslation.retainExport(export.id(), file);
-        pendingSubtitleExport = export;
-        try {
-            subtitleExport.launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, filename));
-        } catch (ActivityNotFoundException e) {
-            pendingSubtitleExport = null;
-            exportSubtitleToDownloads(export, filename);
-        }
-    }
-
-    private String getSubtitleExportFilename(MediaItem.SubtitleConfiguration subtitle) {
-        String label = subtitle.label == null ? "" : subtitle.label.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").strip();
-        if (label.isEmpty()) label = getString(R.string.content_translation_export);
-        int length = Math.min(label.codePointCount(0, label.length()), 80);
-        return label.substring(0, label.offsetByCodePoints(0, length)) + (MimeTypes.TEXT_SSA.equals(subtitle.mimeType) ? ".ass" : ".vtt");
-    }
-
-    private void exportSubtitleToDownloads(PendingSubtitleExport export, String filename) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveSubtitleToDownloads(export, filename);
-        else PermissionUtil.requestFile(this, granted -> onSubtitleExportPermission(export, filename, granted));
-    }
-
-    private void onSubtitleExportPermission(PendingSubtitleExport export, String filename, boolean granted) {
-        if (granted) {
-            saveSubtitleToDownloads(export, filename);
-        } else {
-            SubtitleTranslation.releaseExport(export.id());
-            Notify.show(R.string.error_file_save);
-        }
-    }
-
-    private void saveSubtitleToDownloads(PendingSubtitleExport export, String filename) {
-        Task.execute(() -> writeSubtitleToDownloads(export, filename));
-    }
-
-    private void writeSubtitleToDownloads(PendingSubtitleExport export, String filename) {
-        try {
-            SubtitleExport.toDownloads(getContentResolver(), export.file(), filename);
-            App.post(() -> Notify.show(R.string.content_translation_export_downloads));
-        } catch (IOException | SecurityException e) {
-            App.post(() -> Notify.show(Notify.getError(R.string.error_file_save, e)));
-        } finally {
-            SubtitleTranslation.releaseExport(export.id());
-        }
-    }
-
-    private void onSubtitleExportResult(ActivityResult result) {
-        PendingSubtitleExport export = pendingSubtitleExport;
-        pendingSubtitleExport = null;
-        if (export == null) return;
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
-            SubtitleTranslation.releaseExport(export.id());
-            return;
-        }
-        Uri destination = result.getData().getData();
-        if (destination != null && ContentResolver.SCHEME_CONTENT.equals(destination.getScheme())) {
-            Task.execute(() -> writeSubtitleExport(export, destination));
-        } else {
-            SubtitleTranslation.releaseExport(export.id());
-            Notify.show(R.string.error_file_save);
-        }
-    }
-
-    private void writeSubtitleExport(PendingSubtitleExport export, Uri destination) {
-        try {
-            SubtitleExport.copy(getContentResolver(), export.file(), destination);
-        } catch (IOException | SecurityException e) {
-            App.post(() -> Notify.show(Notify.getError(R.string.error_file_save, e)));
-            return;
-        } finally {
-            SubtitleTranslation.releaseExport(export.id());
-        }
-        App.post(() -> Notify.show(R.string.file_export_success));
-    }
-
-    private record PendingSubtitleExport(String id, File file) {}
-
     protected MediaController controller() {
         return mController;
-    }
-
-    public void openPush(String target) {
-        if (isFinishing() || isDestroyed()) return;
-        VideoActivity.start(this, SiteApi.PUSH, "push://" + target, target);
     }
 
     protected PlaybackService service() {
@@ -252,139 +73,6 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     protected PlayerManager player() {
         return mService.player();
-    }
-
-    @Nullable
-    private DiscMenuController discMenu() {
-        if (mService == null || !isOwner() || isWebPlaybackActive()) return null;
-        return player().getDiscMenuController();
-    }
-
-    private DiscMenuState discMenuState() {
-        return discMenu() != null ? player().getPlayer().getDiscMenuState() : DiscMenuState.EMPTY;
-    }
-
-    protected boolean hasDiscMenu() {
-        return discMenuState().availability == DiscMenuState.AVAILABILITY_AVAILABLE;
-    }
-
-    protected boolean isIsoNavigationPlayback() {
-        DiscMenuController menu = discMenu();
-        return menu != null && menu.isNavigationPlayback();
-    }
-
-    protected boolean isIsoPlaybackOngoing() {
-        return discMenuState().navigationPlaybackOngoing;
-    }
-
-    protected boolean isDiscMenuActive() {
-        return discMenuState().phase == DiscMenuState.PHASE_ACTIVE;
-    }
-
-    protected boolean isDiscMenuTransition() {
-        return discMenuState().phase != DiscMenuState.PHASE_IDLE;
-    }
-
-    protected boolean dispatchDiscMenuKey(KeyEvent event) {
-        int keyCode = event.getKeyCode();
-        if (event.getAction() == KeyEvent.ACTION_UP) {
-            if (!discMenuHeldKeys.get(keyCode)) return false;
-            discMenuHeldKeys.delete(keyCode);
-            return true;
-        }
-        if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
-        if (event.getRepeatCount() > 0) return discMenuHeldKeys.get(keyCode);
-        discMenuHeldKeys.delete(keyCode);
-        DiscMenuController menu = discMenu();
-        if (isLock() || menu == null) return false;
-        String action = switch (keyCode) {
-            case KeyEvent.KEYCODE_DPAD_UP -> "up";
-            case KeyEvent.KEYCODE_DPAD_DOWN -> "down";
-            case KeyEvent.KEYCODE_DPAD_LEFT -> "left";
-            case KeyEvent.KEYCODE_DPAD_RIGHT -> "right";
-            case KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> "select";
-            case KeyEvent.KEYCODE_MEDIA_TOP_MENU -> "menu";
-            case KeyEvent.KEYCODE_MENU -> "title-menu";
-            case KeyEvent.KEYCODE_TV_CONTENTS_MENU -> "popup";
-            default -> null;
-        };
-        if (action == null) return false;
-        boolean opensMenu = "menu".equals(action) || "title-menu".equals(action) || "popup".equals(action);
-        boolean canHandle = opensMenu ? hasDiscMenu() : menu.isActive();
-        if (!canHandle) return false;
-        if (opensMenu ? !requestDiscMenuOpen(menu, action) : !menu.sendAction(action)) return false;
-        discMenuHeldKeys.put(keyCode, true);
-        return true;
-    }
-
-    protected void openDiscMenu() {
-        openDiscMenu("menu");
-    }
-
-    protected boolean openDiscPopupMenu() {
-        return openDiscMenu("popup");
-    }
-
-    private boolean openDiscMenu(String action) {
-        DiscMenuController menu = discMenu();
-        return menu != null && hasDiscMenu() && requestDiscMenuOpen(menu, action);
-    }
-
-    private boolean requestDiscMenuOpen(DiscMenuController menu, String action) {
-        if (menu.open(action, result -> onDiscMenuOpened(menu, result))) return true;
-        Notify.show(R.string.play_disc_menu_unavailable);
-        return false;
-    }
-
-    private void onDiscMenuOpened(DiscMenuController menu, DiscMenuController.OpenResult result) {
-        if (discMenu() != menu || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) return;
-        if (result == DiscMenuController.OpenResult.RUNTIME_MISSING) Notify.show(ResUtil.getString(R.string.error_module_missing, ResUtil.getString(R.string.module_bdj)));
-        else if (result == DiscMenuController.OpenResult.UNAVAILABLE || result == DiscMenuController.OpenResult.TIMED_OUT) Notify.show(result == DiscMenuController.OpenResult.TIMED_OUT ? R.string.play_disc_menu_timeout : R.string.play_disc_menu_unavailable);
-    }
-
-    protected boolean handleDiscMenuBack() {
-        DiscMenuController menu = discMenu();
-        return !isLock() && menu != null && menu.isActive() && menu.sendAction("prev");
-    }
-
-    protected boolean dispatchDiscMenuTouch(MotionEvent event) {
-        DiscMenuController menu = discMenu();
-        if (isLock() || menu == null || !menu.isActive() || !menu.supportsPointer()) return false;
-        if (event.getActionMasked() == MotionEvent.ACTION_CANCEL || event.getPointerCount() != 1) return true;
-        View surface = getPlayerView().getVideoSurfaceView();
-        if (surface == null || surface.getWidth() <= 0 || surface.getHeight() <= 0) return true;
-        if (event.getActionMasked() == MotionEvent.ACTION_UP && event.getEventTime() - event.getDownTime() >= ViewConfiguration.getLongPressTimeout()) onDiscMenuLongPress();
-        else if (event.getActionMasked() == MotionEvent.ACTION_DOWN || event.getActionMasked() == MotionEvent.ACTION_MOVE || event.getActionMasked() == MotionEvent.ACTION_UP) getPlayerView().dispatchDiscMenuTouchEvent(event);
-        return true;
-    }
-
-    protected void onDiscMenuLongPress() {
-    }
-
-    public List<Danmaku> getDanmakuItems() {
-        return danmakuController.getItems();
-    }
-
-    public PlayerManager getPlaybackPlayer() {
-        return mService == null ? null : player();
-    }
-
-    public LiveData<PlayerManager> getPlaybackPlayerState() {
-        return playbackPlayerState;
-    }
-
-    public PlayerView getPlaybackPlayerView() {
-        return getPlayerView();
-    }
-
-    public SubtitleView getPlaybackSubtitleView() {
-        return getPlayerView().getSubtitleView();
-    }
-
-    private void updatePlaybackPlayerState() {
-        PlayerManager current = initialized && isPlaybackCurrent() && !player().isReleased() ? player() : null;
-        if (playbackPlayerState.getValue() != current) playbackPlayerState.setValue(current);
-        syncSeekPlayer();
     }
 
     protected boolean isRedirect() {
@@ -401,7 +89,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     }
 
     protected void updateNavigationKey(String key) {
-        if (isBindingOwner()) mService.setNavigationCallback(getNavigationCallback(), key);
+        if (mService != null) mService.setNavigationCallback(getNavigationCallback(), key);
     }
 
     protected boolean isAudioOnly() {
@@ -437,34 +125,14 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     protected abstract String getPlaybackKey();
 
     protected boolean isOwner() {
+        // 服务断开后不存在任何归属关系，必须先判空再读 player，否则回调/看门狗晚到会 NPE
+        if (mService == null) return false;
         String key = getPlaybackKey();
-        return key == null || (mService != null && key.equals(player().getKey()));
+        return key == null || key.equals(player().getKey());
     }
 
     protected boolean isBindingOwner() {
         return mService != null && mService.ownsBinding(getNavigationCallback());
-    }
-
-    protected void stopPlaybackForRefresh(boolean episodeTransition) {
-        stopWebPlayback();
-        if (episodeTransition) {
-            mService.stopPlaybackForEpisodeTransition(getNavigationCallback());
-        } else {
-            mService.stopPlayback(getNavigationCallback());
-            player().clear();
-        }
-    }
-
-    protected boolean isPlaybackCurrent() {
-        return !playbackReplaced && isBindingOwner() && isOwner();
-    }
-
-    protected boolean isNativePlaybackCurrent() {
-        return isPlaybackCurrent() && !isWebPlaybackActive();
-    }
-
-    private boolean isNativePlaybackOwner() {
-        return isOwner() && isBindingOwner() && !isWebPlaybackActive();
     }
 
     protected boolean hasPlaybackSource() {
@@ -527,7 +195,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     }
 
     private boolean isPlaybackState(int state) {
-        return mController != null && player().getPlayer().getPlaybackState() == state;
+        return mController != null && mController.getPlaybackState() == state;
     }
 
     protected void onServiceConnected() {
@@ -548,43 +216,10 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     protected void onError(String msg) {
     }
 
-    protected boolean onRefresh() {
-        return false;
-    }
-
     protected void onPlayingChanged(boolean isPlaying) {
     }
 
     protected void onStateChanged(int state) {
-    }
-
-    protected void onPlaybackEnded() {
-    }
-
-    protected void onPreloadError(Object tag) {
-    }
-
-    protected void onPreloadTransition(Object tag, long oldPositionMs, long oldDurationMs) {
-    }
-
-    @Override
-    public void onDiscMenuStateChanged(@NonNull DiscMenuState state) {
-        if (!isNativePlaybackCurrent()) return;
-        updateKeepScreenOn(player().getPlayer().isPlaying());
-        if (isBuffering()) onStateChanged(Player.STATE_BUFFERING);
-    }
-
-    protected void onWebPlaybackChanged(boolean active) {
-    }
-
-    protected void onWebProgressChanged(boolean visible) {
-    }
-
-    protected void onWebFullscreenChanged(boolean fullscreen) {
-    }
-
-    protected boolean supportsWebSeek() {
-        return false;
     }
 
     protected void onSizeChanged(VideoSize size) {
@@ -597,40 +232,17 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         return C.TIME_UNSET;
     }
 
-    protected void setSeekPreviewTime(TextView durationView, TextView positionView, long deltaMs) {
-        long durationMs = Math.max(0, getActivePlaybackDuration());
-        long previewMs = getSeekPreviewPosition(deltaMs, durationMs);
-        durationView.setText(Util.timeMs(durationMs));
-        positionView.setText(Util.timeMs(previewMs));
-    }
-
-    protected void setSeekPreviewTime(TextView positionView, long deltaMs) {
-        long durationMs = Math.max(0, getActivePlaybackDuration());
-        positionView.setText(Util.timeMs(getSeekPreviewPosition(deltaMs, durationMs)));
-    }
-
-    private long getSeekPreviewPosition(long deltaMs, long durationMs) {
-        long positionMs = getActivePlaybackPosition();
-        return positionMs < 0 ? 0 : Math.clamp(positionMs + deltaMs, 0, durationMs);
-    }
-
-    protected void seekTo(long deltaMs) {
-        if (isWebPlaybackActive()) {
-            long positionMs = getActivePlaybackPosition();
-            long durationMs = getActivePlaybackDuration();
-            if (positionMs < 0 || durationMs <= 0) return;
-            long targetMs = Math.max(0, positionMs + deltaMs);
-            boolean seekToEnd = targetMs >= durationMs;
-            webView.seekVideo(seekToEnd ? durationMs : targetMs);
-            if (!seekToEnd) webView.resumeVideo();
-            return;
-        }
+    protected boolean seekTo(long deltaMs) {
+        // mController 由 buildControllerAsync() 异步赋值：service 已就绪而 controller 仍为 null 的窗口真实存在；
+        // mService 也可能已断开。两端快进/快退（App.post 延迟任务）都走这里 ⇒ 两个都要判空。
+        if (mService == null || mController == null) return false;
         PlayerManager player = player();
         long targetMs = Math.max(0, player.getPosition() + deltaMs);
         long durationMs = player.getDuration();
         boolean seekToEnd = durationMs > 0 && targetMs >= durationMs;
         mController.seekTo(seekToEnd ? durationMs : targetMs);
         if (!seekToEnd) mController.play();
+        return seekToEnd;
     }
 
     protected void startPlayer(String key, Result result, boolean useParse, long timeout, MediaMetadata metadata) {
@@ -643,210 +255,46 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         else startPlayerInternal(key, result, useParse, timeout, startPositionMs, metadata);
     }
 
-    protected boolean startWebPlayback(ViewGroup parent, Result result) {
-        return startWebPlayback(parent, result, null);
-    }
-
-    protected boolean startWebPlayback(ViewGroup parent, Result result, @Nullable Consumer<MotionEvent> touchObserver) {
-        String value = result.getRealUrl();
-        if (!UrlUtil.isWebView(value) || result.hasMsg()) {
-            releaseWebView();
-            return false;
-        }
-        String url = UrlUtil.unwrapWebView(value);
-        String scheme = UriUtil.scheme(url);
-        if (!"http".equals(scheme) && !"https".equals(scheme)) {
-            releaseWebView();
-            onError(ResUtil.getString(R.string.error_play_url));
-            return true;
-        }
-        prepareWebPlayback(parent, touchObserver);
-        webView.loadPlayback(url, result.getHeader(), result.getClick());
-        onWebPlaybackChanged(true);
-        onStateChanged(Player.STATE_BUFFERING);
-        webView.requestFocus();
-        return true;
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private void prepareWebPlayback(ViewGroup parent, @Nullable Consumer<MotionEvent> touchObserver) {
-        stopNativePlaybackForWeb();
-        if (webView == null) {
-            webView = BrowserWebView.createPlayback(this, webViewListener);
-            addWebView(parent);
-        } else if (webView.getParent() != parent) {
-            if (webView.getParent() instanceof ViewGroup oldParent) oldParent.removeView(webView);
-            addWebView(parent);
-        }
-        webView.setOnTouchListener(touchObserver == null ? null : (view, event) -> {
-            touchObserver.accept(event);
-            return false;
-        });
-        resumeWebPlaybackOnResume = false;
-        webPlaybackState = Player.STATE_BUFFERING;
-        getSeekView().setPlayer(null);
-        getSeekView().setVisibility(View.GONE);
-    }
-
-    private void stopNativePlaybackForWeb() {
-        discMenuHeldKeys.clear();
-        PlayerManager player = player();
-        player.reset();
-        player.stop();
-        player.clear();
-        hidePlayerViewForWebPlayback();
-    }
-
-    private void addWebView(ViewGroup parent) {
-        int playerIndex = parent.indexOfChild(getPlayerView());
-        parent.addView(webView, playerIndex < 0 ? 0 : playerIndex + 1, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-    }
-
-    protected boolean isWebPlayback(Result result) {
-        return UrlUtil.isWebView(result.getRealUrl());
-    }
-
-    protected boolean isWebPlaybackActive() {
-        return webView != null && webView.isPlaybackActive();
-    }
-
-    protected boolean isWebPlaybackPlaying() {
-        return webView != null && webView.isVideoPlaying();
-    }
-
-    protected boolean hasActivePlaybackSession() {
-        return isWebPlaybackActive() || (isPlaybackCurrent() && player().hasPlaySpec());
-    }
-
-    protected long getActivePlaybackPosition() {
-        if (!isWebPlaybackActive()) return isPlaybackCurrent() ? player().getPosition() : C.TIME_UNSET;
-        long position = webView.getVideoPosition();
-        return position < 0 ? C.TIME_UNSET : position;
-    }
-
-    protected long getActivePlaybackDuration() {
-        if (!isWebPlaybackActive()) return isPlaybackCurrent() ? player().getDuration() : C.TIME_UNSET;
-        long duration = webView.getVideoDuration();
-        return duration <= 0 ? C.TIME_UNSET : duration;
-    }
-
-    protected boolean canTrackActivePlaybackProgress() {
-        return getActivePlaybackPosition() >= 0 && getActivePlaybackDuration() > 0;
-    }
-
-    protected boolean replayWebPlayback(long position) {
-        if (!isWebPlaybackActive()) return false;
-        webView.seekVideo(Math.max(0, position));
-        webView.resumeVideo();
-        return true;
-    }
-
-    protected boolean pauseWebPlayback() {
-        if (!isWebPlaybackActive()) return false;
-        resumeWebPlaybackOnResume = false;
-        webView.pauseVideo();
-        return true;
-    }
-
-    protected boolean stopWebPlayback() {
-        if (!isWebPlaybackActive()) return false;
-        webView.stopPlayback();
-        resumeWebPlaybackOnResume = false;
-        webPlaybackState = Player.STATE_IDLE;
-        syncSeekPlayer();
-        getSeekView().setVisibility(View.VISIBLE);
-        onWebPlaybackChanged(false);
-        return true;
-    }
-
-    protected boolean resumeWebPlayback() {
-        if (!isWebPlaybackActive()) return false;
-        webView.resumeVideo();
-        return true;
-    }
-
-    protected int getWebVideoWidth() {
-        return webView == null ? 0 : webView.getVideoWidth();
-    }
-
-    protected int getWebVideoHeight() {
-        return webView == null ? 0 : webView.getVideoHeight();
-    }
-
-    protected boolean hasWebMediaTarget() {
-        return webView != null && webView.hasMediaTarget();
-    }
-
-    protected boolean handleWebViewNavigation() {
-        return webView != null && webView.handleBackNavigation();
-    }
-
     @Nullable
     private String getPlaybackError(Result result) {
         if (result.hasMsg()) return result.getMsg();
         if (result.getRealUrl().isEmpty()) return ResUtil.getString(R.string.error_play_url);
+        if (result.getDrm() != null && !FrameworkMediaDrm.isCryptoSchemeSupported(result.getDrm().getUUID())) return ResUtil.getString(R.string.error_play_drm);
         return null;
     }
 
     private void startPlayerInternal(String key, Result result, boolean useParse, long timeout, long startPositionMs, MediaMetadata metadata) {
-        discMenuHeldKeys.clear();
+        attachPlayerView();
         updateNavigationKey(key);
-        boolean parse = result.needParse() || useParse;
-        PlaySpec spec = parse ? PlaySpec.fromParse(result, key, metadata) : PlaySpec.from(result, key, metadata);
-        spec.setEnding(endingDurationMs()).setInitialSpeed(initialPlaybackSpeed());
-        if (parse) player().parse(spec, result, useParse, startPositionMs);
-        else player().start(spec, timeout, startPositionMs);
-    }
-
-    protected long endingDurationMs() {
-        return 0;
-    }
-
-    @Nullable
-    protected Float initialPlaybackSpeed() {
-        return null;
+        if (result.needParse() || useParse) player().parse(key, result, useParse, metadata, startPositionMs);
+        else player().start(PlaySpec.from(result, key, metadata), timeout, startPositionMs);
     }
 
     private void bindPlaybackService() {
-        serviceConnection = new ViewModelProvider(this).get(PlaybackServiceConnection.class);
-        serviceConnection.attach(this);
+        startService(new Intent(this, PlaybackService.class));
+        bindService(new Intent(this, PlaybackService.class).setAction(PlaybackService.LOCAL_BIND_ACTION), this, BIND_AUTO_CREATE);
+        buildControllerAsync();
+        bound = true;
     }
 
     private void buildControllerAsync() {
-        ListenableFuture<MediaController> future = new MediaController.Builder(this, mService.getSessionToken()).setListener(this).buildAsync();
-        mControllerFuture = future;
-        future.addListener(() -> onControllerConnected(future), ContextCompat.getMainExecutor(this));
+        SessionToken token = new SessionToken(this, new ComponentName(this, PlaybackService.class));
+        mControllerFuture = new MediaController.Builder(this, token).setListener(this).buildAsync();
+        mControllerFuture.addListener(this::onControllerConnected, ContextCompat.getMainExecutor(this));
     }
 
-    private void onControllerConnected(ListenableFuture<MediaController> future) {
-        if (mControllerFuture != future) return;
+    private void onControllerConnected() {
         try {
-            mController = future.get();
-        } catch (Exception e) {
-            Log.e("PlaybackActivity", "Failed to connect media controller", e);
-            return;
+            mController = mControllerFuture.get();
+            getSeekView().setPlayer(mController);
+            mController.addListener(this);
+            updateKeyIncrement();
+        } catch (Exception ignored) {
         }
-        syncSeekPlayer();
-        mController.addListener(this);
-        syncPlaybackState();
-        updateKeyIncrement();
-    }
-
-    private void syncPlaybackState() {
-        if (mController == null || !isNativePlaybackCurrent()) return;
-        Player current = player().getPlayer();
-        onPlaybackStateChanged(current.getPlaybackState());
-        onIsPlayingChanged(current.isPlaying());
-        onVideoSizeChanged(current.getVideoSize());
-        onTracksChanged();
-        onDecodeChanged();
-        onMediaOptionsChanged();
-        onDiscMenuStateChanged(current.getDiscMenuState());
     }
 
     private void addSeekListener() {
-        TimeBar timeBar = getSeekView().getTimeBar();
-        timeBar.addListener(new TimeBar.OnScrubListener() {
+        getSeekView().getTimeBar().addListener(new TimeBar.OnScrubListener() {
             @Override
             public void onScrubStart(@NonNull TimeBar timeBar, long position) {
                 PlaybackActivity.this.setScrubbing(true);
@@ -859,7 +307,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
             @Override
             public void onScrubStop(@NonNull TimeBar timeBar, long position, boolean canceled) {
-                PlaybackActivity.this.onScrubStop(position, canceled);
+                PlaybackActivity.this.onScrubStop(canceled);
             }
         });
     }
@@ -868,16 +316,9 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         return scrubbing;
     }
 
-    protected void onScrubStop(long position, boolean canceled) {
-        if (!canceled) {
-            if (isWebPlaybackActive()) webView.seekVideo(position);
-            else if (mController != null && mController.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)) mController.setPlayWhenReady(true);
-        }
+    protected void onScrubStop(boolean canceled) {
+        if (!canceled && mController != null && mController.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)) mController.play();
         setScrubbing(false);
-    }
-
-    private void syncSeekPlayer() {
-        getSeekView().setPlayer(!isWebPlaybackActive() && isPlaybackCurrent() ? mController : null);
     }
 
     private void setScrubbing(boolean scrubbing) {
@@ -890,19 +331,24 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     }
 
     private void updateKeyIncrement() {
-        long durationMs = getActivePlaybackDuration();
+        long durationMs = mController == null ? C.TIME_UNSET : mController.getDuration();
         long incrementMs = getKeyTimeIncrementMs(durationMs);
         TimeBar timeBar = getSeekView().getTimeBar();
         timeBar.setKeyTimeIncrement(incrementMs);
     }
 
     private long getKeyTimeIncrementMs(long durationMs) {
-        if (Util.isLeanback()) return Constant.INTERVAL_SEEK;
-        if (durationMs > TimeUnit.HOURS.toMillis(3)) return TimeUnit.MINUTES.toMillis(5);
-        else if (durationMs > TimeUnit.MINUTES.toMillis(30)) return TimeUnit.MINUTES.toMillis(1);
-        else if (durationMs > TimeUnit.MINUTES.toMillis(15)) return TimeUnit.SECONDS.toMillis(30);
-        else if (durationMs > TimeUnit.MINUTES.toMillis(10)) return TimeUnit.SECONDS.toMillis(15);
-        else return TimeUnit.SECONDS.toMillis(10);
+        if (durationMs > TimeUnit.HOURS.toMillis(3)) {
+            return TimeUnit.MINUTES.toMillis(5);
+        } else if (durationMs > TimeUnit.MINUTES.toMillis(30)) {
+            return TimeUnit.MINUTES.toMillis(1);
+        } else if (durationMs > TimeUnit.MINUTES.toMillis(15)) {
+            return TimeUnit.SECONDS.toMillis(30);
+        } else if (durationMs > TimeUnit.MINUTES.toMillis(10)) {
+            return TimeUnit.SECONDS.toMillis(15);
+        } else {
+            return TimeUnit.SECONDS.toMillis(10);
+        }
     }
 
     private PendingIntent buildSessionIntent() {
@@ -911,33 +357,12 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     }
 
     private boolean shouldReclaim() {
-        return mService != null && (playbackReplaced || !isOwner());
+        return mService != null && !isOwner();
     }
 
     private void resumePlayback() {
-        PlaybackResume resume = pendingResume;
-        pendingResume = null;
-        if (shouldReclaim()) {
-            reclaimPlayback();
-        } else {
-            attachPlayerView();
-            if (resume == null || mService == null || isFinishing() || isInPictureInPictureMode() || !isOwner() || !isBindingOwner()) return;
-            Player current = player().getPlayer();
-            if (!resume.matches(current) || current.getPlayWhenReady() || !canResume(current)) return;
-            if (current.getPlaybackState() == Player.STATE_ENDED && isIsoPlaybackOngoing()) current.setPlayWhenReady(true);
-            else player().play();
-        }
-    }
-
-    private void restoreWebPlayback() {
-        pendingResume = null;
-        if (!isBindingOwner()) return;
-        if (playbackReplaced) {
-            stopNativePlaybackForWeb();
-            playbackReplaced = false;
-        }
-        if (resumeWebPlaybackOnResume) webView.resumeVideo();
-        resumeWebPlaybackOnResume = false;
+        if (shouldReclaim()) reclaimPlayback();
+        else attachPlayerView();
     }
 
     private void reclaimPlayback() {
@@ -947,18 +372,8 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     private void claimBinding() {
         if (mService == null) return;
-        mService.claimBinding(getNavigationCallback(), this::onPlaybackReplaced);
+        mService.claimBinding(getNavigationCallback(), this::closePiP);
         mService.setSessionActivity(buildSessionIntent());
-    }
-
-    private void onPlaybackReplaced() {
-        playbackReplaced = true;
-        playbackPlayerState.setValue(null);
-        pendingResume = null;
-        if (isWebPlaybackActive()) pauseWebPlaybackForResume();
-        detachPlayerView();
-        getSeekView().setPlayer(null);
-        if (isInPictureInPictureMode()) finish();
     }
 
     private boolean canActivate() {
@@ -966,7 +381,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     }
 
     private boolean canDispatch() {
-        return !isFinishing() && !isRedirect() && isBindingOwner() && (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED) || isInPictureInPictureMode() || PlayerSetting.isBackgroundOn());
+        return !isFinishing() && isBindingOwner();
     }
 
     private void activateService() {
@@ -975,98 +390,60 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         if (!isRedirect()) updateNavigationKey();
         dispatchPendingObservers();
         initService();
-        updatePlaybackPlayerState();
-        if (isWebPlaybackActive() && getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) restoreWebPlayback();
-        syncPlaybackState();
     }
 
     private void initService() {
         if (initialized) return;
-        onServiceConnected();
         initialized = true;
+        onServiceConnected();
+    }
+
+    private void closePiP() {
+        if (!isInPictureInPictureMode()) return;
+        detach();
+        finish();
     }
 
     private void attachPlayerView() {
-        getPlayerView().setVisibility(View.VISIBLE);
-        if (mService != null) syncPlayerView(player().getPlayer());
+        if (mService == null) return;
+        // 视图每次挂载（进页 / 从后台、设置页回来）都按当前弹幕设置重新对齐：
+        // 「弹幕加载」若已被关掉，这里会清空已加载弹幕并停画，避免"关了开关还在飘"。
+        player().syncDanmakuSetting();
+        syncPlayerView(player().getPlayer());
     }
 
     private void detachPlayerView() {
-        liveDanmaku.setDataSource(null);
-        PlayerView playerView = getPlayerView();
-        if (mService != null) player().unbindPlayerView(playerView);
-        playerView.setPlayer(null);
-    }
-
-    private void hidePlayerViewForWebPlayback() {
-        PlayerView playerView = getPlayerView();
-        playerView.setDiscMenuController(null);
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        View shutter = playerView.findViewById(androidx.media3.ui.R.id.exo_shutter);
-        if (shutter != null) shutter.setVisibility(View.VISIBLE);
-        detachPlayerView();
-        playerView.setVisibility(View.INVISIBLE);
+        getPlayerView().setPlayer(null);
     }
 
     private void syncPlayerView(Player player) {
-        PlayerView playerView = getPlayerView();
-        bindPlayerOutput(playerView, player, OutputSetting.getRender());
-        player().bindPlayerView(playerView);
-        danmakuController.bind(playerView);
-        danmakuController.setConfig(player().getDanmakuConfig());
-        playerView.setDiscMenuController(discMenu());
+        getPlayerView().setPlayer(player);
         syncDanmakuSource();
-        restoreDebugView();
-    }
-
-    private static void bindPlayerOutput(PlayerView playerView, Player player, int render) {
-        Player previous = playerView.getPlayer();
-        boolean renderChanged = (playerView.getVideoSurfaceView() instanceof TextureView) != (render == OutputSetting.RENDER_TEXTURE);
-        if (previous != null && previous != player && renderChanged) playerView.setPlayer(null);
-        playerView.setRender(render);
-        playerView.setPlayer(player);
-    }
-
-    private void restoreDebugView() {
-        if (PlayerSetting.isDebug() && !getPlayerView().isDebugViewVisible()) getPlayerView().toggleDebugView();
     }
 
     private void configurePlayerView() {
         PlayerView playerView = getPlayerView();
-        danmakuController.setOkHttpClient(OkHttp.player());
-        danmakuController.setEnabled(DanmakuSetting.isShow());
-        liveDanmaku.setEnabled(DanmakuSetting.isShow());
-        danmakuController.setConfig(DanmakuSetting.getConfig());
-        SubtitleSetting.applyStyle(playerView.getSubtitleView());
+        playerView.setRender(PlayerSetting.getRender());
+        playerView.setDanmakuOkHttpClient(OkHttp.player());
+        playerView.setDanmakuEnabled(DanmakuSetting.isEnabled());
+        playerView.setDanmakuConfig(DanmakuSetting.getConfig());
+        SubtitleSetting.applyStyle(this, playerView.getSubtitleView());
     }
 
     private void syncDanmakuSource() {
         if (mService == null || !isOwner()) return;
-        setDanmakuSource(player().getSelectedDanmakuUri());
-    }
-
-    private void setDanmakuSource(@Nullable Uri uri) {
-        boolean live = LiveDanmaku.isLive(uri);
-        liveDanmaku.setDataSource(live && getPlayerView().getPlayer() != null ? uri : null);
-        danmakuController.setDataSource(live ? null : uri);
-    }
-
-    private void onDanmakuState(String state, String msg) {
-        if (!state.isEmpty()) SpiderDebug.log("danmaku", "state=%s,msg=%s", state, msg);
+        getPlayerView().setDanmakuSource(player().getSelectedDanmakuUri());
     }
 
     private void releasePlaybackService() {
-        playbackPlayerState.setValue(null);
         if (mService != null) releaseService(isOwner());
-        releaseController();
-        releaseBinding();
+        detach();
     }
 
     private void releaseService(boolean playbackOwner) {
         mService.removePlayerCallback(mPlayerCallback);
         if (!mService.releaseBinding(getNavigationCallback())) return;
-        if (isChangingConfigurations()) mService.resetSessionActivity();
-        else if (shouldKeepServiceAlive()) keepServiceAlive(playbackOwner);
+        if (shouldKeepServiceAlive()) keepServiceAlive(playbackOwner);
         else mService.shutdown();
     }
 
@@ -1079,57 +456,35 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         mService.resetSessionActivity();
     }
 
-    private boolean shouldPausePlayback() {
-        return !isBindingOwner() || isFinishing() || isRedirect() || (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED) && !isInPictureInPictureMode() && PlayerSetting.isBackgroundOff());
-    }
-
-    private void pauseWebPlaybackForResume() {
-        resumeWebPlaybackOnResume = !isFinishing() && (resumeWebPlaybackOnResume || !webView.isPlaybackPaused());
-        webView.pauseVideo();
+    private void detach() {
+        releaseController();
+        releaseBinding();
     }
 
     private void pausePlayback() {
-        if (isChangingConfigurations()) return;
-        if (isWebPlaybackActive()) {
-            pauseWebPlaybackForResume();
-            return;
-        }
-        if (mService == null || !isOwner() || !isBindingOwner() || (isInPictureInPictureMode() && !isFinishing())) {
-            pendingResume = null;
-            return;
-        }
-        Player current = player().getPlayer();
-        if (isFinishing() || (pendingResume != null && !pendingResume.matches(current))) pendingResume = null;
-        if (!isFinishing() && current != null && current.getPlayWhenReady() && canResume(current) && current.getCurrentMediaItem() != null) pendingResume = new PlaybackResume(current, current.getCurrentMediaItem());
-        player().pause();
+        if (mController != null) mController.pause();
+        else if (mService != null) player().pause();
     }
 
-    private boolean canResume(Player player) {
-        return player.getPlaybackState() == Player.STATE_READY || player.getPlaybackState() == Player.STATE_BUFFERING || (player.getPlaybackState() == Player.STATE_ENDED && isIsoPlaybackOngoing());
-    }
-
-    private record PlaybackResume(Player player, MediaItem item) {
-        boolean matches(Player current) {
-            if (player != current) return false;
-            MediaItem mediaItem = current.getCurrentMediaItem();
-            return mediaItem != null && item.mediaId.equals(mediaItem.mediaId) && Objects.equals(item.localConfiguration, mediaItem.localConfiguration);
-        }
+    /** 前台播放期间保持屏幕常亮 / 退后台后允许息屏。双端（TV/手机）共用同一实现。 */
+    private void keepScreenOn(boolean on) {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     private void releaseController() {
-        ListenableFuture<MediaController> future = mControllerFuture;
-        mControllerFuture = null;
-        if (future != null) MediaController.releaseFuture(future);
+        if (mControllerFuture != null) MediaController.releaseFuture(mControllerFuture);
         if (mController != null) mController.removeListener(this);
         if (mController != null) getSeekView().setPlayer(null);
+        mControllerFuture = null;
         mController = null;
     }
 
     private void releaseBinding() {
-        playbackPlayerState.setValue(null);
+        if (!bound) return;
+        bound = false;
         if (mService != null) mService.removePlayerCallback(mPlayerCallback);
-        if (serviceConnection != null) serviceConnection.detach(this);
-        serviceConnection = null;
+        unbindService(this);
         mService = null;
     }
 
@@ -1147,89 +502,54 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     private final PlaybackService.PlayerCallback mPlayerCallback = new PlaybackService.PlayerCallback() {
 
         @Override
-        public void onPreloadError(Object tag) {
-            if (isNativePlaybackCurrent()) PlaybackActivity.this.onPreloadError(tag);
-        }
-
-        @Override
-        public void onPreloadTransition(Object tag, long oldPositionMs, long oldDurationMs) {
-            if (!isNativePlaybackCurrent()) return;
-            playbackEndHandled = false;
-            PlaybackActivity.this.onPreloadTransition(tag, oldPositionMs, oldDurationMs);
-        }
-
-        @Override
         public void onPrepare() {
-            if (isNativePlaybackOwner()) {
-                playbackReplaced = false;
-                playbackEndHandled = false;
-                discMenuHeldKeys.clear();
-                attachPlayerView();
-                onVideoSizeChanged(player().getPlayer().getVideoSize());
-                PlaybackActivity.this.onPrepare();
-                if (shouldPausePlayback()) pausePlayback();
-            }
-            updatePlaybackPlayerState();
+            if (isOwner()) PlaybackActivity.this.onPrepare();
         }
 
         @Override
         public void onTracksChanged() {
-            if (!isNativePlaybackOwner()) return;
-            PlaybackActivity.this.onTracksChanged();
-            restoreDebugView();
+            if (isOwner()) PlaybackActivity.this.onTracksChanged();
+            if (PlayerSetting.isDebug() && !getPlayerView().isDebugViewVisible()) getPlayerView().toggleDebugView();
         }
 
         @Override
         public void onDecodeChanged() {
-            if (isNativePlaybackOwner()) PlaybackActivity.this.onDecodeChanged();
+            if (isOwner()) PlaybackActivity.this.onDecodeChanged();
         }
 
         @Override
         public void onMediaOptionsChanged() {
-            if (isNativePlaybackOwner()) PlaybackActivity.this.onMediaOptionsChanged();
+            if (isOwner()) PlaybackActivity.this.onMediaOptionsChanged();
         }
 
         @Override
         public void onError(String msg) {
-            if (isNativePlaybackOwner()) PlaybackActivity.this.onError(msg);
-        }
-
-        @Override
-        public boolean onRefresh() {
-            if (!isNativePlaybackOwner()) return false;
-            boolean handled = PlaybackActivity.this.onRefresh();
-            updatePlaybackPlayerState();
-            return handled;
+            if (isOwner()) PlaybackActivity.this.onError(msg);
         }
 
         @Override
         public void onPlayerRebuild(Player player) {
-            if (!isNativePlaybackOwner()) return;
-            discMenuHeldKeys.clear();
-            syncPlayerView(player);
-            if (initialized && isBindingOwner() && playbackPlayerState.getValue() != null) playbackPlayerState.setValue(player());
+            if (isOwner()) syncPlayerView(player);
         }
 
         @Override
-        public void onDanmakuSourceChanged(@Nullable Uri uri) {
-            if (isNativePlaybackOwner()) setDanmakuSource(uri);
+        public void onDanmakuSourceChanged(Uri uri) {
+            if (isOwner()) getPlayerView().setDanmakuSource(uri);
         }
 
         @Override
         public void onDanmakuConfigChanged(DanmakuConfig config) {
-            if (isNativePlaybackOwner()) danmakuController.setConfig(config);
+            if (isOwner()) getPlayerView().setDanmakuConfig(config);
         }
 
         @Override
         public void onDanmakuEnabledChanged(boolean enabled) {
-            if (!isNativePlaybackOwner()) return;
-            liveDanmaku.setEnabled(enabled);
-            danmakuController.setEnabled(enabled);
+            if (isOwner()) getPlayerView().setDanmakuEnabled(enabled);
         }
 
         @Override
         public void onDanmakuSent(String text) {
-            if (isNativePlaybackOwner()) danmakuController.sendNow(text);
+            if (isOwner()) getPlayerView().sendDanmaku(text);
         }
     };
 
@@ -1237,68 +557,47 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         configurePlayerView();
-        getSeekView().setDurationSupplier(this::getActivePlaybackDuration);
         bindPlaybackService();
         addSeekListener();
+        // 前台播放期间无条件保持屏幕常亮，不依赖播放事件/归属判断，
+        // 避免事件漏触发导致全屏播放中屏幕被系统自动休眠/锁屏熄灭。
+        keepScreenOn(true);
     }
 
     @Override
     public void onEvents(@NonNull Player player, @NonNull Player.Events events) {
-        if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION) && pendingResume != null && (mService == null || !pendingResume.matches(player().getPlayer()))) pendingResume = null;
         if (events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_POSITION_DISCONTINUITY, Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_AVAILABLE_COMMANDS_CHANGED)) updateKeyIncrement();
-        if (isNativePlaybackCurrent() && events.containsAny(Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_DISC_MENU_STATE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) {
-            Player current = player().getPlayer();
-            boolean ended = current.getPlaybackState() == Player.STATE_ENDED && !current.getDiscMenuState().navigationPlaybackOngoing;
-            if (!ended) {
-                playbackEndHandled = false;
-            } else if (!playbackEndHandled) {
-                playbackEndHandled = true;
-                onPlaybackEnded();
-            }
-        }
     }
 
     @Override
     public void onIsPlayingChanged(boolean isPlaying) {
-        if (!isNativePlaybackCurrent()) return;
-        updateKeepScreenOn(isPlaying);
+        if (!isOwner()) return;
+        // 播放中常亮；暂停（且非缓冲）时允许息屏。前台无条件常亮由
+        // initView/onResume 的 keepScreenOn(true) 兜底，双端一致。
+        if (isPlaying) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else if (!isBuffering()) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         onPlayingChanged(isPlaying);
-    }
-
-    private void updateKeepScreenOn(boolean isPlaying) {
-        int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-        boolean screenOn = (getWindow().getAttributes().flags & flag) != 0;
-        boolean keepScreenOn = isPlaying || isDiscMenuActive();
-        if (keepScreenOn && !screenOn) getWindow().addFlags(flag);
-        else if (!keepScreenOn && !isBuffering() && screenOn) getWindow().clearFlags(flag);
     }
 
     @Override
     public void onPlaybackStateChanged(int state) {
-        if (!isNativePlaybackCurrent()) return;
-        onStateChanged(state);
-        getPlayerView().setDiscMenuController(discMenu());
+        if (isOwner()) onStateChanged(state);
     }
 
     @Override
     public void onVideoSizeChanged(@NonNull VideoSize size) {
-        if (isNativePlaybackCurrent()) onSizeChanged(size);
+        if (isOwner()) onSizeChanged(size);
     }
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
         mService = ((PlaybackService.LocalBinder) binder).getService();
         mService.addPlayerCallback(mPlayerCallback);
-        buildControllerAsync();
         activateService();
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
-        liveDanmaku.setDataSource(null);
-        releaseController();
-        playbackPlayerState.setValue(null);
-        pendingResume = null;
         initialized = false;
         mService = null;
     }
@@ -1312,167 +611,34 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     @Override
     protected void onResume() {
         super.onResume();
+        keepScreenOn(true);
         claimBinding();
         setRedirect(false);
-        if (!initialized) activateService();
         dispatchPendingObservers();
-        updatePlaybackPlayerState();
-        getPlayerView().setDiscMenuController(discMenu());
-        if (webView != null) webView.onResume();
-        if (!isWebPlaybackActive()) {
-            resumePlayback();
-        } else {
-            restoreWebPlayback();
-        }
+        resumePlayback();
     }
 
     @Override
     protected void onPause() {
-        if (webView != null && !isInPictureInPictureMode()) webView.onPause();
         super.onPause();
         if (isRedirect()) pausePlayback();
+        // 退到后台时让系统正常息屏/锁屏，避免常亮标志残留影响其它界面
+        keepScreenOn(false);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        discMenuHeldKeys.clear();
-        getPlayerView().setDiscMenuController(null);
-        if ((isWebPlaybackActive() || isOwner()) && shouldPausePlayback()) pausePlayback();
+        if (isOwner() && (isFinishing() || PlayerSetting.isBackgroundOff())) pausePlayback();
         if (!isInPictureInPictureMode()) detachPlayerView();
     }
 
     @Override
     protected void onDestroy() {
-        if (isFinishing() && pendingSubtitleExport != null) SubtitleTranslation.releaseExport(pendingSubtitleExport.id());
-        discMenuHeldKeys.clear();
-        getPlayerView().setDiscMenuController(null);
-        pendingResume = null;
-        releaseWebView();
         clearObservers();
         detachPlayerView();
-        liveDanmaku.close();
-        danmakuController.close();
         super.onDestroy();
         releasePlaybackService();
-    }
-
-    private void releaseWebView() {
-        releaseWebView(true);
-    }
-
-    private void releaseWebView(boolean destroy) {
-        if (webView == null) return;
-        BrowserWebView current = webView;
-        current.pauseVideo();
-        current.hideCustomView();
-        hideWebChallenge(current);
-        webView = null;
-        resumeWebPlaybackOnResume = false;
-        webPlaybackState = Player.STATE_IDLE;
-        if (current.getParent() instanceof ViewGroup parent) parent.removeView(current);
-        if (destroy) current.release();
-        syncSeekPlayer();
-        getSeekView().setVisibility(View.VISIBLE);
-        onWebPlaybackChanged(false);
-    }
-
-    private final BrowserWebView.PlaybackListener webViewListener = new BrowserWebView.PlaybackListener() {
-        @Override
-        public void onPlayingChanged(@NonNull BrowserWebView view, boolean isPlaying) {
-            if (webView != view) return;
-            if (isPlaying && shouldPausePlayback()) {
-                pauseWebPlaybackForResume();
-                return;
-            }
-            if (!isBindingOwner()) return;
-            if (isPlaying) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            PlaybackActivity.this.onPlayingChanged(isPlaying);
-        }
-
-        @Override
-        public void onStateChanged(@NonNull BrowserWebView view, @NonNull BrowserWebView.PlaybackState state) {
-            if (webView != view || !isBindingOwner()) return;
-            updateWebSeek(state);
-            int playerState = state.ended() ? Player.STATE_ENDED : state.buffering() ? Player.STATE_BUFFERING : Player.STATE_READY;
-            if (webPlaybackState != playerState) {
-                webPlaybackState = playerState;
-                PlaybackActivity.this.onStateChanged(playerState);
-            }
-            View progress = findViewById(R.id.progress);
-            boolean visible = state.started() && state.buffering() && state.mediaError() == 0;
-            if (progress != null && (progress.getVisibility() == View.VISIBLE) != visible) onWebProgressChanged(visible);
-        }
-
-        @Override
-        public void onFailure(@NonNull BrowserWebView view, boolean rendererGone) {
-            if (webView != view) return;
-            releaseWebView(!rendererGone);
-            if (isBindingOwner()) onError(ResUtil.getString(R.string.error_play_url));
-        }
-
-        @Override
-        public void onFullscreenChanged(@NonNull BrowserWebView view, boolean fullscreen) {
-            if (webView == view && (!fullscreen || isBindingOwner())) onWebFullscreenChanged(fullscreen);
-        }
-
-        @Override
-        public void onChallengeChanged(@NonNull BrowserWebView view, boolean visible) {
-            if (webView != view) return;
-            if (!visible) hideWebChallenge(view);
-            else if (isBindingOwner()) showWebChallenge(view);
-        }
-    };
-
-    private void showWebChallenge(@NonNull BrowserWebView view) {
-        if (webChallengeDialog != null) return;
-        view.hideCustomView();
-        if (!(view.getParent() instanceof ViewGroup parent)) return;
-        webChallengeParent = parent;
-        webChallengeIndex = parent.indexOfChild(view);
-        webChallengeParams = view.getLayoutParams();
-        parent.removeView(view);
-        webChallengeDialog = CloudflareDialog.create(this, view, ignored -> onWebChallengeDismissed(view)).show();
-    }
-
-    private void hideWebChallenge(@NonNull BrowserWebView view) {
-        CloudflareDialog dialog = webChallengeDialog;
-        webChallengeDialog = null;
-        if (dialog != null) dialog.dismiss();
-        restoreWebChallenge(view);
-    }
-
-    private void onWebChallengeDismissed(@NonNull BrowserWebView view) {
-        webChallengeDialog = null;
-        restoreWebChallenge(view);
-    }
-
-    private void restoreWebChallenge(@NonNull BrowserWebView view) {
-        ViewGroup parent = webChallengeParent;
-        ViewGroup.LayoutParams params = webChallengeParams;
-        webChallengeParent = null;
-        webChallengeParams = null;
-        if (webView != view || parent == null || view.getParent() != null) return;
-        if (params == null) params = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        parent.addView(view, Math.min(Math.max(0, webChallengeIndex), parent.getChildCount()), params);
-        view.requestFocus();
-    }
-
-    private void updateWebSeek(@NonNull BrowserWebView.PlaybackState state) {
-        if (!supportsWebSeek()) return;
-        PlayerSeekView seekView = getSeekView();
-        seekView.setVisibility(state.isSeekable() ? View.VISIBLE : View.GONE);
-        if (!state.isSeekable() || scrubbing) return;
-        TimeBar timeBar = seekView.getTimeBar();
-        timeBar.setKeyTimeIncrement(getKeyTimeIncrementMs(state.durationMs()));
-        timeBar.setDuration(state.durationMs());
-        timeBar.setPosition(state.positionMs());
-        timeBar.setBufferedPosition(state.positionMs());
-        TextView position = seekView.findViewById(androidx.media3.ui.R.id.exo_position);
-        TextView duration = seekView.findViewById(androidx.media3.ui.R.id.exo_duration);
-        if (position != null) position.setText(Util.timeMs(state.positionMs()));
-        if (duration != null) duration.setText(Util.timeMs(state.durationMs()));
     }
 
     private final class ServiceReadyObserver<T> implements Observer<T> {
@@ -1502,7 +668,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         }
 
         private void dispatch() {
-            if (pending && canDispatch()) deliver(pendingValue);
+            if (pending) deliver(pendingValue);
         }
     }
 }

@@ -2,26 +2,20 @@ package com.fongmi.android.tv.api.parser;
 
 import androidx.media3.common.MimeTypes;
 
-import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.bean.Catchup;
 import com.fongmi.android.tv.bean.Channel;
 import com.fongmi.android.tv.bean.ClearKey;
 import com.fongmi.android.tv.bean.Drm;
 import com.fongmi.android.tv.bean.Group;
 import com.fongmi.android.tv.bean.Live;
-import com.fongmi.android.tv.exception.ExtractException;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.net.OkHttp;
-import com.github.catvod.utils.Auth;
 import com.github.catvod.utils.Json;
-import com.google.common.net.HttpHeaders;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import okhttp3.Response;
 
 public class LiveParser {
 
@@ -46,8 +40,19 @@ public class LiveParser {
     }
 
     private static String extract(String line, String... keywords) {
-        String[] splits = line.split(" ");
-        for (String split : splits) for (String keyword : keywords) if (split.contains(keyword)) return split.split("=")[1].replace("\"", "");
+        // 解析的是用户自己的直播源文件，内容不可控：'tvg-url=' 这种只有键、没有值的写法
+        // （Java 的 split 会丢掉尾部空串）会让 split("=")[1] 抛 ArrayIndexOutOfBoundsException。
+        // 同一文件里 ua/parse/click/format 那几处都各自包了 try，只有这个通用版本漏了。
+        try {
+            String[] splits = line.split(" ");
+            for (String split : splits) for (String keyword : keywords) {
+                if (!split.contains(keyword)) continue;
+                String[] pair = split.split("=");
+                if (pair.length > 1) return pair[1].replace("\"", "");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return "";
     }
 
@@ -59,18 +64,8 @@ public class LiveParser {
     }
 
     private static String getText(Live live) throws Exception {
-        live.setAuth(null);
         if (!live.getApi().isEmpty()) return live.spider().liveContent(live.getUrl());
-        BaseLoader.get().requireProxy(live.getUrl());
-        String url = UrlUtil.convert(live.getUrl());
-        if (!url.startsWith("http")) return "";
-        Map<String, String> headers = live.getHeaders();
-        try (Response response = OkHttp.newCall(url, headers, Auth.Context.NONE).execute()) {
-            String text = response.body().string();
-            if (live.getUrl().startsWith("proxy://") && !response.isSuccessful()) throw new ExtractException(text);
-            if (response.isSuccessful()) live.setAuth(Auth.capture(live.getUrl(), headers, response.request().url().toString(), response.request().header(HttpHeaders.AUTHORIZATION)));
-            return text;
-        }
+        return OkHttp.string(UrlUtil.convert(live.getUrl()), live.getHeaders());
     }
 
     public static void text(Live live, String text) {

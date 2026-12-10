@@ -1,22 +1,40 @@
 package com.fongmi.android.tv.model;
 
+import androidx.annotation.NonNull;
+
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
-import com.github.catvod.utils.Task;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
+import com.fongmi.android.tv.utils.Task;
+import com.google.common.util.concurrent.FluentFuture;
+import com.google.common.util.concurrent.FutureCallback;
+import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 final class ViewModelSearchRunner {
+
+    /**
+     * 跨源搜索专用线程池（R128）。
+     *
+     * <p>⛔ <b>不要改回 {@code Task#largeExecutor()}</b>：那是 20 线程的全局池，
+     * {@link #start} 会对每个站源各提交一个请求且无并发上限 ⇒ 站源多时瞬间几十个并发，
+     * 把正在播放的视频流带宽打光（现象：换源那一刻播放速率骤降到几十 KB/s）。
+     * 搜索是「并发越少越省带宽」的典型场景，6 线程足够在 1~2 秒内搜完常见配置。</p>
+     *
+     * <p>静态共享而非每 ViewModel 一个：详情页 ViewModel 生命周期短，频繁建池开销大；
+     * 同时最多一两个页面在搜索，不会互相饿死。</p>
+     */
+    private static final ListeningExecutorService SEARCH_POOL = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(6));
 
     private final List<Future<?>> futures;
     private final AtomicInteger epoch;
@@ -26,10 +44,22 @@ final class ViewModelSearchRunner {
         epoch = new AtomicInteger(0);
     }
 
-    void start(List<Site> sites, Function<Site, Callable<Result>> taskFactory, Consumer<Result> onResult) {
+    /**
+     * 发起一轮跨源搜索。
+     *
+     * @param onResult 单个站源的结果（只在<b>成功且非空</b>时回调，按到达顺序）
+     * @param onDone   <b>本轮到齐</b>的回调：所有站源都到达终态（成功 / 异常 / 30 秒超时）后回调一次；
+     *                 传 null 表示调用方不需要结算信号。R171 新增，见 {@code VodDataSource#searchContent}。
+     */
+    void start(List<Site> sites, Function<Site, Callable<Result>> taskFactory, Consumer<Result> onResult, Runnable onDone) {
         int current = nextEpoch();
         cancelFutures();
-        sites.forEach(site -> execute(taskFactory.apply(site), current, onResult));
+        if (sites.isEmpty()) {
+            if (onDone != null) onDone.run();
+            return;
+        }
+        AtomicInteger remaining = new AtomicInteger(sites.size());
+        sites.forEach(site -> execute(taskFactory.apply(site), current, onResult, remaining, onDone));
     }
 
     void stop() {
@@ -46,13 +76,35 @@ final class ViewModelSearchRunner {
         futures.clear();
     }
 
-    private void execute(Callable<Result> callable, int current, Consumer<Result> onResult) {
-        ListenableFuture<Result> future = Task.submitLarge(callable, Constant.TIMEOUT_SEARCH);
+    /**
+     * 单个站源：<b>无论成败都算一次终态</b>。
+     *
+     * <p>⛔ 旧写法只处理 {@code onSuccess}（{@code Task.callback(onSuccess)} 的 onFailure 传 null），
+     * 于是「请求异常 / 30 秒超时」的站源<b>永远不会回报</b> —— 这正是「必须靠定时器猜搜完没有」的根因。
+     * 现在失败也计入 {@code remaining}：到 0 就是「真的所有人都说过了」。</p>
+     */
+    private void execute(Callable<Result> callable, int current, Consumer<Result> onResult,
+                         AtomicInteger remaining, Runnable onDone) {
+        FluentFuture<Result> future = FluentFuture.from(SEARCH_POOL.submit(callable)).withTimeout(Constant.TIMEOUT_SEARCH, TimeUnit.MILLISECONDS, Task.scheduler());
         futures.add(future);
-        Futures.addCallback(future, Task.callback(
-                result -> {
-                    if (epoch.get() == current) onResult.accept(result);
-                }
-        ), MoreExecutors.directExecutor());
+        future.addCallback(new FutureCallback<>() {
+            @Override
+            public void onSuccess(Result result) {
+                if (epoch.get() != current) return;
+                if (result != null && onResult != null) onResult.accept(result);
+                finish();
+            }
+
+            @Override
+            public void onFailure(@NonNull Throwable error) {
+                // 取消（换了一轮搜索 / 页面关闭）不算「这轮到齐」：epoch 已变，直接丢掉。
+                if (epoch.get() != current) return;
+                finish();
+            }
+
+            private void finish() {
+                if (remaining.decrementAndGet() == 0 && onDone != null) onDone.run();
+            }
+        }, MoreExecutors.directExecutor());
     }
 }

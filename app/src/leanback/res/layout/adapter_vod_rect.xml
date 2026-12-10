@@ -11,18 +11,21 @@
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/image"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:background="@color/black_20"
+        android:layout_height="@dimen/ag_icon_80"
+        android:background="@color/ag_btn_bg"
         app:shapeAppearanceOverlay="@style/Vod.Grid" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/year"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_margin="@dimen/ag_space_2"
         android:background="@drawable/shape_vod_year"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="@dimen/ag_text_caption"
         android:visibility="gone"
         tools:text="2022"
         tools:visibility="visible" />
@@ -31,10 +34,13 @@
         android:id="@+id/site"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true"
+        android:layout_margin="@dimen/ag_space_2"
         android:background="@drawable/shape_vod_site"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="@dimen/ag_text_caption"
         android:visibility="gone"
         tools:text="泥巴"
         tools:visibility="visible" />
@@ -48,12 +54,12 @@
         android:ellipsize="marquee"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="@dimen/ag_text_caption"
         tools:text="1080p" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/name"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/image"
         android:layout_alignStart="@+id/image"
@@ -61,10 +67,10 @@
         android:background="@drawable/shape_vod_name"
         android:ellipsize="marquee"
         android:gravity="center"
-        android:padding="6dp"
+        android:padding="@dimen/ag_space_2"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="16sp"
+        android:textSize="@dimen/ag_text_label"
         tools:text="蜘蛛人" />
 
 </RelativeLayout>

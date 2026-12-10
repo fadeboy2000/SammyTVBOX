@@ -1,23 +1,147 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- Home -->
-    <string name="home_vod">Vod</string>
+    <string name="home_recommend">Recommend</string>
+    <string name="home_filter_title">Filter</string>
+    <string name="home_filter_title_of">Filter · %1$s</string>
+    <string name="home_filter_reset">Reset</string>
+    <string name="home_filter_hint">Up / down: switch condition · Left / right: pick value · Select applies at once</string>
+    <string name="home_filter_none">No filters for this category</string>
+    <string name="home_empty_category">No data in this category</string>
+    <string name="home_empty_recommend">No recommendations yet</string>
+    <!-- home_empty_offline "Not connected to the internet" was removed on 2026-10-13:
+         the home page is unreachable when offline (the launcher stays on the boot screen and
+         shows home_connect_hint), so that copy was a duplicate. -->
+    <string name="home_empty_source">Can\'t connect right now. It retries automatically.</string>
+    <string name="home_empty_no_source">No data source yet. Press the Set button above to add one.</string>
+    <string name="home_connect_hint">Connecting to the network…</string>
     <string name="home_live">Live</string>
+    <string name="home_push">Push</string>
     <string name="home_search">Search</string>
     <string name="home_keep">Keep</string>
-    <string name="home_push">Connect</string>
     <string name="home_setting">Setting</string>
     <string name="home_history">History</string>
-    <string name="home_recommend">Recommend</string>
+    <string name="home_history_entry">History</string>
+    <string name="history_title">History</string>
+    <string name="history_batch">Batch delete</string>
+    <string name="history_batch_on">Exit delete</string>
+    <string name="history_select_all">Select all</string>
+    <string name="history_select_none">Deselect all</string>
+    <string name="history_delete_selected">Delete selected</string>
+    <string name="history_delete_selected_n">Delete selected (%1$d)</string>
+    <string name="history_confirm_batch">Delete the selected %1$d history items?</string>
+    <string name="history_batch_hint">Delete mode: select items to remove, then press Delete selected.</string>
+    <string name="history_none_selected">Select items to delete first</string>
+    <string name="keep_title">Favorites</string>
+    <string name="keep_confirm_batch">Delete the selected %1$d favorite items?</string>
+    <string name="keep_batch_hint">Delete mode: select favorites to remove, then press Delete selected.</string>
+    <string name="detail_group_flag">Lines</string>
+    <string name="detail_group_episode">Episodes</string>
+    <string name="detail_group_sort">Sort</string>
 
     <!-- Collect -->
     <string name="collect_result">Search results for <xliff:g name="name">%s</xliff:g></string>
 
-    <string name="dialog_action_site_searchable">Choose searchable sites</string>
-    <string name="dialog_action_site_changeable">Choose switchable sites</string>
-    <string name="dialog_action_select_all">Select all</string>
-    <string name="dialog_action_clear_all">Clear selection</string>
-    <string name="dialog_action_grid">Switch to grid</string>
-    <string name="dialog_action_list">Switch to list</string>
+    <!-- Push -->
+    <string name="push_info">Scan QR Code or enter the URL in browser\n<xliff:g name="name">%s</xliff:g></string>
 
+    <!-- Elder friendly -->
+    <string name="elder_exit_hint">Press Back again to exit</string>
+    <string name="elder_confirm_delete_history">Delete this record?</string>
+    <string name="elder_confirm_clear_history">Clear all watch records?</string>
+    <string name="elder_confirm_delete_backup">Delete this backup file?</string>
+
+    <!-- Playback behaviour -->
+
+    <!-- Settings groups -->
+    <string name="elder_group_common">General settings</string>
+
+    <!-- One-tap lock -->
+    <string name="elder_lock_title">One-tap lock</string>
+    <string name="elder_lock_desc">After locking, only the source picked here is used — home, search and playback all follow it; if it fails, lines switch automatically.</string>
+    <string name="elder_lock_source">Source</string>
+    <string name="elder_lock_route">Auto switch source</string>
+    <string name="elder_lock_route_auto">On</string>
+    <string name="elder_lock_route_manual">Off</string>
+    <string name="elder_lock_search">Search priority source</string>
+    <string name="elder_lock_search_on">On</string>
+    <string name="elder_lock_search_off">Off</string>
+    <string name="elder_lock_search_need_lock">Lock a source first, then this works</string>
+    <string name="elder_lock_apply">Lock now</string>
+    <string name="elder_lock_unlock_entry">Unlock</string>
+    <string name="elder_lock_none">Not selected</string>
+    <string name="elder_lock_hint_off">Pick the items above, then press Lock now. After that the elder only needs Play.</string>
+    <string name="elder_lock_hint_on">Locked. To change the source or live source, unlock first. Auto source switch and search priority can be toggled anytime.</string>
+    <string name="elder_lock_need_unlock_first">Locked. Unlock it before switching.</string>
+    <string name="elder_lock_need_source">Please pick an available source first</string>
+    <string name="elder_lock_on">Locked: %1$s</string>
+    <string name="elder_lock_off">Unlocked</string>
+
+    <!-- Category page refresh for remote control -->
+
+
+    <string name="elder_lock_live">Live source</string>
+    <string name="elder_lock_live_none">Not imported</string>
+    <string name="elder_live_need_config">Add a live source in Settings first</string>
+    <string name="elder_live_blocked">Live source is locked. Unlock it before switching.</string>
+    <string name="keep_none_selected">Select favorites to delete first</string>
+
+    <string name="elder_setting_entry">Elder settings</string>
+    <string name="setting_page_title">Settings</string>
+    <string name="elder_setting_title">Elder settings</string>
+    <string name="elder_setting_lock_entry">One-tap lock</string>
+    <string name="elder_setting_full_entry">Auto fullscreen on play</string>
+    <string name="elder_setting_resume_entry">VOD direct on startup</string>
+    <string name="elder_setting_boot_live_entry">Live on startup</string>
+    <string name="elder_setting_sound_entry">Remote key sound</string>
+    <string name="elder_setting_index_search_entry">Quick search on home</string>
+    <string name="elder_setting_block_third_entry">Block content toasts</string>
+    <string name="elder_setting_font_entry">Font size</string>
+    <string name="elder_setting_font_standard">Standard</string>
+    <string name="elder_setting_font_large">Large</string>
+    <string name="elder_setting_font_extra">Extra large</string>
+    <string name="elder_setting_font_extra_large">Extra large +</string>
+    <string name="elder_setting_font_huge">Maximum</string>
+    <string name="elder_setting_size_entry">Image size</string>
+    <string name="elder_setting_restore_entry">Restore default settings</string>
+    <string name="elder_setting_restore_confirm">Restore the settings on this page to default? Your sources, favorites and watch history will be kept.</string>
+    <string name="elder_setting_restore_done">Default settings restored</string>
+
+    <string name="elder_search_empty">Please enter a keyword first</string>
+    <string name="elder_search_no_source">No source available to search</string>
+    <string name="elder_detail_empty_search">This source has nothing playable. Searching for “%1$s”</string>
+    <string name="setting_cache_confirm">Clear cache? Videos and images will need to reload.</string>
+    <string name="elder_site_blocked">Data source is locked. Unlock it before switching.</string>
+    <string name="elder_site_locked_hint">Locked · unlock first to change</string>
+    <string name="elder_live_locked_hint">Locked · unlock first to change</string>
+    <string name="elder_confirm_restore_backup">Restoring overwrites all current data (favorites, history, sources). Continue?</string>
+    <string name="site_manage_title">Sources</string>
+    <string name="site_manage_desc">Disabled sources are hidden from home and search</string>
+    <string name="site_manage_count">%1$d of %2$d enabled</string>
+    <string name="site_manage_all_on">Enable all</string>
+    <string name="site_manage_all_off">Disable all</string>
+    <string name="site_manage_on">On</string>
+    <string name="site_manage_off">Off</string>
+    <string name="home_empty_no_site">No source enabled. Enable some in Elder settings</string>
+    <string name="elder_exit_count">Press Back twice more to exit</string>
+    <string name="site_manage_filter">Only disabled</string>
+    <string name="site_manage_filter_on">Only disabled · %1$d</string>
+    <string name="site_manage_empty_no_config">No sources. Import a config first</string>
+    <string name="site_manage_empty_all_on">No disabled sources</string>
+    <string name="site_pick_title">Choose a source</string>
+    <string name="site_pick_empty">No available sources</string>
+    <string name="site_pick_in_use">In use</string>
+    <!-- R121 历史配置弹窗「启用/停用」：停用项不可选用、使用中项不可停用 -->
+    <string name="config_disabled_tip">This config is disabled. Enable it before use.</string>
+    <string name="config_in_use_cannot_off">The config in use cannot be disabled.</string>
+    <string name="error_no_matching_source">No other source has the same title</string>
+    <string name="error_no_playable_line">No playable source on this site</string>
+    <string name="site_manage_disable_confirm">Disable all sources? Nothing will be playable.</string>
+    <string name="site_manage_count_short">%1$d / %2$d</string>
+    <string name="detail_change">Switch source</string>
+    <string name="detail_switch_searching">Looking for another source…</string>
+    <string name="list_no_more">No more content</string>
+    <string name="error_retry_hint">Tap to retry</string>
+    <string name="error_exit_hint">Press Back to exit</string>
+    <string name="player_service_lost">Playback stopped. Press Back to return</string>
 </resources>

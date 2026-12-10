@@ -10,11 +10,9 @@
     <string name="nav_setting">Setting</string>
 
     <!-- Menu -->
-    <string name="home_push">Connect</string>
     <string name="menu_sync">Sync</string>
     <string name="menu_delete">Delete</string>
     <string name="menu_search">Search</string>
-    <string name="menu_site">Site</string>
     <string name="menu_reset">Reset</string>
 
     <!-- Vod -->
@@ -33,17 +31,13 @@
     <string name="device_scan">Please scan QR Code to bind</string>
 
     <!-- Control -->
-    <string name="seek_seconds">%+d s</string>
     <string name="control_speed">Speed</string>
-    <string name="pinch_zoom">Zoom %1$d%%</string>
-    <string name="pinch_size">W %1$d%% · H %2$d%%</string>
+    <string name="control_scale">Scale</string>
     <string name="control_track">Track</string>
     <string name="control_other">Other</string>
 
     <!-- Dialog -->
     <string name="dialog_delete_record">Delete all records?</string>
-    <string name="dialog_delete_keep">All keep records will be removed.</string>
-    <string name="dialog_delete_history">All history records will be removed.</string>
 
     <!-- Timer -->
     <string name="timer_5">5 minutes</string>
@@ -62,19 +56,93 @@
         <item>PiP</item>
     </string-array>
 
-    <string name="dialog_action_choose_file">Choose file</string>
-    <string name="dialog_action_delete_config">Delete configuration record</string>
-    <string name="dialog_action_delete_backup">Delete backup</string>
-    <string name="dialog_action_site_search">Search</string>
-    <string name="dialog_action_site_change">Source switching</string>
-    <string name="dialog_action_live_password">Password protection</string>
-    <string name="dialog_action_live_boot">Start on boot</string>
-    <string name="dialog_action_toggle_hint">%1$s: %2$s. Long press to apply to all.</string>
-    <string name="dialog_action_bulk_result">Bulk setting applied — %1$s: %2$s</string>
-    <string name="dialog_action_scan">Scan QR code</string>
-    <string name="dialog_action_sync_two">Sync mode: two-way</string>
-    <string name="dialog_action_sync_upload">Sync mode: upload</string>
-    <string name="dialog_action_sync_download">Sync mode: download</string>
 
+    <string name="menu_select_all">Select all</string>
+    <string name="menu_select_none">Deselect all</string>
+    <string name="dialog_delete_selected_history">Delete the selected %1$d history items?</string>
+    <string name="dialog_delete_selected_keep">Delete the selected %1$d favorite items?</string>
+    <!-- R141：设置页「清缓存」二次确认（与电视端 SettingActivity 同 key 同文案） -->
+    <string name="setting_cache_confirm">Clear cache? Videos and images will need to reload.</string>
 
+    <!-- Elder lock: live source -->
+    <string name="elder_lock_live">Live source</string>
+    <string name="elder_lock_desc">After locking, only the source picked here is used — home, search and playback all follow it; if it fails, lines switch automatically.</string>
+    <string name="elder_lock_live_none">Not imported</string>
+    <string name="elder_live_need_config">No live source yet. Add one in Settings - Live first.</string>
+    <string name="elder_live_blocked">Live source is locked. Unlock it first to change.</string>
+    <string name="elder_site_blocked">Data source is locked. Unlock it before switching.</string>
+
+    <!-- Elder lock: one-tap lock -->
+    <string name="elder_lock_title">One-tap lock</string>
+    <string name="elder_lock_source">Source</string>
+    <string name="elder_lock_route">Auto switch source</string>
+    <string name="elder_lock_route_auto">On</string>
+    <string name="elder_lock_route_manual">Off</string>
+    <string name="elder_lock_search">Search priority source</string>
+    <string name="elder_lock_search_on">On</string>
+    <string name="elder_lock_search_off">Off</string>
+    <string name="elder_lock_search_need_lock">Lock a source first, then this works</string>
+    <string name="elder_detail_empty_search">This source has nothing playable. Searching for “%1$s”</string>
+    <string name="elder_search_no_source">No source available to search</string>
+    <string name="elder_lock_apply">Lock now</string>
+    <string name="elder_lock_unlock_entry">Unlock</string>
+    <string name="elder_lock_none">Not selected</string>
+    <string name="elder_lock_hint_off">Pick the items above, then press Lock now. After that the elder only needs Play.</string>
+    <string name="elder_lock_hint_on">Locked. To change the source or live source, unlock first. Auto source switch and search priority can be toggled anytime.</string>
+    <string name="elder_lock_need_unlock_first">Locked. Unlock it before switching.</string>
+    <string name="elder_lock_need_source">Please pick an available source first</string>
+    <string name="elder_lock_on">Locked: %1$s</string>
+    <string name="elder_lock_off">Unlocked</string>
+
+    <!-- Elder: exit hint -->
+    <string name="elder_exit_hint">Press back again to exit</string>
+
+    <string name="elder_setting_entry">Elder settings</string>
+    <string name="elder_setting_title">Elder settings</string>
+    <string name="elder_setting_lock_entry">One-tap lock</string>
+    <string name="elder_setting_full_entry">Auto fullscreen on play</string>
+    <string name="elder_setting_resume_entry">VOD direct on startup</string>
+    <string name="elder_setting_boot_live_entry">Live on startup</string>
+    <string name="elder_setting_index_search_entry">Quick search on home</string>
+    <string name="elder_setting_block_third_entry">Block content toasts</string>
+    <string name="elder_setting_size_entry">Image size</string>
+    <string name="elder_setting_restore_entry">Restore default settings</string>
+    <string name="elder_setting_restore_confirm">Restore all settings to default? Sources, favorites and cache are kept.</string>
+    <string name="elder_setting_restore_done">Default settings restored</string>
+    <string name="elder_setting_nav_live_entry">Live tab in bottom bar</string>
+
+    <!-- Home empty state (mobile): shown when the category list can't be fetched.
+         Wording kept identical to the TV side (home_empty_source / home_empty_retry). -->
+    <string name="empty_source">Can\'t connect right now</string>
+    <string name="empty_retry">Reload</string>
+    <string name="elder_confirm_restore_backup">Restoring overwrites all current data (favorites, history, sources). Continue?</string>
+    <string name="elder_confirm_delete_backup">Delete this backup file?</string>
+    <string name="site_manage_title">Sources</string>
+    <string name="site_manage_desc">Disabled sources are hidden from home and search</string>
+    <string name="site_manage_count">%1$d of %2$d enabled</string>
+    <string name="site_manage_all_on">Enable all</string>
+    <string name="site_manage_all_off">Disable all</string>
+    <string name="site_manage_on">On</string>
+    <string name="site_manage_off">Off</string>
+    <string name="home_empty_no_site">No source enabled. Enable some in Elder settings</string>
+    <string name="site_manage_filter">Only disabled</string>
+    <string name="site_manage_filter_on">Only disabled · %1$d</string>
+    <string name="site_manage_empty_no_config">No sources. Import a config first</string>
+    <string name="site_manage_empty_all_on">No disabled sources</string>
+    <string name="site_pick_title">Choose a source</string>
+    <string name="site_pick_empty">No available sources</string>
+    <string name="site_pick_in_use">In use</string>
+    <!-- R121 历史配置弹窗「启用/停用」：停用项不可选用、使用中项不可停用 -->
+    <string name="config_disabled_tip">This config is disabled. Enable it before use.</string>
+    <string name="config_in_use_cannot_off">The config in use cannot be disabled.</string>
+    <string name="error_no_matching_source">No other source has the same title</string>
+    <string name="error_no_playable_line">No playable source on this site</string>
+    <string name="site_manage_disable_confirm">Disable all sources? Nothing will be playable.</string>
+    <string name="elder_site_locked_hint">Locked · unlock first to change</string>
+    <string name="elder_live_locked_hint">Locked · unlock first to change</string>
+    <string name="site_manage_count_short">%1$d / %2$d</string>
+    <string name="detail_change">Switch source</string>
+    <string name="detail_switch_searching">Looking for another source…</string>
+    <string name="list_no_more">No more content</string>
+    <string name="error_retry_hint">Tap to retry</string>
 </resources>

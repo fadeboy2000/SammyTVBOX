@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 
@@ -9,11 +10,11 @@ import androidx.viewbinding.ViewBinding;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.ActivityCrashBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.utils.Prefers;
 
-import java.util.Objects;
-
 import cat.ereza.customactivityoncrash.CustomActivityOnCrash;
+import cat.ereza.customactivityoncrash.config.CaocConfig;
 
 public class CrashActivity extends BaseActivity {
 
@@ -38,7 +39,20 @@ public class CrashActivity extends BaseActivity {
     @Override
     protected void initEvent() {
         mBinding.details.setOnClickListener(v -> showError());
-        mBinding.restart.setOnClickListener(v -> CustomActivityOnCrash.restartApplication(this, Objects.requireNonNull(CustomActivityOnCrash.getConfigFromIntent(getIntent()))));
+        // ⚠ 崩溃页自己不能再崩：intent 里没有 CAOC 配置时（被直接拉起 / 边缘时序），
+        // requireNonNull 会再抛一次 NPE，而 CAOC 不拦截 error activity 内的崩溃 ⇒ 退到系统崩溃框。
+        mBinding.restart.setOnClickListener(v -> {
+            CaocConfig config = CustomActivityOnCrash.getConfigFromIntent(getIntent());
+            if (config == null) {
+                Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
+                if (launch != null && launch.getComponent() != null) {
+                    startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
+                }
+                Runtime.getRuntime().exit(0);
+            } else {
+                CustomActivityOnCrash.restartApplication(this, config);
+            }
+        });
     }
 
     private void setCrash() {
@@ -55,10 +69,15 @@ public class CrashActivity extends BaseActivity {
     }
 
     private void showError() {
+        String detail = CustomActivityOnCrash.getAllErrorDetailsFromIntent(this, getIntent());
+        // 2026-11-06（R115）：原来只有一个「关闭」按钮 —— 老人 / 用户想把报错内容发出来求助时
+        // 根本拿不到文本（电视上尤其没法手动选中长文本）。这里加「复制」：
+        // Util.copy 内部已带「已复制」提示，不需要额外 Toast。
         new AlertDialog.Builder(this)
                 .setTitle(R.string.crash_details_title)
-                .setMessage(CustomActivityOnCrash.getAllErrorDetailsFromIntent(this, getIntent()))
-                .setPositiveButton(R.string.crash_details_close, null)
+                .setMessage(detail)
+                .setPositiveButton(R.string.crash_details_copy, (dialog, which) -> Util.copy(detail))
+                .setNegativeButton(R.string.crash_details_close, null)
                 .show();
     }
 }

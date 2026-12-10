@@ -8,16 +8,17 @@ import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.ActivityFolderBinding;
-import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.fragment.FolderFragment;
+
+import java.util.Collections;
+import java.util.List;
 
 public class FolderActivity extends BaseActivity {
 
@@ -54,9 +55,17 @@ public class FolderActivity extends BaseActivity {
 
     @Override
     protected void initView(Bundle savedInstanceState) {
-        new ViewModelProvider(this).get(SiteViewModel.class).getAction().observe(this, result -> WebActivity.handleAction(this, result));
         setSupportActionBar(mBinding.toolbar);
-        Class type = getResult().getTypes().get(0);
+        // 进程被回收后恢复时，Intent 里经 Parcel 往返过的 Result 不一定还能还原出 types，
+        // 原来直接 get(0) 会越界闪退。类型拿不到就结束本页（正常入口 start() 本就拒绝空 types）。
+        List<Class> types = Collections.emptyList();
+        Result result = getResult();
+        if (result != null && result.getTypes() != null) types = result.getTypes();
+        if (types.isEmpty()) {
+            finish();
+            return;
+        }
+        Class type = types.get(0);
         setTitle(type.getTypeName());
         getSupportFragmentManager().beginTransaction().replace(R.id.container, FolderFragment.newInstance(getKey(), type, 8), FRAGMENT_TAG).commit();
     }
@@ -73,7 +82,10 @@ public class FolderActivity extends BaseActivity {
 
     @Override
     protected void onBackInvoked() {
-        if (getFragment().canBack()) getFragment().goBack();
+        // commit() 是异步的：刚进来就按返回（或重建后立即按返回）时这个 Fragment 还没装上，
+        // 原来直接 getFragment().canBack() 会空指针闪退。
+        FolderFragment fragment = getFragment();
+        if (fragment != null && fragment.canBack()) fragment.goBack();
         else super.onBackInvoked();
     }
 }

@@ -1,0 +1,147 @@
+<resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
+
+    <!-- Home -->
+    <string name="home_recommend">推荐</string>
+    <string name="home_filter_title">筛选</string>
+    <string name="home_filter_title_of">筛选 · %1$s</string>
+    <string name="home_filter_reset">重置</string>
+    <string name="home_filter_hint">上下切条件 · 左右选值 · 即时生效</string>
+    <string name="home_filter_none">该分类无筛选条件</string>
+    <string name="home_empty_category">该分类暂无数据</string>
+    <string name="home_empty_recommend">暂无推荐</string>
+    <!-- home_empty_offline「网络未连接」已于 2026-10-13 删除：
+         无网时首页根本进不来（停在启动画面显示 home_connect_hint），该文案属重复提示。 -->
+    <string name="home_empty_source">连接失败，联网后自动重试</string>
+    <string name="home_empty_no_source">未配置数据源，按上方「设置」添加</string>
+    <string name="home_connect_hint">连接网络中…</string>
+    <string name="home_live">直播</string>
+    <string name="home_push">推送</string>
+    <string name="home_search">搜索</string>
+    <string name="home_keep">收藏</string>
+    <string name="home_setting">设置</string>
+    <string name="home_history">最近观看</string>
+    <string name="home_history_entry">历史</string>
+    <string name="history_title">历史记录</string>
+    <string name="history_batch">批量删除</string>
+    <string name="history_batch_on">退出删除</string>
+    <string name="history_select_all">全选</string>
+    <string name="history_select_none">取消全选</string>
+    <string name="history_delete_selected">删除所选</string>
+    <string name="history_delete_selected_n">删除所选（%1$d）</string>
+    <string name="history_confirm_batch">删除所选 %1$d 条记录？</string>
+    <string name="history_batch_hint">点选要删除的项目，再按「删除所选」</string>
+    <string name="history_none_selected">先点选要删除的记录</string>
+    <string name="keep_title">收藏</string>
+    <string name="keep_confirm_batch">删除所选 %1$d 条收藏？</string>
+    <string name="keep_batch_hint">点选要删除的收藏，再按「删除所选」</string>
+    <string name="detail_group_flag">线路</string>
+    <string name="detail_group_episode">选集</string>
+    <string name="detail_group_sort">排序</string>
+
+    <!-- Collect -->
+    <string name="collect_result">“%s”的搜索结果</string>
+
+    <!-- Push -->
+    <string name="push_info">手机扫码或浏览器访问\n%s</string>
+
+    <!-- 老人友好 -->
+    <string name="elder_exit_hint">再按一次返回键退出</string>
+    <string name="elder_confirm_delete_history">删除这条观看记录？</string>
+    <string name="elder_confirm_clear_history">清空全部观看记录？</string>
+    <string name="elder_confirm_delete_backup">删除这个备份文件？</string>
+
+    <!-- 播放行为 -->
+
+    <!-- 设置页分组 -->
+    <string name="elder_group_common">常用设置</string>
+
+    <!-- 一键锁定 -->
+    <string name="elder_lock_title">一键锁定</string>
+    <string name="elder_lock_desc">锁定后仅用此源，播放失败自动换源</string>
+    <string name="elder_lock_source">数据源</string>
+    <string name="elder_lock_route">自动换源</string>
+    <string name="elder_lock_route_auto">开启</string>
+    <string name="elder_lock_route_manual">未开启</string>
+    <string name="elder_lock_search">搜索优先源</string>
+    <string name="elder_lock_search_on">已开启</string>
+    <string name="elder_lock_search_off">未开启</string>
+    <string name="elder_lock_search_need_lock">请先锁定数据源</string>
+    <string name="elder_lock_apply">一键锁定</string>
+    <string name="elder_lock_unlock_entry">解锁</string>
+    <string name="elder_lock_none">未选择</string>
+    <string name="elder_lock_hint_off">选定后按「一键锁定」，开机直达</string>
+    <string name="elder_lock_hint_on">已锁定，想换先解锁，下面两项随时可改</string>
+    <string name="elder_lock_need_unlock_first">已锁定，想换请先解锁</string>
+    <string name="elder_lock_need_source">请先选择数据源</string>
+    <string name="elder_lock_on">已锁定：%1$s</string>
+    <string name="elder_lock_off">已解锁</string>
+
+    <!-- 分类页遥控器刷新 -->
+
+
+    <string name="elder_lock_live">直播源</string>
+    <string name="elder_lock_live_none">未导入</string>
+    <string name="elder_live_need_config">请先在设置里添加直播源</string>
+    <string name="elder_live_blocked">直播源已锁定，想换请先解锁</string>
+    <string name="keep_none_selected">先点选要删除的收藏</string>
+
+    <string name="elder_setting_entry">长辈设置</string>
+    <string name="setting_page_title">设置</string>
+    <string name="elder_setting_title">长辈设置</string>
+    <string name="elder_setting_lock_entry">一键锁定</string>
+    <string name="elder_setting_full_entry">点播自动全屏</string>
+    <string name="elder_setting_resume_entry">开机看上次影片</string>
+    <string name="elder_setting_boot_live_entry">开机进直播</string>
+    <string name="elder_setting_sound_entry">按键音</string>
+    <string name="elder_setting_index_search_entry">首页快速搜索</string>
+    <string name="elder_setting_block_third_entry">屏蔽内容提示</string>
+    <string name="elder_setting_font_entry">字号大小</string>
+    <string name="elder_setting_font_standard">标准</string>
+    <string name="elder_setting_font_large">大</string>
+    <string name="elder_setting_font_extra">特大</string>
+    <string name="elder_setting_font_extra_large">超大</string>
+    <string name="elder_setting_font_huge">极大</string>
+    <string name="elder_setting_size_entry">海报尺寸</string>
+    <string name="elder_setting_restore_entry">恢复默认</string>
+    <string name="elder_setting_restore_confirm">恢复本页默认设置？数据源、收藏、历史保留</string>
+    <string name="elder_setting_restore_done">已恢复默认设置</string>
+
+    <string name="elder_search_empty">请输入搜索内容</string>
+    <string name="elder_search_no_source">未配置数据源，请先在设置里添加</string>
+    <string name="elder_detail_empty_search">本源无内容，正搜索「%1$s」</string>
+    <string name="setting_cache_confirm">确定清空缓存吗？看片和图片要重新加载</string>
+    <string name="elder_site_blocked">数据源已锁定，想换请先解锁</string>
+    <string name="elder_site_locked_hint">已锁定 · 想换请先解锁</string>
+    <string name="elder_live_locked_hint">已锁定 · 想换请先解锁</string>
+    <string name="elder_confirm_restore_backup">恢复会覆盖收藏、历史和数据源，继续？</string>
+    <string name="site_manage_title">站源管理</string>
+    <string name="site_manage_desc">停用后不在首页与搜索显示</string>
+    <string name="site_manage_count">已启用 %1$d / 共 %2$d</string>
+    <string name="site_manage_all_on">全部启用</string>
+    <string name="site_manage_all_off">全部停用</string>
+    <string name="site_manage_on">启用</string>
+    <string name="site_manage_off">停用</string>
+    <string name="home_empty_no_site">未配置数据源，请到「长辈设置」开启</string>
+    <string name="elder_exit_count">再按两次返回键退出</string>
+    <string name="site_manage_filter">只看停用</string>
+    <string name="site_manage_filter_on">只看停用 · %1$d</string>
+    <string name="site_manage_empty_no_config">暂无站源，请先导入配置</string>
+    <string name="site_manage_empty_all_on">没有已停用的站源</string>
+    <string name="site_pick_title">选择数据源</string>
+    <string name="site_pick_empty">没有可用的站源</string>
+    <string name="site_pick_in_use">使用中</string>
+    <!-- R121 历史配置弹窗「启用/停用」：停用项不可选用、使用中项不可停用 -->
+    <string name="config_disabled_tip">该配置已停用，使用前请先启用</string>
+    <string name="config_in_use_cannot_off">使用中的配置不能停用</string>
+    <string name="error_no_matching_source">未找到同片的其他站源</string>
+    <string name="error_no_playable_line">该站源无可播放线路</string>
+    <string name="site_manage_disable_confirm">停用全部站源？停用后无法播放</string>
+    <string name="site_manage_count_short">%1$d / %2$d</string>
+    <string name="detail_change">换源</string>
+    <string name="detail_switch_searching">正在查找其他站源…</string>
+    <string name="list_no_more">没有更多了</string>
+    <string name="error_retry_hint">点击重试</string>
+    <string name="error_exit_hint">按返回键退出</string>
+    <string name="player_service_lost">播放已停止，按返回键退出</string>
+
+</resources>

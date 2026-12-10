@@ -25,9 +25,8 @@ import com.fongmi.android.tv.ui.adapter.WordAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.CustomKeyboard;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
-import com.fongmi.android.tv.ui.dialog.LocalConnectDialog;
-import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.utils.KeyUtil;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.utils.ZhuToPin;
 import com.github.catvod.net.OkHttp;
@@ -89,14 +88,6 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
             @Override
             public void afterTextChanged(Editable s) {
                 getWord(s.toString());
-            }
-        });
-        mBinding.mic.setOnClickListener(v -> mBinding.mic.start());
-        mBinding.mic.setListener(this, new CustomTextListener() {
-            @Override
-            public void onResults(String result) {
-                if (!result.isEmpty()) setKeyword(result);
-                mBinding.keyword.requestFocus();
             }
         });
     }
@@ -167,6 +158,14 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     @Override
+    public void onSearchClick() {
+        if (empty()) {
+            Notify.show(R.string.elder_search_empty);
+            return;
+        }
+        onSearch();
+    }
+
     public void onSearch() {
         if (empty()) return;
         String keyword = mBinding.keyword.getText().toString().trim();
@@ -176,18 +175,14 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     @Override
-    public void showDialog() {
-        SiteDialog.create().search().show(this);
-    }
-
-    @Override
     public void onRemote() {
-        LocalConnectDialog.show(this, "search");
+        PushActivity.start(this, 1);
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (KeyUtil.isMenuKey(event)) showDialog();
+        // ⛔ 2026-10-17：原先这里还有 `if (KeyUtil.isMenuKey(event)) showDialog();`——已移除，
+        // 因为搜索页不提供「换源」入口（换源全站唯一 = 设置 → 长辈设置 → 一键锁定）。
         if (KeyUtil.isActionDown(event) && findFocus(event)) return true;
         return super.dispatchKeyEvent(event);
     }
@@ -300,21 +295,8 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        mBinding.mic.setFocusable(false);
-    }
-
-    @Override
     protected void onResume() {
         super.onResume();
-        mBinding.mic.setFocusable(true);
         mBinding.keyword.requestFocus();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        mBinding.mic.destroy();
     }
 }

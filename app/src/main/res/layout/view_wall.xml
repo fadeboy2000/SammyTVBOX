@@ -9,4 +9,10 @@
         android:layout_height="match_parent"
         android:scaleType="centerCrop" />
 
+    <!-- 可读性遮罩：颜色由各 flavor 决定（leanback 88% 冷灰，mobile 全透明不变） -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/wall_scrim" />
+
 </FrameLayout>

@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.SubtitleSearchItem;
 import com.fongmi.android.tv.databinding.AdapterSubtitleBinding;
-import com.fongmi.android.tv.setting.SubtitleServiceSetting.Service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +17,6 @@ public class SubtitleAdapter extends RecyclerView.Adapter<SubtitleAdapter.ViewHo
 
     private final OnClickListener listener;
     private final List<SubtitleSearchItem> mItems;
-    private boolean showSource;
 
     public SubtitleAdapter(OnClickListener listener) {
         this.listener = listener;
@@ -28,12 +26,6 @@ public class SubtitleAdapter extends RecyclerView.Adapter<SubtitleAdapter.ViewHo
     public interface OnClickListener {
 
         void onItemClick(SubtitleSearchItem item);
-    }
-
-    public void setShowSource(boolean showSource) {
-        if (this.showSource == showSource) return;
-        this.showSource = showSource;
-        notifyItemRangeChanged(0, getItemCount());
     }
 
     public void clear() {
@@ -53,9 +45,9 @@ public class SubtitleAdapter extends RecyclerView.Adapter<SubtitleAdapter.ViewHo
 
     public void addAll(List<SubtitleSearchItem> items) {
         if (items == null || items.isEmpty()) return;
-        int position = mItems.size();
+        int start = mItems.size();
         mItems.addAll(items);
-        notifyItemRangeInserted(position, items.size());
+        notifyItemRangeInserted(start, items.size());
     }
 
     @Override
@@ -72,10 +64,7 @@ public class SubtitleAdapter extends RecyclerView.Adapter<SubtitleAdapter.ViewHo
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         SubtitleSearchItem item = mItems.get(position);
-        Service service = item.getService();
-        String text = item.getText();
-        if (showSource && service != null) text = holder.itemView.getResources().getString(service.label) + " · " + text;
-        holder.binding.text.setText(text);
+        holder.binding.text.setText(item.getText());
         holder.binding.text.setSelected(false);
     }
 

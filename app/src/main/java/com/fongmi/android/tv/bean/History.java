@@ -15,12 +15,13 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.impl.Diffable;
-import com.fongmi.android.tv.setting.SpeedSetting;
-import com.github.catvod.utils.Task;
+import com.fongmi.android.tv.utils.SiteVisibility;
+import com.fongmi.android.tv.utils.Task;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -28,8 +29,6 @@ import java.util.concurrent.TimeUnit;
 
 @Entity
 public class History implements Diffable<History> {
-
-    public static final long AUTO_SKIP = -1L;
 
     @NonNull
     @PrimaryKey
@@ -69,7 +68,7 @@ public class History implements Diffable<History> {
     private transient long saveTime;
 
     public History() {
-        this.speed = SpeedSetting.NORMAL;
+        this.speed = 1;
         this.scale = -1;
         this.ending = C.TIME_UNSET;
         this.opening = C.TIME_UNSET;
@@ -91,8 +90,24 @@ public class History implements Diffable<History> {
         return get(VodConfig.getCid());
     }
 
+    /**
+     * 历史记录：<b>剔除「用户已关掉的站源」的记录</b>。
+     *
+     * <p>2026-10-27：站源由用户在「选择能看的站」里决定。关掉的源在首页/搜索/换源里都看不到，
+     * 历史里却还留着它的记录 —— 点进去只会撞进一个取不到内容的空详情页，等于给老人挖坑。
+     * 所以这里一并隐藏。{@code siteKey} 为空的旧记录一律保留（不能因为缺字段就吞掉用户的历史）。</p>
+     *
+     * <p>副作用（符合预期）：开机自动续播取 {@code get().get(0)}，会自然跳过已关掉源的记录。</p>
+     */
     public static List<History> get(int cid) {
-        return AppDatabase.get().getHistoryDao().find(cid, System.currentTimeMillis() - Constant.HISTORY_TIME);
+        List<History> items = AppDatabase.get().getHistoryDao().find(cid, System.currentTimeMillis() - Constant.HISTORY_TIME);
+        if (items == null || items.isEmpty()) return items == null ? Collections.emptyList() : items;
+        // ⚠ 用一次性快照：逐条调 isKeyEnabled 会每条解析一次 JSON（100 条历史就是 100 次）。
+        java.util.Set<String> disabled = SiteVisibility.disabledSnapshot();
+        if (disabled.isEmpty()) return items;
+        List<History> visible = new ArrayList<>(items.size());
+        for (History item : items) if (!disabled.contains(item.getSiteKey())) visible.add(item);
+        return visible;
     }
 
     public static History find(String key) {
@@ -116,17 +131,14 @@ public class History implements Diffable<History> {
     }
 
     public static void sync(List<History> targets) {
-        targets.forEach(History::sync);
-    }
-
-    private void sync() {
-        List<History> items = findByName(getVodName());
-        if (items.isEmpty()) {
-            cid(VodConfig.getCid()).save();
-        } else {
-            long latestTime = items.stream().mapToLong(History::getCreateTime).max().orElse(0L);
-            if (getCreateTime() > latestTime) cid(VodConfig.getCid()).mergeFrom(items, true).save();
-        }
+        targets.forEach(target -> {
+            List<History> items = findByName(target.getVodName());
+            if (items.isEmpty()) target.cid(VodConfig.getCid()).save();
+            else {
+                long latestTime = items.stream().mapToLong(History::getCreateTime).max().orElse(0L);
+                if (target.getCreateTime() > latestTime) target.cid(VodConfig.getCid()).mergeFrom(items, true).save();
+            }
+        });
     }
 
     @NonNull
@@ -210,10 +222,6 @@ public class History implements Diffable<History> {
         return opening;
     }
 
-    public static boolean isAutoSkip(long value) {
-        return value == C.TIME_UNSET || value == AUTO_SKIP;
-    }
-
     public void setOpening(long opening) {
         this.opening = opening;
     }
@@ -243,7 +251,7 @@ public class History implements Diffable<History> {
     }
 
     public float getSpeed() {
-        return Float.isFinite(speed) && speed > 0 ? speed : SpeedSetting.NORMAL;
+        return speed;
     }
 
     public void setSpeed(float speed) {
@@ -277,11 +285,25 @@ public class History implements Diffable<History> {
     }
 
     public String getSiteKey() {
-        return getKey().split(AppDatabase.SYMBOL)[0];
+        return keyPart(0);
     }
 
     public String getVodId() {
-        return getKey().split(AppDatabase.SYMBOL)[1];
+        return keyPart(1);
+    }
+
+    /**
+     * 取 key 的第 index 段。
+     *
+     * <p>key 的正常格式是 {@code siteKey@@@vodId@@@cid}。历史遗留或异常数据里 key 可能为空、
+     * 也可能不含分隔符，此时原来的 {@code split(...)[1]} 会直接抛 StringIndexOutOfBoundsException；
+     * 这里退化成返回整个 key —— 查询大概率找不到内容，但绝不会闪退。</p>
+     */
+    private String keyPart(int index) {
+        String key = getKey();
+        if (key == null) return "";
+        String[] split = key.split(AppDatabase.SYMBOL);
+        return index < split.length ? split[index] : key;
     }
 
     public Flag getFlag() {
@@ -355,8 +377,7 @@ public class History implements Diffable<History> {
     private History mergeFrom(List<History> items, boolean force) {
         List<History> matches = items.stream().filter(item -> item.shouldMerge(this, force)).toList();
         if (matches.isEmpty()) return this;
-        if (getEnding() == C.TIME_UNSET) setEnding(matches.get(0).getEnding());
-        if (getOpening() == C.TIME_UNSET) setOpening(matches.get(0).getOpening());
+        matches.get(0).copyTo(this);
         matches.forEach(History::delete);
         return this;
     }
@@ -388,25 +409,17 @@ public class History implements Diffable<History> {
         if (!flags.get(0).getEpisodes().isEmpty()) setVodRemarks(flags.get(0).getEpisodes().get(0).getName());
         for (History item : findByName(getVodName())) {
             if (getPosition() >= 0) break;
-            findEpisode(item, flags);
+            for (Flag flag : flags) {
+                Episode episode = flag.find(item.getVodRemarks(), true);
+                if (episode == null) continue;
+                item.copyTo(this);
+                setVodFlag(flag.getFlag());
+                setPosition(item.getPosition());
+                setEpisodeUrl(episode.getUrl());
+                setVodRemarks(episode.getName());
+                break;
+            }
         }
-    }
-
-    private void findEpisode(History item, List<Flag> flags) {
-        for (Flag flag : flags) {
-            Episode episode = flag.find(item.getVodRemarks(), true);
-            if (episode == null) continue;
-            applyEpisode(item, flag, episode);
-            return;
-        }
-    }
-
-    private void applyEpisode(History item, Flag flag, Episode episode) {
-        item.copyTo(this);
-        setVodFlag(flag.getFlag());
-        setPosition(item.getPosition());
-        setEpisodeUrl(episode.getUrl());
-        setVodRemarks(episode.getName());
     }
 
     @Override
@@ -434,6 +447,9 @@ public class History implements Diffable<History> {
 
     @Override
     public boolean isSameContent(History other) {
-        return getVodName().equals(other.getVodName()) && getVodPic().equals(other.getVodPic()) && getCreateTime() == other.getCreateTime();
+        // ⚠ 2026-10-16 审计修复（P2）：vodName/vodPic 允许为 null（Room 列、畸形备份导入），
+        // 裸 .equals() 会在 DiffUtil 的 areContentsTheSame 里抛 NPE 导致历史列表整体崩溃
+        // （同类 Episode.isSameContent 全部走 null 安全 getter，这里对齐）。
+        return Objects.equals(getVodName(), other.getVodName()) && Objects.equals(getVodPic(), other.getVodPic()) && getCreateTime() == other.getCreateTime();
     }
 }

@@ -16,8 +16,8 @@
         android:duplicateParentState="true"
         android:ellipsize="marquee"
         android:singleLine="true"
-        android:textColor="@color/text"
-        android:textSize="16sp"
+        android:textColor="@color/text_on_dark"
+        android:textSize="@dimen/ag_live_group_text"
         tools:text="收藏" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

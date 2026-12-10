@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- R157：ag_key_size 仅为第一帧占位，运行时会被 applyKeySize 覆盖（同 adapter_keyboard_text.xml）。 -->
 <androidx.appcompat.widget.AppCompatImageView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/icon"
-    android:layout_width="40dp"
-    android:layout_height="40dp"
+    android:layout_width="@dimen/ag_key_size"
+    android:layout_height="@dimen/ag_key_size"
     android:background="@drawable/selector_keyboard"
     android:focusable="true"
-    android:scaleType="center"
+    android:scaleType="fitCenter"
     android:focusableInTouchMode="true"
     tools:src="@drawable/ic_keyboard_back" />

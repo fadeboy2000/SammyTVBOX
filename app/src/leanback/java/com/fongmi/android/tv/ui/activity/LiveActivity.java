@@ -5,17 +5,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.DimenRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
+import androidx.media3.common.VideoSize;
 import androidx.media3.ui.PlayerSeekView;
 import androidx.media3.ui.PlayerView;
 import androidx.recyclerview.widget.RecyclerView;
@@ -55,20 +56,20 @@ import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.ui.adapter.ChannelAdapter;
 import com.fongmi.android.tv.ui.adapter.EpgDataAdapter;
 import com.fongmi.android.tv.ui.adapter.GroupAdapter;
-import com.fongmi.android.tv.ui.custom.LiveInput;
+import com.fongmi.android.tv.ui.custom.CustomKeyDownLive;
 import com.fongmi.android.tv.ui.custom.CustomLiveListView;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.LiveDialog;
 import com.fongmi.android.tv.ui.dialog.PassDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerEngineDialog;
-import com.fongmi.android.tv.ui.dialog.DecoderSettingDialog;
 import com.fongmi.android.tv.ui.dialog.SpeedSettingDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
+import com.fongmi.android.tv.utils.ElderLock;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.ImgUtil;
-import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.SoundFx;
 import com.fongmi.android.tv.utils.Traffic;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -79,7 +80,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapter.OnClickListener, LiveInput.Listener, CustomLiveListView.Callback, PassListener, ConfigListener, LiveListener, LivePlaybackHost {
+public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapter.OnClickListener, CustomKeyDownLive.Listener, CustomLiveListView.Callback, PassListener, ConfigListener, LiveListener, LivePlaybackHost {
 
     private ActivityLiveBinding mBinding;
     private LiveViewModel mViewModel;
@@ -87,7 +88,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private GroupAdapter mGroupAdapter;
     private ChannelAdapter mChannelAdapter;
     private EpgDataAdapter mEpgDataAdapter;
-    private LiveInput mInput;
+    private CustomKeyDownLive mKeyDown;
     private Clock mClock;
     private View mOldView;
     private View mFocus2;
@@ -99,6 +100,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private List<Group> mHides;
     private Group mGroup;
     private Channel mChannel;
+    private Epg mEpg;
     private String mPlaybackKey;
     private int count;
 
@@ -111,7 +113,9 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private Group getKeep() {
-        return mGroupAdapter.get(0);
+        // mGroupAdapter 在 resetAdapter() 里会先 clear() 再重新填充，这中间的窗口期如果正好触发到
+        // 长按收藏 / 取消收藏，get(0) 就会越界闪退。返回 null 交给调用方判空兜底。
+        return mGroupAdapter.getItemCount() > 0 ? mGroupAdapter.get(0) : null;
     }
 
     private Live getHome() {
@@ -156,8 +160,10 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        // R135：播放器容器 / PlayerView 锁黑 + 零内边距（见 BaseActivity#setPlayerSurfaceBlack）
+        setPlayerSurfaceBlack(mBinding.video, mBinding.player);
         mClock = Clock.create(mBinding.widget.clock);
-        mInput = LiveInput.create(this, this);
+        mKeyDown = CustomKeyDownLive.create(this);
         mHides = new ArrayList<>();
         mR0 = this::setSelected;
         mR1 = this::hideControl;
@@ -183,17 +189,15 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         mBinding.control.action.line.setOnClickListener(view -> onLine());
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
         mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
-        mBinding.control.action.speed.setUpListener(this::onSpeedAdd);
-        mBinding.control.action.speed.setDownListener(this::onSpeedSub);
         mBinding.control.action.config.setOnClickListener(view -> onConfig());
-        mBinding.control.action.playPause.setOnClickListener(view -> onAction());
+        mBinding.control.action.action.setOnClickListener(view -> onAction());
         mBinding.control.action.invert.setOnClickListener(view -> onInvert());
         mBinding.control.action.across.setOnClickListener(view -> onAcross());
         mBinding.control.action.change.setOnClickListener(view -> onChange());
         mBinding.control.action.player.setOnClickListener(view -> onPlayer());
-        mBinding.control.action.decoder.setOnClickListener(view -> onDecoder());
+        mBinding.control.action.decode.setOnClickListener(view -> onDecode());
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
-        mBinding.video.setOnTouchListener((view, event) -> mInput.onTouchEvent(event));
+        mBinding.video.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
         mBinding.group.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
@@ -222,13 +226,12 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void setPlaybackMode() {
-        if (isWebPlaybackActive()) return;
-        PlaybackAction.setPlaybackMode(player(), mBinding.control.action.player);
+        PlaybackAction.setPlaybackMode(player(), mBinding.control.action.player, mBinding.control.action.decode);
     }
 
     private void setScale(int scale) {
         LiveSetting.putScale(scale);
-        mBinding.player.setResizeMode(PlayerSetting.getScaleMode(scale));
+        mBinding.player.setResizeMode(scale);
         mBinding.control.action.scale.setText(ResUtil.getStringArray(R.array.select_scale)[scale]);
     }
 
@@ -258,8 +261,11 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void checkLive() {
-        if (isEmpty()) LiveConfig.get().init().load(getCallback());
-        else getLive();
+        if (isEmpty()) {
+            LiveConfig.get().init().load(getCallback());
+        } else {
+            getLive();
+        }
     }
 
     private Callback getCallback() {
@@ -289,32 +295,88 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         setPosition(LiveConfig.get().findKeepPosition(items));
     }
 
-    private void setWidth(Live live) {
-        int padding = ResUtil.dp2px(52);
-        if (live.getWidth() == 0) for (Group item : live.getGroups()) live.setWidth(Math.max(live.getWidth(), ResUtil.getTextWidth(item.getName(), 16)));
-        int width = live.getWidth() == 0 ? 0 : Math.min(live.getWidth() + padding, ResUtil.getScreenWidth() / 4);
-        setWidth(mBinding.group, width);
+    /**
+     * 直播浮层三列文本的<b>像素字高</b>：读的是与 adapter_group / adapter_channel / adapter_epg_data
+     * 里 {@code android:textSize} 引用的<b>同一批 dimens 令牌</b>。
+     *
+     * <p>列宽是按文本宽度算出来的，只有「测量字号」与「渲染字号」同源，列宽才等于真实渲染宽度。
+     * 历史上 Java 死写 16/14 而布局已放大到 22/20，列宽少算 37.5%，节目名/时间/台名被 ellipsize 裁掉。</p>
+     */
+    private float liveTextPx(@DimenRes int resId) {
+        return getResources().getDimension(resId);
     }
 
+    /** 分组列：先按真实字号算出「最长的台组名」所需宽度，再统一分配三列宽度。 */
+    private void setWidth(Live live) {
+        float text = liveTextPx(R.dimen.ag_live_group_text);
+        if (live.getWidth() == 0) for (Group item : live.getGroups()) live.setWidth(Math.max(live.getWidth(), ResUtil.getTextWidthPx(item.getName(), text)));
+        applyColumnWidths();
+    }
+
+    /** 频道列：按行的真实布局逐项测量「频道号 + 间距 + (台标 + 间距) + 台名」，再统一分配三列宽度。
+     *
+     *  <p>测量必须与渲染完全同源：字号走 {@link #liveTextPx}（hack 密度）、间距与台标走
+     *  {@code getResources().getDimension()}（与布局同一批 ag_* 令牌、同一 hack 密度）。
+     *  之前台标用 {@code ResUtil.dp2px(60)}（未 hack 的系统密度）、行内容按「号码+台名」拼串量，
+     *  既漏掉数字与台标之间、台标与台名之间的 {@code ag_space_3} 间距，又把台标按系统密度少算 ——
+     *  在字号档位/大屏补偿下列宽系统性小于真实渲染，台名被 marquee 裁成 2~4 个字。</p> */
     private Group setWidth(Group group) {
-        int logo = ResUtil.dp2px(60);
-        int padding = ResUtil.dp2px(64);
         if (group.isKeep()) group.setWidth(0);
-        if (group.getWidth() == 0) for (Channel item : group.getChannel()) group.setWidth(Math.max(group.getWidth(), (item.getLogo().isEmpty() ? 0 : logo) + ResUtil.getTextWidth(item.getNumber() + item.getName(), 16)));
-        int width = group.getWidth() == 0 ? 0 : Math.min(group.getWidth() + padding, ResUtil.getScreenWidth() / 2);
-        setWidth(mBinding.channel, width);
+        float text = liveTextPx(R.dimen.ag_live_channel_text);
+        float margin = getResources().getDimension(R.dimen.ag_space_3);
+        float logoW = getResources().getDimension(R.dimen.ag_icon_48);
+        if (group.getWidth() == 0) for (Channel item : group.getChannel()) {
+            float row = ResUtil.getTextWidthPx(item.getNumber(), text) + margin;
+            if (!item.getLogo().isEmpty()) row += logoW + margin;
+            row += ResUtil.getTextWidthPx(item.getName(), text);
+            group.setWidth(Math.max(group.getWidth(), Math.round(row)));
+        }
+        applyColumnWidths();
         return group;
     }
 
+    /** 节目单列：先按真实字号算出「最长的节目名」所需宽度，再统一分配三列宽度。 */
     private void setWidth(Epg epg) {
-        int padding = ResUtil.dp2px(52);
         if (epg.getList().isEmpty()) return;
-        int minWidth = ResUtil.getTextWidth(epg.getList().get(0).getTime(), 14);
-        if (epg.getWidth() == 0) for (EpgData item : epg.getList()) epg.setWidth(Math.max(epg.getWidth(), ResUtil.getTextWidth(item.getTitle(), 16)));
-        int maxWidth = ResUtil.getScreenWidth() / 2;
-        int minContentWidth = Math.min(minWidth + padding, maxWidth);
-        int width = epg.getWidth() == 0 ? 0 : Math.clamp(epg.getWidth() + padding, minContentWidth, maxWidth);
-        setWidth(mBinding.epgData, width);
+        float titlePx = liveTextPx(R.dimen.ag_live_epg_title);
+        if (epg.getWidth() == 0) for (EpgData item : epg.getList()) epg.setWidth(Math.max(epg.getWidth(), ResUtil.getTextWidthPx(item.getTitle(), titlePx)));
+        mEpg = epg;
+        applyColumnWidths();
+    }
+
+    /**
+     * 统一计算并下发三列（分组 / 频道 / 节目单）的宽度。
+     *
+     * <p><b>实现口径（2026-10-15 定案，注释以此为准）</b>：三列<b>无条件</b>按真实物理屏宽的固定比例分配
+     * —— 分组 12% / 频道 36% / 节目单 52%（absorb 剩余），合计恒等于 100% 屏宽。
+     * 比例固定的原因：内容测量（{@code ResUtil.getTextWidthPx} + {@code liveTextPx()}）走的是
+     * 「字号档位 × 大屏补偿」的 hack 密度，与 layout 的 px 不同空间，据此算出的列宽会<b>系统性偏窄</b>，
+     * 文字被裁到 4 字以内（这正是上游 {@code screen/4、screen/2} 上限的老毛病）。
+     * 固定比例后任意大屏 / 字号档位都不会溢出，各列在最大字号补偿下仍保有 ≥6 字宽度，
+     * 超长文字交给本列 marquee 滚动完整展示而非截断。</p>
+     *
+     * <p>入参 {@code g/c/e} 三个内容宽只用于<b>就绪守卫</b>：三列都还没测量出来（{@code 0/0/0}，
+     * 即数据尚未到位）时直接返回，避免用屏宽比例去盖一个还没排版的内容。
+     * 换言之<b>不是</b>「按内容宽下发、只在超屏时才封顶」—— 那条路径已被固定比例取代。</p>
+     */
+    private void applyColumnWidths() {
+        // 屏宽取本页（Activity 侧）metrics：ResUtil.getScreenWidth() 的无参重载走 App.get()，
+        // 靠 isLand(App) 判长短边，部分机型的 Application orientation 不同步时返回短边，
+        // 三列会一起缩到一半宽度、右侧空出一大块（与「大屏少一列」同源）。
+        int screen = ResUtil.getDisplayMetrics(this).widthPixels;
+        Live live = getHome();
+        Group group = mGroup;
+        Epg epg = mEpg;
+        int g = live == null ? 0 : live.getWidth();
+        int c = group == null ? 0 : group.getWidth();
+        int e = epg == null || epg.getList().isEmpty() ? 0 : epg.getWidth();
+        if (g == 0 && c == 0 && e == 0) return;
+        int wG = Math.round(screen * 0.12f);
+        int wC = Math.round(screen * 0.36f);
+        int wE = Math.max(0, screen - wG - wC);
+        setWidth(mBinding.group, wG);
+        setWidth(mBinding.channel, wC);
+        setWidth(mBinding.epgData, wE);
     }
 
     private void setWidth(View view, int width) {
@@ -357,20 +419,30 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     private void setSelected() {
         mChannelAdapter.setSelected(mChannel);
+        notifyItemChanged(mBinding.channel, mChannelAdapter);
+    }
+
+    private void setSelected(EpgData item) {
+        mEpgDataAdapter.setSelected(item);
+        notifyItemChanged(mBinding.epgData, mEpgDataAdapter);
     }
 
     private void checkPlay() {
-        if (isWebPlaybackPlaying() || player().isPlaying()) onPaused();
+        // controller 由 buildControllerAsync 异步赋值：service 已就绪但 controller 仍为 null 的窗口真实存在
+        // （视频页早已全链路判空，直播页漏了）⇒ 判空，避免极短窗口点「播放/暂停」NPE。
+        if (controller() == null) return;
+        if (player().isPlaying()) onPaused();
         else onPlay();
     }
 
     private void onTrack(View view) {
-        TrackDialog.create().type(Integer.parseInt(view.getTag().toString())).show(this);
+        TrackDialog.create().type(Integer.parseInt(view.getTag().toString())).player(player()).view(mBinding.player.getSubtitleView()).show(this);
         hideControl();
     }
 
     private void onHome() {
-        if (LiveConfig.isOnly()) setLive(getHome());
+        // 锁定直播源时按「首页」键等同单接口：刷新当前直播，不弹接口切换
+        if (LiveConfig.isOnly() || ElderLock.isLiveLocked()) setLive(getHome());
         else LiveDialog.create().show(this);
         hideControl();
     }
@@ -380,20 +452,14 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void onScale() {
-        setScale((LiveSetting.getScale() + 1) % ResUtil.getStringArray(R.array.select_scale).length);
+        int index = LiveSetting.getScale();
+        String[] array = ResUtil.getStringArray(R.array.select_scale);
+        setScale(index == array.length - 1 ? 0 : ++index);
     }
 
     private void onSpeed() {
-        SpeedSettingDialog.create().show(this);
+        SpeedSettingDialog.create().player(player()).show(this);
         hideControl();
-    }
-
-    private void onSpeedAdd() {
-        PlaybackAction.adjustSpeed(player(), mBinding.widget.message, true);
-    }
-
-    private void onSpeedSub() {
-        PlaybackAction.adjustSpeed(player(), mBinding.widget.message, false);
     }
 
     private boolean onSpeedLong() {
@@ -426,13 +492,12 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void onPlayer() {
-        PlayerEngineDialog.show(this);
+        PlayerEngineDialog.show(this, mBinding.control.action.player, player());
         hideControl();
     }
 
-    private void onDecoder() {
-        DecoderSettingDialog.create().show(this);
-        hideControl();
+    private void onDecode() {
+        player().toggleDecode();
     }
 
     private void hideUI() {
@@ -444,7 +509,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     private void showUI() {
         if (isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
-        mInput.cancelSeek();
         mBinding.recycler.setVisibility(View.VISIBLE);
         setPosition();
         setUITimer();
@@ -452,44 +516,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private final PlaybackService.NavigationCallback mNavigationCallback = new PlaybackService.NavigationCallback() {
-
-        @Override
-        public boolean canSetSpeed() {
-            return false;
-        }
-
-        @Override
-        public Boolean isKept() {
-            return mChannel == null || mGroup == null || mGroup.isHidden() ? null : Keep.exist(mChannel.getName());
-        }
-
-        @Override
-        public boolean onKeep() {
-            return isKept() != null && onLongClick(mChannel);
-        }
-
-        @Override
-        public boolean onPush(String url) {
-            if (isFinishing() || isDestroyed()) return false;
-            mLive.redirectPush(url);
-            return true;
-        }
-
-        @Override
-        public boolean isExternalPlaybackActive() {
-            return isWebPlaybackActive();
-        }
-
-        @Override
-        public void onPlay() {
-            LiveActivity.this.onPlay();
-        }
-
-        @Override
-        public void onPause() {
-            LiveActivity.this.onPaused();
-        }
-
         @Override
         public void onNext() {
             mLive.nextChannel();
@@ -502,7 +528,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
         @Override
         public void onStop() {
-            mLive.reset();
             finish();
         }
     };
@@ -528,12 +553,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     @Override
-    protected boolean onRefresh() {
-        mLive.refresh();
-        return true;
-    }
-
-    @Override
     protected void onReclaim() {
         mLive.refresh();
     }
@@ -549,29 +568,30 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
                 player().reset();
                 break;
             case Player.STATE_ENDED:
-                if (isWebPlaybackActive()) onPlaybackEnded();
+                mLive.playbackEnded();
                 updatePlayControl(false);
                 break;
         }
     }
 
     @Override
-    protected void onPlaybackEnded() {
-        mLive.playbackEnded();
-    }
-
-    @Override
     protected void onPlayingChanged(boolean isPlaying) {
-        if (isPlaying || isPaused() || isWebPlaybackActive()) updatePlayControl(isPlaying);
+        if (isPlaying || isPaused()) updatePlayControl(isPlaying);
     }
 
+    /** 直播页不随字号档位自动重建，避免打断直播；下次重新进入时自然应用新倍率。 */
     @Override
-    public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
-        if (!playWhenReady && isOwner()) mInput.cancelSeek();
+    protected boolean autoRecreateOnFontChange() {
+        return false;
     }
 
     private void updatePlayControl(boolean isPlaying) {
-        mBinding.control.action.playPause.setText(isPlaying ? R.string.pause : R.string.play);
+        mBinding.control.action.action.setText(isPlaying ? R.string.pause : R.string.play);
+    }
+
+    @Override
+    protected void onSizeChanged(VideoSize size) {
+        mBinding.widget.size.setText(player().getSizeText());
     }
 
     @Override
@@ -594,9 +614,9 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void showProgress() {
-        hideCenter();
         mBinding.progress.getRoot().setVisibility(View.VISIBLE);
         App.post(mR2, 0);
+        hideCenter();
         hideError();
     }
 
@@ -610,6 +630,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         mBinding.widget.text.setText(text);
+        SoundFx.error();
         hideProgress();
     }
 
@@ -619,7 +640,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void showControl(View view) {
-        mInput.cancelSeek();
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
         mBinding.widget.top.setVisibility(View.VISIBLE);
         App.post(view::requestFocus, 25);
@@ -634,7 +654,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void hideCenter() {
-        mBinding.widget.statusIcon.setImageResource(R.drawable.ic_widget_play);
+        mBinding.widget.action.setImageResource(R.drawable.ic_widget_play);
         mBinding.widget.center.setVisibility(View.GONE);
     }
 
@@ -709,12 +729,12 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public boolean onLongClick(Channel item) {
-        if (mGroup.isHidden()) return false;
+        // mGroup 在 setGroup() 的「填充列表 → 回调赋值」之间、以及 resetAdapter() 清空后为 null。
+        if (mGroup == null || mGroup.isHidden()) return false;
         boolean exist = Keep.exist(item.getName());
         Notify.show(exist ? R.string.keep_del : R.string.keep_add);
         if (exist) delKeep(item);
         else addKeep(item);
-        RefreshEvent.keep();
         return true;
     }
 
@@ -724,7 +744,8 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void addKeep(Channel item) {
-        getKeep().add(item);
+        Group group = getKeep();
+        if (group != null) group.add(item);
         Keep keep = new Keep();
         keep.setKey(item.getName());
         keep.setType(1);
@@ -732,9 +753,10 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void delKeep(Channel item) {
-        if (mGroup.isKeep()) mChannelAdapter.remove(item);
+        if (mGroup != null && mGroup.isKeep()) mChannelAdapter.remove(item);
         if (mChannelAdapter.getItemCount() == 0) mBinding.group.requestFocus();
-        getKeep().getChannel().remove(item);
+        Group group = getKeep();
+        if (group != null) group.getChannel().remove(item);
         Keep.delete(item.getName());
     }
 
@@ -754,7 +776,10 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private void onEpgLoaded(Epg epg) {
         if (mChannel == null || !mChannel.getTvgId().equals(epg.getKey())) return;
         EpgData data = epg.getEpgData();
+        boolean hasTitle = !data.getTitle().isEmpty();
         mEpgDataAdapter.addAll(epg.getList());
+        mBinding.widget.name.setMaxEms(hasTitle ? 12 : 48);
+        mBinding.widget.play.setText(data.format());
         mLive.onEpgChanged(data);
         setWidth(epg);
     }
@@ -790,7 +815,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public boolean hasPlaybackSession() {
-        return mPlaybackKey != null && hasActivePlaybackSession();
+        return mPlaybackKey != null && service() != null && isOwner() && player().hasPlaySpec();
     }
 
     @Override
@@ -806,7 +831,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public long getPlayerPosition() {
-        return getActivePlaybackPosition();
+        return player().getPosition();
     }
 
     @Override
@@ -820,30 +845,13 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     @Override
-    public void preparePlaybackForRefresh() {
-        mInput.cancelSeek();
-        player().prepareForReplacement();
-    }
-
-    @Override
     public void stopPlaybackForRefresh() {
-        mInput.cancelSeek();
-        stopWebPlayback();
         stopPlayer();
     }
 
     @Override
     public void startPlayback(Result result, long position, MediaMetadata metadata) {
-        mInput.cancelSeek();
-        mPlaybackKey = result.getRealUrl();
-        if (startWebPlayback(result)) return;
-        startPlayer(mPlaybackKey, result, false, getHome().getTimeout(), position, metadata);
-    }
-
-    private boolean startWebPlayback(Result result) {
-        if (!startWebPlayback(mBinding.video, result, mInput::onTouchEvent)) return false;
-        updateNavigationKey(mPlaybackKey);
-        return true;
+        startPlayer(mPlaybackKey = result.getRealUrl(), result, false, getHome().getTimeout(), position, metadata);
     }
 
     @Override
@@ -880,25 +888,24 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void renderEpgSelection(EpgData data) {
-        mEpgDataAdapter.setSelected(data);
+        setSelected(data);
     }
 
     @Override
     public void renderPlaybackMetadata(MediaMetadata metadata) {
         if (service() != null && isOwner()) player().setMetadata(metadata);
-        mBinding.widget.name.setMaxEms(TextUtils.isEmpty(metadata.subtitle) ? 48 : 12);
-        mBinding.widget.play.setText(metadata.subtitle);
         mBinding.widget.title.setText(metadata.displayTitle);
         mBinding.widget.title.setSelected(true);
-        mBinding.widget.subtitle.setText(metadata.subtitle);
-        mBinding.widget.subtitle.setVisibility(TextUtils.isEmpty(metadata.subtitle) ? View.GONE : View.VISIBLE);
+    }
+
+    @Override
+    public void showCatchupReady(EpgData data) {
+        Notify.show(getString(R.string.play_ready, data.getTitle()));
     }
 
     private void resetAdapter() {
         mBinding.control.action.line.setVisibility(View.GONE);
         mBinding.widget.title.setText("");
-        mBinding.widget.subtitle.setText("");
-        mBinding.widget.subtitle.setVisibility(View.GONE);
         mEpgDataAdapter.clear();
         mChannelAdapter.clear();
         mGroupAdapter.clear();
@@ -936,6 +943,8 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void setLive(Live item) {
+        // 防御：锁定直播源时忽略其它接口的切换请求
+        if (ElderLock.isLiveLocked() && !item.getName().equals(getHome().getName())) return;
         if (item.isSelected()) item.getGroups().clear();
         LiveConfig.get().setHome(item);
         player().reset();
@@ -967,39 +976,15 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         }
     }
 
-    private void refreshKeeps() {
-        if (mGroupAdapter.getItemCount() == 0 || !getKeep().isKeep()) return;
-        getKeep().getChannel().clear();
-        LiveConfig.get().applyKeepsToGroups(mGroupAdapter.unmodifiableList());
-        if (mGroup != null && mGroup.isKeep()) mChannelAdapter.addAll(getKeep().getChannel());
-    }
-
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onRefreshEvent(RefreshEvent event) {
         switch (event.getType()) {
             case LIVE -> setLive(getHome());
-            case KEEP -> refreshKeeps();
             case PLAYER -> mLive.refresh();
         }
     }
 
-    @Override
-    protected void onWebProgressChanged(boolean visible) {
-        if (visible) showProgress();
-        else hideProgress();
-    }
-
-    @Override
-    protected void onWebPlaybackChanged(boolean active) {
-        PlaybackAction.setWebPlaybackMode(active, mBinding.control.action.player, mBinding.control.action.decoder, mBinding.control.action.speed, mBinding.control.action.scale, mBinding.control.action.text, mBinding.control.action.audio, mBinding.control.action.video);
-        if (!active) {
-            setPlaybackMode();
-            setTrackVisible();
-        }
-    }
-
     private void setTrackVisible() {
-        if (isWebPlaybackActive()) return;
         PlaybackAction.setTracks(player(), mBinding.control.action.text, mBinding.control.action.audio, mBinding.control.action.video, mBinding.control.action.speed);
     }
 
@@ -1019,15 +1004,18 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         mLive.nextLine(show);
     }
 
+    private void seek(long time) {
+        mKeyDown.reset();
+        seekTo(time);
+    }
+
     private void onPaused() {
-        mInput.cancelSeek();
-        if (pauseWebPlayback()) return;
+        if (controller() == null) return;
         controller().pause();
     }
 
     private void onPlay() {
-        mInput.cancelSeek();
-        if (resumeWebPlayback()) return;
+        if (controller() == null) return;
         controller().play();
     }
 
@@ -1037,10 +1025,9 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.KEYCODE_MENU && KeyUtil.isActionDown(event)) mInput.cancelSeek();
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
         if (isVisible(mBinding.control.getRoot())) mFocus2 = getCurrentFocus();
-        if (service() != null && mInput.onKeyEvent(event)) return true;
+        if (mKeyDown.hasEvent(event) && service() != null) mKeyDown.onKeyDown(event);
         return super.dispatchKeyEvent(event);
     }
 
@@ -1050,13 +1037,8 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     @Override
-    public boolean canHandleKeyEvent() {
-        return isGone(mBinding.recycler) && isGone(mBinding.control.getRoot());
-    }
-
-    @Override
-    public boolean canSeek() {
-        return player().canSeek();
+    public boolean dispatch(boolean check) {
+        return !check || isGone(mBinding.recycler) && isGone(mBinding.control.getRoot());
     }
 
     @Override
@@ -1073,11 +1055,12 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     public void onSeeking(long time) {
-        if (!player().canSeek()) return;
-        hideProgress();
+        if (player().isLive()) return;
         mBinding.widget.center.setVisibility(View.VISIBLE);
-        setSeekPreviewTime(mBinding.widget.duration, mBinding.widget.position, time);
-        mBinding.widget.statusIcon.setImageResource(time > 0 ? R.drawable.ic_widget_forward : R.drawable.ic_widget_rewind);
+        mBinding.widget.duration.setText(player().getDurationTime());
+        mBinding.widget.position.setText(player().getPositionTime(time));
+        mBinding.widget.action.setImageResource(time > 0 ? R.drawable.ic_widget_forward : R.drawable.ic_widget_rewind);
+        hideProgress();
     }
 
     @Override
@@ -1093,24 +1076,15 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     @Override
-    public void onSeekEnd(long time) {
-        hideCenter();
-        seekTo(time);
+    public void onKeyLeft(long time) {
+        if (player().isLive()) prevLine();
+        else App.post(() -> seek(time), 250);
     }
 
     @Override
-    public void onSeekCancel() {
-        hideCenter();
-    }
-
-    @Override
-    public void onKeyLeft() {
-        prevLine();
-    }
-
-    @Override
-    public void onKeyRight() {
-        nextLine(true);
+    public void onKeyRight(long time) {
+        if (player().isLive()) nextLine(true);
+        else App.post(() -> seek(time), 250);
     }
 
     @Override
@@ -1144,7 +1118,6 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
 
     @Override
     protected void onStop() {
-        mInput.cancelSeek();
         super.onStop();
         if (PlayerSetting.isBackgroundOff()) mClock.stop();
     }
@@ -1157,19 +1130,15 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
             hideInfo();
         } else if (isVisible(mBinding.recycler)) {
             hideUI();
-        } else if (handleWebViewNavigation()) {
-            return;
         } else {
-            if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             super.onBackInvoked();
         }
     }
 
     @Override
     protected void onDestroy() {
-        mInput.cancelSeek();
         mClock.release();
-        if (isBindingOwner() && isOwner()) Source.get().exit();
+        Source.get().exit();
         App.removeCallbacks(mR0, mR1, mR2, mR3, mR4);
         super.onDestroy();
     }

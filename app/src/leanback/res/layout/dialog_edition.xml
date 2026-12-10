@@ -11,9 +11,9 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="16dp">
+        android:paddingHorizontal="@dimen/ag_space_6"
+        android:paddingTop="@dimen/ag_space_6"
+        android:paddingBottom="@dimen/ag_space_4">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/title"
@@ -21,8 +21,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/dialog_select_edition"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+            android:textColor="@color/ag_text"
+            android:textSize="@dimen/ag_text_label" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -33,11 +33,11 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="24dp"
+        android:paddingStart="@dimen/ag_space_6"
+        android:paddingEnd="@dimen/ag_space_6"
+        android:paddingBottom="@dimen/ag_space_6"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:maxHeight="204dp"
+        app:maxHeight="@dimen/ag_dialog_list_max"
         tools:listitem="@layout/adapter_edition" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

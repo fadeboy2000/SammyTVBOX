@@ -2,7 +2,6 @@ package com.fongmi.android.tv.ui.holder;
 
 import androidx.annotation.NonNull;
 
-import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterVodListBinding;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
@@ -28,11 +27,13 @@ public class VodListHolder extends BaseVodHolder {
         binding.remark.setVisibility(item.getRemarkVisible());
         binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
         binding.getRoot().setOnLongClickListener(v -> listener.onLongClick(item));
-        ImgUtil.load(item.getName(), item.getPic(), binding.image);
+        // 列表风格没有固定卡片尺寸（宽度撑满、高度由文字行撑开），不锁定解码尺寸 ——
+        // 与电视版同名 holder 的写法保持一致（显式传 vod = true）。
+        ImgUtil.load(item.getName(), item.getPic(), binding.image, true);
     }
 
     @Override
     public void unbind() {
-        Glide.with(binding.image).clear(binding.image);
+        ImgUtil.clear(binding.image);
     }
 }
