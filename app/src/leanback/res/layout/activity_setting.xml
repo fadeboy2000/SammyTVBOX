@@ -85,7 +85,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/ag_space_4"
                 android:layout_weight="1"
-                android:nextFocusDown="@id/live"
+                android:nextFocusDown="@id/source"
                 android:orientation="horizontal">
 
                 <com.google.android.material.textview.MaterialTextView
@@ -116,6 +116,38 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_setting_history" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/source"
+            style="@style/Ag.ListItem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ag_space_4"
+            android:nextFocusUp="@id/vod"
+            android:nextFocusDown="@id/live"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Ag.Text.Body"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:layout_weight="0.3"
+                android:text="@string/source_title" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/sourceText"
+                style="@style/Ag.Text.Body.Sub"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.7"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:singleLine="true"
+                tools:ignore="NestedWeights"
+                tools:text="On" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

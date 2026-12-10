@@ -212,4 +212,11 @@
         <item name="titleTextColor">@color/ag_text</item>
     </style>
 
+
+    <style name="SourceItem" parent="Ag.ListItem" />
+
+    <style name="SourceText">
+        <item name="android:textSize">18sp</item>
+    </style>
+
 </resources>

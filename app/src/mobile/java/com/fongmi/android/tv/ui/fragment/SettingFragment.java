@@ -109,6 +109,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         // 锁定后右侧换成「已锁定」提示（对齐电视端 SettingActivity 的口径）；
         // 之前手机端直接显示真实 URL，老人点进去还能改，等于锁定没生效。
         mBinding.vodUrl.setText(ElderLock.isLocked() ? getString(R.string.elder_site_locked_hint) : VodConfig.getDesc());
+        mBinding.sourceText.setText(com.fongmi.android.tv.ui.dialog.SourceDialog.getSummary());
         mBinding.liveUrl.setText((ElderLock.isLiveLocked() || ElderLock.isLocked()) ? getString(R.string.elder_live_locked_hint) : LiveConfig.getDisplayDesc());
         mBinding.wallUrl.setText(WallConfig.getDesc());
         // 版本行不再是「只显示版本号」：它承载检查/下载的六种状态（见 updateVersionRow）
@@ -142,6 +143,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     @Override
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
+        mBinding.source.setOnClickListener(this::onSource);
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
         mBinding.elderSettings.setOnClickListener(this::onElderSettings);
@@ -246,6 +248,11 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     private void onVod(View view) {
         if (blockedBySiteLock()) return;
         ConfigDialog.create().vod().show(this);
+    }
+
+    private void onSource(View view) {
+        if (blockedBySiteLock()) return;
+        com.fongmi.android.tv.ui.dialog.SourceDialog.create().onChanged(() -> mBinding.sourceText.setText(com.fongmi.android.tv.ui.dialog.SourceDialog.getSummary())).show(requireActivity());
     }
 
     private void onLive(View view) {
@@ -479,6 +486,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         // 锁定后右侧换成「已锁定」提示（对齐电视端 SettingActivity 的口径）；
         // 之前手机端直接显示真实 URL，老人点进去还能改，等于锁定没生效。
         mBinding.vodUrl.setText(ElderLock.isLocked() ? getString(R.string.elder_site_locked_hint) : VodConfig.getDesc());
+        mBinding.sourceText.setText(com.fongmi.android.tv.ui.dialog.SourceDialog.getSummary());
         mBinding.liveUrl.setText((ElderLock.isLiveLocked() || ElderLock.isLocked()) ? getString(R.string.elder_live_locked_hint) : LiveConfig.getDisplayDesc());
         mBinding.wallUrl.setText(WallConfig.getDesc());
     }

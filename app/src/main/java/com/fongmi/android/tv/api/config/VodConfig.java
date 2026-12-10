@@ -3,8 +3,12 @@ package com.fongmi.android.tv.api.config;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.Decoder;
 import com.fongmi.android.tv.api.loader.BaseLoader;
+import com.fongmi.android.tv.api.source.SourceHealth;
+import com.fongmi.android.tv.api.source.SourceManager;
+import com.fongmi.android.tv.api.source.SourceSetting;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Depot;
 import com.fongmi.android.tv.bean.Parse;
@@ -13,6 +17,8 @@ import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.SiteVisibility;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Doh;
@@ -78,7 +84,7 @@ public class VodConfig extends BaseConfig {
     }
 
     public VodConfig init() {
-        return config(Config.vod());
+        return config(SourceManager.get().resolveStartup(Config.vod()));
     }
 
     public VodConfig config(Config config) {
@@ -121,9 +127,44 @@ public class VodConfig extends BaseConfig {
 
     @Override
     protected void load(Config config) throws Throwable {
+        try {
+            loadDirect(config);
+        } catch (Throwable e) {
+            // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
+            if (inDepot || isCanceled(e) || config.isEmpty()) throw e;
+            SourceManager.get().onLoadFailed(config, e);
+            if (SourceSetting.isEnabled() && failover(config)) return;
+            this.config = config;
+            throw e;
+        }
+    }
+
+    private void loadDirect(Config config) throws Throwable {
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
         checkJson(config, Json.parse(json).getAsJsonObject());
         saveCache(config, json);
+    }
+
+    /**
+     * 自動倉口：目前倉口載入失敗時，依檢測分數改用其他健康倉口（最多嘗試 3 個）。
+     */
+    private boolean failover(Config failed) throws Throwable {
+        for (SourceHealth item : SourceManager.get().failoverCandidates(failed.getUrl(), 3)) {
+            try {
+                clear();
+                Config next = Config.find(item.getUrl(), item.getName(), VOD);
+                loadDirect(this.config = next);
+                next.update();
+                String from = failed.getDesc();
+                App.post(() -> Notify.show(ResUtil.getString(R.string.source_switched_from, from, next.getDesc())));
+                return true;
+            } catch (Throwable e) {
+                if (isCanceled(e)) throw e;
+                SourceManager.get().onLoadFailed(this.config, e);
+            }
+        }
+        clear();
+        return false;
     }
 
     /**
@@ -227,6 +268,8 @@ public class VodConfig extends BaseConfig {
         List<Config> configs = new ArrayList<>();
         for (Depot item : items) configs.add(Config.find(item, VOD));
         if (configs.isEmpty()) throw new Exception("Depot urls is empty");
+        // 自動倉口：有檢測資料時，分數高的子倉優先嘗試
+        configs = SourceManager.get().sortByScore(configs);
         inDepot = true;
         Throwable lastError = null;
         try {

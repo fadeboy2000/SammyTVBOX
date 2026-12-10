@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import okhttp3.Call;
 import okhttp3.HttpUrl;
 import okhttp3.Response;
 
@@ -20,7 +21,18 @@ public class Decoder {
     private static final Pattern JS_URI = Pattern.compile("\"(\\.|\\.\\.)/(.?|.+?)\\.js\\?(.?|.+?)\"");
 
     public static String getJson(String url, String tag) throws Exception {
-        try (Response res = OkHttp.newCall(url, tag).execute()) {
+        return getJson(OkHttp.newCall(url, tag), url);
+    }
+
+    /**
+     * 自動倉口檢測用：可指定逾時，避免單一失效倉口卡住 30 秒。
+     */
+    public static String getJson(String url, String tag, long timeoutMillis) throws Exception {
+        return getJson(OkHttp.newCall(OkHttp.client(timeoutMillis), url, tag), url);
+    }
+
+    private static String getJson(Call call, String url) throws Exception {
+        try (Response res = call.execute()) {
             HttpUrl httpUrl = res.request().url();
             int size = HttpUrl.parse(url).querySize();
             if (httpUrl.querySize() == size) url = httpUrl.toString();

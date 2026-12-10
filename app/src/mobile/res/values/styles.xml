@@ -26,4 +26,13 @@
         <item name="titleTextColor">@color/white</item>
     </style>
 
+
+    <style name="SourceItem">
+        <item name="android:background">@drawable/shape_item</item>
+    </style>
+
+    <style name="SourceText">
+        <item name="android:textSize">16sp</item>
+    </style>
+
 </resources>

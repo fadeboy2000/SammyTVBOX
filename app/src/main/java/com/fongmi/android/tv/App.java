@@ -125,6 +125,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
             } catch (Exception ignored) {
             }
         }, "db-warmup").start();
+        com.fongmi.android.tv.api.source.SourceManager.get().start();
     }
 
     /**

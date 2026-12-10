@@ -115,6 +115,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
      */
     private void refreshConfigText() {
         mBinding.vodUrl.setText(ElderLock.isLocked() ? getString(R.string.elder_site_locked_hint) : VodConfig.getDesc());
+        mBinding.sourceText.setText(com.fongmi.android.tv.ui.dialog.SourceDialog.getSummary());
         mBinding.liveUrl.setText((ElderLock.isLiveLocked() || ElderLock.isLocked()) ? getString(R.string.elder_live_locked_hint) : LiveConfig.getDisplayDesc());
     }
 
@@ -178,6 +179,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     @Override
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
+        mBinding.source.setOnClickListener(this::onSource);
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
         mBinding.wall.setOnClickListener(this::onWall);
@@ -488,6 +490,11 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
      * 长辈设置：适老化相关选项（一键锁定、点播自动全屏、退出自动续播、字号大小、
      * 图片尺寸、恢复默认设置）的<b>唯一入口</b>，全部收在 {@link ElderSettingsActivity} 页内。
      */
+    private void onSource(View view) {
+        if (blockedBySiteLock()) return;
+        com.fongmi.android.tv.ui.dialog.SourceDialog.create().onChanged(this::refreshConfigText).show(this);
+    }
+
     private void onElderSettings(View view) {
         ElderSettingsActivity.start(this);
     }
