@@ -51,7 +51,7 @@ jobs:
           } > local.properties
 
       - name: Build debug APKs
-        run: ./gradlew --no-configuration-cache :app:assembleLeanbackDebug :app:assembleMobileDebug
+        run: bash ./gradlew --no-configuration-cache :app:assembleLeanbackDebug :app:assembleMobileDebug
 
       - name: Collect APKs
         run: |
