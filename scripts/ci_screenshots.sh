@@ -57,9 +57,11 @@ if [ -n "${CONFIG_URL:-}" ]; then
 fi
 
 if [ "$FLAVOR" = "leanback" ]; then
-  tap_text Setting home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER; }
+  tap_text Setting home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; }
+  # 電視上點一下只會移動焦點，要再按確定鍵
+  key KEYCODE_DPAD_CENTER
   shot 03-setting 4
-  tap_id source setting-ui && shot 04-auto-source 3
+  tap_id source setting-ui && key KEYCODE_DPAD_CENTER && shot 04-auto-source 3
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
   { tap_id setting home-ui || tap_text Setting home-ui2; } && shot 03-setting 4

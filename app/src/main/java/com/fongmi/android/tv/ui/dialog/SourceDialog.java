@@ -86,7 +86,7 @@ public class SourceDialog extends BaseAlertDialog implements SourceAdapter.OnCli
     @Override
     public void onStart() {
         super.onStart();
-        setWidth(0.75f);
+        setWidth(getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT ? 0.94f : 0.75f);
         SourceManager.get().addListener(this);
         if (SourceManager.get().isRunning()) onProgress(SourceManager.get().getDone(), SourceManager.get().getTotal());
         binding.check.requestFocus();
