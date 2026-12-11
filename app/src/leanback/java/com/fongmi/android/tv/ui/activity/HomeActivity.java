@@ -2533,6 +2533,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
                 evaluateBoot();
                 RefreshEvent.history();
                 RefreshEvent.home();
+                // 倉口沒有直播（或從沒設定過直播）：背景改用最近可用的直播源，首页「直播」入口随之出现
+                if (LiveConfig.isUnreachable()) com.fongmi.android.tv.api.source.LiveFallback.ensure(new com.fongmi.android.tv.impl.Callback());
                 // ⛔ 2026-10-29（R100）：这里原本还有一句 setLogo()（换源后把标题区 logo 换成新站源的）。
                 //   标题区恒显示软件自己的 logo，换源不再影响它 ⇒ 该调用已删除，别再补回来。
                 break;

@@ -658,6 +658,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
                 if (bootDirectDone) awaitBootDirect();
                 else checkBootDirect();
                 RefreshEvent.home();
+                if (LiveConfig.isUnreachable()) com.fongmi.android.tv.api.source.LiveFallback.ensure(new com.fongmi.android.tv.impl.Callback());
                 break;
             case COMMON:
                 setNavigation();

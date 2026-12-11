@@ -33,7 +33,7 @@ public class SearchAdapter extends BaseDiffAdapter<Vod, SearchAdapter.ViewHolder
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Vod item = getItem(position);
         holder.binding.name.setText(item.getName());
-        holder.binding.site.setText(item.getSiteName());
+        holder.binding.site.setText(item.getSiteName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getSiteKey()));
         holder.binding.remark.setText(item.getRemarks());
         holder.binding.site.setVisibility(item.getSiteVisible());
         holder.binding.remark.setVisibility(item.getRemarkVisible());

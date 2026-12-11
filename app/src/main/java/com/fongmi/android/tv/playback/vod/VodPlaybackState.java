@@ -100,6 +100,8 @@ public class VodPlaybackState {
             if (item == null || contains(item)) continue;
             sources.add(item);
         }
+        // 有实际播放评分的站点按分数高的先换（没有分数的视为 50 分，排序稳定）
+        sources.sort((a, b) -> Integer.compare(com.fongmi.android.tv.api.source.SiteScore.rank(b.getSiteKey()), com.fongmi.android.tv.api.source.SiteScore.rank(a.getSiteKey())));
     }
 
     private boolean contains(Vod item) {

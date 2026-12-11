@@ -46,7 +46,7 @@ public class VodRectHolder extends BaseVodHolder {
     public void initView(Vod item) {
         binding.name.setText(item.getName());
         binding.year.setText(item.getYear());
-        binding.site.setText(item.getSiteName());
+        binding.site.setText(item.getSiteName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getSiteKey()));
         binding.remark.setText(item.getRemarks());
         binding.site.setVisibility(item.getSiteVisible());
         binding.year.setVisibility(item.getYearVisible());

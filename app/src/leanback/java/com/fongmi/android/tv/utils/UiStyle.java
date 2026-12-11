@@ -1,5 +1,9 @@
 package com.fongmi.android.tv.utils;
 
+import android.content.ComponentName;
+import android.content.pm.PackageManager;
+
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.github.catvod.utils.Prefers;
 
@@ -29,7 +33,29 @@ public class UiStyle {
     public static int next() {
         int value = (get() + 1) % COUNT;
         put(value);
+        applyLauncher();
         return value;
+    }
+
+    /** 桌面圖示／橫幅跟著風格換：三個 activity-alias 只啟用目前風格那一個。 */
+    private static final String[] LAUNCHERS = {"LauncherLight", "LauncherCinema", "LauncherElder"};
+
+    public static void applyLauncher() {
+        try {
+            PackageManager pm = App.get().getPackageManager();
+            int current = get();
+            // 先啟用新的，再停用舊的，避免中間出現「沒有任何桌面入口」
+            setLauncher(pm, current, true);
+            for (int i = 0; i < LAUNCHERS.length; i++) if (i != current) setLauncher(pm, i, false);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void setLauncher(PackageManager pm, int index, boolean enabled) {
+        ComponentName name = new ComponentName(App.get().getPackageName(), "com.fongmi.android.tv." + LAUNCHERS[index]);
+        int state = enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        if (pm.getComponentEnabledSetting(name) == state) return;
+        pm.setComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP);
     }
 
     public static int getTheme() {

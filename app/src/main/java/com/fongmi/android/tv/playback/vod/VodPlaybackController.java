@@ -34,6 +34,10 @@ public class VodPlaybackController {
      * 15 秒既能兜住真卡死的无限转圈，又给慢线路留足机会。</p>
      */
     private static final long START_TIMEOUT_MS = 15000L;
+    /** 看门狗到点时，若这 15 秒内仍有数据在传输（超过此字节数），视为「慢但在动」，再多等一轮。 */
+    private static final long TRANSFER_MIN_BYTES = 64 * 1024L;
+    /** 「有传输就继续等」的总上限：起播超过 90 秒仍没出画面，即使有零星传输也换。 */
+    private static final long START_MAX_WAIT_MS = 90000L;
 
     private final VodPlaybackHost host;
     private final VodDataSource dataSource;
@@ -46,6 +50,10 @@ public class VodPlaybackController {
     private long playRequestTime;
     /** 起播看门狗任务：到点仍未出首帧就走 playbackError 同链路自动换线/换源。 */
     private final Runnable startWatchdog = this::onStartTimeout;
+    /** 看门狗上一次计时起点的 App 已收字节数（TrafficStats），用来判断「这 15 秒内有没有传输」。 */
+    private long watchdogRxBytes;
+    /** 本次起播请求发出时的已收字节数，用来算起播期间的下载速度（站点评分）。 */
+    private long requestRxBytes;
     /**
      * 首帧是否已经出来过（本次起播是否真的成功）。
      *
@@ -96,7 +104,13 @@ public class VodPlaybackController {
     /** 起播看门狗：每次发出线路请求都重新计时。 */
     private void armStartWatchdog() {
         App.removeCallbacks(startWatchdog);
+        watchdogRxBytes = rxBytes();
         App.post(startWatchdog, START_TIMEOUT_MS);
+    }
+
+    private static long rxBytes() {
+        long bytes = android.net.TrafficStats.getUidRxBytes(App.get().getApplicationInfo().uid);
+        return bytes == android.net.TrafficStats.UNSUPPORTED ? -1L : bytes;
     }
 
     private void cancelStartWatchdog() {
@@ -106,6 +120,14 @@ public class VodPlaybackController {
     /** 看门狗到点：仍未出首帧（playRequestTime 未清零）按播放错误处理，走同一条换线/换源链路。 */
     private void onStartTimeout() {
         if (playRequestTime == 0L) return;
+        // 至少 15 秒「完全没有传输」才判定失败：仍在收数据（慢线路在缓冲）就再等 15 秒，总上限 START_MAX_WAIT_MS。
+        long now = rxBytes();
+        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && now - watchdogRxBytes > TRANSFER_MIN_BYTES;
+        if (transferring && System.currentTimeMillis() - playRequestTime < START_MAX_WAIT_MS) {
+            watchdogRxBytes = now;
+            App.post(startWatchdog, START_TIMEOUT_MS);
+            return;
+        }
         // ⚠ 文案只描述「发生了什么」，不带「正在尝试…」这类过程性措辞 ——
         // 这条消息一路传到顺序链的终点才展示，那时已经不再尝试，写着「正在尝试」会自相矛盾。
         playbackError(ResUtil.getString(R.string.error_play_timeout));
@@ -129,12 +151,21 @@ public class VodPlaybackController {
     /** 播放真正开始（首帧已出）：撤销起播看门狗，并重置「已试线路」——下一集若出问题，从全部线路重新顺序试。 */
     public void playbackStarted() {
         if (playRequestTime == 0L) return;
+        recordStartScore();
         playRequestTime = 0L;
         started = true;
         attemptSeq++;   // R171：这次尝试成功了；之后若再报错，是「播放中掉流」的新故障，必须能推进
         // 首帧已出，撤销起播看门狗
         cancelStartWatchdog();
         state.clearTriedFlags();
+    }
+
+    /** 站点实际播放评分：记录起播耗时与期间的平均下载速度。 */
+    private void recordStartScore() {
+        long ms = Math.max(1L, System.currentTimeMillis() - playRequestTime);
+        long now = rxBytes();
+        long kbps = now >= 0 && requestRxBytes >= 0 ? (now - requestRxBytes) / 1024L * 1000L / ms : -1L;
+        com.fongmi.android.tv.api.source.SiteScore.success(host.getVodKey(), ms, kbps);
     }
 
     public void checkId() {
@@ -297,6 +328,7 @@ public class VodPlaybackController {
      */
     private void armStartGuard() {
         playRequestTime = System.currentTimeMillis();
+        requestRxBytes = rxBytes();
         started = false;
         attemptSeq++;   // R171：一次新的起播尝试（requestPlayer 与预加载命中共用）
         armStartWatchdog();
@@ -353,6 +385,7 @@ public class VodPlaybackController {
     }
 
     public void playbackError(String msg) {
+        com.fongmi.android.tv.api.source.SiteScore.failure(host.getVodKey());
         playRequestTime = 0L;
         started = false;
         cancelStartWatchdog();

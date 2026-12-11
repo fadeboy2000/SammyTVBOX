@@ -36,7 +36,7 @@
                 android:layout_width="@dimen/ag_icon_48"
                 android:layout_height="@dimen/ag_icon_48"
                 android:layout_marginEnd="@dimen/ag_space_3"
-                android:src="@drawable/ic_logo" />
+                android:src="?attr/ag_logo" />
 
             <!-- ⛔⛔ 2026-10-29（R99）：标题由 CustomTitleView（自定义类已整体删除）改为纯 MaterialTextView。
                  两条硬规则（别再改回去）：

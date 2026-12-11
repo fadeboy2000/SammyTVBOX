@@ -28,6 +28,8 @@ public class SourceHealth {
     private int sites;
     @SerializedName("spider")
     private int spider;
+    @SerializedName("lives")
+    private int lives;
     @SerializedName("samplePass")
     private int samplePass;
     @SerializedName("sampleTotal")
@@ -81,6 +83,11 @@ public class SourceHealth {
 
     public int getSites() {
         return sites;
+    }
+
+    /** 倉口設定裡的直播條目數（0 = 這個倉口沒有直播）。 */
+    public int getLives() {
+        return lives;
     }
 
     /**
@@ -138,6 +145,7 @@ public class SourceHealth {
         this.ok = result.ok;
         this.latency = result.latency;
         this.sites = result.sites;
+        this.lives = result.lives;
         this.spider = result.spider;
         this.samplePass = result.samplePass;
         this.sampleTotal = result.sampleTotal;
@@ -181,6 +189,7 @@ public class SourceHealth {
         public boolean ok;
         public long latency;
         public int sites;
+        public int lives;
         public int spider = -1;
         public int samplePass;
         public int sampleTotal;

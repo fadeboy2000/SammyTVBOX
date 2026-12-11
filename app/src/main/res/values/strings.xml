@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">看电视</string>
+    <string name="app_name">肥山米看電影</string>
 
     <!-- Live -->
     <string name="live_pass">Pass</string>
@@ -508,4 +508,5 @@
     <string name="source_error_depot">This is a multi-depot list, add it as a catalog</string>
     <string name="source_error_sites">No sites</string>
 
+    <string name="live_fallback">No working live source here, switched to the last working one</string>
 </resources>

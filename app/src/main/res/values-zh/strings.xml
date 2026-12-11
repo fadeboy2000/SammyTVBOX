@@ -10,7 +10,7 @@
 
 
 
-    <string name="app_name">看电视</string>
+    <string name="app_name">肥山米看電影</string>
 
 
 
@@ -1851,4 +1851,5 @@
     <string name="source_error_depot">这是多仓列表，请加到目录地址</string>
     <string name="source_error_sites">没有任何站点</string>
 
+    <string name="live_fallback">当前仓口没有可用直播，已改用最近可用的直播源</string>
 </resources>

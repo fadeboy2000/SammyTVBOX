@@ -42,6 +42,7 @@
         <item name="ag_chip_dark_bg">@color/ag_chip_dark_bg</item>
         <item name="ag_chip_dark_stroke">@color/ag_chip_dark_stroke</item>
         <item name="ag_on_primary">@color/white</item>
+        <item name="ag_logo">@drawable/ic_logo</item>
         <item name="colorPrimary">?attr/ag_primary</item>
         <item name="colorOnPrimary">?attr/ag_on_primary</item>
         <item name="colorPrimaryContainer">?attr/ag_primary_bg</item>
@@ -93,6 +94,7 @@
         <item name="ag_danger_stroke">#6B3434</item>
         <item name="ag_warn_text">#FFB74D</item>
         <item name="ag_on_primary">#1A1407</item>
+        <item name="ag_logo">@mipmap/ic_launcher_cinema</item>
     </style>
 
     <!-- 介面風格 C「長輩大字」：暖白底、深青綠焦點、更粗的焦點框顏色；字號可再配合「字号」設定放大。 -->
@@ -112,6 +114,7 @@
         <item name="ag_focus_ring">#0A3F38</item>
         <item name="ag_focus_overlay">#4D0F6E62</item>
         <item name="ag_on_primary">#FFFFFF</item>
+        <item name="ag_logo">@mipmap/ic_launcher_elder</item>
     </style>
 
     <style name="Theme.Crash" parent="Theme.Base">

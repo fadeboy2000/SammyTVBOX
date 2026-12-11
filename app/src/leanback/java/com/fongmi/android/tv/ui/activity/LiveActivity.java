@@ -103,6 +103,8 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     private Epg mEpg;
     private String mPlaybackKey;
     private int count;
+    /** 本次進入直播頁是否已經嘗試過保底直播源（只試一輪，避免來回切換）。 */
+    private boolean mFallbackTried;
 
     public static void start(Context context) {
         context.startActivity(new Intent(context, LiveActivity.class).putExtra("empty", LiveConfig.isEmpty()));
@@ -246,6 +248,10 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     }
 
     private void onLiveParsed(Live live) {
+        if (live.getGroups().isEmpty()) {
+            useFallbackLive(null);
+            return;
+        }
         mViewModel.parseXml(live);
         setGroup(live);
         setWidth(live);
@@ -272,14 +278,36 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         return new Callback() {
             @Override
             public void success() {
-                getLive();
+                if (LiveConfig.hasData()) getLive();
+                else useFallbackLive(null);
             }
 
             @Override
             public void error(String msg) {
-                Notify.show(msg);
+                useFallbackLive(msg);
             }
         };
+    }
+
+    /** 目前倉口／站點沒有可用直播：改用最近播放成功過的直播源（或有直播的健康倉口）。 */
+    private void useFallbackLive(String msg) {
+        if (mFallbackTried) {
+            if (msg != null && !msg.isEmpty()) Notify.show(msg);
+            return;
+        }
+        mFallbackTried = true;
+        com.fongmi.android.tv.api.source.LiveFallback.ensure(new Callback() {
+            @Override
+            public void success() {
+                Notify.show(R.string.live_fallback);
+                setLive(getHome());
+            }
+
+            @Override
+            public void error(String error) {
+                if (msg != null && !msg.isEmpty()) Notify.show(msg);
+            }
+        });
     }
 
     private void getLive() {
@@ -564,6 +592,7 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
                 showProgress();
                 break;
             case Player.STATE_READY:
+                com.fongmi.android.tv.api.source.LiveFallback.markGood();
                 hideProgress();
                 player().reset();
                 break;

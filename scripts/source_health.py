@@ -207,7 +207,7 @@ def inspect(obj, latency):
     sites = obj.get("sites") or []
     if not sites:
         return {"ok": False, "latency": latency, "error": obj.get("msg") or "沒有任何站點"}
-    result = {"ok": True, "latency": latency, "sites": len(sites), "spider": -1, "samplePass": 0, "sampleTotal": 0}
+    result = {"ok": True, "latency": latency, "sites": len(sites), "lives": len(obj.get("lives") or []), "spider": -1, "samplePass": 0, "sampleTotal": 0}
     spider = str(obj.get("spider") or "").split(";")[0].strip()
     if spider.startswith("img+"):
         spider = spider[4:]

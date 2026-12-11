@@ -239,10 +239,30 @@ public class SiteApi {
 
     private static void setTypes(@NonNull Site site, @NonNull Result result) {
         result.getTypes().stream().filter(type -> result.getFilters().containsKey(type.getTypeId())).forEach(type -> type.setFilters(result.getFilters().get(type.getTypeId())));
-        if (site.getCategories().isEmpty()) return;
-        Map<String, Class> typeByName = new HashMap<>();
-        result.getTypes().forEach(type -> typeByName.put(type.getTypeName(), type));
-        List<Class> types = site.getCategories().stream().map(typeByName::get).filter(Objects::nonNull).toList();
-        if (!types.isEmpty()) result.setTypes(types);
+        if (!site.getCategories().isEmpty()) {
+            Map<String, Class> typeByName = new HashMap<>();
+            result.getTypes().forEach(type -> typeByName.put(type.getTypeName(), type));
+            List<Class> types = site.getCategories().stream().map(typeByName::get).filter(Objects::nonNull).toList();
+            if (!types.isEmpty()) result.setTypes(types);
+        }
+        pinFavoriteTypes(result);
+    }
+
+    /** 不管哪个站点，日剧 / 日本动画 / 电影 三类排最前面（依此顺序），其余保持站点原顺序。 */
+    private static void pinFavoriteTypes(@NonNull Result result) {
+        List<Class> types = result.getTypes();
+        if (types.isEmpty()) return;
+        List<Class> sorted = new java.util.ArrayList<>(types);
+        sorted.sort(java.util.Comparator.comparingInt(type -> favoriteRank(type.getTypeName())));
+        result.setTypes(sorted);
+    }
+
+    private static int favoriteRank(String name) {
+        if (name == null) return 3;
+        String n = name.replace(" ", "").trim();
+        if (n.contains("日剧") || n.contains("日劇")) return 0;
+        if (n.contains("日本动画") || n.contains("日本動畫") || n.contains("日本动漫") || n.contains("日本動漫") || n.equals("日漫") || n.equals("日番") || n.equals("番剧") || n.equals("番劇")) return 1;
+        if (n.equals("电影") || n.equals("電影") || n.equals("电影片") || n.equals("電影片")) return 2;
+        return 3;
     }
 }

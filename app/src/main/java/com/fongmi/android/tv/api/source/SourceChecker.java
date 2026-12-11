@@ -66,6 +66,7 @@ public class SourceChecker {
         result.ok = true;
         result.latency = latency;
         result.sites = sites.size();
+        result.lives = Json.safeListElement(object, "lives").size();
         result.spider = checkSpider(Json.safeString(object, "spider"));
         sample(sites, result);
         return result;

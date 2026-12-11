@@ -170,7 +170,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void setContentView(View view) {
         super.setContentView(view);
-        if (!customWall()) return;
+        // 影院深色／長輩大字風格用主題自己的底色（windowBackground = ?attr/ag_bg），不疊壁紙
+        if (!customWall() || com.fongmi.android.tv.utils.UiStyle.get() != com.fongmi.android.tv.utils.UiStyle.LIGHT) return;
         ((ViewGroup) findViewById(android.R.id.content)).addView(new CustomWallView(this, null), 0, new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
     }
 

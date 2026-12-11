@@ -25,4 +25,5 @@
     <attr name="ag_chip_dark_bg" format="color|reference" />
     <attr name="ag_chip_dark_stroke" format="color|reference" />
     <attr name="ag_on_primary" format="color|reference" />
+    <attr name="ag_logo" format="reference" />
 </resources>
