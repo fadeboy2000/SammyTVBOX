@@ -72,6 +72,27 @@ fi
 key KEYCODE_BACK
 sleep 2
 
+# 固定的假站點：有分類（含日剧／日本动画，應排最前）、篩選（年份 31 個值）與影片，讓下面的測試可重現
+if [ "$FLAVOR" = "leanback" ]; then
+  python3 scripts/ci_mock_api.py > "$OUT/mock.log" 2>&1 &
+  sleep 2
+  curl -s http://127.0.0.1:8765/config.json | head -c 200; echo
+  adb forward tcp:9978 tcp:9978
+  # 設定 → 點播源 → 打開輸入框，用遙控推送填入網址，再按確定
+  tap_text Setting mock-home && key KEYCODE_DPAD_CENTER
+  sleep 3
+  tap_id vod mock-setting && key KEYCODE_DPAD_CENTER
+  sleep 2
+  curl -s --max-time 10 -d "do=setting" --data-urlencode "text=http://10.0.2.2:8765/config.json" --data-urlencode "name=CI" http://127.0.0.1:9978/action || true
+  sleep 2
+  shot 06-mock-config 1
+  tap_id positive mock-dialog && key KEYCODE_DPAD_CENTER
+  sleep 15
+  key KEYCODE_BACK
+  sleep 3
+  shot 06-mock-home 3
+fi
+
 # 篩選面板：找一個有篩選的分類，打開篩選後連按右鍵 20 次，焦點必須還在面板的同一列裡
 if [ "$FLAVOR" = "leanback" ]; then
   for i in 1 2 3 4 5 6 7 8; do
