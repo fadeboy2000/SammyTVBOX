@@ -43,12 +43,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Create CI signing key
+      - name: Use fixed CI signing key
         run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/ci.jks" -alias ci -storepass android -keypass android \
-            -dname "CN=CI" -keyalg RSA -keysize 2048 -validity 3650
+          # 固定的 CI 簽章（ci/sammytv-ci.jks，只用於測試版 APK）：每次編出的 APK 簽章相同，
+          # 新版可以直接覆蓋安裝舊版，不用先解除安裝（設定與紀錄都會保留）。
           {
-            echo "storeFile=$RUNNER_TEMP/ci.jks"
+            echo "storeFile=$GITHUB_WORKSPACE/ci/sammytv-ci.jks"
             echo "keyAlias=ci"
             echo "storePassword=android"
             echo "sdk.dir=$ANDROID_HOME"
