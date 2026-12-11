@@ -45,7 +45,12 @@ key() {
 
 # 預先允許「所有檔案存取」，避免手機版開啟時被權限頁擋住
 adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
-adb shell am start -W -n "$PKG/.ui.activity.HomeActivity"
+# 跟使用者一樣從桌面圖示（launcher alias）啟動，才能測到切換風格時換圖示的行為
+if [ "$FLAVOR" = "leanback" ]; then
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherLight"
+else
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.ui.activity.HomeActivity"
+fi
 shot 01-home 12
 # 不給任何設定，等自動倉口自己找到並載入可用倉口
 shot 02-home-auto 90
@@ -85,6 +90,9 @@ if [ "$FLAVOR" = "leanback" ]; then
   for n in 1 2; do
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
     shot "05-style$n-setting" 4
+    # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
+    adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity:" | head -2 | tee -a "$OUT/style-check.txt"
+    adb shell pidof "$PKG" | tee -a "$OUT/style-check.txt" || echo "APP NOT RUNNING" | tee -a "$OUT/style-check.txt"
     key KEYCODE_BACK
     shot "05-style$n-home" 5
     tap_text Setting "style-home-$n" && key KEYCODE_DPAD_CENTER
@@ -97,4 +105,6 @@ else
 fi
 
 adb logcat -d -t 400 > "$OUT/logcat.txt" 2>/dev/null || true
+adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null || true
+adb logcat -d | grep -E "AndroidRuntime|ActivityTaskManager|ActivityManager|fongmi" | tail -300 > "$OUT/app-log.txt" 2>/dev/null || true
 exit 0
