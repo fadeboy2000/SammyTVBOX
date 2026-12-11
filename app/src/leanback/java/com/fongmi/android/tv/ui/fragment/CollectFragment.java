@@ -122,7 +122,8 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         // 搜索只列可播放影片：文件夹条目（Vod.isFolder）在电视端没有对应页面（分类页已随本轮改动移除），
         // 直接过滤掉，避免出现「点了没反应」的死条目。过滤放在分区之前，checkLastSize 的拼接语义不变。
         List<Vod> playable = new ArrayList<>();
-        for (Vod item : items) if (!item.isFolder()) playable.add(item);
+        // 最低解析度：備註標明低於設定的結果不列（沒標的照列）
+        for (Vod item : items) if (!item.isFolder() && com.fongmi.android.tv.api.source.MinQuality.allow(item)) playable.add(item);
         if (checkLastSize(playable) || getActivity() == null || getActivity().isFinishing()) return;
         List<ListRow> rows = new ArrayList<>();
         mShown.addAll(playable);

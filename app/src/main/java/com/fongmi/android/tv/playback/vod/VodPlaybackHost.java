@@ -13,6 +13,9 @@ import java.util.List;
 
 public interface VodPlaybackHost {
 
+    /** 目前畫面的實際尺寸 {寬, 高}；由 PlaybackActivity 提供。 */
+    int[] getVideoSize();
+
     String getVodKey();
 
     String getVodId();

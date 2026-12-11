@@ -71,6 +71,12 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
         return mService;
     }
 
+    /** 目前畫面的實際尺寸 {寬, 高}（還不知道時為 0）。最低解析度檢查用。 */
+    public int[] getVideoSize() {
+        PlayerManager player = player();
+        return player == null ? new int[]{0, 0} : new int[]{player.getVideoWidth(), player.getVideoHeight()};
+    }
+
     protected PlayerManager player() {
         return mService.player();
     }

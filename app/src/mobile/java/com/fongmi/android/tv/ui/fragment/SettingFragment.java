@@ -110,6 +110,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         // 之前手机端直接显示真实 URL，老人点进去还能改，等于锁定没生效。
         mBinding.vodUrl.setText(ElderLock.isLocked() ? getString(R.string.elder_site_locked_hint) : VodConfig.getDesc());
         mBinding.sourceText.setText(com.fongmi.android.tv.ui.dialog.SourceDialog.getSummary());
+        mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());
         mBinding.liveUrl.setText((ElderLock.isLiveLocked() || ElderLock.isLocked()) ? getString(R.string.elder_live_locked_hint) : LiveConfig.getDisplayDesc());
         mBinding.wallUrl.setText(WallConfig.getDesc());
         // 版本行不再是「只显示版本号」：它承载检查/下载的六种状态（见 updateVersionRow）
@@ -144,6 +145,10 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
+        mBinding.minQuality.setOnClickListener(view -> {
+            com.fongmi.android.tv.api.source.MinQuality.next();
+            mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());
+        });
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
         mBinding.elderSettings.setOnClickListener(this::onElderSettings);

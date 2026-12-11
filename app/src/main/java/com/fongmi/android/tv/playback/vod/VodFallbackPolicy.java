@@ -381,6 +381,7 @@ class VodFallbackPolicy {
     private boolean mismatch(Vod item) {
         if (host.getVodId().equals(item.getId())) return true;
         if (state.hasFailedId(item.getId())) return true;
+        if (!com.fongmi.android.tv.api.source.MinQuality.allow(item)) return true;   // 備註標明解析度低於設定
         return !sameTitle(item.getName(), state.getSearchKeyword());
     }
 

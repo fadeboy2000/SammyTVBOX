@@ -50,6 +50,9 @@ public class VodPlaybackController {
     private long playRequestTime;
     /** 起播看门狗任务：到点仍未出首帧就走 playbackError 同链路自动换线/换源。 */
     private final Runnable startWatchdog = this::onStartTimeout;
+    /** 開播後檢查實際解析度（最低解析度設定）；等幾秒讓自適應串流升上去再看。 */
+    private final Runnable qualityCheck = this::onQualityCheck;
+    private static final long QUALITY_CHECK_MS = 8000L;
     /** 看门狗上一次计时起点的 App 已收字节数（TrafficStats），用来判断「这 15 秒内有没有传输」。 */
     private long watchdogRxBytes;
     /** 本次起播请求发出时的已收字节数，用来算起播期间的下载速度（站点评分）。 */
@@ -93,6 +96,7 @@ public class VodPlaybackController {
     }
 
     public void reset() {
+        App.removeCallbacks(qualityCheck);
         playRequestTime = 0L;
         started = false;
         cancelStartWatchdog();
@@ -115,6 +119,17 @@ public class VodPlaybackController {
 
     private void cancelStartWatchdog() {
         App.removeCallbacks(startWatchdog);
+    }
+
+    /** 畫質低於「最低解析度」：當成這條線路失敗，走同一條換線路／換站點鏈。 */
+    private void onQualityCheck() {
+        if (!started || host.isHostFinishing()) return;
+        int[] size = host.getVideoSize();
+        if (size == null || size[0] <= 0 || size[1] <= 0) return;
+        if (com.fongmi.android.tv.api.source.MinQuality.meets(size[0], size[1])) return;
+        String need = com.fongmi.android.tv.api.source.MinQuality.getName();
+        com.fongmi.android.tv.utils.Notify.show(ResUtil.getString(R.string.error_quality_low, need));
+        playbackError(ResUtil.getString(R.string.error_quality_low, need));
     }
 
     /** 看门狗到点：仍未出首帧（playRequestTime 未清零）按播放错误处理，走同一条换线/换源链路。 */
@@ -157,6 +172,9 @@ public class VodPlaybackController {
         attemptSeq++;   // R171：这次尝试成功了；之后若再报错，是「播放中掉流」的新故障，必须能推进
         // 首帧已出，撤销起播看门狗
         cancelStartWatchdog();
+        App.removeCallbacks(qualityCheck);
+        // 關掉自動換線路時不檢查：沒有下一條可換，擋掉只會讓畫面停掉
+        if (com.fongmi.android.tv.api.source.MinQuality.minHeight() > 0 && com.fongmi.android.tv.setting.Setting.isAutoFallback()) App.post(qualityCheck, QUALITY_CHECK_MS);
         state.clearTriedFlags();
     }
 
@@ -385,6 +403,7 @@ public class VodPlaybackController {
     }
 
     public void playbackError(String msg) {
+        App.removeCallbacks(qualityCheck);
         com.fongmi.android.tv.api.source.SiteScore.failure(host.getVodKey());
         playRequestTime = 0L;
         started = false;

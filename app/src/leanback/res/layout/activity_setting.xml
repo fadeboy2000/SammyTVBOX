@@ -175,6 +175,31 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
+        <!-- 最低解析度：搜尋結果與自動換線路／站點只接受這個解析度以上的影片 -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/minQuality"
+            style="@style/Ag.ListItem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ag_space_4"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Ag.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:text="@string/min_quality" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/minQualityText"
+                style="@style/Ag.Text.Value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                tools:text="720p" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

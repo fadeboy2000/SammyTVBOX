@@ -512,4 +512,11 @@
     <string name="live_fallback">No working live source here, switched to the last working one</string>
     <string name="search_view_text">Text list</string>
     <string name="search_view_poster">Posters</string>
+    <string name="min_quality">Minimum resolution</string>
+    <string name="min_quality_any">Any</string>
+    <string name="min_quality_720">720p</string>
+    <string name="min_quality_1080">1080p</string>
+    <string name="min_quality_2k">2K</string>
+    <string name="min_quality_4k">4K</string>
+    <string name="error_quality_low">Below the minimum resolution (%1$s)</string>
 </resources>

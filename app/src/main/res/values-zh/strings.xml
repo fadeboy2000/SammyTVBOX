@@ -1855,4 +1855,11 @@
     <string name="live_fallback">当前仓口没有可用直播，已改用最近可用的直播源</string>
     <string name="search_view_text">纯文字列表</string>
     <string name="search_view_poster">海报模式</string>
+    <string name="min_quality">最低解析度</string>
+    <string name="min_quality_any">不限</string>
+    <string name="min_quality_720">720p</string>
+    <string name="min_quality_1080">1080p</string>
+    <string name="min_quality_2k">2K</string>
+    <string name="min_quality_4k">4K</string>
+    <string name="error_quality_low">画质低于设定的最低解析度（%1$s）</string>
 </resources>
