@@ -1245,12 +1245,16 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private void showControl(View view) {
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
+        // 叫出進度條時，左上角同時顯示片名與解析度（例如「1080P · 1920 x 1080」）
+        mBinding.widget.size.setText(player().getSizeText());
+        mBinding.widget.top.setVisibility(View.VISIBLE);
         view.requestFocus();
         setR1Callback();
     }
 
     private void hideControl() {
         mBinding.control.getRoot().setVisibility(View.GONE);
+        if (!isVisible(mBinding.widget.center)) mBinding.widget.top.setVisibility(View.GONE);
         App.removeCallbacks(mR1);
     }
 

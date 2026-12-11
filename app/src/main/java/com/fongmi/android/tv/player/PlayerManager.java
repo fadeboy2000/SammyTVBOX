@@ -245,7 +245,19 @@ public class PlayerManager implements ParseCallback {
     }
 
     public String getSizeText() {
-        return (getVideoWidth() == 0 && getVideoHeight() == 0) ? "" : getVideoWidth() + " x " + getVideoHeight();
+        if (getVideoWidth() == 0 && getVideoHeight() == 0) return "";
+        return getQualityLabel() + " · " + getVideoWidth() + " x " + getVideoHeight();
+    }
+
+    /** 以短邊判斷畫質等級，例如 1920 x 1080 → 1080P，3840 x 2160 → 4K。 */
+    public String getQualityLabel() {
+        int side = Math.min(getVideoWidth(), getVideoHeight());
+        if (side >= 2000) return "4K";
+        if (side >= 1400) return "2K";
+        if (side >= 1000) return "1080P";
+        if (side >= 700) return "720P";
+        if (side >= 460) return "480P";
+        return side + "P";
     }
 
     public String getDecodeText() {

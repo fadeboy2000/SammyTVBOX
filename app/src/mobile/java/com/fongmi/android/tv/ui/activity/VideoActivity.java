@@ -1458,6 +1458,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onSizeChanged(VideoSize size) {
+        mBinding.control.size.setText(player().getSizeText());
         changeHeight();
         checkOrientation();
     }

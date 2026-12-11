@@ -722,6 +722,10 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             String siteKey = bundle.getString(com.fongmi.android.tv.ui.dialog.SitePickDialog.ARG_KEY);
             if (siteKey != null) VodConfig.get().setHome(VodConfig.get().getSite(siteKey));
         });
+        mBinding.filter.setOnClickListener(view -> {
+            bootInteracted = true;
+            showFilterDialog();
+        });
         mBinding.switchSite.setOnClickListener(view -> {
             bootInteracted = true;
             if (com.fongmi.android.tv.utils.ElderLock.isLocked()) Notify.show(R.string.elder_site_blocked);
@@ -1898,6 +1902,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 推荐内容直接加载：焦点随后落到「推荐」chip 时不再重复请求（去重键与 loadChip 同一套）
         App.removeCallbacks(mChipRunnable);
         mShownChip = getString(R.string.home_recommend);
+        updateFilterButton();
         // ⚠ 2026-10-16 审计修复（P2）：配置事件链（ConfigEvent.VOD → RefreshEvent.home）可能在
         // 用户正浏览分类 B 时到来（网络恢复重载/投屏换源），内容被重置回推荐，但 chip 高亮
         // 却留在 B（buildChips 的 contains 判定）—— 高亮与内容脱节，老人会以为「选着 B 却
@@ -2459,6 +2464,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             resetFilterSelection();
         }
         mShownChip = item;
+        updateFilterButton();
         mResponseToken = ++mContentToken;   // 新请求开始：此后只有本代响应会被采纳
         selectChip(item);
         removeContent();
@@ -2663,6 +2669,13 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      * <p>只有真实分类（{@link Class}）且它自带 filters 时才有得筛；推荐是 String，
      * 没有分类元数据 ⇒ 不弹面板，只给一句提示（否则老人会对着空弹窗发愣）。</p>
      */
+    /** 標題列「篩選」按鍵：只有目前分類帶有站點提供的篩選條件時才顯示（不用再記菜單鍵）。 */
+    private void updateFilterButton() {
+        if (mBinding == null) return;
+        boolean has = mShownChip instanceof Class type && !type.getFilters().isEmpty();
+        mBinding.filter.setVisibility(has ? View.VISIBLE : View.GONE);
+    }
+
     private void showFilterDialog() {
         if (!(mShownChip instanceof Class type)) {
             Notify.show(R.string.home_filter_none);
