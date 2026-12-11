@@ -65,6 +65,25 @@
                  视觉全部复用既有令牌：白胶囊（selector_item_round）+ 主色焦点环 + 聚焦主色字；
                  ⛔ 不新增 style / color / dimen。 -->
             <!-- 篩選：目前分類有站點提供的篩選條件（年份、地區、類型…）時才顯示。 -->
+            <!-- 純文字列表／海報切換：影片清單只列片名（與搜尋結果共用同一個設定）。 -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/viewMode"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/ag_icon_48"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:background="@drawable/selector_item_round"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:minWidth="@dimen/ag_space_16"
+                android:nextFocusDown="@id/recycler"
+                android:paddingStart="@dimen/ag_space_4"
+                android:paddingEnd="@dimen/ag_space_4"
+                android:singleLine="true"
+                android:text="@string/search_view_text"
+                android:textColor="@color/text"
+                android:textSize="@dimen/ag_text_body" />
+
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/filter"
                 android:layout_width="wrap_content"

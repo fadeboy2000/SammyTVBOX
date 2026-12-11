@@ -510,4 +510,6 @@
     <string name="source_error_sites">No sites</string>
 
     <string name="live_fallback">No working live source here, switched to the last working one</string>
+    <string name="search_view_text">Text list</string>
+    <string name="search_view_poster">Posters</string>
 </resources>

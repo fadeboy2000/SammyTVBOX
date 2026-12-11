@@ -98,6 +98,12 @@ if [ "$FLAVOR" = "leanback" ]; then
   done
 fi
 
+# 首頁「純文字列表」切換：切過去拍一張，再切回海報
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_id viewMode home-viewmode && key KEYCODE_DPAD_CENTER && shot 08-home-text 4
+  tap_id viewMode home-viewmode2 && key KEYCODE_DPAD_CENTER && sleep 2
+fi
+
 if [ -n "${CONFIG_URL:-}" ]; then
   adb forward tcp:9978 tcp:9978
   curl -s --max-time 10 -d "do=setting" --data-urlencode "text=$CONFIG_URL" http://127.0.0.1:9978/action || true

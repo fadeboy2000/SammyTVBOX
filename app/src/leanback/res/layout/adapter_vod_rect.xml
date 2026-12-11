@@ -40,7 +40,7 @@
         android:background="@drawable/shape_vod_site"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="@dimen/ag_text_caption"
+        android:textSize="@dimen/ag_text_vod_caption"
         android:visibility="gone"
         tools:text="泥巴"
         tools:visibility="visible" />
@@ -54,7 +54,7 @@
         android:ellipsize="marquee"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="@dimen/ag_text_caption"
+        android:textSize="@dimen/ag_text_vod_caption"
         tools:text="1080p" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -70,7 +70,7 @@
         android:padding="@dimen/ag_space_2"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="@dimen/ag_text_label"
+        android:textSize="@dimen/ag_text_vod_name"
         tools:text="蜘蛛人" />
 
 </RelativeLayout>

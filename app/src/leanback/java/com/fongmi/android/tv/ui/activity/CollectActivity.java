@@ -87,6 +87,14 @@ public class CollectActivity extends BaseActivity {
 
     @Override
     protected void initEvent() {
+        updateViewMode();
+        mBinding.viewMode.setOnClickListener(v -> {
+            com.fongmi.android.tv.utils.TextList.toggle();
+            updateViewMode();
+            for (androidx.fragment.app.Fragment fragment : getSupportFragmentManager().getFragments()) {
+                if (fragment instanceof com.fongmi.android.tv.ui.fragment.CollectFragment collect) collect.rebuild();
+            }
+        });
         mBinding.pager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(int position) {
@@ -100,6 +108,11 @@ public class CollectActivity extends BaseActivity {
                 onChildSelected(child);
             }
         });
+    }
+
+    /** 按鈕文字顯示「按下去會變成什麼」。 */
+    private void updateViewMode() {
+        mBinding.viewMode.setText(com.fongmi.android.tv.utils.TextList.isOn() ? R.string.search_view_poster : R.string.search_view_text);
     }
 
     private void setRecyclerView() {

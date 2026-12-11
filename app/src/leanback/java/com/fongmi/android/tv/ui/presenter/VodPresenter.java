@@ -22,14 +22,25 @@ public class VodPresenter extends Presenter {
 
     private final OnClickListener listener;
     private final Style style;
+    /** 純文字列表：不載入封面，只顯示片名、站點、備註（搜尋結果的「純文字列表」模式）。 */
+    private final boolean textOnly;
 
     public VodPresenter(OnClickListener listener) {
         this(listener, Style.rect());
     }
 
     public VodPresenter(OnClickListener listener, Style style) {
+        this(listener, style, false);
+    }
+
+    public VodPresenter(OnClickListener listener, Style style, boolean textOnly) {
         this.listener = listener;
         this.style = style;
+        this.textOnly = textOnly;
+    }
+
+    public boolean isTextOnly() {
+        return textOnly;
     }
 
     public interface OnClickListener {
@@ -50,7 +61,12 @@ public class VodPresenter extends Presenter {
         // （一次 getDisplayMetrics + 几次乘法），每个 holder 算一次的开销可忽略。
         int[] size = Product.getSpec(parent.getContext(), style);
         return switch (style.getViewType()) {
-            case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
+            case ViewType.LIST -> {
+                VodListHolder holder = new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).textOnly(textOnly);
+                // 橫向行裡 match_parent 量不出寬度：明確給寬（一列兩個）
+                if (textOnly) holder.view.getLayoutParams().width = Product.textItemWidth(parent.getContext());
+                yield holder;
+            }
             case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
             default -> new VodRectHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
         };

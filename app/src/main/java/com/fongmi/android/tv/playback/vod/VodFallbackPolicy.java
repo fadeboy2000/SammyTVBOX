@@ -137,6 +137,8 @@ class VodFallbackPolicy {
      * 当前源由 {@link #mismatch} 按 id 排除，不会原地打转。</p>
      */
     void manualSwitchSource() {
+        // 每按一次換站點都重新給 MAX_DEPOT_HOPS 次換倉口機會（已搜過的倉口仍不會換回去）
+        depotHops = 0;
         state.clearSources();
         state.clearFailedIds();
         state.clearTriedFlags();
@@ -200,8 +202,8 @@ class VodFallbackPolicy {
         items.removeIf(this::mismatch);
         if (items.isEmpty()) return;   // 这个站源没匹配上：忽略，等其它站源
         state.addSources(items);       // 累加，绝不覆盖
-        // 已有线路正在起播（还没判成败）：只入池，别打断它
-        if (controller.isPlayPending()) return;
+        // 已有线路正在起播（还没判成败）：只入池，别打断它 —— 但手動按了換站點就是要換，不能被擋住
+        if (!manualSearch && controller.isPlayPending()) return;
         if (searchConsumed) return;    // 本轮搜索已经换过一次源了
         searchConsumed = true;
         searchSettled = true;          // 换了源 = 本轮已结算，后续结果只入池
@@ -222,7 +224,8 @@ class VodFallbackPolicy {
         if (host.isHostFinishing()) return;
         boolean manual = manualSearch;
         if (!manual && controller.hasPlaybackStarted()) return;
-        if (controller.isPlayPending()) return;
+        // 手動換站點時即使目前線路還在起播也要結算，否則「找不到 → 換下一個倉口」永遠不會發生
+        if (!manual && controller.isPlayPending()) return;
         searchSettled = true;
         searchConsumed = true;
         manualSearch = false;
@@ -378,6 +381,25 @@ class VodFallbackPolicy {
     private boolean mismatch(Vod item) {
         if (host.getVodId().equals(item.getId())) return true;
         if (state.hasFailedId(item.getId())) return true;
-        return !item.getName().equals(state.getSearchKeyword());
+        return !sameTitle(item.getName(), state.getSearchKeyword());
+    }
+
+    /**
+     * 片名比對：只做「不改變片名意思」的正規化 —— 繁轉簡、去空白與標點符號。
+     * 「復仇者聯盟5」=「复仇者联盟 5」，但「庆余年」≠「庆余年2」（數字與文字都保留）。
+     */
+    static boolean sameTitle(String a, String b) {
+        if (a == null || b == null) return false;
+        if (a.equals(b)) return true;
+        return normalizeTitle(a).equals(normalizeTitle(b));
+    }
+
+    private static String normalizeTitle(String name) {
+        String text = name;
+        try {
+            text = com.github.catvod.utils.Trans.t2s(false, text);
+        } catch (Throwable ignored) {
+        }
+        return text.toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s\\p{P}\\p{S}\u3000·]+", "");
     }
 }

@@ -68,6 +68,9 @@
     <dimen name="ag_text_body">24sp</dimen>
     <dimen name="ag_text_label">22sp</dimen>
     <dimen name="ag_text_caption">20sp</dimen>
+    <!-- 封面卡片下方的片名／角標（搜尋結果、首頁共用）：比一般 label 大一級，電視遠看也清楚 -->
+    <dimen name="ag_text_vod_name">28sp</dimen>
+    <dimen name="ag_text_vod_caption">22sp</dimen>
 
     <!-- ==== 直播浮层三列（分组 / 频道 / 节目单）文本字号 ====
          LiveActivity.setWidth(...) 用 Resources.getDimension() 读这里的值换成像素去量列宽，

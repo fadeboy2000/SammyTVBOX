@@ -515,6 +515,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private ArrayObjectAdapter mLast;
     /** 内容行 Presenter：页面级复用，避免每翻一页多堆一个（见 {@link #vodPresenter}）。 */
     private VodPresenter mVodPresenter;
+    /** 內容區目前顯示的影片（切換「純文字列表／海報」時用來就地重排，不重新請求）。 */
+    private final List<Vod> mGridShown = new ArrayList<>();
     /** 内容区空态占位卡标记项（EmptyCardPresenter.Item）：当前正显示的空态行，数据到达或内容区重建时移除。 */
     private EmptyCardPresenter.Item mEmptyItem;
     /** chip 焦点防抖：App.post(r, delay) 内部先 removeCallbacks，因此快速划过整行只会发最后一次请求。 */
@@ -721,6 +723,11 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         getSupportFragmentManager().setFragmentResultListener(com.fongmi.android.tv.ui.dialog.SitePickDialog.RESULT_KEY, this, (key, bundle) -> {
             String siteKey = bundle.getString(com.fongmi.android.tv.ui.dialog.SitePickDialog.ARG_KEY);
             if (siteKey != null) VodConfig.get().setHome(VodConfig.get().getSite(siteKey));
+        });
+        updateViewModeButton();
+        mBinding.viewMode.setOnClickListener(view -> {
+            bootInteracted = true;
+            toggleTextList();
         });
         mBinding.filter.setOnClickListener(view -> {
             bootInteracted = true;
@@ -2005,9 +2012,10 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // size <= 0 一律早退：0 = 上一页刚好排满，没有空列位要接续；
         // 负值 = mLast 是按「更大的列数」排的（用户改了「图片尺寸」档位使列数变小），
         // 此时继续走 subList(0, 负值) 会抛 IndexOutOfBoundsException。
-        int size = Product.getColumn(style) - mLast.size();
+        int size = gridColumn(style) - mLast.size();
         if (size <= 0) return false;
         size = Math.min(size, items.size());
+        mGridShown.addAll(items.subList(0, size));
         mLast.addAll(mLast.size(), items.subList(0, size));
         addGrid(items.subList(size, items.size()), style);
         return true;
@@ -2019,7 +2027,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // ⚠ presenter 页面级复用（2026-10-27）：原来每翻一页就 new 一个 VodPresenter，
         // 页数越多堆积越多（presenter 无状态，只负责 create/bind/unbind holder，复用安全）。
         VodPresenter presenter = vodPresenter(style);
-        for (List<Vod> part : Lists.partition(items, Product.getColumn(style))) {
+        mGridShown.addAll(items);
+        for (List<Vod> part : Lists.partition(items, gridColumn(style))) {
             mLast = new ArrayObjectAdapter(presenter);
             mLast.addAll(0, part);
             rows.add(new ListRow(mLast));
@@ -2037,8 +2046,30 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      * 缓存尺寸的后果就是「改了图片尺寸，分类/推荐列表毫无变化」。</p>
      */
     private VodPresenter vodPresenter(Style style) {
-        if (mVodPresenter == null) mVodPresenter = new VodPresenter(this, style);
+        boolean text = com.fongmi.android.tv.utils.TextList.isOn();
+        if (mVodPresenter == null || mVodPresenter.isTextOnly() != text) {
+            mVodPresenter = text ? new VodPresenter(this, Style.list(), true) : new VodPresenter(this, style);
+        }
         return mVodPresenter;
+    }
+
+    private int gridColumn(Style style) {
+        return com.fongmi.android.tv.utils.TextList.isOn() ? Product.TEXT_COLUMN : Product.getColumn(style);
+    }
+
+    /** 「純文字列表／海報」切換：把目前內容就地重排（不重新請求），焦點回到切換鈕。 */
+    private void toggleTextList() {
+        com.fongmi.android.tv.utils.TextList.toggle();
+        updateViewModeButton();
+        if (mGridShown.isEmpty()) return;
+        List<Vod> items = new ArrayList<>(mGridShown);
+        removeContent();
+        addGrid(items, Style.rect());
+    }
+
+    private void updateViewModeButton() {
+        if (mBinding == null) return;
+        mBinding.viewMode.setText(com.fongmi.android.tv.utils.TextList.isOn() ? R.string.search_view_poster : R.string.search_view_text);
     }
 
     private void setFunc() {
@@ -2163,6 +2194,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 内容区重建 → 行末接续状态归零。放在这里是因为切分类 / 刷新 / 空态三条路径都必经此方法，
         // 一次覆盖最全；否则会把上一个分类的余数补进新分类的首行。
         mLast = null;
+        mGridShown.clear();
         int index = getContentIndex();
         if (index >= 1 && index < mAdapter.size()) mAdapter.removeItems(index, mAdapter.size() - index);
         mEmptyItem = null;

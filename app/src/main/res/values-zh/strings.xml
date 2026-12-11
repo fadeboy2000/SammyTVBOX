@@ -1853,4 +1853,6 @@
     <string name="source_error_sites">没有任何站点</string>
 
     <string name="live_fallback">当前仓口没有可用直播，已改用最近可用的直播源</string>
+    <string name="search_view_text">纯文字列表</string>
+    <string name="search_view_poster">海报模式</string>
 </resources>

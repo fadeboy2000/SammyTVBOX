@@ -26,6 +26,8 @@ import com.fongmi.android.tv.ui.custom.CustomScroller;
 import com.fongmi.android.tv.ui.custom.CustomSelector;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
+import com.fongmi.android.tv.utils.TextList;
+import com.fongmi.android.tv.bean.Style;
 import com.fongmi.android.tv.utils.Notify;
 import com.google.common.collect.Lists;
 
@@ -42,6 +44,8 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
     /** 搜索结果行 Presenter：页面级复用，避免每翻一页多堆一个（见 {@link #vodPresenter}）。 */
     private VodPresenter mVodPresenter;
     private Collect mCollect;
+    /** 目前顯示過的全部影片（切換「純文字列表／海報」時用來重排）。 */
+    private final List<Vod> mShown = new ArrayList<>();
     private String mKeyword;
 
     public static CollectFragment newInstance(String keyword, Collect collect) {
@@ -101,9 +105,10 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         if (mLast == null || items.isEmpty()) return false;
         // size <= 0 一律早退：0 = 上一页刚好排满；负值 = 列数档位变小后 mLast 比新列数还长
         // （subList(0, 负值) 会抛 IndexOutOfBoundsException）。负值时直接走分区重建，丢弃旧 mLast。
-        int size = Product.getColumn() - mLast.size();
+        int size = TextList.column() - mLast.size();
         if (size <= 0) return false;
         size = Math.min(size, items.size());
+        mShown.addAll(items.subList(0, size));
         mLast.addAll(mLast.size(), items.subList(0, size));
         addVideo(items.subList(size, items.size()));
         return true;
@@ -120,9 +125,10 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         for (Vod item : items) if (!item.isFolder()) playable.add(item);
         if (checkLastSize(playable) || getActivity() == null || getActivity().isFinishing()) return;
         List<ListRow> rows = new ArrayList<>();
+        mShown.addAll(playable);
         // ⚠ presenter 页面级复用（2026-10-27）：原来每翻一页就 new 一个，翻得越多堆得越多。
         VodPresenter presenter = vodPresenter();
-        for (List<Vod> part : Lists.partition(playable, Product.getColumn())) {
+        for (List<Vod> part : Lists.partition(playable, TextList.column())) {
             mLast = new ArrayObjectAdapter(presenter);
             mLast.addAll(0, part);
             rows.add(new ListRow(mLast));
@@ -132,8 +138,21 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
 
     /** 搜索结果行 Presenter（懒建一次）。封面尺寸在创建 holder 时按当前档位重算，跨页复用安全。 */
     private VodPresenter vodPresenter() {
-        if (mVodPresenter == null) mVodPresenter = new VodPresenter(this);
+        boolean text = TextList.isOn();
+        if (mVodPresenter == null || mVodPresenter.isTextOnly() != text) {
+            mVodPresenter = text ? new VodPresenter(this, Style.list(), true) : new VodPresenter(this);
+        }
         return mVodPresenter;
+    }
+
+    /** 「純文字列表／海報」切換後重排目前已顯示的結果。 */
+    public void rebuild() {
+        if (mAdapter == null || getActivity() == null || getActivity().isFinishing()) return;
+        List<Vod> items = new ArrayList<>(mShown);
+        mShown.clear();
+        mLast = null;
+        mAdapter.clear();
+        addVideo(items);
     }
 
     /** 累计条目已达分页上限：只提示一次。 */

@@ -6,18 +6,45 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/result"
-        android:layout_width="wrap_content"
+    <!-- 標題列：搜尋結果標題 + 「純文字列表／海報」切換 -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/ag_space_6"
         android:layout_marginTop="@dimen/ag_space_6"
         android:layout_marginEnd="@dimen/ag_space_6"
         android:layout_marginBottom="@dimen/ag_space_4"
-        android:singleLine="true"
-        android:textColor="?attr/ag_text"
-        android:textSize="@dimen/ag_text_title"
-        tools:text="@string/collect_result" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/result"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:textColor="?attr/ag_text"
+            android:textSize="@dimen/ag_text_title"
+            tools:text="@string/collect_result" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/viewMode"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/ag_icon_48"
+            android:background="@drawable/selector_item_round"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center"
+            android:minWidth="@dimen/ag_space_16"
+            android:nextFocusDown="@id/recycler"
+            android:paddingStart="@dimen/ag_space_4"
+            android:paddingEnd="@dimen/ag_space_4"
+            android:singleLine="true"
+            android:text="@string/search_view_text"
+            android:textColor="@color/text"
+            android:textSize="@dimen/ag_text_body" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <androidx.leanback.widget.HorizontalGridView
         android:id="@+id/recycler"

@@ -98,6 +98,15 @@ public class Product {
         return gap(context, 16);
     }
 
+    /** 純文字列表模式一列放幾個（搜尋結果）。 */
+    public static final int TEXT_COLUMN = 2;
+
+    /** 純文字列表項目寬度（px）：與封面行同樣的左右邊距，列間一個 gap。 */
+    public static int textItemWidth(Context context) {
+        int padding = gap(context, 48) * 2;
+        return Math.max(1, (screenWidth(context) - padding - gap(context) * (TEXT_COLUMN - 1)) / TEXT_COLUMN);
+    }
+
     /**
      * 任意 dp 的「Activity 侧」换算（px）。
      *
