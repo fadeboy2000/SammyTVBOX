@@ -1862,4 +1862,5 @@
     <string name="min_quality_2k">2K</string>
     <string name="min_quality_4k">4K</string>
     <string name="error_quality_low">画质低于设定的最低解析度（%1$s）</string>
+    <string name="detail_research">重新搜索</string>
 </resources>

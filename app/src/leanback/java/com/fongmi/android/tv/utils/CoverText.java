@@ -23,21 +23,21 @@ import com.fongmi.android.tv.setting.Setting;
  * 前 4 档的进度就是原实现在同一档位上的 {@code (fontScale - 1.2) / 0.6} 取值，
  * <b>所以 0～3 档逐像素等于改造前的值</b>，不存在低档位回归；第 5 档「极大」再进 1.67 个标准步。</p>
  *
- * <p>实测（1920 宽 / 6 列 / 无大屏补偿）：标题 16 → 20 → 24 → 28 → 36px，
+ * <p>肥山米版把比例调大（片名 0.09、角标 0.062），6 列时最小档片名约 26px、角标约 18px。<br>原实测（1920 宽 / 6 列 / 无大屏补偿）：标题 16 → 20 → 24 → 28 → 36px，
  * 角标 13 → 15 → 17 → 19 → 23px。列数越少封面越大、字号随之变大
  * （4 列：标题 25 → 31 → 37 → 43 → 55px），即「跟随图片大小档位」。</p>
  */
 public final class CoverText {
 
     /** 标题字号 ÷ 封面宽度。 */
-    private static final float TITLE_RATIO = 0.055f;
+    private static final float TITLE_RATIO = 0.09f;
     /** 角标（站名 / 年份 / 评分 remark）字号 ÷ 封面宽度。 */
-    private static final float SUB_RATIO = 0.045f;
+    private static final float SUB_RATIO = 0.062f;
 
     /** 标题在最高档位的增益。 */
-    private static final float TITLE_GROW = 1.8f;
+    private static final float TITLE_GROW = 1.6f;
     /** 角标在最高档位的增益。 */
-    private static final float SUB_GROW = 1.5f;
+    private static final float SUB_GROW = 1.4f;
 
     /**
      * 各字号档位的曲线进度（下标 = {@link Setting#getFontSize()}）。

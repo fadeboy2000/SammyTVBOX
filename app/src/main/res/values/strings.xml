@@ -519,4 +519,5 @@
     <string name="min_quality_2k">2K</string>
     <string name="min_quality_4k">4K</string>
     <string name="error_quality_low">Below the minimum resolution (%1$s)</string>
+    <string name="detail_research">Search again</string>
 </resources>

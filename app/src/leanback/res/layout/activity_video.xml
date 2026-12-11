@@ -251,13 +251,28 @@
             style="@style/Ag.Button.Secondary"
             android:layout_height="@dimen/ag_button_h"
             android:layout_width="wrap_content"
+            android:layout_marginEnd="@dimen/ag_space_4"
             android:drawablePadding="@dimen/ag_space_2"
-            android:nextFocusRight="@id/change"
+            android:nextFocusRight="@id/research"
             android:nextFocusUp="@id/video"
             android:nextFocusDown="@id/flag"
             android:singleLine="true"
             android:text="@string/site_switch"
             app:drawableStartCompat="@drawable/ic_detail_change" />
+
+        <!-- 重新搜尋：用目前片名（去掉「第N季」等）搜這個倉口所有站點，列出結果讓人自己挑（例如找第三季） -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/research"
+            style="@style/Ag.Button.Secondary"
+            android:layout_height="@dimen/ag_button_h"
+            android:layout_width="wrap_content"
+            android:drawablePadding="@dimen/ag_space_2"
+            android:nextFocusRight="@id/research"
+            android:nextFocusUp="@id/video"
+            android:nextFocusDown="@id/flag"
+            android:singleLine="true"
+            android:text="@string/detail_research"
+            app:drawableStartCompat="@drawable/ic_action_search" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

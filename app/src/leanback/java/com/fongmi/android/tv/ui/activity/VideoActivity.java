@@ -344,6 +344,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         mBinding.keep.setOnClickListener(view -> onKeep());
         mBinding.video.setOnClickListener(view -> onVideo());
         mBinding.change.setOnClickListener(view -> onChange());
+        mBinding.research.setOnClickListener(view -> onResearch());
         mBinding.content.setOnClickListener(view -> onContent());
         mBinding.control.action.text.setOnClickListener(this::onTrack);
         mBinding.control.action.audio.setOnClickListener(this::onTrack);
@@ -819,7 +820,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         // 不再染蓝、不再可点 —— 避免留下「点了没反应」的死链接与「找不到符号」的编译错误。
         String plain = Sniffer.CLICKER.matcher(resId > 0 ? getString(resId, text) : text).replaceAll("$2");
         view.setText(plain, TextView.BufferType.SPANNABLE);
-        view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        setDetailVisibility(view, text.isEmpty() ? View.GONE : View.VISIBLE);
         CustomMovement.bind(view);
     }
 
@@ -1006,6 +1007,20 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         hideInfo();
     }
 
+    /**
+     * 詳情文字的可見性：全螢幕時只更新「退出全螢幕後要還原的值」，不直接顯示。
+     *
+     * <p>⛔ 全螢幕播放中換站點／換倉口會重新載入詳情，原本這裡直接 setVisibility(VISIBLE)，
+     * 「全10集／導演／演員」就會疊在全螢幕畫面上（不是每次都出現：只有播放中自動或手動換源時）。</p>
+     */
+    private void setDetailVisibility(View view, int visibility) {
+        if (isFullscreen() && fullscreenHidden.containsKey(view)) {
+            fullscreenHidden.put(view, visibility);
+            return;
+        }
+        view.setVisibility(visibility);
+    }
+
     /** 进入全屏：收起所有「非播放区」视图，并记下它们原来的可见性。 */
     private void hideNonPlayerViews() {
         View[] views = {
@@ -1047,6 +1062,24 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     private void onChange() {
         onSwitchSource();
+    }
+
+    /** 重新搜尋：以片名（去掉季數）搜目前倉口的所有站點，結果頁由使用者自己挑。 */
+    private void onResearch() {
+        String name = getName();
+        if (TextUtils.isEmpty(name)) name = mBinding.name.getText().toString();
+        String keyword = baseTitle(name);
+        if (TextUtils.isEmpty(keyword)) return;
+        CollectActivity.start(this, keyword);
+    }
+
+    /** 「咒术回战 第一季」→「咒术回战」：去掉季／部／期與尾端數字，才搜得到其他季。 */
+    static String baseTitle(String name) {
+        if (name == null) return "";
+        String t = name.trim();
+        t = t.replaceAll("[\\s　]*(第[一二三四五六七八九十百零〇0-9]+[季部期]|[Ss](eason)?\\s*\\d+|\\d+$).*$", "");
+        t = t.replaceAll("[\\s:：·\\-—]+$", "");
+        return t.isEmpty() ? name.trim() : t;
     }
 
     private void onRepeat() {
