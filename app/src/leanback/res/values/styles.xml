@@ -16,7 +16,10 @@
 
 
     <!-- 电视版老人友好浅色主题：所有界面统一使用，播放/直播画面浮层保持深色（功能性要求，非风格混搭） -->
-    <style name="Theme.Base" parent="Theme.Material3.Light.NoActionBar">
+    <!-- 平台差異層：values-v27 在這裡加 cutout 設定，不要在 values-v27 重寫 Theme.App（會蓋掉日式風格配色）。 -->
+    <style name="Theme.Cutout" parent="Theme.Material3.Light.NoActionBar" />
+
+    <style name="Theme.Base" parent="Theme.Cutout">
         <!-- 介面風格 A「明亮清爽」的顏色（預設）。B、C 見 Theme.App.Cinema / Theme.App.Elder。 -->
         <item name="ag_bg">@color/ag_bg</item>
         <item name="ag_card">@color/ag_card</item>
