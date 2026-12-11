@@ -228,6 +228,13 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // 自動更新：回到首頁時檢查新版，下載好就跳出安裝（看片時不打斷）
+        com.fongmi.android.tv.update.AutoUpdate.onHome(this);
+    }
+
+    @Override
     protected void initView(Bundle savedInstanceState) {
         bootStartTime = System.currentTimeMillis();
         orientation = getResources().getConfiguration().orientation;

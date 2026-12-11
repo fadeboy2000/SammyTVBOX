@@ -167,6 +167,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.incognitoText.setText(Setting.getSwitch(Setting.isIncognito()));
         mBinding.uiStyleText.setText(com.fongmi.android.tv.utils.UiStyle.getName());
         mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());
+        mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));
     }
 
     private void setCacheText() {
@@ -182,6 +183,10 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
+        mBinding.autoUpdate.setOnClickListener(view -> {
+            com.fongmi.android.tv.update.AutoUpdate.toggle();
+            mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));
+        });
         mBinding.minQuality.setOnClickListener(view -> {
             com.fongmi.android.tv.api.source.MinQuality.next();
             mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());

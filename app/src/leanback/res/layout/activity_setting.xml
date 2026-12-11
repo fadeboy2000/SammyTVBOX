@@ -200,6 +200,31 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
+        <!-- 自動更新：打開首頁時檢查本專案 GitHub 新版，背景下載後跳出安裝 -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/autoUpdate"
+            style="@style/Ag.ListItem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ag_space_4"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Ag.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:text="@string/auto_update" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/autoUpdateText"
+                style="@style/Ag.Text.Value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                tools:text="开" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

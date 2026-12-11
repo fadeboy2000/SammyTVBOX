@@ -56,7 +56,7 @@ jobs:
           } > local.properties
 
       - name: Build debug APKs
-        run: bash ./gradlew --no-configuration-cache :app:assembleLeanbackDebug :app:assembleMobileDebug
+        run: bash ./gradlew --no-configuration-cache -PciBuild=${{ github.run_number }} :app:assembleLeanbackDebug :app:assembleMobileDebug
 
       - name: Collect APKs
         run: |
@@ -68,6 +68,32 @@ jobs:
         with:
           name: apk
           path: apk/*.apk
+
+      # App 內「自動更新」讀這些 Release：電視版（小米盒子 5，armv7）與手機版（arm64）各一個，
+      # tag 為 b<versionCode>-leanback / b<versionCode>-mobile，只保留最新 3 個。
+      - name: Publish update releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODE=$((10000 + ${{ github.run_number }}))
+          N=${{ github.run_number }}
+          publish() {
+            local tag="b${CODE}-$1" src="$2" name="$3"
+            [ -f "$src" ] || { echo "missing $src"; return 1; }
+            cp "$src" "$name"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "$name" --clobber
+            else
+              gh release create "$tag" "$name" --target "$GITHUB_SHA" --latest=false \
+                --title "肥山米看電影 b${N} ($1)" --notes "自動編譯 ${GITHUB_SHA::7}（${GITHUB_REF_NAME}）"
+            fi
+            gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E "^b[0-9]+-$1\$" \
+              | sort -t- -k1.2 -n -r | tail -n +4 | while read -r old; do
+                gh release delete "$old" --cleanup-tag -y || true
+              done
+          }
+          publish leanback apk/app-leanback-armeabi-v7a-debug.apk "SammyTV-TV-armv7-b${N}.apk"
+          publish mobile apk/app-mobile-arm64-v8a-debug.apk "SammyTV-phone-arm64-b${N}.apk"
 
   screenshots:
     needs: build

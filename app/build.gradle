@@ -5,6 +5,10 @@ plugins {
     alias libs.plugins.android.application
 }
 
+// 肥山米看電影：CI 传入 -PciBuild=<编译序号>，版本号 = 10000 + 序号（永远大于旧的 670），
+// App 内自动更新据此判断 GitHub Release（tag b<versionCode>-leanback / -mobile）是不是新版。
+def ciBuild = (project.findProperty('ciBuild') ?: '0').toString().toInteger()
+
 def localProps = new Properties()
 rootProject.file('local.properties').withInputStream {
     localProps.load(it)
@@ -26,8 +30,8 @@ android {
         // R161：在线更新（GitHub Releases + 8 个下载加速节点），标准版升 6.5.2。
         // R171：电视端门控「事实化」第二批（搜索完成计数 / 换源故障代次 / 守护自拉起 Intent 标记 /
         //   重复 HOME 去 10 秒 / 补偿重试早停），标准版升 6.7.0（两树恒差 1，自启版 6.7.1）。
-        versionCode 670
-        versionName "6.7.0"
+        versionCode(ciBuild > 0 ? 10000 + ciBuild : 670)
+        versionName(ciBuild > 0 ? "b${ciBuild}".toString() : "6.7.0")
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]

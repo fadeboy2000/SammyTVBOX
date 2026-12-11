@@ -18,6 +18,10 @@ import java.util.regex.Pattern;
 public class UpdateInfo {
 
     private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)");
+    /** 本专案 CI 的 tag：{@code b10123-leanback}，数字就是 versionCode。 */
+    private static final Pattern BUILD = Pattern.compile("^[bB](\\d+)-");
+    /** CI 版本号 = 10000 + 编译序号（见 app/build.gradle）。 */
+    private static final int BUILD_BASE = 10000;
 
     @SerializedName("tag_name")
     private String tag;
@@ -64,6 +68,8 @@ public class UpdateInfo {
      * 只用于展示（通知标题、弹窗文案），版本新旧一律用 {@link #versionCode()} 判。
      */
     public String getVersion() {
+        Matcher build = BUILD.matcher(getTag());
+        if (build.find()) return "b" + Math.max(0, versionCode() - BUILD_BASE);
         String value = getTag();
         if (value.startsWith("v") || value.startsWith("V")) value = value.substring(1);
         int dash = value.indexOf('-');
@@ -104,6 +110,14 @@ public class UpdateInfo {
      */
     public static int parse(String tag) {
         if (tag == null || tag.isEmpty()) return 0;
+        Matcher build = BUILD.matcher(tag);
+        if (build.find()) {
+            try {
+                return Integer.parseInt(build.group(1));
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
         Matcher matcher = VERSION.matcher(tag);
         if (!matcher.find()) return 0;
         try {

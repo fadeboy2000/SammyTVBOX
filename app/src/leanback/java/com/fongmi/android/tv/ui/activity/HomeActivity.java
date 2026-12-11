@@ -2803,6 +2803,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     @Override
     protected void onResume() {
         super.onResume();
+        // 自動更新：回到首頁時檢查新版，下載好就跳出安裝（看片時不打斷）
+        com.fongmi.android.tv.update.AutoUpdate.onHome(this);
         // 从二级页 / 播放页回到首页：退出连按从头计，避免「按了一下又离开、回来再按一下就退」。
         resetBackTaps();
         mClock.start();

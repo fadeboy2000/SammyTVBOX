@@ -111,6 +111,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         mBinding.vodUrl.setText(ElderLock.isLocked() ? getString(R.string.elder_site_locked_hint) : VodConfig.getDesc());
         mBinding.sourceText.setText(com.fongmi.android.tv.ui.dialog.SourceDialog.getSummary());
         mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());
+        mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));
         mBinding.liveUrl.setText((ElderLock.isLiveLocked() || ElderLock.isLocked()) ? getString(R.string.elder_live_locked_hint) : LiveConfig.getDisplayDesc());
         mBinding.wallUrl.setText(WallConfig.getDesc());
         // 版本行不再是「只显示版本号」：它承载检查/下载的六种状态（见 updateVersionRow）
@@ -145,6 +146,10 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
+        mBinding.autoUpdate.setOnClickListener(view -> {
+            com.fongmi.android.tv.update.AutoUpdate.toggle();
+            mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));
+        });
         mBinding.minQuality.setOnClickListener(view -> {
             com.fongmi.android.tv.api.source.MinQuality.next();
             mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());

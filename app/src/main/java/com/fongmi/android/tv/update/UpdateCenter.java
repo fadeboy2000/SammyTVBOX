@@ -26,8 +26,8 @@ import com.github.catvod.net.OkHttp;
  */
 public class UpdateCenter {
 
-    /** 与 release-upload.py 的 OWNER/REPO 必须一致，改一处就要改另一处。 */
-    public static final String REPO = "lizi94/watch-tv";
+    /** 肥山米看電影：Release 由本专案 CI（android-build.yml）发布，tag 为 b&lt;versionCode&gt;-leanback / -mobile。 */
+    public static final String REPO = "fadeboy2000/SammyTVBOX";
 
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
 
