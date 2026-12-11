@@ -12,7 +12,7 @@
         android:id="@+id/image"
         android:layout_width="match_parent"
         android:layout_height="@dimen/ag_icon_80"
-        android:background="@color/ag_btn_bg"
+        android:background="?attr/ag_btn_bg"
         app:shapeAppearanceOverlay="@style/Vod.Grid" />
 
     <com.google.android.material.textview.MaterialTextView

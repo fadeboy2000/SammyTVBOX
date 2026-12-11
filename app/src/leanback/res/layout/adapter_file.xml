@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_4"
             android:singleLine="true"
-            android:textColor="@color/ag_text"
+            android:textColor="?attr/ag_text"
             android:textSize="@dimen/ag_text_label"
             tools:text="Download" />
 

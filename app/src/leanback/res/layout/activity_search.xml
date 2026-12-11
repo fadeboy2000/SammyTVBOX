@@ -39,8 +39,8 @@
                 android:maxLength="255"
                 android:nextFocusDown="@id/keyboard"
                 android:singleLine="true"
-                android:textColor="@color/ag_text"
-                android:textColorHint="@color/ag_text_hint"
+                android:textColor="?attr/ag_text"
+                android:textColorHint="?attr/ag_text_hint"
                 android:textCursorDrawable="@drawable/shape_cursor"
                 android:textSize="@dimen/ag_text_title" />
 
@@ -87,7 +87,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/ag_space_4"
                     android:text="@string/search_record"
-                    android:textColor="@color/ag_text"
+                    android:textColor="?attr/ag_text"
                     android:textSize="@dimen/ag_text_title" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -109,7 +109,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/ag_space_4"
                 android:text="@string/search_hot"
-                android:textColor="@color/ag_text"
+                android:textColor="?attr/ag_text"
                 android:textSize="@dimen/ag_text_title" />
 
             <androidx.recyclerview.widget.RecyclerView

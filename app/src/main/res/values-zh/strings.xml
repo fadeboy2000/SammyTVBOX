@@ -1819,6 +1819,10 @@
     <string name="source_fallback_site">播放失败换站点：%1$s</string>
     <string name="source_fallback_depot">播放失败换仓口：%1$s</string>
     <string name="site_switch">换站点</string>
+    <string name="ui_style">界面风格</string>
+    <string name="ui_style_light">明亮清爽</string>
+    <string name="ui_style_cinema">影院深色</string>
+    <string name="ui_style_elder">长辈大字</string>
     <string name="source_title">自动仓口</string>
     <string name="source_setting">自动仓口</string>
     <string name="source_on">开</string>

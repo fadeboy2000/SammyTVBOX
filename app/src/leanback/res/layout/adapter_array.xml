@@ -9,6 +9,6 @@
     android:focusableInTouchMode="true"
     android:gravity="center"
     android:nextFocusUp="@id/episode"
-    android:textColor="@color/ag_text"
+    android:textColor="?attr/ag_text"
     android:textSize="@dimen/ag_text_label"
     tools:text="11" />

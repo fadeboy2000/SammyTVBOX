@@ -37,7 +37,7 @@
         android:maxLines="3"
         android:paddingStart="@dimen/ag_space_8"
         android:paddingEnd="@dimen/ag_space_8"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_headline"
         app:autoSizeMaxTextSize="@dimen/ag_text_headline"
         app:autoSizeMinTextSize="@dimen/ag_text_body"

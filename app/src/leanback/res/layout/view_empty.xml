@@ -12,7 +12,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/error_empty"
-        android:textColor="@color/ag_text_sub"
+        android:textColor="?attr/ag_text_sub"
         android:textSize="@dimen/ag_text_headline" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

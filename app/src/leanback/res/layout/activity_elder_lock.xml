@@ -132,7 +132,7 @@
             android:paddingTop="@dimen/ag_space_3"
             android:paddingEnd="@dimen/ag_space_4"
             android:paddingBottom="@dimen/ag_space_3"
-            android:textColor="@color/ag_primary_text"
+            android:textColor="?attr/ag_primary_text"
             tools:text="锁定后点击同一按钮即可解锁。" />
 
         <!-- 锁定/解锁合一按钮：未锁时「一键锁定」，已锁时变「解锁」，点击即切换 -->

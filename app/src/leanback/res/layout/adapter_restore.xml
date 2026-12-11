@@ -29,7 +29,7 @@
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/delete"
-        app:tint="@color/ag_text"
+        app:tint="?attr/ag_text"
         android:layout_width="@dimen/ag_icon_40"
         android:layout_height="@dimen/ag_icon_40"
         android:layout_marginStart="@dimen/ag_space_3"

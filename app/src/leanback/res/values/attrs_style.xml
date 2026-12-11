@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 介面風格（三種）用的顏色屬性：值由 Theme.App / Theme.App.Cinema / Theme.App.Elder 提供。 -->
+<resources>
+    <attr name="ag_bg" format="color|reference" />
+    <attr name="ag_card" format="color|reference" />
+    <attr name="ag_group_bg" format="color|reference" />
+    <attr name="ag_stroke" format="color|reference" />
+    <attr name="ag_btn_bg" format="color|reference" />
+    <attr name="ag_btn_stroke" format="color|reference" />
+    <attr name="ag_text" format="color|reference" />
+    <attr name="ag_text_sub" format="color|reference" />
+    <attr name="ag_text_hint" format="color|reference" />
+    <attr name="ag_primary" format="color|reference" />
+    <attr name="ag_primary_bg" format="color|reference" />
+    <attr name="ag_primary_text" format="color|reference" />
+    <attr name="ag_focus_ring" format="color|reference" />
+    <attr name="ag_focus_overlay" format="color|reference" />
+    <attr name="ag_danger" format="color|reference" />
+    <attr name="ag_danger_bg" format="color|reference" />
+    <attr name="ag_danger_stroke" format="color|reference" />
+    <attr name="ag_warn_text" format="color|reference" />
+    <attr name="ag_focus_on_dark" format="color|reference" />
+    <attr name="ag_controller" format="color|reference" />
+    <attr name="ag_caption" format="color|reference" />
+    <attr name="ag_chip_dark_bg" format="color|reference" />
+    <attr name="ag_chip_dark_stroke" format="color|reference" />
+    <attr name="ag_on_primary" format="color|reference" />
+</resources>

@@ -2,7 +2,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="@color/ag_controller" />
+    <solid android:color="?attr/ag_controller" />
 
     <corners
         android:topLeftRadius="28dp"

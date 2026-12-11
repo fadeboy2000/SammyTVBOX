@@ -35,7 +35,7 @@
         android:layout_marginTop="@dimen/ag_space_5"
         android:max="100"
         app:indicatorColor="?attr/colorPrimary"
-        app:trackColor="@color/ag_btn_bg"
+        app:trackColor="?attr/ag_btn_bg"
         app:trackCornerRadius="4dp"
         app:trackStopIndicatorSize="0dp"
         app:trackThickness="8dp" />

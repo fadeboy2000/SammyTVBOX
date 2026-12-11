@@ -18,7 +18,7 @@
         android:gravity="center"
         android:lineSpacingExtra="@dimen/ag_space_1"
         android:text="@string/crash_info"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_label" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -30,7 +30,7 @@
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:text="@string/crash_restart"
-        android:textColor="@color/ag_text" />
+        android:textColor="?attr/ag_text" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/details"
@@ -41,6 +41,6 @@
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:text="@string/crash_details"
-        android:textColor="@color/ag_text" />
+        android:textColor="?attr/ag_text" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

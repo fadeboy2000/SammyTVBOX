@@ -25,7 +25,7 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/search"
-            app:tint="@color/ag_primary"
+            app:tint="?attr/ag_primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_4"
@@ -38,7 +38,7 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/choose"
-            app:tint="@color/ag_primary"
+            app:tint="?attr/ag_primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_4"
@@ -51,7 +51,7 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/setting"
-            app:tint="@color/ag_primary"
+            app:tint="?attr/ag_primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Ag.IconButton"

@@ -17,27 +17,52 @@
 
     <!-- 电视版老人友好浅色主题：所有界面统一使用，播放/直播画面浮层保持深色（功能性要求，非风格混搭） -->
     <style name="Theme.Base" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/ag_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/ag_primary_bg</item>
-        <item name="colorOnPrimaryContainer">@color/ag_primary_text</item>
-        <item name="colorSecondary">@color/ag_primary</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="colorSurface">@color/ag_card</item>
-        <item name="colorOnSurface">@color/ag_text</item>
-        <item name="colorSurfaceVariant">@color/ag_btn_bg</item>
-        <item name="colorOnSurfaceVariant">@color/ag_text_sub</item>
-        <item name="android:colorBackground">@color/ag_bg</item>
-        <item name="colorOnBackground">@color/ag_text</item>
-        <item name="colorOutline">@color/ag_stroke</item>
-        <item name="colorOutlineVariant">@color/ag_stroke</item>
-        <item name="colorError">@color/ag_warn_text</item>
+        <!-- 介面風格 A「明亮清爽」的顏色（預設）。B、C 見 Theme.App.Cinema / Theme.App.Elder。 -->
+        <item name="ag_bg">@color/ag_bg</item>
+        <item name="ag_card">@color/ag_card</item>
+        <item name="ag_group_bg">@color/ag_group_bg</item>
+        <item name="ag_stroke">@color/ag_stroke</item>
+        <item name="ag_btn_bg">@color/ag_btn_bg</item>
+        <item name="ag_btn_stroke">@color/ag_btn_stroke</item>
+        <item name="ag_text">@color/ag_text</item>
+        <item name="ag_text_sub">@color/ag_text_sub</item>
+        <item name="ag_text_hint">@color/ag_text_hint</item>
+        <item name="ag_primary">@color/ag_primary</item>
+        <item name="ag_primary_bg">@color/ag_primary_bg</item>
+        <item name="ag_primary_text">@color/ag_primary_text</item>
+        <item name="ag_focus_ring">@color/ag_focus_ring</item>
+        <item name="ag_focus_overlay">@color/ag_focus_overlay</item>
+        <item name="ag_danger">@color/ag_danger</item>
+        <item name="ag_danger_bg">@color/ag_danger_bg</item>
+        <item name="ag_danger_stroke">@color/ag_danger_stroke</item>
+        <item name="ag_warn_text">@color/ag_warn_text</item>
+        <item name="ag_focus_on_dark">@color/ag_focus_on_dark</item>
+        <item name="ag_controller">@color/ag_controller</item>
+        <item name="ag_caption">@color/ag_caption</item>
+        <item name="ag_chip_dark_bg">@color/ag_chip_dark_bg</item>
+        <item name="ag_chip_dark_stroke">@color/ag_chip_dark_stroke</item>
+        <item name="ag_on_primary">@color/white</item>
+        <item name="colorPrimary">?attr/ag_primary</item>
+        <item name="colorOnPrimary">?attr/ag_on_primary</item>
+        <item name="colorPrimaryContainer">?attr/ag_primary_bg</item>
+        <item name="colorOnPrimaryContainer">?attr/ag_primary_text</item>
+        <item name="colorSecondary">?attr/ag_primary</item>
+        <item name="colorOnSecondary">?attr/ag_on_primary</item>
+        <item name="colorSurface">?attr/ag_card</item>
+        <item name="colorOnSurface">?attr/ag_text</item>
+        <item name="colorSurfaceVariant">?attr/ag_btn_bg</item>
+        <item name="colorOnSurfaceVariant">?attr/ag_text_sub</item>
+        <item name="android:colorBackground">?attr/ag_bg</item>
+        <item name="colorOnBackground">?attr/ag_text</item>
+        <item name="colorOutline">?attr/ag_stroke</item>
+        <item name="colorOutlineVariant">?attr/ag_stroke</item>
+        <item name="colorError">?attr/ag_warn_text</item>
         <item name="colorOnError">@color/white</item>
-        <item name="android:colorAccent">@color/ag_primary</item>
-        <item name="android:windowBackground">@color/ag_bg</item>
-        <item name="android:textColorPrimary">@color/ag_text</item>
-        <item name="android:textColorSecondary">@color/ag_text_sub</item>
-        <item name="android:textColorHint">@color/ag_text_hint</item>
+        <item name="android:colorAccent">?attr/ag_primary</item>
+        <item name="android:windowBackground">?attr/ag_bg</item>
+        <item name="android:textColorPrimary">?attr/ag_text</item>
+        <item name="android:textColorSecondary">?attr/ag_text_sub</item>
+        <item name="android:textColorHint">?attr/ag_text_hint</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowTranslucentStatus">true</item>
         <item name="android:windowTranslucentNavigation">true</item>
@@ -46,8 +71,51 @@
 
     <style name="Theme.App" parent="Theme.Base" />
 
+    <!-- 介面風格 B「影院深色」：深色底、金色焦點。 -->
+    <style name="Theme.App.Cinema" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#111317</item>
+        <item name="ag_card">#1B1E24</item>
+        <item name="ag_group_bg">#1B1E24</item>
+        <item name="ag_stroke">#2E333C</item>
+        <item name="ag_btn_bg">#22262E</item>
+        <item name="ag_btn_stroke">#3A404B</item>
+        <item name="ag_text">#ECEDEF</item>
+        <item name="ag_text_sub">#B8BCC6</item>
+        <item name="ag_text_hint">#9CA1AC</item>
+        <item name="ag_primary">#F2B84B</item>
+        <item name="ag_primary_bg">#3A2F1A</item>
+        <item name="ag_primary_text">#FFD27A</item>
+        <item name="ag_focus_ring">#F2B84B</item>
+        <item name="ag_focus_overlay">#4DF2B84B</item>
+        <item name="ag_danger">#FF8A80</item>
+        <item name="ag_danger_bg">#3B1F1F</item>
+        <item name="ag_danger_stroke">#6B3434</item>
+        <item name="ag_warn_text">#FFB74D</item>
+        <item name="ag_on_primary">#1A1407</item>
+    </style>
+
+    <!-- 介面風格 C「長輩大字」：暖白底、深青綠焦點、更粗的焦點框顏色；字號可再配合「字号」設定放大。 -->
+    <style name="Theme.App.Elder" parent="Theme.App">
+        <item name="ag_bg">#FBF8F2</item>
+        <item name="ag_card">#FFFFFF</item>
+        <item name="ag_group_bg">#FFFFFF</item>
+        <item name="ag_stroke">#E4DED2</item>
+        <item name="ag_btn_bg">#F2EDE3</item>
+        <item name="ag_btn_stroke">#BFB6A6</item>
+        <item name="ag_text">#1C1B19</item>
+        <item name="ag_text_sub">#4A463F</item>
+        <item name="ag_text_hint">#5C574E</item>
+        <item name="ag_primary">#0F6E62</item>
+        <item name="ag_primary_bg">#DDF0EC</item>
+        <item name="ag_primary_text">#0A5148</item>
+        <item name="ag_focus_ring">#0A3F38</item>
+        <item name="ag_focus_overlay">#4D0F6E62</item>
+        <item name="ag_on_primary">#FFFFFF</item>
+    </style>
+
     <style name="Theme.Crash" parent="Theme.Base">
-        <item name="android:windowBackground">@color/ag_bg</item>
+        <item name="android:windowBackground">?attr/ag_bg</item>
         <item name="android:windowDisablePreview">true</item>
     </style>
 
@@ -96,7 +164,7 @@
          所以不做 32sp / 主文字色 的完全复制，只补足此前 22sp 与首页差 2 档的层级断裂。
          ⚠ 全项目仅 activity_video.xml 引用本样式（3 处），改动不波及其它页面。 -->
     <style name="Ag.GroupTitle" parent="Ag.Text.Headline">
-        <item name="android:textColor">@color/ag_text_sub</item>
+        <item name="android:textColor">?attr/ag_text_sub</item>
         <item name="android:paddingStart">@dimen/ag_space_6</item>
         <item name="android:paddingEnd">@dimen/ag_space_6</item>
     </style>
@@ -156,7 +224,7 @@
     <!-- 次要按钮（浅底深字，用于并列的次级操作） -->
     <style name="Ag.Button.Secondary" parent="Ag.Button">
         <item name="android:background">@drawable/selector_button</item>
-        <item name="android:textColor">@color/ag_text</item>
+        <item name="android:textColor">?attr/ag_text</item>
         <item name="android:textSize">@dimen/ag_text_body</item>
         <item name="android:paddingStart">@dimen/ag_space_6</item>
         <item name="android:paddingEnd">@dimen/ag_space_6</item>
@@ -187,8 +255,8 @@
     <style name="Ag.Field">
         <item name="android:background">@drawable/selector_ag_field</item>
         <item name="android:textSize">@dimen/ag_text_body</item>
-        <item name="android:textColor">@color/ag_text</item>
-        <item name="android:textColorHint">@color/ag_text_hint</item>
+        <item name="android:textColor">?attr/ag_text</item>
+        <item name="android:textColorHint">?attr/ag_text_hint</item>
     </style>
 
     <!-- 胶囊 chip（2026-11-05 R107）：横向单选（播放器内核 / 筛选值等）。
@@ -208,8 +276,8 @@
          flavor 各自一份定义，SiteManageActivity 才能一份代码双端复用。 -->
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">@dimen/ag_text_title</item>
-        <item name="android:textColor">@color/ag_text</item>
-        <item name="titleTextColor">@color/ag_text</item>
+        <item name="android:textColor">?attr/ag_text</item>
+        <item name="titleTextColor">?attr/ag_text</item>
     </style>
 
 

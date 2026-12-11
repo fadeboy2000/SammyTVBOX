@@ -4,11 +4,11 @@
      原因：海报里是视频渲染层（surface），会盖住同区域的 View 内容 —— 内嵌的描边会被吃掉；
      而且为了让描边露出来还得给海报留内边距，导致画面被裁。
      现在这个环由 VideoActivity 叠在海报外侧（负 margin 外扩），既不遮画面，也不会被 surface 盖住。
-     颜色与全站焦点态同一令牌（@color/ag_primary）：此前海报框单独用过的红色 ag_focus_video
+     颜色与全站焦点态同一令牌（?attr/ag_primary）：此前海报框单独用过的红色 ag_focus_video
      与其余控件（按钮/列表项/标签）的主色焦点不一致，已随死资源一并清理。 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <stroke
         android:width="@dimen/ag_stroke_focus"
-        android:color="@color/ag_primary" />
+        android:color="?attr/ag_primary" />
 </shape>

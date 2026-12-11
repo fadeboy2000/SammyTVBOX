@@ -55,7 +55,7 @@
                 android:focusable="false"
                 android:singleLine="true"
                 android:text="@string/app_name"
-                android:textColor="@color/ag_text"
+                android:textColor="?attr/ag_text"
                 android:textSize="@dimen/ag_text_title" />
 
             <!-- R169：首页数据源强制刷新。数据源加载失败 / 首页空白时老人能自救 ——
@@ -142,7 +142,7 @@
                 android:id="@+id/clock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/ag_text"
+                android:textColor="?attr/ag_text"
                 android:textSize="@dimen/ag_text_title"
                 tools:text="09:20:00" />
 
@@ -198,7 +198,7 @@
             android:layout_marginTop="@dimen/ag_space_16"
             android:gravity="center"
             android:text="@string/home_connect_hint"
-            android:textColor="@color/ag_text_sub"
+            android:textColor="?attr/ag_text_sub"
             android:textSize="@dimen/ag_text_body"
             android:visibility="gone"
             tools:visibility="visible" />

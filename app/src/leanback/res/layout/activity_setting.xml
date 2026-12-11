@@ -126,7 +126,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/ag_space_4"
             android:nextFocusUp="@id/vod"
-            android:nextFocusDown="@id/live"
+            android:nextFocusDown="@id/uiStyle"
             android:orientation="horizontal">
 
             <com.google.android.material.textview.MaterialTextView
@@ -148,6 +148,30 @@
                 android:singleLine="true"
                 tools:ignore="NestedWeights"
                 tools:text="On" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/uiStyle"
+            style="@style/Ag.ListItem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ag_space_4"
+            android:orientation="horizontal">
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Ag.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/ag_space_4"
+                android:text="@string/ui_style" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/uiStyleText"
+                style="@style/Ag.Text.Value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                tools:text="明亮清爽" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

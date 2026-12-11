@@ -165,6 +165,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         String[] dohList = getDohList();
         mBinding.dohText.setText(dohList.length == 0 ? "" : dohList[getDohIndex()]);
         mBinding.incognitoText.setText(Setting.getSwitch(Setting.isIncognito()));
+        mBinding.uiStyleText.setText(com.fongmi.android.tv.utils.UiStyle.getName());
     }
 
     private void setCacheText() {
@@ -180,6 +181,12 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
+        mBinding.uiStyle.setOnClickListener(view -> {
+            // 依序切換三種風格，立刻重建本頁看效果；其他頁回到前台時會自動跟著換
+            com.fongmi.android.tv.utils.UiStyle.next();
+            Notify.show(com.fongmi.android.tv.utils.UiStyle.getName());
+            recreate();
+        });
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
         mBinding.wall.setOnClickListener(this::onWall);

@@ -11,7 +11,7 @@
         android:scaleX="0.025"
         android:scaleY="0.025">
         <path
-                android:fillColor="@color/ag_text"
+                android:fillColor="?attr/ag_text"
                 android:pathData="M320,720L640,720L640,640L320,640L320,720ZM320,560L640,560L640,480L320,480L320,560ZM240,880Q207,880 183.5,856.5Q160,833 160,800L160,160Q160,127 183.5,103.5Q207,80 240,80L560,80L800,320L800,800Q800,833 776.5,856.5Q753,880 720,880L240,880ZM520,360L720,360L520,160L520,360Z" />
     </group>
 </vector>

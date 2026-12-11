@@ -18,7 +18,7 @@
          本容器不再需要 padding / foreground。 -->
     <!-- ⛔ 2026-11-10 R135 播放器四周不得有任何边框/底色：
          ① 容器必须显式 background=@color/black —— 视频渲染层是 SurfaceView，它会在窗口上
-            挖洞，洞外由容器自己上色；容器一旦是浅色（历史版本曾是 @color/ag_bg），
+            挖洞，洞外由容器自己上色；容器一旦是浅色（历史版本曾是 ?attr/ag_bg），
             4:3 黑边位置就会变成一条浅色/深灰的"框"，字号档位放大后更明显。
          ② padding 必须显式写 0dp —— 背景 drawable 若自带 <padding>（如 shape_chip_dark_normal
             的 12dp/8dp），会把画面整体内缩一圈，看起来就是"画面外面套了个圆角框"。
@@ -107,7 +107,7 @@
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_title"
         tools:text="慶餘年第二季" />
 
@@ -122,7 +122,7 @@
         android:layout_marginEnd="@dimen/ag_space_6"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_label"
         tools:text="更新到第二季" />
 
@@ -143,7 +143,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_3"
             android:singleLine="true"
-            android:textColor="@color/ag_text"
+            android:textColor="?attr/ag_text"
             android:textSize="@dimen/ag_text_caption"
             tools:text="站源：泥巴" />
 
@@ -153,7 +153,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_3"
             android:singleLine="true"
-            android:textColor="@color/ag_text"
+            android:textColor="?attr/ag_text"
             android:textSize="@dimen/ag_text_caption"
             tools:text="年份：2022" />
 
@@ -163,7 +163,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ag_space_3"
             android:singleLine="true"
-            android:textColor="@color/ag_text"
+            android:textColor="?attr/ag_text"
             android:textSize="@dimen/ag_text_caption"
             tools:text="地區：台灣" />
 
@@ -172,7 +172,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:textColor="@color/ag_text"
+            android:textColor="?attr/ag_text"
             android:textSize="@dimen/ag_text_caption"
             tools:text="類型：科幻" />
 
@@ -190,7 +190,7 @@
         android:layout_marginEnd="@dimen/ag_space_6"
         android:nextFocusDown="@id/actor"
         android:singleLine="true"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_label"
         tools:text="導演：FongMi" />
 
@@ -206,7 +206,7 @@
         android:ellipsize="end"
         android:maxLines="2"
         android:nextFocusDown="@id/content"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_label"
         tools:text="演員：FongMi" />
 

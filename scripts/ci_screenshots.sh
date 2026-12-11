@@ -79,6 +79,17 @@ if [ "$FLAVOR" = "leanback" ]; then
   key KEYCODE_DPAD_CENTER
   shot 03-setting 4
   tap_id source setting-ui && key KEYCODE_DPAD_CENTER && shot 04-auto-source 3
+  key KEYCODE_BACK
+  sleep 2
+  # 介面風格：依序切到「影院深色」「長輩大字」，各拍設定頁與首頁
+  for n in 1 2; do
+    tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
+    shot "05-style$n-setting" 4
+    key KEYCODE_BACK
+    shot "05-style$n-home" 5
+    tap_text Setting "style-home-$n" && key KEYCODE_DPAD_CENTER
+    sleep 3
+  done
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
   { tap_id setting home-ui || tap_text Setting home-ui2; } && shot 03-setting 4

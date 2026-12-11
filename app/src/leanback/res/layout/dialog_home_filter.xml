@@ -32,7 +32,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:text="@string/home_filter_title"
-            android:textColor="@color/ag_text"
+            android:textColor="?attr/ag_text"
             android:textSize="@dimen/ag_text_title" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -71,7 +71,7 @@
         android:layout_marginTop="@dimen/ag_space_3"
         android:gravity="center"
         android:text="@string/home_filter_hint"
-        android:textColor="@color/ag_text_hint"
+        android:textColor="?attr/ag_text_hint"
         android:textSize="@dimen/ag_text_caption" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

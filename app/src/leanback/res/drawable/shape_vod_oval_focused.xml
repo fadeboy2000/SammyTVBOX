@@ -6,10 +6,10 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
 
-    <solid android:color="@color/ag_focus_overlay" />
+    <solid android:color="?attr/ag_focus_overlay" />
 
     <stroke
         android:width="@dimen/ag_stroke_focus"
-        android:color="@color/ag_primary" />
+        android:color="?attr/ag_primary" />
 
 </shape>

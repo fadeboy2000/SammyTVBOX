@@ -476,6 +476,10 @@
     <string name="source_fallback_site">Site fallback: %1$s</string>
     <string name="source_fallback_depot">Source fallback: %1$s</string>
     <string name="site_switch">Switch site</string>
+    <string name="ui_style">UI style</string>
+    <string name="ui_style_light">Bright</string>
+    <string name="ui_style_cinema">Cinema dark</string>
+    <string name="ui_style_elder">Large &amp; clear</string>
     <string name="source_title">Auto source</string>
     <string name="source_setting">Auto source</string>
     <string name="source_on">On</string>

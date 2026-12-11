@@ -11,7 +11,7 @@
         android:letterSpacing="0.05"
         android:lineSpacingExtra="@dimen/ag_space_2"
         android:padding="@dimen/ag_space_6"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_label" />
 
 </androidx.core.widget.NestedScrollView>

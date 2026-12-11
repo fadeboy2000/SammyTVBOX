@@ -31,7 +31,7 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/setting"
             style="@style/Ag.IconButton"
-            app:tint="@color/ag_primary"
+            app:tint="?attr/ag_primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/ag_space_4"

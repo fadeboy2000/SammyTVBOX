@@ -18,7 +18,7 @@
         android:layout_marginStart="@dimen/ag_space_2"
         android:layout_marginBottom="@dimen/ag_space_2"
         android:singleLine="true"
-        android:textColor="@color/ag_text_sub"
+        android:textColor="?attr/ag_text_sub"
         android:textSize="@dimen/ag_text_caption"
         tools:text="地区" />
 

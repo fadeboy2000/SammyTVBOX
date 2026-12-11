@@ -8,12 +8,12 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="@color/ag_focus_overlay" />
+    <solid android:color="?attr/ag_focus_overlay" />
 
     <corners android:radius="@dimen/ag_radius_m" />
 
     <stroke
         android:width="@dimen/ag_stroke_focus"
-        android:color="@color/ag_primary" />
+        android:color="?attr/ag_primary" />
 
 </shape>

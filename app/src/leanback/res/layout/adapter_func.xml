@@ -13,7 +13,7 @@
         android:id="@+id/icon"
         android:layout_width="@dimen/ag_icon_36"
         android:layout_height="@dimen/ag_icon_36"
-        android:tint="@color/ag_text"
+        android:tint="?attr/ag_text"
         tools:src="@drawable/ic_home_search" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -21,7 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/ag_space_2"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_body"
         tools:text="看电视" />
 

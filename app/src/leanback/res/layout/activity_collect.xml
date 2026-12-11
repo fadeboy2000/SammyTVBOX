@@ -15,7 +15,7 @@
         android:layout_marginEnd="@dimen/ag_space_6"
         android:layout_marginBottom="@dimen/ag_space_4"
         android:singleLine="true"
-        android:textColor="@color/ag_text"
+        android:textColor="?attr/ag_text"
         android:textSize="@dimen/ag_text_title"
         tools:text="@string/collect_result" />
 

@@ -65,6 +65,9 @@ public abstract class BaseActivity extends AppCompatActivity {
     /** 本页创建时的图片尺寸档位：用于回前台时检测「图片尺寸是否已变」，变了就重建以应用新列数。 */
     private int sizeOnCreate;
 
+    /** 本頁建立時的介面風格：回前台時若已切換就重建。 */
+    private int styleOnCreate;
+
     /** 全局焦点监听：电视遥控器导航移动焦点时给出短促滴声反馈（适老化操作反馈音）。 */
     private final ViewTreeObserver.OnGlobalFocusChangeListener focusSoundListener = (oldFocus, newFocus) -> {
         if (oldFocus != null && newFocus != null && oldFocus != newFocus) SoundFx.tick();
@@ -74,6 +77,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 介面風格（明亮清爽／影院深色／長輩大字）：必須在 super.onCreate 與 setContentView 之前套用
+        styleOnCreate = com.fongmi.android.tv.utils.UiStyle.get();
+        setTheme(com.fongmi.android.tv.utils.UiStyle.getTheme());
         super.onCreate(savedInstanceState);
         scaleOnCreate = Setting.getFontScale();
         sizeOnCreate = PlayerSetting.getSize();
@@ -96,7 +102,9 @@ public abstract class BaseActivity extends AppCompatActivity {
         //    HomeActivity#initView 的暖启动判据里根治（R101/P0，见那边的注释），改这里只会让字号失效。
         boolean scaleChanged = autoRecreateOnFontChange() && Setting.getFontScale() != scaleOnCreate;
         boolean sizeChanged = autoRecreateOnSizeChange() && PlayerSetting.getSize() != sizeOnCreate;
-        if (scaleChanged || sizeChanged) {
+        boolean styleChanged = autoRecreateOnFontChange() && com.fongmi.android.tv.utils.UiStyle.get() != styleOnCreate;
+        if (scaleChanged || sizeChanged || styleChanged) {
+            styleOnCreate = com.fongmi.android.tv.utils.UiStyle.get();
             scaleOnCreate = Setting.getFontScale();
             sizeOnCreate = PlayerSetting.getSize();
             onBeforeRecreate();

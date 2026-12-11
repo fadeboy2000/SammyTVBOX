@@ -2,13 +2,13 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="@color/ag_primary_bg" />
+    <solid android:color="?attr/ag_primary_bg" />
 
     <corners android:radius="@dimen/ag_radius_m" />
 
     <stroke
         android:width="@dimen/ag_stroke_focus"
-        android:color="@color/ag_primary" />
+        android:color="?attr/ag_primary" />
 
     <padding
         android:bottom="@dimen/ag_space_2"

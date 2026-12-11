@@ -4,6 +4,6 @@
     android:id="@+id/text"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:textColor="@color/ag_text"
+    android:textColor="?attr/ag_text"
     android:textSize="@dimen/ag_text_title"
     tools:text="@string/home_history" />
