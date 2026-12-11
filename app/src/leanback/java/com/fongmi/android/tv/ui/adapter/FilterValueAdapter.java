@@ -66,7 +66,10 @@ public class FilterValueAdapter extends RecyclerView.Adapter<FilterValueAdapter.
         holder.binding.text.setOnKeyListener((v, keyCode, event) -> {
             // 只拦「按下」且是上下键：抬起事件放行，避免吞掉系统的按键反馈
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
-            if (keyCode != KeyEvent.KEYCODE_DPAD_UP && keyCode != KeyEvent.KEYCODE_DPAD_DOWN) return false;
+            // 左右鍵也交給外層顯式處理：值很多時，下一個還沒排版出來，系統的 FocusFinder
+            // 會找不到它而把焦點丟到別處（使用者看到的是「跳回最上方、沒辦法繼續往右」）。
+            if (keyCode != KeyEvent.KEYCODE_DPAD_UP && keyCode != KeyEvent.KEYCODE_DPAD_DOWN
+                    && keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
             int index = holder.getBindingAdapterPosition();
             if (index == RecyclerView.NO_POSITION) return true;
             return listener.onValueKey(groupIndex, index, keyCode);

@@ -72,6 +72,32 @@ fi
 key KEYCODE_BACK
 sleep 2
 
+# 篩選面板：找一個有篩選的分類，打開篩選後連按右鍵 20 次，焦點必須還在面板的同一列裡
+if [ "$FLAVOR" = "leanback" ]; then
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/chips.xml" >/dev/null 2>&1
+    pos=$(python3 scripts/ci_chips.py "$OUT/chips.xml" "$i")
+    [ -z "$pos" ] && break
+    read -r cx cy ctext <<< "$pos"
+    echo "try chip $i: $ctext" | tee -a "$OUT/filter-check.txt"
+    adb shell input tap "$cx" "$cy"; key KEYCODE_DPAD_CENTER; sleep 8
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/chip-$i.xml" >/dev/null 2>&1
+    if grep -q "resource-id=\"$PKG:id/filter\"" "$OUT/chip-$i.xml"; then
+      tap_id filter "filter-btn" && key KEYCODE_DPAD_CENTER
+      sleep 3
+      shot 07-filter-open 1
+      for k in $(seq 1 20); do adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 0.4; done
+      sleep 1
+      shot 07-filter-right20 1
+      adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/filter-right.xml" >/dev/null 2>&1
+      python3 scripts/ci_focus.py "$OUT/filter-right.xml" | tee -a "$OUT/filter-check.txt"
+      key KEYCODE_BACK
+      sleep 2
+      break
+    fi
+  done
+fi
+
 if [ -n "${CONFIG_URL:-}" ]; then
   adb forward tcp:9978 tcp:9978
   curl -s --max-time 10 -d "do=setting" --data-urlencode "text=$CONFIG_URL" http://127.0.0.1:9978/action || true

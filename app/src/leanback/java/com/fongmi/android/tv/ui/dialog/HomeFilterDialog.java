@@ -208,7 +208,32 @@ public class HomeFilterDialog extends BaseAlertDialog implements FilterGroupAdap
             focusGroup(groupIndex + 1, valueIndex);
             return true;
         }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            // 組內左右：顯式移到相鄰的值並捲動到看得見；到了頭尾就停在原地（吃掉按鍵，不讓焦點跳走）
+            focusValue(groupIndex, valueIndex + (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1));
+            return true;
+        }
         return false;
+    }
+
+    /** 同一組內移到第 valueIndex 個值；超出範圍就不動。 */
+    private void focusValue(int groupIndex, int valueIndex) {
+        RecyclerView child = groupAdapter.getChildRecycler(binding.recycler, groupIndex);
+        if (child == null || child.getAdapter() == null) return;
+        int count = child.getAdapter().getItemCount();
+        if (valueIndex < 0 || valueIndex >= count) return;
+        RecyclerView.ViewHolder holder = child.findViewHolderForAdapterPosition(valueIndex);
+        if (holder != null) {
+            holder.itemView.requestFocus();
+            // 已在畫面上但只露出一部分：讓它完整露出來，順便把後面一個也帶進來
+            child.smoothScrollToPosition(Math.min(valueIndex + (valueIndex > 0 ? 1 : 0), count - 1));
+            return;
+        }
+        child.scrollToPosition(valueIndex);
+        child.post(() -> {
+            RecyclerView.ViewHolder target = child.findViewHolderForAdapterPosition(valueIndex);
+            if (target != null) target.itemView.requestFocus();
+        });
     }
 
     /**
