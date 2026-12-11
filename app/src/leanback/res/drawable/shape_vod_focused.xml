@@ -14,7 +14,7 @@
 
     <solid android:color="?attr/ag_focus_overlay" />
 
-    <corners android:radius="@dimen/ag_radius_s" />
+    <corners android:radius="?attr/ag_r_s" />
 
     <stroke
         android:width="@dimen/ag_stroke_focus"

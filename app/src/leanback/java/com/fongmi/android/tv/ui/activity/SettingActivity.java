@@ -184,7 +184,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.uiStyle.setOnClickListener(view -> {
             // 依序切換三種風格，立刻重建本頁看效果；其他頁回到前台時會自動跟著換
             com.fongmi.android.tv.utils.UiStyle.next();
-            Notify.show(com.fongmi.android.tv.utils.UiStyle.getName());
+            Notify.show(com.fongmi.android.tv.utils.UiStyle.getName() + " · " + getString(R.string.ui_style_icon_hint));
             recreate();
         });
         mBinding.doh.setOnClickListener(this::setDoh);

@@ -26,4 +26,11 @@
     <attr name="ag_chip_dark_stroke" format="color|reference" />
     <attr name="ag_on_primary" format="color|reference" />
     <attr name="ag_logo" format="reference" />
+    <!-- 版面差異：圓角、視窗底圖、標題字體 -->
+    <attr name="ag_r_s" format="dimension|reference" />
+    <attr name="ag_r_m" format="dimension|reference" />
+    <attr name="ag_r_l" format="dimension|reference" />
+    <attr name="ag_r_full" format="dimension|reference" />
+    <attr name="ag_window_bg" format="reference|color" />
+    <attr name="ag_title_font" format="string|reference" />
 </resources>

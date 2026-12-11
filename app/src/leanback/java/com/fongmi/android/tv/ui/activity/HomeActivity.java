@@ -2888,6 +2888,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
 
     @Override
     protected void onDestroy() {
+        // 使用者真正離開 App（首頁是任務根且正在結束）才換桌面圖示；開著的時候換會把任務整個收掉（見 UiStyle）
+        if (isFinishing() && isTaskRoot()) com.fongmi.android.tv.utils.UiStyle.applyLauncher();
         // 撤销「等网络就绪再续播」的等待：否则用户已经离开首页（回退时本页用 CLEAR_TOP 被销毁），
         // 网络就绪的回调却把播放页拉起来 —— 表现为「人已在别处，屏幕却被抢走」。
         bootDirectAwait.cancel();

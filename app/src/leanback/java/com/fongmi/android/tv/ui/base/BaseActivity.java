@@ -170,14 +170,17 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void setContentView(View view) {
         super.setContentView(view);
-        // 影院深色／長輩大字風格用主題自己的底色（windowBackground = ?attr/ag_bg），不疊壁紙
-        if (!customWall() || com.fongmi.android.tv.utils.UiStyle.get() != com.fongmi.android.tv.utils.UiStyle.LIGHT) return;
+        // 三種介面風格都有自己的底圖（windowBackground = ?attr/ag_window_bg），不再疊壁紙
+        if (!customWall() || !USE_WALLPAPER) return;
         ((ViewGroup) findViewById(android.R.id.content)).addView(new CustomWallView(this, null), 0, new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
     }
 
     protected FragmentActivity getActivity() {
         return this;
     }
+
+    /** 介面風格接管了底圖；要恢復壁紙功能時改成 true。 */
+    private static final boolean USE_WALLPAPER = false;
 
     protected boolean customWall() {
         return true;

@@ -5,7 +5,7 @@
 
     <solid android:color="?attr/ag_danger" />
 
-    <corners android:radius="@dimen/ag_radius_l" />
+    <corners android:radius="?attr/ag_r_l" />
 
     <stroke
         android:width="@dimen/ag_stroke_focus"

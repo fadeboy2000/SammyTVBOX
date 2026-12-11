@@ -54,9 +54,11 @@
                 android:ellipsize="marquee"
                 android:focusable="false"
                 android:singleLine="true"
+                android:fontFamily="?attr/ag_title_font"
                 android:text="@string/app_name"
                 android:textColor="?attr/ag_text"
-                android:textSize="@dimen/ag_text_title" />
+                android:textSize="@dimen/ag_text_title"
+                android:textStyle="bold" />
 
             <!-- R169：首页数据源强制刷新。数据源加载失败 / 首页空白时老人能自救 ——
                  全仓没有"时间设置行"，唯一恒显示的就是首页标题区（R99/R100 定案），故落在这里。

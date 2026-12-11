@@ -7,6 +7,6 @@
 
     <solid android:color="#E6000000" />
 
-    <corners android:radius="@dimen/ag_radius_s" />
+    <corners android:radius="?attr/ag_r_s" />
 
 </shape>

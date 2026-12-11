@@ -8,7 +8,7 @@
 
     <solid android:color="?attr/ag_bg" />
 
-    <corners android:radius="@dimen/ag_radius_m" />
+    <corners android:radius="?attr/ag_r_m" />
 
     <stroke
         android:width="@dimen/ag_stroke_normal"

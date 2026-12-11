@@ -43,6 +43,12 @@
         <item name="ag_chip_dark_stroke">@color/ag_chip_dark_stroke</item>
         <item name="ag_on_primary">@color/white</item>
         <item name="ag_logo">@drawable/ic_logo</item>
+        <item name="ag_r_s">@dimen/ag_radius_s</item>
+        <item name="ag_r_m">@dimen/ag_radius_m</item>
+        <item name="ag_r_l">@dimen/ag_radius_l</item>
+        <item name="ag_r_full">@dimen/ag_radius_full</item>
+        <item name="ag_window_bg">?attr/ag_bg</item>
+        <item name="ag_title_font">sans-serif-medium</item>
         <item name="colorPrimary">?attr/ag_primary</item>
         <item name="colorOnPrimary">?attr/ag_on_primary</item>
         <item name="colorPrimaryContainer">?attr/ag_primary_bg</item>
@@ -60,7 +66,7 @@
         <item name="colorError">?attr/ag_warn_text</item>
         <item name="colorOnError">@color/white</item>
         <item name="android:colorAccent">?attr/ag_primary</item>
-        <item name="android:windowBackground">?attr/ag_bg</item>
+        <item name="android:windowBackground">?attr/ag_window_bg</item>
         <item name="android:textColorPrimary">?attr/ag_text</item>
         <item name="android:textColorSecondary">?attr/ag_text_sub</item>
         <item name="android:textColorHint">?attr/ag_text_hint</item>
@@ -70,51 +76,94 @@
         <item name="android:windowAnimationStyle">@style/NoAnim</item>
     </style>
 
-    <style name="Theme.App" parent="Theme.Base" />
-
-    <!-- 介面風格 B「影院深色」：深色底、金色焦點。 -->
-    <style name="Theme.App.Cinema" parent="Theme.App">
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="ag_bg">#111317</item>
-        <item name="ag_card">#1B1E24</item>
-        <item name="ag_group_bg">#1B1E24</item>
-        <item name="ag_stroke">#2E333C</item>
-        <item name="ag_btn_bg">#22262E</item>
-        <item name="ag_btn_stroke">#3A404B</item>
-        <item name="ag_text">#ECEDEF</item>
-        <item name="ag_text_sub">#B8BCC6</item>
-        <item name="ag_text_hint">#9CA1AC</item>
-        <item name="ag_primary">#F2B84B</item>
-        <item name="ag_primary_bg">#3A2F1A</item>
-        <item name="ag_primary_text">#FFD27A</item>
-        <item name="ag_focus_ring">#F2B84B</item>
-        <item name="ag_focus_overlay">#4DF2B84B</item>
-        <item name="ag_danger">#FF8A80</item>
-        <item name="ag_danger_bg">#3B1F1F</item>
-        <item name="ag_danger_stroke">#6B3434</item>
-        <item name="ag_warn_text">#FFB74D</item>
-        <item name="ag_on_primary">#1A1407</item>
-        <item name="ag_logo">@mipmap/ic_launcher_cinema</item>
+    <!-- 介面風格（UiStyle）：三種地方調性，只換主題屬性，版面元件共用。
+         ① 日式「和紙」（預設）：和紙米白底、墨色字、朱紅焦點；小圓角、細線，留白多。 -->
+    <style name="Theme.App" parent="Theme.Base">
+        <item name="ag_bg">#F5F0E6</item>
+        <item name="ag_card">#FFFDF8</item>
+        <item name="ag_group_bg">#FFFDF8</item>
+        <item name="ag_stroke">#DED4C3</item>
+        <item name="ag_btn_bg">#FBF7EF</item>
+        <item name="ag_btn_stroke">#CFC3AE</item>
+        <item name="ag_text">#1E1B18</item>
+        <item name="ag_text_sub">#4D463E</item>
+        <item name="ag_text_hint">#7A7166</item>
+        <item name="ag_primary">#B7282E</item>
+        <item name="ag_primary_bg">#F6E1DC</item>
+        <item name="ag_primary_text">#8E1D22</item>
+        <item name="ag_focus_ring">#B7282E</item>
+        <item name="ag_focus_overlay">#33B7282E</item>
+        <item name="ag_warn_text">#9A5B00</item>
+        <item name="ag_on_primary">#FFFFFF</item>
+        <item name="ag_logo">@mipmap/ic_launcher_japan</item>
+        <item name="ag_r_s">2dp</item>
+        <item name="ag_r_m">4dp</item>
+        <item name="ag_r_l">6dp</item>
+        <item name="ag_r_full">4dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_japan</item>
+        <item name="ag_title_font">serif</item>
     </style>
 
-    <!-- 介面風格 C「長輩大字」：暖白底、深青綠焦點、更粗的焦點框顏色；字號可再配合「字号」設定放大。 -->
-    <style name="Theme.App.Elder" parent="Theme.App">
-        <item name="ag_bg">#FBF8F2</item>
-        <item name="ag_card">#FFFFFF</item>
-        <item name="ag_group_bg">#FFFFFF</item>
-        <item name="ag_stroke">#E4DED2</item>
-        <item name="ag_btn_bg">#F2EDE3</item>
-        <item name="ag_btn_stroke">#BFB6A6</item>
-        <item name="ag_text">#1C1B19</item>
-        <item name="ag_text_sub">#4A463F</item>
-        <item name="ag_text_hint">#5C574E</item>
-        <item name="ag_primary">#0F6E62</item>
-        <item name="ag_primary_bg">#DDF0EC</item>
-        <item name="ag_primary_text">#0A5148</item>
-        <item name="ag_focus_ring">#0A3F38</item>
-        <item name="ag_focus_overlay">#4D0F6E62</item>
-        <item name="ag_on_primary">#FFFFFF</item>
-        <item name="ag_logo">@mipmap/ic_launcher_elder</item>
+    <!-- ② 台灣「夜市」：夜空靛藍底、霓虹橘焦點；大圓角膠囊、活潑。 -->
+    <style name="Theme.App.Taiwan" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#12162A</item>
+        <item name="ag_card">#1C2140</item>
+        <item name="ag_group_bg">#1C2140</item>
+        <item name="ag_stroke">#2D3460</item>
+        <item name="ag_btn_bg">#232A4E</item>
+        <item name="ag_btn_stroke">#3A4378</item>
+        <item name="ag_text">#F6F2EA</item>
+        <item name="ag_text_sub">#C8CBE0</item>
+        <item name="ag_text_hint">#9AA0C2</item>
+        <item name="ag_primary">#FF9F43</item>
+        <item name="ag_primary_bg">#45301F</item>
+        <item name="ag_primary_text">#FFC88A</item>
+        <item name="ag_focus_ring">#FFB45E</item>
+        <item name="ag_focus_overlay">#4DFF9F43</item>
+        <item name="ag_danger">#FF7A8A</item>
+        <item name="ag_danger_bg">#3A1C2A</item>
+        <item name="ag_danger_stroke">#6B2D45</item>
+        <item name="ag_warn_text">#FFD166</item>
+        <item name="ag_on_primary">#1E1206</item>
+        <item name="ag_logo">@mipmap/ic_launcher_taiwan</item>
+        <item name="ag_r_s">12dp</item>
+        <item name="ag_r_m">18dp</item>
+        <item name="ag_r_l">26dp</item>
+        <item name="ag_r_full">100dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_taiwan</item>
+        <item name="ag_title_font">sans-serif-black</item>
+    </style>
+
+    <!-- ③ 大陸「宮廷」：深朱漆底、鎏金焦點、象牙白字；方中帶圓的牌匾感。 -->
+    <style name="Theme.App.China" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#2E0B0E</item>
+        <item name="ag_card">#431116</item>
+        <item name="ag_group_bg">#431116</item>
+        <item name="ag_stroke">#62202A</item>
+        <item name="ag_btn_bg">#4D151A</item>
+        <item name="ag_btn_stroke">#7E3036</item>
+        <item name="ag_text">#F8ECD4</item>
+        <item name="ag_text_sub">#E2CCA8</item>
+        <item name="ag_text_hint">#BFA27E</item>
+        <item name="ag_primary">#E6B85C</item>
+        <item name="ag_primary_bg">#5E2C17</item>
+        <item name="ag_primary_text">#FFDA8C</item>
+        <item name="ag_focus_ring">#F2C76E</item>
+        <item name="ag_focus_overlay">#4DE6B85C</item>
+        <item name="ag_danger">#FF8F80</item>
+        <item name="ag_danger_bg">#4A1A16</item>
+        <item name="ag_danger_stroke">#803028</item>
+        <item name="ag_warn_text">#FFC857</item>
+        <item name="ag_on_primary">#2E0B0E</item>
+        <item name="ag_logo">@mipmap/ic_launcher_china</item>
+        <item name="ag_r_s">4dp</item>
+        <item name="ag_r_m">6dp</item>
+        <item name="ag_r_l">10dp</item>
+        <item name="ag_r_full">8dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_china</item>
+        <item name="ag_title_font">serif</item>
     </style>
 
     <style name="Theme.Crash" parent="Theme.Base">
@@ -168,6 +217,7 @@
          ⚠ 全项目仅 activity_video.xml 引用本样式（3 处），改动不波及其它页面。 -->
     <style name="Ag.GroupTitle" parent="Ag.Text.Headline">
         <item name="android:textColor">?attr/ag_text_sub</item>
+        <item name="android:fontFamily">?attr/ag_title_font</item>
         <item name="android:paddingStart">@dimen/ag_space_6</item>
         <item name="android:paddingEnd">@dimen/ag_space_6</item>
     </style>
