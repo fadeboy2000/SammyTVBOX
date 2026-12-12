@@ -9,7 +9,12 @@ mkdir -p "$OUT"
 APK=$(ls apk/*"$FLAVOR"*arm64*.apk 2>/dev/null | head -1)
 [ -z "$APK" ] && APK=$(ls apk/*"$FLAVOR"*.apk | head -1)
 echo "Installing $APK"
+# 電視版接在手機版後面跑（同一個套件名）：先移除，讓兩邊資料互不影響（-g 會重新給權限）
+adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r -g "$APK" || exit 1
+# 整段 logcat 存起來，最後挑出閃退／程序結束的段落（App 自己的閃退畫面會吃掉 crash 緩衝區）
+adb logcat -v threadtime > "$OUT/.full-logcat.txt" 2>/dev/null &
+LOGCAT_PID=$!
 
 shot() {
   sleep "${2:-3}"
@@ -48,7 +53,6 @@ key() {
 for p in com.google.android.apps.maps com.google.android.youtube com.google.android.apps.photos com.google.android.gm com.google.android.calendar com.android.chrome com.google.android.apps.messaging com.google.android.apps.docs com.google.android.apps.youtube.music com.google.android.videos; do
   adb shell pm disable-user --user 0 "$p" >/dev/null 2>&1 || true
 done
-adb shell pm clear "$PKG" >/dev/null 2>&1 || true
 # 預先允許「所有檔案存取」，避免手機版開啟時被權限頁擋住
 adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 # 跟使用者一樣從桌面圖示（launcher alias）啟動，才能測到切換風格時換圖示的行為
@@ -290,6 +294,10 @@ if [ "$FLAVOR" = "leanback" ]; then
 fi
 
 adb logcat -d -t 400 > "$OUT/logcat.txt" 2>/dev/null || true
+kill "$LOGCAT_PID" 2>/dev/null || true
+grep -n -E -A25 "FATAL EXCEPTION|CustomActivityOnCrash|Fatal signal" "$OUT/.full-logcat.txt" | head -400 > "$OUT/errors.txt" 2>/dev/null || true
+grep -E "VM exiting|Start proc [0-9]+:$PKG|Process $PKG .*died|lowmemorykiller: Kill|am_kill" "$OUT/.full-logcat.txt" | head -100 >> "$OUT/errors.txt" 2>/dev/null || true
+rm -f "$OUT/.full-logcat.txt"
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null || true
 adb logcat -d | grep -E "AndroidRuntime|ActivityTaskManager|ActivityManager|fongmi" | tail -300 > "$OUT/app-log.txt" 2>/dev/null || true
 exit 0
