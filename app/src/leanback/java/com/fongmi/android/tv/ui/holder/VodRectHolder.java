@@ -18,6 +18,7 @@ public class VodRectHolder extends BaseVodHolder {
     /** 本 holder 的封面显示尺寸（px），由 {@link #size(int[])} 写入，供绑定期锁定解码尺寸用。 */
     private int coverWidth;
     private int coverHeight;
+    private boolean polaroid;
 
     public VodRectHolder(@NonNull AdapterVodRectBinding binding, VodPresenter.OnClickListener listener) {
         super(binding.getRoot());
@@ -39,12 +40,32 @@ public class VodRectHolder extends BaseVodHolder {
         binding.site.setTextSize(TypedValue.COMPLEX_UNIT_PX, sub);
         // 角标超长兜底：框在封面宽度内，不溢到相邻列（常规短角标不触发）
         CoverText.clamp(binding.remark, binding.site, size[0]);
+        decorate();
         return this;
+    }
+
+    /** 電影院＝底片外框（上下片孔）；繪本森林＝拍立得（白框、木夾、微微歪一點）。 */
+    private void decorate() {
+        float density = binding.getRoot().getResources().getDisplayMetrics().density;
+        if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.CINEMA)) {
+            int strip = Math.round(10 * density);
+            binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.cinema_film);
+            binding.getRoot().setPadding(0, strip, 0, strip);
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.FOREST)) {
+            polaroid = true;
+            int side = Math.round(6 * density);
+            binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.forest_polaroid);
+            binding.getRoot().setPadding(side, side, side, Math.round(2 * density));
+            binding.name.setBackground(null);
+            binding.name.setTextColor(0xFF3B2A1A);
+            binding.clip.setVisibility(android.view.View.VISIBLE);
+        }
     }
 
     @Override
     public void initView(Vod item) {
         binding.name.setText(item.getName());
+        if (polaroid) binding.getRoot().setRotation(tilt(item.getName()));
         binding.year.setText(item.getYear());
         binding.site.setText(item.getSiteName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getSiteKey()));
         binding.remark.setText(item.getRemarks());
@@ -57,6 +78,12 @@ public class VodRectHolder extends BaseVodHolder {
         // 锁定解码尺寸到封面实际显示大小：避免首帧布局未完成时按原图解码，
         // 「极大字号 + 图片尺寸大」叠加时不会出现瞬时双份大位图（详见 ImgUtil 重载说明）。
         ImgUtil.load(item.getName(), item.getPic(), binding.image, true, coverWidth, coverHeight);
+    }
+
+    /** 同一部片每次都歪一樣的角度（-1.6° ~ +1.6°），不會一捲動就亂晃。 */
+    private static float tilt(String name) {
+        int h = name == null ? 0 : Math.abs(name.hashCode() % 5);
+        return (h - 2) * 0.8f;
     }
 
     @Override

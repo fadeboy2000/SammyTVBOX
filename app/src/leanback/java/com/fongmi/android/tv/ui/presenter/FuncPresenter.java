@@ -44,6 +44,12 @@ public class FuncPresenter extends Presenter {
         lp.width = Math.max(1, (metrics.widthPixels - Math.round(48 * metrics.density) - spacing * 4) / 5);
         // 高度：120dp 语义，用 Activity 密度（随字号档位等比放大），大字档位下图标+文字不溢出
         lp.height = Math.round(120f * metrics.density);
+        if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.FOREST)) {
+            // 繪本森林：功能按鈕是樹洞（樹皮色膠囊），字與圖示用奶油色
+            holder.binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.selector_forest_hole);
+            holder.binding.text.setTextColor(0xFFFFF3DC);
+            holder.binding.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFF3DC));
+        }
         return holder;
     }
 

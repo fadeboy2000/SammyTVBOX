@@ -1,5 +1,8 @@
 package com.fongmi.android.tv.ui.presenter;
 
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +12,10 @@ import androidx.leanback.widget.Presenter;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Class;
+import com.fongmi.android.tv.utils.UiStyle;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 首页站源分类 chips（推荐 + 各分类）：焦点落入即加载对应内容，点按仍可强制走同一入口。
@@ -37,10 +44,16 @@ public class HomeChipPresenter extends Presenter {
     private final OnFocusListener focusListener;
     /** 当前选中的 chip（推荐为 String，分类为 Class 对象），用于选中高亮。 */
     private Object selected = "";
+    private List<Object> order = Collections.emptyList();
 
     public HomeChipPresenter(OnClickListener listener, OnFocusListener focusListener) {
         this.listener = listener;
         this.focusListener = focusListener;
+    }
+
+    /** 分類順序（復古電視風格顯示「第N台」用）。 */
+    public void setOrder(List<Object> order) {
+        this.order = order == null ? Collections.emptyList() : order;
     }
 
     public void setSelected(Object selected) {
@@ -49,12 +62,21 @@ public class HomeChipPresenter extends Presenter {
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
-        return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_home_chip, parent, false), listener, focusListener);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_home_chip, parent, false);
+        if (UiStyle.is(UiStyle.FOREST)) {
+            // 繪本森林：分類是掛在繩子上的木牌（上面 12dp 留給吊繩）
+            view.setBackgroundResource(R.drawable.selector_forest_sign);
+            ((TextView) view).setTextColor(androidx.core.content.ContextCompat.getColorStateList(parent.getContext(), R.color.forest_sign_text));
+            int extra = Math.round(12 * view.getResources().getDisplayMetrics().density);
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop() + extra, view.getPaddingRight(), view.getPaddingBottom());
+            view.setMinimumHeight(view.getMinimumHeight() + extra);
+        }
+        return new ViewHolder(view, listener, focusListener);
     }
 
     @Override
     public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item) {
-        ((ViewHolder) viewHolder).bind(item, selected);
+        ((ViewHolder) viewHolder).bind(item, selected, UiStyle.is(UiStyle.RETRO) ? order.indexOf(item) + 1 : 0);
     }
 
     @Override

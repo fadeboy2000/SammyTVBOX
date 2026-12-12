@@ -188,8 +188,8 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 2
   fi
-  # 介面風格：依序切到「台灣夜市」「大陸宮廷」，各拍設定頁與首頁
-  for n in 1 2; do
+  # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
+  for n in 1 2 3 4 5; do
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
     shot "05-style$n-setting" 4
     # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
@@ -197,16 +197,27 @@ if [ "$FLAVOR" = "leanback" ]; then
     adb shell pidof "$PKG" | tee -a "$OUT/style-check.txt" || echo "APP NOT RUNNING" | tee -a "$OUT/style-check.txt"
     key KEYCODE_BACK
     shot "05-style$n-home" 5
+    # 復古電視（按鈕在右）／電影院（按鈕在左）：返回→焦點到面板；往影片走→回影片；一路往面板走→進面板
+    if [ "$n" = 3 ] || [ "$n" = 4 ]; then
+      if [ "$n" = 3 ]; then AWAY=KEYCODE_DPAD_LEFT; TOWARD=KEYCODE_DPAD_RIGHT; else AWAY=KEYCODE_DPAD_RIGHT; TOWARD=KEYCODE_DPAD_LEFT; fi
+      key KEYCODE_BACK; sleep 1
+      shot "05-style$n-panel" 2
+      key $AWAY KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN; sleep 1
+      shot "05-style$n-content" 2
+      key $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD; sleep 1
+      shot "05-style$n-edge" 2
+      adb shell pidof "$PKG" >/dev/null || echo "APP NOT RUNNING after panel nav $n" | tee -a "$OUT/style-check.txt"
+    fi
     tap_text '\(Setting\|设置\|設定\)' "style-home-$n" && key KEYCODE_DPAD_CENTER
     sleep 3
   done
-  # 回到首頁按返回離開 App（觸發換桌面圖示），再從新的「大陸宮廷」圖示啟動，確認能正常開啟
+  # 回到首頁按返回離開 App（觸發換桌面圖示），再從新的「繪本森林」圖示啟動，確認能正常開啟
   key KEYCODE_BACK KEYCODE_BACK KEYCODE_BACK KEYCODE_BACK KEYCODE_BACK
   sleep 3
   adb shell pidof "$PKG" >/dev/null && echo "still running after back" | tee -a "$OUT/style-check.txt"
   adb shell pm dump "$PKG" 2>/dev/null | grep -A2 -E "enabledComponents|disabledComponents" | tee -a "$OUT/style-check.txt"
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherChina" | tee -a "$OUT/style-check.txt"
-  shot "06-relaunch-china" 8
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherForest" | tee -a "$OUT/style-check.txt"
+  shot "06-relaunch-forest" 8
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
   { tap_id setting home-ui || tap_text '\(Setting\|设置\|設定\)' home-ui2; } && shot 03-setting 4

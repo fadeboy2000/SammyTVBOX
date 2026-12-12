@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 復古電視螢幕：深青色＋掃描線 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:gradientRadius="900dp" android:startColor="#24413E" android:endColor="#142725" />
+            <stroke android:width="5dp" android:color="#120B06" />
+            <corners android:radius="34dp" />
+        </shape>
+    </item>
+    <item android:left="14dp" android:top="14dp" android:right="14dp" android:bottom="14dp">
+        <bitmap android:src="@drawable/retro_scan" android:tileMode="repeat" />
+    </item>
+</layer-list>

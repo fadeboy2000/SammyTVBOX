@@ -169,6 +169,98 @@
         <item name="ag_title_font">serif</item>
     </style>
 
+    <!-- ④ 昭和復古電視：深木紋底、奶油色字、芥末黃焦點；首頁影片放在電視螢幕裡，按鈕在右邊控制面板（HomeDecor）。 -->
+    <style name="Theme.App.Retro" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#2A1B10</item>
+        <item name="ag_card">#3A281A</item>
+        <item name="ag_group_bg">#3A281A</item>
+        <item name="ag_stroke">#5A4130</item>
+        <item name="ag_btn_bg">#47321F</item>
+        <item name="ag_btn_stroke">#6E5236</item>
+        <item name="ag_text">#F3E5C8</item>
+        <item name="ag_text_sub">#DCC9A3</item>
+        <item name="ag_text_hint">#B39C78</item>
+        <item name="ag_primary">#D9A441</item>
+        <item name="ag_primary_bg">#4D3B18</item>
+        <item name="ag_primary_text">#F6CF6E</item>
+        <item name="ag_focus_ring">#F2C14E</item>
+        <item name="ag_focus_overlay">#4DD9A441</item>
+        <item name="ag_danger">#FF8F7A</item>
+        <item name="ag_danger_bg">#4A2016</item>
+        <item name="ag_danger_stroke">#7E3A28</item>
+        <item name="ag_warn_text">#FFD166</item>
+        <item name="ag_on_primary">#2A1B10</item>
+        <item name="ag_logo">@mipmap/ic_launcher_retro</item>
+        <item name="ag_r_s">8dp</item>
+        <item name="ag_r_m">12dp</item>
+        <item name="ag_r_l">18dp</item>
+        <item name="ag_r_full">14dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_retro</item>
+        <item name="ag_title_font">serif</item>
+    </style>
+
+    <!-- ⑤ 電影院之夜：深夜藍黑底、紅絲絨布幕、金色焦點；左邊售票口按鈕、上方跑馬燈、今日上映大圖（HomeDecor）。 -->
+    <style name="Theme.App.Cinema" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#0E0B16</item>
+        <item name="ag_card">#1C1626</item>
+        <item name="ag_group_bg">#1C1626</item>
+        <item name="ag_stroke">#3A2E4F</item>
+        <item name="ag_btn_bg">#251C33</item>
+        <item name="ag_btn_stroke">#4A3B63</item>
+        <item name="ag_text">#FFF4DC</item>
+        <item name="ag_text_sub">#D9CBB0</item>
+        <item name="ag_text_hint">#A497B5</item>
+        <item name="ag_primary">#F5C542</item>
+        <item name="ag_primary_bg">#3D2F12</item>
+        <item name="ag_primary_text">#FFD966</item>
+        <item name="ag_focus_ring">#FFD54A</item>
+        <item name="ag_focus_overlay">#4DF5C542</item>
+        <item name="ag_danger">#FF7A8A</item>
+        <item name="ag_danger_bg">#3A1622</item>
+        <item name="ag_danger_stroke">#6B2238</item>
+        <item name="ag_warn_text">#FFD166</item>
+        <item name="ag_on_primary">#1A1205</item>
+        <item name="ag_logo">@mipmap/ic_launcher_cinema</item>
+        <item name="ag_r_s">4dp</item>
+        <item name="ag_r_m">8dp</item>
+        <item name="ag_r_l">12dp</item>
+        <item name="ag_r_full">10dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_cinema</item>
+        <item name="ag_title_font">serif</item>
+    </style>
+
+    <!-- ⑥ 繪本森林：牛皮紙底、天空與山丘、森林綠主色；樹洞按鈕、木牌分類、拍立得海報。 -->
+    <style name="Theme.App.Forest" parent="Theme.App">
+        <item name="ag_bg">#F4E9D8</item>
+        <item name="ag_card">#FFF8EC</item>
+        <item name="ag_group_bg">#FFF8EC</item>
+        <item name="ag_stroke">#D9C6A5</item>
+        <item name="ag_btn_bg">#FBF2E2</item>
+        <item name="ag_btn_stroke">#C9B08A</item>
+        <item name="ag_text">#3B2A1A</item>
+        <item name="ag_text_sub">#5C4630</item>
+        <item name="ag_text_hint">#8A7457</item>
+        <item name="ag_primary">#4E7D4A</item>
+        <item name="ag_primary_bg">#DDEBD5</item>
+        <item name="ag_primary_text">#2F5A2C</item>
+        <item name="ag_focus_ring">#E8A317</item>
+        <item name="ag_focus_overlay">#40E8A317</item>
+        <item name="ag_danger">#C8553D</item>
+        <item name="ag_danger_bg">#F6DDD5</item>
+        <item name="ag_danger_stroke">#E0A090</item>
+        <item name="ag_warn_text">#9A5B00</item>
+        <item name="ag_on_primary">#FFFFFF</item>
+        <item name="ag_logo">@mipmap/ic_launcher_forest</item>
+        <item name="ag_r_s">10dp</item>
+        <item name="ag_r_m">16dp</item>
+        <item name="ag_r_l">22dp</item>
+        <item name="ag_r_full">100dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_forest</item>
+        <item name="ag_title_font">serif</item>
+    </style>
+
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowBackground">?attr/ag_bg</item>
         <item name="android:windowDisablePreview">true</item>

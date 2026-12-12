@@ -15,6 +15,16 @@
         android:background="?attr/ag_btn_bg"
         app:shapeAppearanceOverlay="@style/Vod.Grid" />
 
+    <!-- 繪本森林風格的拍立得木夾（其他風格不顯示，見 VodRectHolder#decorate） -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/clip"
+        android:layout_width="14dp"
+        android:layout_height="22dp"
+        android:layout_alignParentTop="true"
+        android:layout_centerHorizontal="true"
+        android:src="@drawable/forest_clip"
+        android:visibility="gone" />
+
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/year"
         android:layout_width="wrap_content"

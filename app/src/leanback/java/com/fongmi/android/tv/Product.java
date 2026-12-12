@@ -56,7 +56,9 @@ public class Product {
      * 因此它与 XML 里 dp 的换算同源，也与 {@link #space} 处在同一个 density 域。</p>
      */
     private static int screenWidth(Context context) {
-        return Math.max(1, ResUtil.getDisplayMetrics(context).widthPixels);
+        // 首頁在「復古電視／電影院」風格有側邊面板，封面可用寬度要扣掉面板（其他頁面扣 0）
+        int width = ResUtil.getDisplayMetrics(context).widthPixels - com.fongmi.android.tv.ui.custom.HomeDecor.reserve(context);
+        return Math.max(1, width);
     }
 
     /**

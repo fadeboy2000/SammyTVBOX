@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 繪本森林：樹洞按鈕（樹皮色膠囊＋小樹節） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#8A5E36" android:endColor="#6B4627" />
+            <stroke android:width="3dp" android:color="#4E321A" />
+            <corners android:radius="60dp" />
+        </shape>
+    </item>
+    <item android:gravity="top|start" android:width="16dp" android:height="10dp" android:left="22dp" android:top="14dp">
+        <shape android:shape="oval">
+            <solid android:color="#5A3A1F" />
+        </shape>
+    </item>
+</layer-list>

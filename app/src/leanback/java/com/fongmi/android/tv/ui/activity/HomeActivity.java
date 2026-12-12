@@ -474,6 +474,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      * 实测会滑到下面的分类 chips 行（表现为「一进首页就停在『推荐』上」）。</p>
      */
     private ListRow mFuncRow;
+    /** 介面風格的首頁擺法（復古電視／電影院有側邊按鈕面板，此時功能列不放進列表）。 */
+    private com.fongmi.android.tv.ui.custom.HomeDecor mDecor;
     private ListRow mChipRow;
     private ListRow mHistoryRow;
     /**
@@ -639,6 +641,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     @Override
     protected void initView(Bundle savedInstanceState) {
         mResult = Result.empty();
+        mDecor = com.fongmi.android.tv.ui.custom.HomeDecor.create(this, mBinding, this);
         mClock = Clock.create(mBinding.clock);
         mBinding.progressLayout.showProgress();
         // 电视端只申请通知权限：本端 FileChooser 走自带 FileActivity（useInternal 恒 true），
@@ -891,7 +894,9 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
 
     private void setAdapter() {
         mHistoryAdapter = new ArrayObjectAdapter(mPresenter = new HistoryPresenter(this));
-        mAdapter.add(mFuncRow = new ListRow(mFuncAdapter = new ArrayObjectAdapter(new FuncPresenter(this))));
+        mFuncRow = new ListRow(mFuncAdapter = new ArrayObjectAdapter(new FuncPresenter(this)));
+        // 有側邊面板的風格：功能按鈕在面板上，列表裡不放功能列（mFuncRow 仍保留，setFunc 照常寫入）
+        if (!mDecor.hasPanel()) mAdapter.add(mFuncRow);
         mChipRow = new ListRow(mChipAdapter = new ArrayObjectAdapter(mChipPresenter = new HomeChipPresenter(this::onItemClick, this::onItemFocus)));
         mAdapter.add(mChipRow);
         buildChips();
@@ -915,6 +920,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         items.addAll(mHomeTypes);
         if (!items.equals(mChipItems)) {
             mChipItems = items;
+            mChipPresenter.setOrder(items);
             mChipAdapter.setItems(items, null);
             boolean keep = items.contains(mChipSelected);
             selectChip(keep ? mChipSelected : "");
@@ -1828,6 +1834,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     /** 焦点是否正停在第 0 行「功能区」里（含「行视图本身获得焦点」这种情形）。 */
     private boolean isFocusInFuncRow() {
         if (mFuncRow == null || mBinding == null) return false;
+        if (mDecor != null && mDecor.hasPanel()) return mDecor.isInPanel(getCurrentFocus());
         // R167：判据放宽到「选中行 == 功能区」。原来只看焦点视图是否在该行内：首帧 / 列表重建 /
         // 焦点暂缺时 getCurrentFocus() 为 null ⇒ 恒 false ⇒ 返回键每次都走「落功能区 + 清零」
         // ⇒ 连续按很多次也退不出去、而且没有任何提示。
@@ -1847,6 +1854,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      * @return true = 落焦已发出（含已安排到下一帧）；false = 功能区此刻没有可落焦的项，调用方需兜底
      */
     private boolean focusFuncRow() {
+        if (mDecor != null && mDecor.hasPanel()) return mDecor.focusFirst();
         if (mFuncRow == null || mFuncAdapter == null || mFuncAdapter.size() <= 0) return false;
         View row = findAttachedRow(mFuncRow);
         if (row == null) {
@@ -1972,6 +1980,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      */
     private boolean isFocusInToolbar() {
         View focused = getCurrentFocus();
+        if (focused != null && mDecor != null && mDecor.isInPanel(focused)) return true;
         return focused != null && mBinding != null && isDescendantOf(focused, mBinding.toolbar);
     }
 
@@ -2098,6 +2107,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         if (!hasLive) items.add(Func.create(R.string.home_push));
         items.add(Func.create(R.string.home_setting));
         mFuncAdapter.setItems(items, new BaseDiffCallback<Func>());
+        mDecor.setFuncs(items);
         buildChips();
     }
 
@@ -2787,6 +2797,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // 復古電視／電影院：影片區和側邊按鈕面板之間的方向鍵
+        if (mDecor != null && mDecor.dispatchKey(event)) return true;
         // 2026-10-17：菜单键 = 打开「筛选」弹窗（复刻手机端首页的筛选能力）。
         // · 只在当前是**真实分类**且该分类带 filters 时才弹；推荐页 / 无 filters 的分类只提示一句。
         // · KeyUtil.isMenuKey 判的是 ACTION_UP ⇒ 长按不会连发。
@@ -2938,6 +2950,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     protected void onDestroy() {
         // 使用者真正離開 App（首頁是任務根且正在結束）才換桌面圖示；開著的時候換會把任務整個收掉（見 UiStyle）
         if (isFinishing() && isTaskRoot()) com.fongmi.android.tv.utils.UiStyle.applyLauncher();
+        if (mDecor != null) mDecor.release();
         // 撤销「等网络就绪再续播」的等待：否则用户已经离开首页（回退时本页用 CLEAR_TOP 被销毁），
         // 网络就绪的回调却把播放页拉起来 —— 表现为「人已在别处，屏幕却被抢走」。
         bootDirectAwait.cancel();

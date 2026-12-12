@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 電影院：海報外框做成底片（上下有片孔） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#050407" />
+        </shape>
+    </item>
+    <item android:gravity="top|fill_horizontal" android:height="10dp">
+        <bitmap android:src="@drawable/cinema_sprocket" android:tileModeX="repeat" />
+    </item>
+    <item android:gravity="bottom|fill_horizontal" android:height="10dp">
+        <bitmap android:src="@drawable/cinema_sprocket" android:tileModeX="repeat" />
+    </item>
+</layer-list>
