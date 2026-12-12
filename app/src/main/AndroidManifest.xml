@@ -4,29 +4,20 @@
     tools:ignore="ScopedStorage">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- 在线更新下载（R161）：前台服务类型 dataSync 必需的配套权限（Android 14+ 强制） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <queries>
-        <package android:name="com.fongmi.runtime.bdj" />
-        <package android:name="com.fongmi.runtime.python" />
-        <package android:name="com.fongmi.runtime.nodejs" />
-        <package android:name="com.fongmi.runtime.quickjs" />
-        <package android:name="com.fongmi.runtime.thunder" />
-        <package android:name="com.fongmi.runtime.mpv" />
-        <package android:name="com.fongmi.runtime.ocr" />
-        <package android:name="com.fongmi.runtime.silero" />
         <intent>
             <action android:name="android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" />
             <data android:scheme="package" />
@@ -89,23 +80,22 @@
         </provider>
 
         <activity
+            android:name=".ui.activity.GuideActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <!-- 自主測試。exported：伺服器每晚的模擬器測試要用 adb am start 帶參數啟動。 -->
+        <activity
+            android:name=".ui.activity.SelfTestActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <activity
             android:name=".ui.activity.CrashActivity"
             android:process=":error_activity"
             android:theme="@style/Theme.Crash" />
-
-        <activity
-            android:name=".ui.activity.RestartActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:process=":restart"
-            android:theme="@android:style/Theme.NoDisplay" />
-
-        <activity
-            android:name=".ui.activity.WebActivity"
-            android:enableOnBackInvokedCallback="true"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden"
-            android:launchMode="singleTop"
-            android:windowSoftInputMode="adjustResize" />
 
         <receiver
             android:name=".receiver.ActionReceiver"
@@ -126,21 +116,21 @@
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
 
+        <!-- 在线更新下载（R161）：前台服务，退出设置页后继续下。
+             exported=false 且无 intent-filter —— 只允许本应用内 startForegroundService 拉起，
+             外部应用无法触发下载。 -->
         <service
-            android:name=".service.UpdateService"
+            android:name=".update.UpdateService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <meta-data android:name="com.fongmi.runtime.catalog" android:value="${runtimeCatalog}" />
-
-        <service
-            android:name=".api.node.NodeService"
-            android:exported="false"
-            android:process=":nodejs"
-            android:stopWithTask="true" />
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
 
     </application>
 </manifest>

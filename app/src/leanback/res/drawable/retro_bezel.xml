@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 復古電視外框（木頭）：螢幕放在裡面 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#80542F" android:centerColor="#6B4423" android:endColor="#553419" />
+    <stroke android:width="4dp" android:color="#2A1B10" />
+    <corners android:radius="30dp" />
+    <padding android:left="16dp" android:top="14dp" android:right="16dp" android:bottom="16dp" />
+</shape>

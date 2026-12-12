@@ -2,16 +2,18 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <corners android:radius="4dp" />
+    <solid android:color="?attr/ag_primary_bg" />
 
-    <padding
-        android:bottom="8dp"
-        android:left="12dp"
-        android:right="12dp"
-        android:top="8dp" />
+    <corners android:radius="?attr/ag_r_s" />
 
     <stroke
-        android:width="1.5dp"
-        android:color="@color/white" />
+        android:width="@dimen/ag_stroke_focus"
+        android:color="?attr/ag_primary" />
+
+    <padding
+        android:bottom="@dimen/ag_space_2"
+        android:left="@dimen/ag_space_3"
+        android:right="@dimen/ag_space_3"
+        android:top="@dimen/ag_space_2" />
 
 </shape>

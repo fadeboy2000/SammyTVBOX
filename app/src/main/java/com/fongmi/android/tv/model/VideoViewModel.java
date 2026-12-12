@@ -6,6 +6,8 @@ import androidx.lifecycle.MutableLiveData;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.bean.Result;
+import com.fongmi.android.tv.bean.Site;
+import com.fongmi.android.tv.exception.ExtractException;
 import com.fongmi.android.tv.playback.PlaybackResult;
 import com.fongmi.android.tv.playback.vod.VodDataSource;
 import com.fongmi.android.tv.playback.vod.VodDetailResult;
@@ -13,7 +15,8 @@ import com.fongmi.android.tv.playback.vod.VodPlayRequest;
 import com.fongmi.android.tv.playback.vod.VodPlaybackController;
 import com.fongmi.android.tv.playback.vod.VodPlaybackHost;
 import com.fongmi.android.tv.playback.vod.VodPlaybackState;
-import com.fongmi.android.tv.utils.Notify;
+
+import java.util.List;
 
 public class VideoViewModel extends SiteViewModel implements VodDataSource {
 
@@ -49,17 +52,25 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
 
     @Override
     public void detailContent(String key, String id) {
-        detailContent(key, id, false);
-    }
-
-    @Override
-    public void detailContent(String key, String id, boolean builtin) {
         requestTasks.execute(
                 TaskType.DETAIL,
                 Constant.TIMEOUT_VOD,
-                () -> new VodDetailResult(key, id, SiteApi.detailContent(key, id, builtin)),
+                () -> new VodDetailResult(key, id, SiteApi.detailContent(key, id)),
                 detail::postValue,
                 error -> detail.postValue(new VodDetailResult(key, id, handleError(error))));
+    }
+
+    /**
+     * 跨源搜索 + 到齐信号（R171）。
+     *
+     * <p>搜索结果仍走 {@code search} LiveData（详情页的观察者逐条交给回退链）；
+     * {@code onDone} 由 {@link SiteViewModel} 抛到主线程后直达回退链的结算入口。
+     * ⛔ 不要在这里再包一层 postValue —— LiveData 的 postValue 会<b>合并</b>未派发的值，
+     * 结算信号若与某条结果同批派发就可能被覆盖掉。</p>
+     */
+    @Override
+    public void searchContent(List<Site> sites, String keyword, boolean quick, Runnable onDone) {
+        super.searchContent(sites, keyword, quick, onDone);
     }
 
     @Override
@@ -68,51 +79,22 @@ public class VideoViewModel extends SiteViewModel implements VodDataSource {
     }
 
     @Override
-    public void resolveContent(VodPlayRequest request, Result result) {
-        requestTasks.execute(
-                TaskType.PLAYBACK,
-                Constant.TIMEOUT_VOD,
-                () -> new PlaybackResult<>(request, SiteApi.resolvePlayerContent(request.getKey(), request.getId(), result)),
-                playback::postValue,
-                error -> playback.postValue(new PlaybackResult<>(request, handleError(error))));
-    }
-
-    @Override
     public void preloadContent(VodPlayRequest request) {
         loadPlayback(request, TaskType.PRELOAD, preload);
-    }
-
-    @Override
-    public void cancelPreloadContent() {
-        requestTasks.cancel(TaskType.PRELOAD);
-    }
-
-    @Override
-    public void cancelContent() {
-        for (TaskType type : TaskType.values()) requestTasks.cancel(type);
-        stopSearch();
     }
 
     private void loadPlayback(VodPlayRequest request, TaskType type, MutableLiveData<PlaybackResult<VodPlayRequest>> output) {
         requestTasks.execute(
                 type,
                 Constant.TIMEOUT_VOD,
-                () -> getPlaybackResult(request, type),
+                () -> new PlaybackResult<>(request, SiteApi.playerContent(request.getKey(), request.getFlag(), request.getId())),
                 output::postValue,
                 error -> output.postValue(new PlaybackResult<>(request, handleError(error))));
     }
 
-    private PlaybackResult<VodPlayRequest> getPlaybackResult(VodPlayRequest request, TaskType type) throws Exception {
-        Result result = type == TaskType.PRELOAD
-                ? SiteApi.preloadContent(request.getKey(), request.getFlag(), request.getId(), request.isBuiltin())
-                : SiteApi.playerContent(request.getKey(), request.getFlag(), request.getId(), request.isBuiltin(), request.getQualityPosition());
-        return new PlaybackResult<>(request, result);
-    }
-
     private Result handleError(Throwable error) {
         error.printStackTrace();
-        String message = Notify.getError(error);
-        return message != null ? Result.error(message) : Result.empty();
+        return error instanceof ExtractException ? Result.error(error.getMessage()) : Result.empty();
     }
 
     @Override

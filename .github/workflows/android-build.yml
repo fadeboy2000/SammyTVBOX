@@ -1,0 +1,170 @@
+name: Build and screenshot
+
+# 編譯電視版與手機版 debug APK，並在 Android 模擬器上截圖。
+# 截圖會上傳成 Actions artifact，同時推到 screenshots 分支方便查看。
+on:
+  push:
+    branches: ["claude/**"]
+  workflow_dispatch:
+    inputs:
+      config_url:
+        description: "截圖前要載入的點播配置網址（選填）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      # 執行環境已內建 Android SDK，只需接受授權；缺少的平台由 Gradle 自動下載
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Use fixed CI signing key
+        run: |
+          # 固定的 CI 簽章（ci/sammytv-ci.jks，只用於測試版 APK）：每次編出的 APK 簽章相同，
+          # 新版可以直接覆蓋安裝舊版，不用先解除安裝（設定與紀錄都會保留）。
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/ci/sammytv-ci.jks"
+            echo "keyAlias=ci"
+            echo "storePassword=android"
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "buildPython=$(which python3.10 || which python3)"
+          } > local.properties
+
+      - name: Build debug APKs
+        run: bash ./gradlew --no-configuration-cache -PciBuild=${{ github.run_number }} :app:assembleLeanbackDebug :app:assembleMobileDebug
+
+      - name: Collect APKs
+        run: |
+          mkdir -p apk
+          find app/build/outputs -name "*.apk" -exec cp {} apk/ \;
+          ls -la apk
+
+      # 確認每個 APK 都用固定的 CI 金鑰簽章，否則 App 內自動更新會裝不上
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          EXPECTED=03be98ccc6c149e868851810739b0c37c0eddd3ad6c4990fd5bb5c78e1accb23
+          for f in apk/*.apk; do
+            "$APKSIGNER" verify --print-certs "$f" | tee /tmp/cert.txt | grep -i "SHA-256"
+            grep -qi "$EXPECTED" /tmp/cert.txt || { echo "::error::$f is not signed with ci/sammytv-ci.jks"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk/*.apk
+
+      # App 內「自動更新」讀這些 Release：電視版（小米盒子 5，armv7）與手機版（arm64）各一個，
+      # tag 為 b<versionCode>-leanback / b<versionCode>-mobile，只保留最新 3 個。
+      - name: Publish update releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CODE=$((10000 + ${{ github.run_number }}))
+          N=${{ github.run_number }}
+          publish() {
+            local tag="b${CODE}-$1" src="$2" name="$3"
+            [ -f "$src" ] || { echo "missing $src"; return 1; }
+            cp "$src" "$name"
+            # 有些傳輸管道擋 .apk，另外附一份 zip（App 自動更新只抓 .apk）
+            zip -j -q "${name%.apk}.zip" "$name"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "$name" "${name%.apk}.zip" --clobber
+            else
+              gh release create "$tag" "$name" "${name%.apk}.zip" --target "$GITHUB_SHA" --latest=false \
+                --title "肥山米看電影 b${N} ($1)" --notes "自動編譯 ${GITHUB_SHA::7}（${GITHUB_REF_NAME}）"
+            fi
+            gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E "^b[0-9]+-$1\$" \
+              | sort -t- -k1.2 -n -r | tail -n +4 | while read -r old; do
+                gh release delete "$old" --cleanup-tag -y || true
+              done
+          }
+          publish leanback apk/app-leanback-armeabi-v7a-debug.apk "SammyTV-TV-armv7-b${N}.apk"
+          publish mobile apk/app-mobile-arm64-v8a-debug.apk "SammyTV-phone-arm64-b${N}.apk"
+
+  screenshots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Phone screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CONFIG_URL: ${{ github.event.inputs.config_url }}
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/ci_screenshots.sh mobile
+
+      - name: TV screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CONFIG_URL: ${{ github.event.inputs.config_url }}
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          disable-animations: true
+          script: bash scripts/ci_screenshots.sh leanback
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+
+      - name: Push screenshots branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add --orphan -b screenshots-tmp out
+          cp -r shots/* out/
+          cd out
+          git add -A
+          git commit -m "Screenshots for ${GITHUB_SHA::7}"
+          git push -f origin HEAD:screenshots

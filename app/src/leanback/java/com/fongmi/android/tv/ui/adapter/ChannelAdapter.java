@@ -1,12 +1,14 @@
 package com.fongmi.android.tv.ui.adapter;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
+import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Channel;
 import com.fongmi.android.tv.databinding.AdapterChannelBinding;
 
@@ -46,15 +48,8 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     }
 
     public void setSelected(Channel selected) {
-        for (int i = 0; i < mItems.size(); i++) updateSelection(i, selected);
-    }
-
-    private void updateSelection(int position, Channel selected) {
-        Channel item = mItems.get(position);
-        boolean shouldSelect = selected.equals(item);
-        if (item.isSelected() == shouldSelect) return;
-        item.setSelected(shouldSelect);
-        notifyItemChanged(position, Boolean.TRUE);
+        for (Channel item : mItems) item.setSelected(selected);
+        notifyDataSetChanged();
     }
 
     @Override
@@ -78,17 +73,25 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
         holder.binding.getRoot().setRightListener(() -> mListener.showEpg(item));
         holder.binding.getRoot().setOnClickListener(v -> mListener.onItemClick(item));
         holder.binding.getRoot().setOnLongClickListener(v -> mListener.onLongClick(item));
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
-        if (!payloads.isEmpty() && payloads.stream().allMatch(Boolean.TRUE::equals)) holder.binding.getRoot().setSelected(mItems.get(position).isSelected());
-        else onBindViewHolder(holder, position);
+        // 超长文字滚动显示而非盲目截断：name 是 ellipsize=marquee + singleLine，
+        // 而 TextView 的 marquee 只由「自身 isFocused() || isSelected()」驱动。
+        //
+        // ⚠️ 早期版本为触发滚动，把行焦点「委托」给 name（setFocusable(true)+requestFocus()），
+        // 这会破坏遥控器按键分发：焦点落到 name（TextView）后，行容器自身失去 FOCUSED，
+        // ViewGroup.dispatchKeyEvent 只把事件交给焦点子视图 name，而 TextView 不消费任何
+        // 方向键/确定键并直接 return false（不会回退给行容器）—— 上下键无法在频道间移动、
+        // 确定键点不动（右键 setRightListener 打开节目单也会一并失效）。
+        // 现改为：**焦点始终留在行容器 CustomLeftRightLayout 上**，只把 marquee 挂到 name 自身的 selected 上。
+        holder.binding.name.setMarqueeRepeatLimit(-1);
+        android.view.View root = holder.binding.getRoot();
+        android.view.View name = holder.binding.name;
+        name.setSelected(root.isFocused() || item.isSelected());
+        root.setOnFocusChangeListener((v, hasFocus) -> name.setSelected(hasFocus || item.isSelected()));
     }
 
     @Override
     public void onViewRecycled(@NonNull ViewHolder holder) {
-        Glide.with(holder.binding.logo).clear(holder.binding.logo);
+        ImgUtil.clear(holder.binding.logo);
     }
 
     public interface OnClickListener {

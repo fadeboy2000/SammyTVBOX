@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top|center_horizontal" android:width="32dp" android:height="13dp">
+        <bitmap android:src="@drawable/forest_hanger" />
+    </item>
+    <item android:top="12dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#F2C14E" />
+            <stroke android:width="4dp" android:color="#5C3B1E" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</layer-list>

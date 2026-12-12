@@ -1,10 +1,13 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.fongmi.gradle.AbiApkPackaging
-import com.fongmi.gradle.GenerateObfuscationDictionaryTask
 
 plugins {
     alias libs.plugins.android.application
 }
+
+// 肥山米看電影：CI 传入 -PciBuild=<编译序号>，版本号 = 10000 + 序号（永远大于旧的 670），
+// App 内自动更新据此判断 GitHub Release（tag b<versionCode>-leanback / -mobile）是不是新版。
+def ciBuild = (project.findProperty('ciBuild') ?: '0').toString().toInteger()
 
 def localProps = new Properties()
 rootProject.file('local.properties').withInputStream {
@@ -20,9 +23,15 @@ android {
         applicationId "com.fongmi.android.tv"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 593
-        versionName "5.9.3"
-        manifestPlaceholders.runtimeCatalog = providers.gradleProperty('tvRuntimeCatalog').getOrElse('https://github.com/FongMi/Release/releases/download/module/catalog.json')
+        // 版本号规则（2026-11-10 用户定案，修订 ★AF）：标准版 = GitHub 最新发布 + 1；
+        // 自启版 = 标准版 + 1 —— 两棵树恒定相差 1（旧规矩"差 3"作废）。
+        // 拆位：major = code/100，minor = (code%100)/10，patch = code%10 ⇒ 650 = 6.5.0。
+        // R158：键盘 6 列 + 焦点态两态化 + 文案精简繁转简 + 主页键/返回键断点，升 6.5.0。
+        // R161：在线更新（GitHub Releases + 8 个下载加速节点），标准版升 6.5.2。
+        // R171：电视端门控「事实化」第二批（搜索完成计数 / 换源故障代次 / 守护自拉起 Intent 标记 /
+        //   重复 HOME 去 10 秒 / 补偿重试早停），标准版升 6.7.0（两树恒差 1，自启版 6.7.1）。
+        versionCode(ciBuild > 0 ? 10000 + ciBuild : 670)
+        versionName(ciBuild > 0 ? "b${ciBuild}".toString() : "6.7.0")
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
@@ -41,15 +50,6 @@ android {
         }
     }
 
-    splits {
-        abi {
-            enable = true
-            reset()
-            include "arm64-v8a", "armeabi-v7a"
-            universalApk = false
-        }
-    }
-
     buildFeatures {
         buildConfig = true
         viewBinding = true
@@ -65,14 +65,16 @@ android {
     }
 
     buildTypes {
+        // 肥山米看電影：CI 發布的是 debug 版。沒指定簽章時 Gradle 會用每台機器隨機產生的 debug 金鑰，
+        // 每次編譯簽章都不同，Android 會拒絕覆蓋安裝（「未安裝應用程式」）。有 storeFile 時一律用固定金鑰。
         debug {
-            signingConfig = signingConfigs.release
+            if (localProps['storeFile']) signingConfig = signingConfigs.release
         }
         release {
             minifyEnabled = true
             shrinkResources = true
             signingConfig = signingConfigs.release
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules-media.pro'
         }
     }
 
@@ -97,27 +99,23 @@ android {
     }
 }
 
-androidComponents.onVariants(androidComponents.selector().withBuildType('release')) { variant ->
-    def dictionary = tasks.register("generate${variant.name.capitalize()}ObfuscationDictionary", GenerateObfuscationDictionaryTask) { task ->
-        task.versionCode.set(variant.outputs.first().versionCode)
-        task.outputDirectory.set(layout.buildDirectory.dir("generated/obfuscation/${variant.name}"))
-    }
-    variant.proguardFiles.add(dictionary.flatMap { it.outputDirectory.file('dictionary.pro') })
-}
-
 AbiApkPackaging.configure(project, SingleArtifact.APK.INSTANCE)
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.aar"])
     implementation project(':catvod')
+    implementation project(':chaquo')
+    implementation project(':quickjs')
     implementation libs.appcompat
-    implementation libs.concurrent.futures
+    // R125：显式声明 androidx.core —— ContextCompat（App#registerScreenOff / ActionReceiver /
+    //   PlaybackActivity / Notify / ResUtil / mobile Biometric / Timer）全仓在用，
+    //   但此前只靠 appcompat 的传递依赖带进来。传递依赖一旦被上游改掉就会整片编译失败。
+    implementation libs.core
     implementation libs.lifecycle.service
     implementation libs.media
     implementation libs.palette
     implementation libs.recyclerview
     implementation libs.room.runtime
-    implementation libs.splashscreen
     implementation libs.swiperefreshlayout
     implementation libs.viewpager2
     implementation libs.android.gif.drawable
@@ -127,18 +125,20 @@ dependencies {
     implementation libs.eventbus
     implementation libs.flexbox
     implementation libs.rtmp.client
-    implementation libs.lottie
     implementation libs.material
     implementation libs.materialdesigncolors
-    implementation libs.jsoup
     implementation libs.nanohttpd
     implementation libs.newpipeextractor
     implementation libs.permissionx
-    implementation libs.protobuf.javalite
     implementation libs.simple.xml
     implementation libs.textdrawable
     leanbackImplementation libs.leanback
-    leanbackImplementation libs.androidautosize
+    // ⛔ 不要加回 AndroidAutoSize（libs.androidautosize）。本项目的密度由 BaseActivity#hackResources
+    //    统一接管：density = 屏宽px/1920 × 字号档位 × 大屏补偿。AutoSize 的 InitProvider 会在
+    //    InitProvider.onCreate 以及每次 Activity 的 onActivityCreated/Started/Resumed 里，把
+    //    同一份 DisplayMetrics.density 改写成「屏宽px/1920」（不含档位、不含大屏补偿），
+    //    两个写入者交替覆盖 → Java 侧 dp→px 的结果随时序漂移（首屏功能行/分类 chips 行间距异常，
+    //    重建一次才恢复）。已于 2026-10-12 移除；全仓无任何 me.jessyan 代码引用。
     mobileImplementation libs.biometric
     mobileImplementation libs.zxing.android.embedded
     annotationProcessor libs.room.compiler
@@ -146,5 +146,3 @@ dependencies {
     annotationProcessor libs.glide.compiler
     coreLibraryDesugaring libs.desugar
 }
-
-if (file('test.gradle').isFile()) apply from: 'test.gradle'

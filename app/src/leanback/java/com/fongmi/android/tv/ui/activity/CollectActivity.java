@@ -19,6 +19,7 @@ import androidx.viewbinding.ViewBinding;
 import androidx.viewpager.widget.ViewPager;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Collect;
@@ -29,10 +30,13 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.adapter.CollectAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.fragment.CollectFragment;
-import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.ElderLock;
+import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.TouchGridAlign;
 import com.google.gson.reflect.TypeToken;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class CollectActivity extends BaseActivity {
@@ -83,6 +87,14 @@ public class CollectActivity extends BaseActivity {
 
     @Override
     protected void initEvent() {
+        updateViewMode();
+        mBinding.viewMode.setOnClickListener(v -> {
+            com.fongmi.android.tv.utils.TextList.toggle();
+            updateViewMode();
+            for (androidx.fragment.app.Fragment fragment : getSupportFragmentManager().getFragments()) {
+                if (fragment instanceof com.fongmi.android.tv.ui.fragment.CollectFragment collect) collect.rebuild();
+            }
+        });
         mBinding.pager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(int position) {
@@ -98,9 +110,17 @@ public class CollectActivity extends BaseActivity {
         });
     }
 
+    /** 按鈕文字顯示「按下去會變成什麼」。 */
+    private void updateViewMode() {
+        mBinding.viewMode.setText(com.fongmi.android.tv.utils.TextList.isOn() ? R.string.search_view_poster : R.string.search_view_text);
+    }
+
     private void setRecyclerView() {
-        mBinding.recycler.setHorizontalSpacing(ResUtil.dp2px(16));
+        // 间距走 Product.gap(this)（Activity 侧 density），与首页行间距 / 封面网格同源；
+        // ResUtil.dp2px 是 Application 侧，档位越高越挤。
+        mBinding.recycler.setHorizontalSpacing(Product.gap(this));
         mBinding.recycler.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
+        TouchGridAlign.attach(mBinding.recycler);
         mBinding.recycler.setAdapter(mAdapter = new CollectAdapter());
     }
 
@@ -123,7 +143,18 @@ public class CollectActivity extends BaseActivity {
     }
 
     private void setSites() {
-        mSites = VodConfig.get().getSites().stream().filter(Site::isSearchable).toList();
+        // 搜索范围与原生一致：始终是「全部可搜索源」。
+        // 唯一差别是顺序 —— 数据源已锁定且搜索优先开关开启时，锁定的源被排到首位，
+        // 它的结果因「按提交顺序追加」而天然显示在最前面（见 ElderLock#searchSites）。
+        mSites = ElderLock.searchSites();
+        // 兜底（2026-10-15）：整个配置里一个「可搜索」的源都没有时（常见于只导入 index 类源的配置，
+        // 这类源通常 searchable:0），把当前首页源也纳入搜索范围。
+        // 搜索请求本身与 searchable 无关 —— 它只是「是否允许在搜索结果里勾选」的用户开关，
+        // 置 0 的源照样能正常发起搜索。没有这一步，老人点「快速搜索」只会看到一个空白页。
+        if (mSites.isEmpty()) {
+            Site home = VodConfig.get().getHome();
+            if (!home.isEmpty()) mSites = Collections.singletonList(home);
+        }
     }
 
     private void setPager() {
@@ -131,7 +162,14 @@ public class CollectActivity extends BaseActivity {
     }
 
     private void search() {
-        if (mSites.isEmpty()) return;
+        // 连首页源都取不到（配置还没装载完）时给一句明确提示并退回上一页。
+        // 原实现直接 return：pager 一个 fragment 都不会建，紧随其后的 getFragment() 取
+        // position 0 会抛异常闪退 —— 空白页和闪退都不能留给老人。
+        if (mSites.isEmpty()) {
+            Notify.show(R.string.elder_search_no_source);
+            finish();
+            return;
+        }
         mAdapter.add(Collect.all());
         mBinding.pager.getAdapter().notifyDataSetChanged();
         mBinding.result.setText(getString(R.string.collect_result, getKeyword()));

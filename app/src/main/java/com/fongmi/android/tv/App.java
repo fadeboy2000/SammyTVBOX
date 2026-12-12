@@ -1,35 +1,50 @@
 package com.fongmi.android.tv;
 
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.app.Application;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.Process;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.os.HandlerCompat;
-import androidx.media3.mpvplayer.MpvLibrary;
 
-import com.fongmi.android.tv.player.mpv.MpvUtil;
-import com.fongmi.android.tv.receiver.RuntimeReceiver;
-import com.fongmi.android.tv.ui.dialog.SpiderDialog;
+import com.bumptech.glide.Glide;
+import com.fongmi.android.tv.db.AppDatabase;
+import com.fongmi.android.tv.utils.BootSession;
 import com.fongmi.android.tv.utils.Notify;
-import com.fongmi.android.tv.utils.RuntimeInstaller;
+import com.fongmi.hook.DelegateHook;
 import com.fongmi.hook.Hook;
-import com.github.catvod.Runtime;
-import com.github.catvod.utils.RuntimeModule;
+import com.github.catvod.Init;
 import com.google.gson.Gson;
 
-import java.io.IOException;
-
 public class App extends Application implements Application.ActivityLifecycleCallbacks {
+
+    /**
+     * 「进程已被系统拉起」的包内预热广播（2026-10-30 新增 / R103）。
+     *
+     * <p><b>为什么需要</b>：部分厂商固件会拦掉第三方应用的 {@code BOOT_COMPLETED}，
+     * 但系统仍会主动绑定本应用的媒体库服务（{@code MediaLibraryService}，见 {@code PlaybackService}）。
+     * 绑定发生时进程已经被拉起，正好是「抢界面」的时机。{@code PlaybackService} 在 {@code onCreate}
+     * 里发出这条广播，电视端的 {@code BootReceiver} 收到后走统一的开机拉起流程。</p>
+     *
+     * <p><b>为什么是包内广播</b>：发送时用 {@code setPackage(getPackageName())} 限定本应用，
+     * 外部应用无法伪造/监听；且显式指定 package 的广播不受 Android 8+ 隐式广播限制。
+     * 手机端（{@code mobile} flavor）没有接收者，发送方已用 {@code BuildConfig.FLAVOR} 跳过。</p>
+     *
+     * <p><b>为什么用 {@code APPLICATION_ID} 拼接而不是写字面量</b>：Manifest 里声明的是
+     * {@code ${applicationId}.action.BOOT_PREHEAT}，两边必须严格一致；写死字面量在将来
+     * 改包名（例如做双版本共存加后缀）时会静默失配，且这类失配极难排查。与
+     * {@code PlaybackService#LOCAL_BIND_ACTION} 保持同一种写法。</p>
+     */
+    public static final String ACTION_PREHEAT = BuildConfig.APPLICATION_ID.concat(".action.BOOT_PREHEAT");
 
     private static volatile App instance;
 
@@ -37,8 +52,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
     private final Gson gson;
     private final long time;
 
-    private volatile Activity activity;
-    private Hook hook;
+    private Activity activity;
+    /** 全局转发代理：覆写 Android 13+ 新增具体方法，转发系统实现，避免基类抛 UnsupportedOperationException 崩溃。 */
+    private Hook global;
 
     public App() {
         instance = this;
@@ -80,76 +96,121 @@ public class App extends Application implements Application.ActivityLifecycleCal
         for (Runnable r : runnable) get().handler.removeCallbacks(r);
     }
 
-    public void setHook(Hook hook) {
-        this.hook = hook;
-    }
-
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
-        Runtime.set(base);
-        Runtime.setActivity(App::activity);
-        Runtime.setToast(text -> App.post(() -> Notify.show(text)));
-        Runtime.setDialog(SpiderDialog::show);
+        Init.set(base);
+        // 挂载转发代理：Android 13+ 的具体方法（Flags 重载）基类默认实现抛异常，必须转发系统实现防崩溃
+        global = new DelegateHook(base.getPackageName(), base.getPackageManager());
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
-        initRuntime();
         Notify.createChannel();
         registerActivityLifecycleCallbacks(this);
+        // R124：记下「本次进程是在开机后多久启动的」。开机阶段的判据（默认桌面被系统用 HOME 拉起、
+        // 开机自启被 BootLauncher 拉起）都靠它，替代了 R123 那条在待机唤醒时必然判错的
+        // 「elapsedRealtime < 90 秒」绝对时间窗（elapsedRealtime 包含深睡）。
+        BootSession.onProcessStart();
+        registerScreenOff();
+        registerScreenOn();
+        // 后台预热数据库：首次安装 / 版本升级后的首启要建库并跑 5 个 Migration
+        // （MIGRATION_31_32 含 History 全表复制），慢闪存上可达 200ms~2s，原来会在首页首个查询处
+        // 同步发生、正好压在首帧之前。这里提前到后台线程建库，首帧不再等它。
+        // Room 对同一数据库有内部锁，与主线程的首次访问并发是安全的；失败也不影响后续（下次访问会重试）。
+        new Thread(() -> {
+            try {
+                AppDatabase.get();
+            } catch (Exception ignored) {
+            }
+        }, "db-warmup").start();
+        com.fongmi.android.tv.api.source.SourceManager.get().start();
     }
 
-    private void initRuntime() {
-        MpvLibrary.setLibraryLoader(MpvUtil::loadRuntime);
-        RuntimeModule.refresh();
-        cleanRuntime();
-        RuntimeReceiver.register(this);
-    }
-
-    private void cleanRuntime() {
-        if (!isMainProcess()) return;
-        for (RuntimeModule module : RuntimeModule.values()) if (module != RuntimeModule.NODEJS) cleanRuntime(module);
-    }
-
-    private void cleanRuntime(RuntimeModule module) {
+    /**
+     * 监听系统熄屏（R124）。
+     *
+     * <p><b>为什么必须在这里（App）而不是首页</b>：系统熄屏时窗口会先失去可见性
+     * （首页走 {@code onPause → onStop}），若把监听器绑在 Activity 生命周期上，onStop 时就注销了，
+     * 永远收不到熄屏时刻 ⇒「待机唤醒算不算开机」这条判据整个失效。</p>
+     *
+     * <p><b>为什么用 {@code RECEIVER_EXPORTED}</b>（R125 更正注释）：要收到<b>系统</b>发出的广播，
+     * 注册时就必须用 EXPORTED；用 NOT_EXPORTED 注册的接收器收不到系统广播。
+     * 这里安全的原因是 {@code ACTION_SCREEN_OFF} 属于 <b>protected broadcast</b> ——
+     * 只有系统能发，第三方应用伪造不了，所以「导出」并不等于「谁都能指挥本应用」。
+     * （R124 的注释写的是「系统保护广播，用 NOT_EXPORTED 注册收不到」，把因果说反了：
+     * 恰恰是要 EXPORTED 才收得到。）</p>
+     */
+    private void registerScreenOff() {
         try {
-            module.clean();
-        } catch (IOException e) {
-            Log.w("RuntimeModule", "Unable to clean runtime cache", e);
+            ContextCompat.registerReceiver(this, new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    BootSession.onScreenOff();
+                }
+            }, new IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_EXPORTED);
+        } catch (Throwable e) {
+            android.util.Log.w("BootSession", "监听熄屏失败", e);
         }
     }
 
-    private boolean isMainProcess() {
-        String name = getBaseContext().getPackageName();
-        if (Build.VERSION.SDK_INT >= 28) return name.equals(Application.getProcessName());
-        var processes = getSystemService(ActivityManager.class).getRunningAppProcesses();
-        if (processes != null) for (var process : processes) if (process.pid == Process.myPid()) return name.equals(process.processName);
-        return false;
+    /**
+     * 监听系统亮屏（R134）。
+     *
+     * <p><b>为什么需要</b>：{@code isWakeSession()} 的「待机时长」= 亮屏时刻 − 熄屏时刻，
+     * 「唤醒新鲜度」= 当前时刻 − 亮屏时刻。没有亮屏时刻，持久化的熄屏快照既算不出待机多久，
+     * 也挡不住「进程在亮屏状态下被杀、很久后按主页键」的误判。注册方式与熄屏相同：
+     * {@code ACTION_SCREEN_ON} 同样是系统 protected broadcast，必须 EXPORTED 才收得到；
+     * 在 App 注册（而非 Activity）才能保证收屏时一定活着。</p>
+     */
+    private void registerScreenOn() {
+        try {
+            ContextCompat.registerReceiver(this, new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    BootSession.onScreenOn();
+                    // R156：标准版**不做「待机唤醒拉起」**。
+                    //   本树没有 HOME 角色、没有开机广播拉起，是「手动打开」形态（拉起能力只属于功能版）；
+                    //   继承来的亮屏主动拉起会让老人一开电视就被抢屏，而控制它的 boot_autostart
+                    //   在本树没有任何 UI 入口可关（默认 true）⇒ 等于关不掉，故整条调用摘除。
+                    //   ⚠ 拉起实现已在本树**整体删除**（不留死代码，免得后人以为本树还有这能力）：
+                    //     功能版 repo-autostart 的 App.java 仍完整保留，两树从本轮起在此文件上有意分叉。
+                    // pullOnWakeIfNeeded();
+                }
+            }, new IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_EXPORTED);
+        } catch (Throwable e) {
+            android.util.Log.w("BootSession", "监听亮屏失败", e);
+        }
     }
+
+    // R156：原 pullOnWakeIfNeeded / pullOnWake（亮屏后主动拉起本应用）已在本树删除 ——
+    //   标准版是「手动打开」形态，不做待机唤醒拉起；该能力只保留在 repo-autostart 树。
+    //   删除范围：两个私有方法 + lastWakePullAt 字段 + 不再使用的 SystemClock import。
 
     @Override
     public PackageManager getPackageManager() {
-        return hook != null ? hook : getBaseContext().getPackageManager();
+        if (global != null) return global;
+        return getBaseContext().getPackageManager();
     }
 
     @Override
     public String getPackageName() {
-        return hook != null ? hook.getPackageName() : getBaseContext().getPackageName();
+        return getBaseContext().getPackageName();
     }
 
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
         if (activity != activity()) this.activity = activity;
-        RuntimeModule.refresh();
-        RuntimeInstaller.resumeUpdate(activity);
-        Updater.get().notifyModules();
+        // R137（F2）：全应用前台/后台时刻 —— 熄屏快照据此泛化为「熄屏时本应用任意页面前台」，
+        // 修复「熄屏时停在直播/点播页 + 进程被杀 → 唤醒后不算唤醒 → 直达失效」的缺口。
+        BootSession.onSelfVisible();
     }
 
     @Override
     public void onActivityPaused(@NonNull Activity activity) {
         if (activity == activity()) this.activity = null;
+        BootSession.onSelfHidden();
     }
 
     @Override
@@ -170,5 +231,27 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
+    }
+
+    /**
+     * 系统内存吃紧时主动收缩图片缓存（2026-10-26 低配电视卡死治理 P0-2）。
+     *
+     * <p><b>为什么必须有它</b>：此前全工程没有任何 onTrimMemory 实现 —— 低配电视上进入
+     * 详情页 / 播放页把内存顶到上限后，系统只能走 LMK 直接杀进程，用户看到的就是
+     * 「卡死 → 黑屏 → 回到首页」。响应本回调后，Glide 会先收缩资源缓存与位图池，
+     * 封面重新联网加载一次即可，比整个进程被杀温和得多。</p>
+     *
+     * <p>{@code TRIM_MEMORY_RUNNING_*} 是「本进程在前台但系统内存不足」；
+     * {@code TRIM_MEMORY_BACKGROUND/UI_HIDDEN} 是「本进程已退到后台」，此时更应清。
+     * {@code trimMemory} 必须在主线程调用（本回调本身就在主线程）。</p>
+     */
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level < TRIM_MEMORY_RUNNING_MODERATE && level < TRIM_MEMORY_BACKGROUND) return;
+        try {
+            Glide.get(this).trimMemory(level);
+        } catch (Throwable ignored) {
+        }
     }
 }

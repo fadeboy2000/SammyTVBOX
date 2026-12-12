@@ -8,27 +8,27 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.ArrayObjectAdapter;
+import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.ListRow;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.Product;
-import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Collect;
-import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.FragmentTypeBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
-import com.fongmi.android.tv.ui.activity.VodActivity;
-import com.fongmi.android.tv.ui.activity.WebActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomRowPresenter;
 import com.fongmi.android.tv.ui.custom.CustomScroller;
 import com.fongmi.android.tv.ui.custom.CustomSelector;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
-import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.TextList;
+import com.fongmi.android.tv.bean.Style;
+import com.fongmi.android.tv.utils.Notify;
 import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
@@ -41,7 +41,11 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
     private ArrayObjectAdapter mLast;
     private CustomScroller mScroller;
     private SiteViewModel mViewModel;
+    /** 搜索结果行 Presenter：页面级复用，避免每翻一页多堆一个（见 {@link #vodPresenter}）。 */
+    private VodPresenter mVodPresenter;
     private Collect mCollect;
+    /** 目前顯示過的全部影片（切換「純文字列表／海報」時用來重排）。 */
+    private final List<Vod> mShown = new ArrayList<>();
     private String mKeyword;
 
     public static CollectFragment newInstance(String keyword, Collect collect) {
@@ -68,6 +72,7 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
 
     @Override
     protected void initView() {
+        // 搜索结果页沿用同一份布局；刷新按钮已从布局移除，无需再隐藏
         setRecyclerView();
         setViewModel();
         addVideo(mCollect);
@@ -75,16 +80,21 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
 
     private void setRecyclerView() {
         CustomSelector selector = new CustomSelector();
-        selector.addPresenter(ListRow.class, new CustomRowPresenter(16), VodPresenter.class);
+        // 搜索结果页封面：关闭焦点放大高亮，理由同首页（3:4 竖版上下外扩会压到相邻行）。
+        selector.addPresenter(ListRow.class, new CustomRowPresenter(16, FocusHighlight.ZOOM_FACTOR_NONE), VodPresenter.class);
         mBinding.recycler.setAdapter(new ItemBridgeAdapter(mAdapter = new ArrayObjectAdapter(selector)));
         mBinding.recycler.addOnScrollListener(mScroller = new CustomScroller(this));
-        mBinding.recycler.setHeader(getActivity(), R.id.result, R.id.recycler);
-        mBinding.recycler.setVerticalSpacing(ResUtil.dp2px(16));
+        // 2026-10-12：原先这里是 setHeader(getActivity(), R.id.result, R.id.recycler)，用来在
+        // 「向下进入第 2 行」时收起 Activity 的结果标题 + 站源行。但 GONE 会让 pager 与其上方
+        // 两个兄弟节点的总高变化 → 海报网格整体上下位移，切换站源时表现为「站源行与封面第一行的
+        // 上下间距跳变」。现改为「恒显」：两个视图始终显示，网格位置恒定（见 CustomVerticalGridView）。
+        // 行间距与首页同源（Activity 侧 density）：原先用 ResUtil.dp2px(16)（Application 侧），
+        // 搜索结果行比首页行更挤，同一份封面在两页的纵向节奏不一致。
+        mBinding.recycler.setVerticalSpacing(Product.gap(requireContext()));
     }
 
     private void setViewModel() {
         mViewModel = new ViewModelProvider(this).get(SiteViewModel.class);
-        mViewModel.getAction().observe(getViewLifecycleOwner(), result -> WebActivity.handleAction(requireActivity(), result));
         mViewModel.getResult().observe(this, result -> {
             mScroller.endLoading(result);
             addVideo(result.getList());
@@ -93,9 +103,12 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
 
     private boolean checkLastSize(List<Vod> items) {
         if (mLast == null || items.isEmpty()) return false;
-        int size = Product.getColumn() - mLast.size();
-        if (size == 0) return false;
+        // size <= 0 一律早退：0 = 上一页刚好排满；负值 = 列数档位变小后 mLast 比新列数还长
+        // （subList(0, 负值) 会抛 IndexOutOfBoundsException）。负值时直接走分区重建，丢弃旧 mLast。
+        int size = TextList.column() - mLast.size();
+        if (size <= 0) return false;
         size = Math.min(size, items.size());
+        mShown.addAll(items.subList(0, size));
         mLast.addAll(mLast.size(), items.subList(0, size));
         addVideo(items.subList(size, items.size()));
         return true;
@@ -106,28 +119,53 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
     }
 
     public void addVideo(List<Vod> items) {
-        if (checkLastSize(items) || getActivity() == null || getActivity().isFinishing()) return;
+        // 搜索只列可播放影片：文件夹条目（Vod.isFolder）在电视端没有对应页面（分类页已随本轮改动移除），
+        // 直接过滤掉，避免出现「点了没反应」的死条目。过滤放在分区之前，checkLastSize 的拼接语义不变。
+        List<Vod> playable = new ArrayList<>();
+        // 最低解析度：備註標明低於設定的結果不列（沒標的照列）
+        for (Vod item : items) if (!item.isFolder() && com.fongmi.android.tv.api.source.MinQuality.allow(item)) playable.add(item);
+        if (checkLastSize(playable) || getActivity() == null || getActivity().isFinishing()) return;
         List<ListRow> rows = new ArrayList<>();
-        VodPresenter presenter = new VodPresenter(this);
-        for (List<Vod> part : Lists.partition(items, Product.getColumn())) rows.add(createVideoRow(part, presenter));
+        mShown.addAll(playable);
+        // ⚠ presenter 页面级复用（2026-10-27）：原来每翻一页就 new 一个，翻得越多堆得越多。
+        VodPresenter presenter = vodPresenter();
+        for (List<Vod> part : Lists.partition(playable, TextList.column())) {
+            mLast = new ArrayObjectAdapter(presenter);
+            mLast.addAll(0, part);
+            rows.add(new ListRow(mLast));
+        }
         mAdapter.addAll(mAdapter.size(), rows);
     }
 
-    private ListRow createVideoRow(List<Vod> items, VodPresenter presenter) {
-        mLast = new ArrayObjectAdapter(presenter);
-        mLast.addAll(0, items);
-        return new ListRow(mLast);
+    /** 搜索结果行 Presenter（懒建一次）。封面尺寸在创建 holder 时按当前档位重算，跨页复用安全。 */
+    private VodPresenter vodPresenter() {
+        boolean text = TextList.isOn();
+        if (mVodPresenter == null || mVodPresenter.isTextOnly() != text) {
+            mVodPresenter = text ? new VodPresenter(this, Style.list(), true) : new VodPresenter(this);
+        }
+        return mVodPresenter;
+    }
+
+    /** 「純文字列表／海報」切換後重排目前已顯示的結果。 */
+    public void rebuild() {
+        if (mAdapter == null || getActivity() == null || getActivity().isFinishing()) return;
+        List<Vod> items = new ArrayList<>(mShown);
+        mShown.clear();
+        mLast = null;
+        mAdapter.clear();
+        addVideo(items);
+    }
+
+    /** 累计条目已达分页上限：只提示一次。 */
+    @Override
+    public void onLimitReached() {
+        Notify.show(R.string.list_no_more);
     }
 
     @Override
     public void onItemClick(Vod item) {
-        if (item.isAction()) {
-            mViewModel.action(item.getSiteKey(), item.getAction());
-            return;
-        }
         requireActivity().setResult(Activity.RESULT_OK);
-        if (item.isFolder()) VodActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item));
-        else VideoActivity.collect(requireActivity(), item.getSiteKey(), item);
+        VideoActivity.start(requireActivity(), item.getSiteKey(), item.getId(), item.getName(), item.getPic());
     }
 
     @Override

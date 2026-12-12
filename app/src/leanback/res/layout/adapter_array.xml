@@ -9,7 +9,6 @@
     android:focusableInTouchMode="true"
     android:gravity="center"
     android:nextFocusUp="@id/episode"
-    android:nextFocusDown="@id/part"
-    android:textColor="@color/white"
-    android:textSize="16sp"
+    android:textColor="?attr/ag_text"
+    android:textSize="@dimen/ag_text_label"
     tools:text="11" />

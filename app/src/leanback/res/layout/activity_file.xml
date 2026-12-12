@@ -10,6 +10,6 @@
         android:layout_height="match_parent"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:padding="24dp" />
+        android:padding="@dimen/ag_space_6" />
 
 </com.fongmi.android.tv.ui.custom.ProgressLayout>

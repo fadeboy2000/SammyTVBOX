@@ -23,6 +23,8 @@ import com.fongmi.android.tv.utils.ResUtil;
 public class SettingPlayerActivity extends BaseActivity implements UaListener, BufferListener {
 
     private ActivitySettingPlayerBinding mBinding;
+    private String[] render;
+    private String[] scale;
     private String[] engine;
 
     public static void start(Activity activity) {
@@ -37,45 +39,47 @@ public class SettingPlayerActivity extends BaseActivity implements UaListener, B
     @Override
     protected void initView(Bundle savedInstanceState) {
         setVisible();
-        updateEngine();
+        setPlaybackModeText();
         mBinding.engine.requestFocus();
         mBinding.adblockText.setText(Setting.getSwitch(Setting.isAdblock()));
         mBinding.bufferText.setText(String.valueOf(PlayerSetting.getBuffer()));
+        mBinding.mpvVulkanText.setText(Setting.getSwitch(PlayerSetting.isMpvVulkan()));
+        mBinding.mpvGpuNextText.setText(Setting.getSwitch(PlayerSetting.isMpvGpuNext()));
         mBinding.backgroundText.setText(Setting.getSwitch(PlayerSetting.isBackgroundOn()));
+        mBinding.scaleText.setText((scale = ResUtil.getStringArray(R.array.select_scale))[PlayerSetting.getScale()]);
     }
 
     @Override
     protected void initEvent() {
         mBinding.engine.setOnClickListener(this::setEngine);
-        mBinding.output.setOnClickListener(this::onOutputSetting);
+        mBinding.decode.setOnClickListener(this::onDecodeSetting);
         mBinding.adblock.setOnClickListener(this::setAdblock);
         mBinding.mpvConf.setOnClickListener(this::onMpvConf);
+        mBinding.mpvGpuNext.setOnClickListener(this::setMpvGpuNext);
+        mBinding.mpvVulkan.setOnClickListener(this::setMpvVulkan);
+        mBinding.render.setOnClickListener(this::setRender);
+        mBinding.scale.setOnClickListener(this::setScale);
         mBinding.background.setOnClickListener(this::onBackground);
         mBinding.buffer.setOnClickListener(this::onBuffer);
         mBinding.preload.setOnClickListener(this::onPreloadSetting);
-        mBinding.danmaku.setOnClickListener(this::onDanmaku);
-        mBinding.subtitleServices.setOnClickListener(this::onSubtitleServices);
-        mBinding.translationService.setOnClickListener(this::onTranslationService);
         mBinding.ua.setOnClickListener(this::onUa);
     }
 
     private void setVisible() {
         boolean exo = PlayerSetting.isExo();
+        boolean vulkan = !exo && MpvUtil.isVulkanSupported();
         if (PlayerSetting.isBackgroundPiP()) PlayerSetting.putBackground(1);
-        mBinding.buffer.setVisibility(exo ? View.VISIBLE : View.GONE);
         mBinding.mpvConf.setVisibility(exo ? View.GONE : View.VISIBLE);
-        mBinding.engine.setNextFocusDownId(exo ? R.id.output : R.id.mpvConf);
-        int nextFocusDownId = exo ? R.id.buffer : R.id.ua;
-        mBinding.adblock.setNextFocusDownId(nextFocusDownId);
-        mBinding.background.setNextFocusDownId(nextFocusDownId);
-        mBinding.ua.setNextFocusUpId(exo ? R.id.buffer : R.id.adblock);
+        mBinding.mpvVulkan.setVisibility(vulkan ? View.VISIBLE : View.GONE);
+        mBinding.mpvGpuNext.setVisibility(exo ? View.GONE : View.VISIBLE);
+        mBinding.adblock.setVisibility(exo ? View.VISIBLE : View.GONE);
+        mBinding.buffer.setVisibility(exo ? View.VISIBLE : View.GONE);
     }
 
     private void setEngine(View view) {
-        int index = (PlayerSetting.getEngine() + 1) % PlayerSetting.getEngineCount();
-        if (index == PlayerSetting.ENGINE_MPV && !MpvUtil.checkInstalled()) return;
+        int index = (PlayerSetting.getEngine() + 1) % engine.length;
         PlayerSetting.putEngine(index);
-        updateEngine();
+        setPlaybackModeText();
         setVisible();
     }
 
@@ -83,9 +87,33 @@ public class SettingPlayerActivity extends BaseActivity implements UaListener, B
         MpvConfDialog.show(this);
     }
 
-    private void updateEngine() {
+    private void setMpvGpuNext(View view) {
+        PlayerSetting.putMpvGpuNext(!PlayerSetting.isMpvGpuNext());
+        mBinding.mpvGpuNextText.setText(Setting.getSwitch(PlayerSetting.isMpvGpuNext()));
+    }
+
+    private void setMpvVulkan(View view) {
+        PlayerSetting.putMpvVulkan(!PlayerSetting.isMpvVulkan());
+        mBinding.mpvVulkanText.setText(Setting.getSwitch(PlayerSetting.isMpvVulkan()));
+    }
+
+    private void setRender(View view) {
+        int index = (PlayerSetting.getRender() + 1) % render.length;
+        PlayerSetting.putRender(index);
+        setPlaybackModeText();
+    }
+
+    private void setPlaybackModeText() {
         engine = ResUtil.getStringArray(R.array.select_engine);
+        render = ResUtil.getStringArray(R.array.select_render);
         mBinding.engineText.setText(engine[PlayerSetting.getEngine()]);
+        mBinding.renderText.setText(render[PlayerSetting.getRender()]);
+    }
+
+    private void setScale(View view) {
+        int index = (PlayerSetting.getScale() + 1) % scale.length;
+        mBinding.scaleText.setText(scale[index]);
+        PlayerSetting.putScale(index);
     }
 
     private void onBuffer(View view) {
@@ -112,20 +140,8 @@ public class SettingPlayerActivity extends BaseActivity implements UaListener, B
         SettingPreloadActivity.start(this);
     }
 
-    private void onDanmaku(View view) {
-        SettingDanmakuActivity.start(this);
-    }
-
-    private void onOutputSetting(View view) {
-        SettingOutputActivity.start(this);
-    }
-
-    private void onSubtitleServices(View view) {
-        SubtitleServicesActivity.start(this);
-    }
-
-    private void onTranslationService(View view) {
-        TranslationServicesActivity.start(this);
+    private void onDecodeSetting(View view) {
+        SettingDecodeActivity.start(this);
     }
 
     private void onUa(View view) {
@@ -140,9 +156,6 @@ public class SettingPlayerActivity extends BaseActivity implements UaListener, B
     @Override
     protected void onResume() {
         super.onResume();
-        if (mBinding != null) {
-            updateEngine();
-            setVisible();
-        }
+        if (mBinding != null) setPlaybackModeText();
     }
 }

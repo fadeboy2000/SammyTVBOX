@@ -4,11 +4,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- 顶部信息条（台名 / 时钟）：2026-10-24 起统一走 ag_text_headline(28sp)。
+         ⚠ 原来这里是硬编码 26sp —— 既不在令牌体系里、也不随字号档位统一管理；
+         而 view_widget_vod / view_widget_cast 两个同构浮层一直用 headline(28sp)，
+         三者结构完全相同（台名 + label(22sp) 分辨率 + 时钟），字号必须一致，
+         否则老人在「点播 / 直播 / 投屏」之间切换时会觉得浮层忽大忽小。 -->
     <RelativeLayout
         android:id="@+id/top"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
+        android:padding="@dimen/ag_space_4"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -17,30 +22,24 @@
             style="@style/Shadow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="@dimen/ag_space_4"
             android:layout_toStartOf="@+id/clock"
             android:ellipsize="marquee"
             android:singleLine="true"
             android:textColor="@color/white"
-            android:textSize="20sp"
+            android:textSize="@dimen/ag_text_headline"
             tools:text="民視" />
 
         <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/subtitle"
+            android:id="@+id/size"
             style="@style/Shadow"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/title"
             android:layout_alignStart="@+id/title"
-            android:layout_marginEnd="16dp"
-            android:layout_toStartOf="@+id/clock"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="@color/white_80"
-            android:textSize="16sp"
-            android:visibility="gone"
-            tools:text="20:00 ~ 21:00  新聞"
-            tools:visibility="visible" />
+            android:textColor="@color/white"
+            android:textSize="@dimen/ag_text_label"
+            tools:text="1920 x 1080" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/clock"
@@ -50,7 +49,7 @@
             android:layout_alignParentEnd="true"
             android:fontFeatureSettings="tnum"
             android:textColor="@color/white"
-            android:textSize="20sp"
+            android:textSize="@dimen/ag_text_headline"
             tools:text="09:20:00" />
 
     </RelativeLayout>
@@ -67,33 +66,35 @@
         tools:visibility="visible">
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="@dimen/ag_icon_56"
+            android:layout_height="@dimen/ag_icon_56"
             android:src="@drawable/ic_widget_error" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/ag_space_2"
             android:gravity="center"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="@dimen/ag_text_label"
             tools:text="@string/error_play_url" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
+    <!-- 提示条（倍速/跳转）：对齐上游 —— 从画面正中挪到「顶部居中」。
+         居中会压住正在看的内容；位置与背景取自上游，尺寸收进 ag_widget_message_* 令牌。 -->
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="@dimen/ag_widget_message_top"
         android:background="@drawable/shape_widget_message"
         android:fontFeatureSettings="tnum"
         android:gravity="center"
         android:textColor="@color/white"
-        android:textSize="16sp"
+        android:textSize="@dimen/ag_widget_message_text"
         android:visibility="gone"
         tools:text="Speed 3.0x"
         tools:visibility="visible" />
@@ -107,7 +108,7 @@
         android:includeFontPadding="false"
         android:letterSpacing="0.05"
         android:textColor="@color/white"
-        android:textSize="64sp"
+        android:textSize="@dimen/ag_text_title"
         android:visibility="gone"
         tools:text="05"
         tools:visibility="visible" />
@@ -124,9 +125,9 @@
         tools:visibility="visible">
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/statusIcon"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:id="@+id/action"
+            android:layout_width="@dimen/ag_icon_56"
+            android:layout_height="@dimen/ag_icon_56"
             android:src="@drawable/ic_widget_play" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -140,17 +141,17 @@
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
                 android:textColor="@color/white"
-                android:textSize="16sp"
+                android:textSize="@dimen/ag_text_label"
                 tools:text="00:00:00" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_marginStart="@dimen/ag_space_1"
+                android:layout_marginEnd="@dimen/ag_space_1"
                 android:text="/"
                 android:textColor="@color/white"
-                android:textSize="16sp" />
+                android:textSize="@dimen/ag_text_label" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/duration"
@@ -158,7 +159,7 @@
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
                 android:textColor="@color/white"
-                android:textSize="16sp"
+                android:textSize="@dimen/ag_text_label"
                 tools:text="00:00:00" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -167,13 +168,13 @@
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/bottom"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="@dimen/ag_space_16"
         android:layout_gravity="bottom"
         android:background="@drawable/shape_live_info"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="@dimen/ag_space_4"
+        android:paddingEnd="@dimen/ag_space_4"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -181,38 +182,40 @@
             android:id="@+id/number"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:textColor="@color/white"
-            android:textSize="18sp"
+            android:textSize="@dimen/ag_text_body"
             tools:text="005" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/logo"
-            android:layout_width="48dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="12dp"
+            android:layout_width="@dimen/ag_icon_48"
+            android:layout_height="@dimen/ag_icon_36"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:visibility="gone" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:ellipsize="end"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:maxEms="48"
             android:singleLine="true"
             android:textColor="@color/white"
-            android:textSize="18sp"
+            android:textSize="@dimen/ag_text_body"
             tools:text="民視" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/play"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
+            android:ellipsize="end"
+            android:layout_marginEnd="@dimen/ag_space_3"
             android:layout_weight="1"
             android:singleLine="true"
             android:textColor="@color/white"
-            android:textSize="18sp"
+            android:textSize="@dimen/ag_text_body"
             tools:text="正在播放：食神" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -220,7 +223,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/white"
-            android:textSize="18sp"
+            android:textSize="@dimen/ag_text_body"
             tools:text="來源 1" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>

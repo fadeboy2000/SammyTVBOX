@@ -5,10 +5,10 @@ import android.util.Log;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Backup;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Formatters;
-import com.github.catvod.utils.Archive;
+import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.utils.Path;
-import com.github.catvod.utils.Task;
 
 import java.io.File;
 import java.io.IOException;
@@ -54,11 +54,11 @@ public final class BackupManager {
     private static boolean save() {
         Backup backup = Backup.create();
         File file = new File(Path.backup(), LocalDate.now().format(Formatters.DATE) + BACKUP_EXTENSION);
-        return !backup.getConfig().isEmpty() && Archive.gzipCompress(backup.toString().getBytes(StandardCharsets.UTF_8), file);
+        return !backup.getConfig().isEmpty() && FileUtil.gzipCompress(backup.toString().getBytes(StandardCharsets.UTF_8), file);
     }
 
     private static boolean restore(File file) {
-        Backup backup = Backup.objectFrom(Archive.readGzip(file));
+        Backup backup = Backup.objectFrom(FileUtil.readGzip(file));
         boolean valid = !backup.getConfig().isEmpty();
         if (valid) backup.restore();
         return valid;
@@ -73,7 +73,15 @@ public final class BackupManager {
     }
 
     private static void migrate() {
+        // 旧版本把 .tv 备份写在公共外部存储（TV 盒子上常因权限不足而备份失败），
+        // 统一搬进应用专属目录，搬过的不再重复处理。
+        for (File file : Path.list(Path.backupLegacy())) if (isLegacyTv(file)) migrate(file);
         for (File file : Path.list(Path.tv())) if (isLegacy(file)) migrate(file);
+    }
+
+    /** 旧位置里的 .tv 备份文件。 */
+    private static boolean isLegacyTv(File file) {
+        return file.isFile() && file.getName().endsWith(BACKUP_EXTENSION);
     }
 
     private static boolean isLegacy(File file) {
@@ -97,6 +105,8 @@ public final class BackupManager {
 
     private static File getMigrationTarget(File file) {
         String name = file.getName();
+        // 旧公共目录里的 .tv 备份：文件名不变，直接搬进新目录
+        if (name.endsWith(BACKUP_EXTENSION)) return new File(Path.backup(), name);
         String date = name.substring(LEGACY_BACKUP_PREFIX.length(), name.length() - LEGACY_BACKUP_SUFFIX.length());
         return new File(Path.backup(), date + BACKUP_EXTENSION);
     }

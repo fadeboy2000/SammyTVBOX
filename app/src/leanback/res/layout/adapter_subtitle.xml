@@ -10,5 +10,5 @@
     android:focusableInTouchMode="true"
     android:singleLine="true"
     android:textColor="@color/text"
-    android:textSize="14sp"
+    android:textSize="@dimen/ag_text_caption"
     tools:text="Subtitle" />

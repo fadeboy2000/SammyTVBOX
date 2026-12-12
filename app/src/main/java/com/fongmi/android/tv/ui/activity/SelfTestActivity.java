@@ -1,0 +1,204 @@
+package com.fongmi.android.tv.ui.activity;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.WindowManager;
+import android.widget.TextView;
+
+import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.source.SelfTest;
+import com.fongmi.android.tv.api.source.SiteStatus;
+import com.github.catvod.net.OkHttp;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 自主測試畫面（設定 → 自主測試）。
+ *
+ * <p>開始前先說明；按 OK 開始。測試中按遙控器任何鍵（或點一下畫面）就停止，並載回原本的倉口。
+ * 測試期間保持螢幕不關。</p>
+ *
+ * <p>伺服器（CI 模擬器）用法：{@code am start -n <pkg>/.ui.activity.SelfTestActivity
+ * --es ci_list <倉口清單網址> --ei ci_from 0 --ei ci_count 10}，結果寫到
+ * 外部檔案目錄的 selftest.json，完成後再寫一個 selftest.done。</p>
+ */
+public class SelfTestActivity extends Activity implements SelfTest.Listener {
+
+    private enum State {INTRO, RUNNING, STOPPING, DONE}
+
+    private TextView text;
+    private State state = State.INTRO;
+    private List<String[]> depots;
+    private boolean ci;
+
+    public static void start(Context context) {
+        Intent intent = new Intent(context, SelfTestActivity.class);
+        if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(intent);
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        text = new TextView(this);
+        text.setBackgroundColor(Color.BLACK);
+        text.setTextColor(Color.WHITE);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        text.setGravity(Gravity.CENTER);
+        text.setLineSpacing(0, 1.3f);
+        int pad = Math.round(48 * getResources().getDisplayMetrics().density);
+        text.setPadding(pad, pad, pad, pad);
+        text.setFocusable(true);
+        setContentView(text);
+        String list = getIntent().getStringExtra("ci_list");
+        ci = !TextUtils.isEmpty(list);
+        if (ci) startCi(list, getIntent().getIntExtra("ci_from", 0), getIntent().getIntExtra("ci_count", 1000));
+        else if (SelfTest.isRunning()) showRunning();
+        else showIntro();
+    }
+
+    private void showIntro() {
+        depots = SelfTest.depots();
+        state = depots.isEmpty() ? State.DONE : State.INTRO;
+        text.setText(depots.isEmpty() ? getString(R.string.self_test_none) : getString(R.string.self_test_intro, SiteStatus.SELF_MIN, depots.size()));
+    }
+
+    private void showRunning() {
+        state = State.RUNNING;
+        text.setText(R.string.self_test);
+    }
+
+    private void begin() {
+        if (SelfTest.start(depots, null, false, this)) showRunning();
+    }
+
+    private void stopTest() {
+        state = State.STOPPING;
+        text.setText(R.string.self_test_stopping);
+        SelfTest.stop();
+    }
+
+    private void startCi(String list, int from, int count) {
+        state = State.RUNNING;
+        text.setText(R.string.self_test);
+        File dir = getExternalFilesDir(null);
+        File output = new File(dir, "selftest.json");
+        File done = new File(dir, "selftest.done");
+        done.delete();
+        new Thread(() -> {
+            List<String[]> items = new ArrayList<>();
+            try {
+                JsonObject root = JsonParser.parseString(OkHttp.string(list)).getAsJsonObject();
+                int index = 0;
+                for (JsonElement element : root.getAsJsonArray("urls")) {
+                    if (index++ < from) continue;
+                    if (items.size() >= count) break;
+                    JsonObject item = element.getAsJsonObject();
+                    items.add(new String[]{item.get("url").getAsString(), item.has("name") ? item.get("name").getAsString() : ""});
+                }
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+            App.post(() -> {
+                if (items.isEmpty() || !SelfTest.start(items, output, true, new SelfTest.Listener() {
+                    @Override
+                    public void onProgress(int depot, int depots, String depotName, int site, int sites, String siteName) {
+                        SelfTestActivity.this.onProgress(depot, depots, depotName, site, sites, siteName);
+                    }
+
+                    @Override
+                    public void onFinish(int tested, int hidden, boolean stopped) {
+                        markDone(done);
+                        SelfTestActivity.this.onFinish(tested, hidden, stopped);
+                    }
+                })) markDone(done);
+            });
+        }, "SelfTestCi").start();
+    }
+
+    private static void markDone(File done) {
+        try {
+            done.createNewFile();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void onProgress(int depot, int depots, String depotName, int site, int sites, String siteName) {
+        if (state == State.STOPPING || isFinishing()) return;
+        state = State.RUNNING;
+        if (sites == 0) text.setText(getString(R.string.self_test_loading, depot, depots, depotName));
+        else text.setText(getString(R.string.self_test_running, depot, depots, depotName, site, sites, siteName));
+    }
+
+    @Override
+    public void onFinish(int tested, int hidden, boolean stopped) {
+        state = State.DONE;
+        text.setText(getString(stopped ? R.string.self_test_stopped : R.string.self_test_done, tested, hidden));
+    }
+
+    private boolean onAnyKey(int keyCode) {
+        switch (state) {
+            case INTRO:
+                if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER || keyCode == 0) begin();
+                else finish();
+                return true;
+            case RUNNING:
+                if (ci) return true;
+                stopTest();
+                return true;
+            case STOPPING:
+                return true;
+            default:
+                finish();
+                return true;
+        }
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (event.getRepeatCount() > 0) return true;
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) return super.onKeyDown(keyCode, event);
+        return onAnyKey(keyCode);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_UP) return onAnyKey(0);
+        return true;
+    }
+
+    @Override
+    public void onBackPressed() {
+        onAnyKey(KeyEvent.KEYCODE_BACK);
+    }
+
+    /** 按主畫面鍵離開也算「按遙控器打斷」。 */
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (!ci && state == State.RUNNING) stopTest();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // 畫面被關掉（例如按了主畫面鍵後被系統回收）也要停，避免背景一直跑、一直換倉口。
+        if (!ci && SelfTest.isRunning() && isFinishing()) SelfTest.stop();
+    }
+}

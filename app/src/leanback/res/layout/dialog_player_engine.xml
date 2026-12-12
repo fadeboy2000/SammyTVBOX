@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -9,28 +10,28 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="16dp">
+        android:paddingHorizontal="@dimen/ag_space_6"
+        android:paddingTop="@dimen/ag_space_6"
+        android:paddingBottom="@dimen/ag_space_4">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/title"
+            style="@style/Ag.Text.Body"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/player_engine"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+            android:text="@string/player_engine" />
 
-        <com.fongmi.android.tv.ui.custom.DialogActionView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/debug"
-            android:layout_width="40dp"
+            style="@style/Ag.IconButton"
+            app:tint="?attr/ag_primary"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/selector_chip_round"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/player_debug"
             android:focusable="true"
             android:focusableInTouchMode="true"
-            android:padding="8dp"
             android:src="@drawable/ic_action_debug" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -39,44 +40,32 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="24dp">
+        android:paddingStart="@dimen/ag_space_6"
+        android:paddingEnd="@dimen/ag_space_6"
+        android:paddingBottom="@dimen/ag_space_6">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/exo"
+            style="@style/Ag.Chip.Round"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/selector_chip_round"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:text="@string/play_exo"
-            android:textColor="@color/text"
-            android:textSize="14sp" />
+            android:layout_marginEnd="@dimen/ag_space_2"
+            android:text="@string/play_exo" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/mpv"
+            style="@style/Ag.Chip.Round"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/selector_chip_round"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:text="@string/play_mpv"
-            android:textColor="@color/text"
-            android:textSize="14sp" />
+            android:layout_marginEnd="@dimen/ag_space_2"
+            android:text="@string/play_mpv" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/other"
+            style="@style/Ag.Chip.Round"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/selector_chip_round"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:text="@string/play_other"
-            android:textColor="@color/text"
-            android:textSize="14sp" />
+            android:text="@string/play_other" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 </androidx.appcompat.widget.LinearLayoutCompat>

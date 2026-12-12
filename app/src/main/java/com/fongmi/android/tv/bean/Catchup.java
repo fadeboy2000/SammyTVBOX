@@ -56,10 +56,6 @@ public class Catchup {
         this.type = type;
     }
 
-    public String getDays() {
-        return TextUtils.isEmpty(days) ? "" : days;
-    }
-
     public void setDays(String days) {
         this.days = days;
     }
@@ -89,7 +85,13 @@ public class Catchup {
     }
 
     public boolean match(String url) {
-        return url.contains(getRegex()) || Pattern.compile(getRegex()).matcher(url).find();
+        // 直播源 JSON 里的 catchup.regex 可能是非法正则（如 "["），Pattern.compile 抛
+        // PatternSyntaxException；调用链在主线程（点/长按 EPG）⇒ 必须兜住，按「不匹配」处理。
+        try {
+            return url.contains(getRegex()) || Pattern.compile(getRegex()).matcher(url).find();
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     public boolean isEmpty() {
@@ -115,11 +117,8 @@ public class Catchup {
     }
 
     private String formatTime(long millis, String fmt) {
-        boolean utc = fmt.endsWith("|UTC");
-        if (utc) fmt = fmt.substring(0, fmt.length() - 4);
         if (fmt.equals("timestamp")) return String.valueOf(millis / 1000);
-        ZoneId zoneId = utc ? ZoneId.of("UTC") : ZoneId.systemDefault();
-        return DateTimeFormatter.ofPattern(fmt, Locale.getDefault()).format(Instant.ofEpochMilli(millis).atZone(zoneId));
+        return DateTimeFormatter.ofPattern(fmt, Locale.getDefault()).format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 
     private String format(String group, long start, long end) {

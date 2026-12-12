@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 電影院跑馬燈招牌（首頁標題列） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#4A1020" android:endColor="#24070F" />
+            <stroke android:width="3dp" android:color="#F5C542" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:gravity="top|fill_horizontal" android:height="8dp" android:left="14dp" android:right="14dp" android:top="4dp">
+        <bitmap android:src="@drawable/cinema_bulbs" android:tileModeX="repeat" />
+    </item>
+    <item android:gravity="bottom|fill_horizontal" android:height="8dp" android:left="14dp" android:right="14dp" android:bottom="4dp">
+        <bitmap android:src="@drawable/cinema_bulbs" android:tileModeX="repeat" />
+    </item>
+</layer-list>

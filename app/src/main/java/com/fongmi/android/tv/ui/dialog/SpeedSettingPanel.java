@@ -16,32 +16,32 @@ final class SpeedSettingPanel {
 
     private final DialogSpeedSettingBinding binding;
     private final PlayerManager player;
-    private final float[] presets;
-    private final TextView[] presetViews;
+    private final boolean save;
     private float speed;
 
-    SpeedSettingPanel(DialogSpeedSettingBinding binding, PlayerManager player) {
+    SpeedSettingPanel(DialogSpeedSettingBinding binding, PlayerManager player, boolean save) {
         this.binding = binding;
         this.player = player;
-        this.presets = SpeedSetting.getPresets();
-        this.presetViews = new TextView[]{binding.preset01, binding.preset02, binding.preset03, binding.preset04, binding.preset05, binding.preset06, binding.preset07, binding.preset08};
+        this.save = save;
     }
 
     void bind() {
         bindSpeed();
         bindLongPressSpeed();
-        for (int i = 0; i < presetViews.length; i++) bindPreset(presetViews[i], i);
-        binding.reset.setOnClickListener(this::onReset);
+        bindPreset();
+        bindSkipSilence();
+        bindReset();
         syncControls();
-        updateLongPressSpeedNextFocus();
-        PlaybackDialogFocus.request(binding.getRoot(), binding.speed.slider);
+        if (Util.isLeanback()) binding.speed.slider.requestFocus();
+    }
+
+    void release() {
     }
 
     private void bindSpeed() {
         ViewSettingSliderBinding item = binding.speed;
         Slider slider = item.slider;
         item.title.setText(R.string.speed_setting_current);
-        slider.setContentDescription(item.title.getText());
         slider.clearOnChangeListeners();
         SpeedSetting.setup(slider);
         slider.addOnChangeListener((source, value, fromUser) -> {
@@ -54,7 +54,6 @@ final class SpeedSettingPanel {
         ViewSettingSliderBinding item = binding.longPressSpeed;
         Slider slider = item.slider;
         item.title.setText(R.string.speed_setting_long_press);
-        slider.setContentDescription(item.title.getText());
         slider.clearOnChangeListeners();
         SpeedSetting.setupLongPress(slider);
         slider.addOnChangeListener((source, value, fromUser) -> {
@@ -63,19 +62,42 @@ final class SpeedSettingPanel {
         });
     }
 
+    private void bindPreset() {
+        float[] presets = SpeedSetting.getPresets();
+        TextView[] views = getPresetViews();
+        for (int i = 0; i < views.length; i++) {
+            bindPreset(views[i], presets, i);
+        }
+    }
+
+    private void bindSkipSilence() {
+        binding.skipSilenceRow.setOnClickListener(view -> {
+            if (binding.skipSilenceSwitch.isEnabled()) binding.skipSilenceSwitch.performClick();
+        });
+    }
+
+    private void bindReset() {
+        binding.reset.setOnClickListener(this::onReset);
+        binding.reset.setNextFocusDownId(binding.speed.slider.getId());
+    }
+
     private void onReset(View view) {
         resetAll();
     }
 
     private void resetAll() {
-        setLongPressSpeed(SpeedSetting.LONG_PRESS);
-        syncLongPressSpeedSlider();
+        setLongPressSpeedAndSync();
         setSkipSilenceEnabled(false);
         setSpeedAndSync(SpeedSetting.NORMAL);
     }
 
-    private void bindPreset(TextView view, int index) {
-        float speed = presets[index];
+    private void bindPreset(TextView view, float[] presets, int index) {
+        boolean visible = index < presets.length;
+        view.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) setSpeedOnClick(view, presets[index]);
+    }
+
+    private void setSpeedOnClick(TextView view, float speed) {
         view.setText(SpeedSetting.formatValue(speed));
         view.setOnClickListener(v -> setSpeedAndSync(speed));
     }
@@ -85,11 +107,11 @@ final class SpeedSettingPanel {
     }
 
     private boolean setSpeed(float speed) {
-        if (player.isReleased()) return false;
+        if (player == null || player.isReleased()) return false;
         speed = SpeedSetting.clamp(speed);
         this.speed = player.setSpeed(speed);
         updateSpeedValue();
-        updateLongPressSpeedNextFocus();
+        saveSpeed();
         return true;
     }
 
@@ -115,6 +137,11 @@ final class SpeedSettingPanel {
         binding.speed.value.setText(SpeedSetting.format(speed));
     }
 
+    private void setLongPressSpeedAndSync() {
+        setLongPressSpeed(SpeedSetting.LONG_PRESS);
+        syncLongPressSpeedSlider();
+    }
+
     private void setLongPressSpeed(float speed) {
         speed = SpeedSetting.clampLongPress(speed);
         if (Float.compare(speed, SpeedSetting.getLongPress()) != 0) SpeedSetting.putLongPress(speed);
@@ -122,31 +149,39 @@ final class SpeedSettingPanel {
     }
 
     private float getSpeed() {
-        if (player.isReleased()) return SpeedSetting.NORMAL;
+        if (player == null || player.isReleased()) return SpeedSetting.NORMAL;
         return SpeedSetting.clamp(player.getSpeed());
     }
 
-    private void updateLongPressSpeedNextFocus() {
-        if (!Util.isLeanback()) return;
-        int nearest = 0;
-        for (int i = 1; i < presets.length; i++) if (Math.abs(presets[i] - speed) < Math.abs(presets[nearest] - speed)) nearest = i;
-        binding.longPressSpeed.slider.setNextFocusDownId(presetViews[nearest].getId());
+    private TextView[] getPresetViews() {
+        return new TextView[]{binding.preset01, binding.preset02, binding.preset03, binding.preset04, binding.preset05, binding.preset06, binding.preset07, binding.preset08, binding.preset09, binding.preset10, binding.preset11, binding.preset12};
     }
 
     private void updateSkipSilenceSwitch() {
-        boolean supported = !player.isReleased() && player.supportsSkipSilence();
+        boolean supported = canSkipSilence();
         binding.skipSilenceSwitch.setOnCheckedChangeListener(null);
-        binding.skipSilenceSwitch.setChecked(supported && player.isSkipSilence());
+        binding.skipSilenceSwitch.setChecked(supported && isSkipSilence());
         binding.skipSilenceSwitch.setEnabled(supported);
         binding.skipSilenceRow.setEnabled(supported);
         binding.skipSilenceRow.setAlpha(supported ? 1.0f : 0.38f);
         binding.skipSilenceSwitch.setOnCheckedChangeListener((button, checked) -> setSkipSilenceEnabled(checked));
     }
 
+    private boolean canSkipSilence() {
+        return player != null && !player.isReleased() && player.supportsSkipSilence();
+    }
+
+    private boolean isSkipSilence() {
+        return player != null && !player.isReleased() && player.isSkipSilence();
+    }
+
     private void setSkipSilenceEnabled(boolean enabled) {
-        if (player.isReleased()) return;
+        if (player == null || player.isReleased()) return;
         player.setSkipSilenceEnabled(enabled);
         updateSkipSilenceSwitch();
     }
 
+    private void saveSpeed() {
+        if (save) SpeedSetting.putPlayback(speed);
+    }
 }

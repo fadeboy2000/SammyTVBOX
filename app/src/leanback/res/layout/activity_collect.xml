@@ -6,18 +6,45 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/result"
-        android:layout_width="wrap_content"
+    <!-- 標題列：搜尋結果標題 + 「純文字列表／海報」切換 -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="16dp"
-        android:singleLine="true"
-        android:textColor="@color/white"
-        android:textSize="24sp"
-        tools:text="@string/collect_result" />
+        android:layout_marginStart="@dimen/ag_space_6"
+        android:layout_marginTop="@dimen/ag_space_6"
+        android:layout_marginEnd="@dimen/ag_space_6"
+        android:layout_marginBottom="@dimen/ag_space_4"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/result"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:textColor="?attr/ag_text"
+            android:textSize="@dimen/ag_text_title"
+            tools:text="@string/collect_result" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/viewMode"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/ag_icon_48"
+            android:background="@drawable/selector_item_round"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center"
+            android:minWidth="@dimen/ag_space_16"
+            android:nextFocusDown="@id/recycler"
+            android:paddingStart="@dimen/ag_space_4"
+            android:paddingEnd="@dimen/ag_space_4"
+            android:singleLine="true"
+            android:text="@string/search_view_text"
+            android:textColor="@color/text"
+            android:textSize="@dimen/ag_text_body" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <androidx.leanback.widget.HorizontalGridView
         android:id="@+id/recycler"
@@ -25,15 +52,21 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
+        android:paddingStart="@dimen/ag_space_6"
+        android:paddingEnd="@dimen/ag_space_6"
         app:focusOutEnd="false"
         app:focusOutFront="false" />
 
+    <!-- 2026-10-12：站源行与「封面第一行」之间的间距改由本节点的 marginTop 提供。
+         原先该间距挂在网格（fragment_type.xml 的 @id/recycler）的 paddingTop 上，会被 leanback
+         的对齐引擎跨过而"吃掉"（对齐把选中行贴到网格顶边）→ 表现为切换站源时间距时有时无、
+         大字号档位下最明显。margin 属于父级布局，网格内部无论对齐还是滚动都无法缩小它
+         —— 越过 pager 顶边的内容会被 ViewPager 裁剪，所以间距恒为 marginTop。 -->
     <com.fongmi.android.tv.ui.custom.CustomViewPager
         android:id="@+id/pager"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/ag_space_4" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>
 

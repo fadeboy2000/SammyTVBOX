@@ -87,6 +87,7 @@ public class Filter implements Parcelable {
 
     public Filter trans() {
         if (Trans.pass()) return this;
+        if (name != null) name = Trans.s2t(name);
         getValue().forEach(Value::trans);
         return this;
     }

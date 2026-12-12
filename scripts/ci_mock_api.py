@@ -1,0 +1,70 @@
+"""CI 用的假站點（type 4 遠端爬蟲格式），讓模擬器有固定的分類、篩選與影片可以測。
+
+GET /config.json           → 兩個站點：第一個（預設首頁站）首頁空白，第二個才有分類 → 測自動挑首頁站
+GET /empty                 → 空白站點（沒有分類也沒有影片）
+GET /hollow                → 有分類但分類裡都沒有影片的站點
+GET /api?filter=true       → 首頁：分類 + 篩選（年份 31 個值）+ 推薦
+GET /api?t=..&pg=..        → 分類列表
+GET /api?wd=..             → 搜尋
+"""
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+PORT = 8765
+HOST = "http://10.0.2.2:%d" % PORT
+
+
+def vods(prefix, n, remark="HD"):
+    return [{"vod_id": "%s-%d" % (prefix, i), "vod_name": "%s %d" % (prefix, i), "vod_pic": "", "vod_remarks": remark} for i in range(1, n + 1)]
+
+
+CLASSES = [{"type_id": "1", "type_name": "电影"}, {"type_id": "2", "type_name": "综艺"}, {"type_id": "3", "type_name": "日剧"}, {"type_id": "4", "type_name": "日本动画"}]
+YEARS = [{"n": "全部", "v": ""}] + [{"n": str(y), "v": str(y)} for y in range(2026, 1996, -1)]
+AREAS = [{"n": "全部", "v": ""}] + [{"n": a, "v": a} for a in ["大陆", "香港", "台湾", "日本", "韩国", "美国", "英国", "法国", "泰国", "印度"]]
+FILTERS = {c["type_id"]: [{"key": "year", "name": "年份", "value": YEARS}, {"key": "area", "name": "地区", "value": AREAS}] for c in CLASSES}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/list.json":  # 倉口清單（healthy.json 格式），給自主測試用
+            return self._send({"urls": [{"name": "CI倉口", "url": HOST + "/config.json"}]})
+        if url.path == "/config.json":
+            return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_hollow", "name": "CI空分類站", "type": 4, "api": HOST + "/hollow", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1}]})
+        if url.path == "/empty":
+            return self._send({"list": []})
+        if url.path == "/hollow":  # 有分類（像「綜合配置」）但每個分類都沒有影片
+            if "filter" in q:
+                return self._send({"class": [{"type_id": "c1", "type_name": "综合配置"}, {"type_id": "c2", "type_name": "网盘配置"}], "list": []})
+            return self._send({"list": [], "page": 1, "pagecount": 1})
+        if "ids" in q:
+            vid = q["ids"].split(",")[0]
+            return self._send({"list": [{"vod_id": vid, "vod_name": vid.replace("-", " ") + " 第一季", "vod_pic": "", "vod_remarks": "全3集",
+                                         "vod_content": "CI 测试影片", "vod_play_from": "测试线路",
+                                         "vod_play_url": "第1集$%s/v/1.mp4#第2集$%s/v/2.mp4#第3集$%s/v/3.mp4" % (HOST, HOST, HOST)}]})
+        if "wd" in q:
+            return self._send({"list": vods(q["wd"], 12, "1080P"), "page": 1, "pagecount": 1})
+        if "t" in q:
+            return self._send({"list": vods("分类%s" % q["t"], 24), "page": int(q.get("pg", 1)), "pagecount": 3})
+        if "filter" in q:
+            return self._send({"class": CLASSES, "filters": FILTERS, "list": vods("推荐影片", 12)})
+        return self._send({"list": []})
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

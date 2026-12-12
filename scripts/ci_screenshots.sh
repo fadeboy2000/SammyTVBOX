@@ -1,0 +1,303 @@
+#!/usr/bin/env bash
+# 在模擬器上安裝 APK 並截圖。用法：scripts/ci_screenshots.sh mobile|leanback
+set -u
+FLAVOR="$1"
+PKG="com.fongmi.android.tv"
+OUT="shots/$FLAVOR"
+mkdir -p "$OUT"
+
+APK=$(ls apk/*"$FLAVOR"*arm64*.apk 2>/dev/null | head -1)
+[ -z "$APK" ] && APK=$(ls apk/*"$FLAVOR"*.apk | head -1)
+echo "Installing $APK"
+# 電視版接在手機版後面跑（同一個套件名）：先移除，讓兩邊資料互不影響（-g 會重新給權限）
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+adb install -r -g "$APK" || exit 1
+# 整段 logcat 存起來，最後挑出閃退／程序結束的段落（App 自己的閃退畫面會吃掉 crash 緩衝區）
+adb logcat -v threadtime > "$OUT/.full-logcat.txt" 2>/dev/null &
+LOGCAT_PID=$!
+
+shot() {
+  sleep "${2:-3}"
+  adb exec-out screencap -p > "$OUT/$1.png"
+  echo "captured $1"
+}
+
+# 依 resource-id 找到元件中心點並點擊
+tap_id() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$2.xml" >/dev/null 2>&1
+  local b
+  b=$(grep -o "resource-id=\"$PKG:id/$1\"[^>]*bounds=\"[^\"]*\"" "$OUT/$2.xml" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')
+  [ -z "$b" ] && { echo "id $1 not found"; return 1; }
+  read -r x1 y1 x2 y2 <<< "$(echo "$b" | tr -c '0-9' ' ')"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
+# 依畫面文字找到元件中心點並點擊
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$2.xml" >/dev/null 2>&1
+  local b
+  b=$(grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" "$OUT/$2.xml" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')
+  [ -z "$b" ] && { echo "text $1 not found"; return 1; }
+  read -r x1 y1 x2 y2 <<< "$(echo "$b" | tr -c '0-9' ' ')"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
+key() {
+  for k in "$@"; do adb shell input keyevent "$k"; sleep 0.6; done
+}
+
+# 模擬器記憶體很緊：關掉用不到的 Google App，免得系統把我們的 App 一起收掉；
+# 電視版接在手機版後面跑（同一個套件名），先清掉手機版留下的資料，讓兩邊測試互不影響
+for p in com.google.android.apps.maps com.google.android.youtube com.google.android.apps.photos com.google.android.gm com.google.android.calendar com.android.chrome com.google.android.apps.messaging com.google.android.apps.docs com.google.android.apps.youtube.music com.google.android.videos; do
+  adb shell pm disable-user --user 0 "$p" >/dev/null 2>&1 || true
+done
+# 預先允許「所有檔案存取」，避免手機版開啟時被權限頁擋住
+adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
+# 跟使用者一樣從桌面圖示（launcher alias）啟動，才能測到切換風格時換圖示的行為
+if [ "$FLAVOR" = "leanback" ]; then
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan"
+else
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.ui.activity.HomeActivity"
+fi
+shot 01-home 12
+# 開啟順暢度：冷啟動時間 + 前 30 秒的卡頓畫格（盒子比模擬器慢，只看相對變化）
+{
+  adb shell dumpsys gfxinfo "$PKG" | grep -E "Total frames|Janky frames|50th|90th|99th|Number Slow" | head -8
+  adb shell am force-stop "$PKG"; sleep 2; adb logcat -c
+  adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
+  if [ "$FLAVOR" = "leanback" ]; then
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" | grep -E "TotalTime|WaitTime"
+  else
+    adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" | grep -E "TotalTime|WaitTime"
+  fi
+  sleep 30
+  echo "--- after 30s"
+  adb shell dumpsys gfxinfo "$PKG" | grep -E "Total frames|Janky frames|50th|90th|99th|Number Slow" | head -8
+  echo "skipped-frame warnings: $(adb logcat -d | grep -c 'Choreographer.*Skipped')"
+  adb logcat -d | grep 'Choreographer.*Skipped' | head -5
+} 2>&1 | tee "$OUT/startup.txt"
+# 不給任何設定，等自動倉口自己找到並載入可用倉口
+shot 02-home-auto 90
+# App 若在自動載入時消失：記下原因（閃退／被系統收掉／站點程式自己結束），再重新打開讓後面的測試繼續
+ensure_running() {
+  if ! adb shell pidof "$PKG" >/dev/null; then
+    {
+      echo "=== app not running at $1"
+      adb logcat -d -b crash | tail -40
+      adb logcat -d | grep -E "lowmemorykiller|VM exiting|Fatal signal|has died|$PKG" | grep -v "D EventBus" | tail -80
+    } >> "$OUT/died.txt" 2>&1
+    if [ "$FLAVOR" = "leanback" ]; then
+      adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
+    else
+      adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" >/dev/null 2>&1
+    fi
+    sleep 15
+  fi
+}
+ensure_running after-auto
+# App 不在畫面最上層（被系統收到背景或程序被重開）就記下來，再從桌面圖示打開
+ensure_front() {
+  if ! adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "$PKG"; then
+    {
+      echo "=== app not in front at $1"
+      adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:"
+      adb shell cat /proc/meminfo | head -3
+      adb logcat -d | grep -E "lowmemorykiller|VM exiting|Fatal signal|has died|Start proc|$PKG" | grep -v "D EventBus" | tail -60
+    } >> "$OUT/died.txt" 2>&1
+    if [ "$FLAVOR" = "leanback" ]; then
+      adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
+    else
+      adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" >/dev/null 2>&1
+    fi
+    sleep 10
+  fi
+}
+ensure_front after-auto
+
+# 首頁「換倉口」按鍵
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_id switchSource home-switch && key KEYCODE_DPAD_CENTER && shot 02b-switch-source 3
+else
+  tap_id switchSource home-switch && shot 02b-switch-source 3
+fi
+key KEYCODE_BACK
+sleep 2
+# 首頁「換站點」按鍵
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_id switchSite home-site && key KEYCODE_DPAD_CENTER && shot 02c-switch-site 3
+else
+  tap_id switchSite home-site && shot 02c-switch-site 3
+fi
+key KEYCODE_BACK
+sleep 2
+
+# 固定的假站點：有分類（含日剧／日本动画，應排最前）、篩選（年份 31 個值）與影片，讓下面的測試可重現
+if [ "$FLAVOR" = "leanback" ]; then
+  python3 scripts/ci_mock_api.py > "$OUT/mock.log" 2>&1 &
+  sleep 2
+  curl -s http://127.0.0.1:8765/config.json | head -c 200; echo
+  adb forward tcp:9978 tcp:9978
+  # 設定 → 點播源 → 打開輸入框，用遙控推送填入網址，再按確定
+  ensure_front before-mock
+  tap_text '\(Setting\|设置\|設定\)' mock-home && key KEYCODE_DPAD_CENTER
+  sleep 3
+  tap_id vod mock-setting && key KEYCODE_DPAD_CENTER
+  sleep 2
+  curl -s --max-time 10 -d "do=setting" --data-urlencode "text=http://10.0.2.2:8765/config.json" --data-urlencode "name=CI" http://127.0.0.1:9978/action || true
+  sleep 2
+  shot 06-mock-config 1
+  tap_id positive mock-dialog
+  sleep 2
+  # 觸控點一下可能就已經按下「確定」；對話框還在才再按確定鍵
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/mock-dialog2.xml" >/dev/null 2>&1
+  grep -q "id/positive" "$OUT/mock-dialog2.xml" && key KEYCODE_DPAD_CENTER
+  sleep 15
+  key KEYCODE_BACK
+  sleep 3
+  shot 06-mock-home 3
+fi
+
+# 篩選面板：找一個有篩選的分類，打開篩選後連按右鍵 20 次，焦點必須還在面板的同一列裡
+if [ "$FLAVOR" = "leanback" ]; then
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/chips.xml" >/dev/null 2>&1
+    pos=$(python3 scripts/ci_chips.py "$OUT/chips.xml" "$i")
+    [ -z "$pos" ] && break
+    read -r cx cy ctext <<< "$pos"
+    echo "try chip $i: $ctext" | tee -a "$OUT/filter-check.txt"
+    adb shell input tap "$cx" "$cy"; sleep 6; key KEYCODE_DPAD_CENTER; sleep 3
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/chip-$i.xml" >/dev/null 2>&1
+    # 在有 ▾ 的分類上按 OK 就會打開篩選面板（已沒有獨立的篩選按鈕）
+    if grep -q "resource-id=\"$PKG:id/reset\"" "$OUT/chip-$i.xml"; then
+      sleep 1
+      shot 07-filter-open 1
+      for k in $(seq 1 20); do adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 0.4; done
+      sleep 1
+      shot 07-filter-right20 1
+      adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/filter-right.xml" >/dev/null 2>&1
+      python3 scripts/ci_focus.py "$OUT/filter-right.xml" | tee -a "$OUT/filter-check.txt"
+      key KEYCODE_BACK
+      sleep 2
+      break
+    fi
+  done
+fi
+
+# 首頁「純文字列表」切換：切過去拍一張，再切回海報
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_id viewMode home-viewmode && key KEYCODE_DPAD_CENTER && shot 08-home-text 4
+  tap_id viewMode home-viewmode2 && key KEYCODE_DPAD_CENTER && sleep 2
+  # 返回鍵：首頁 → 詳情 → 重新搜索 → 返回要回到詳情，再返回回到首頁
+  resumed() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -o "ui.activity.[A-Za-z]*"; }
+  if tap_text '\(推荐影片 1\|推薦影片 1\|分类[0-9]* 1\|分類[0-9]* 1\)' nav-home && key KEYCODE_DPAD_CENTER; then
+    sleep 5
+    echo "detail: $(resumed)" | tee "$OUT/nav-check.txt"
+    shot 10-nav-detail 1
+    if tap_id research nav-detail && key KEYCODE_DPAD_CENTER; then
+      sleep 5
+      echo "research: $(resumed)" | tee -a "$OUT/nav-check.txt"
+      shot 10-nav-research 1
+      key KEYCODE_BACK
+      sleep 3
+      echo "back from research: $(resumed)" | tee -a "$OUT/nav-check.txt"
+      shot 10-nav-back 1
+      key KEYCODE_BACK
+      sleep 3
+      echo "back from detail: $(resumed)" | tee -a "$OUT/nav-check.txt"
+    else
+      echo "research button not found" | tee -a "$OUT/nav-check.txt"
+    fi
+  fi
+fi
+
+if [ -n "${CONFIG_URL:-}" ]; then
+  adb forward tcp:9978 tcp:9978
+  curl -s --max-time 10 -d "do=setting" --data-urlencode "text=$CONFIG_URL" http://127.0.0.1:9978/action || true
+  shot 02-home-config 25
+fi
+
+ensure_running before-settings
+ensure_front before-settings
+if [ "$FLAVOR" = "leanback" ]; then
+  tap_text '\(Setting\|设置\|設定\)' home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; }
+  # 電視上點一下只會移動焦點，要再按確定鍵
+  key KEYCODE_DPAD_CENTER
+  shot 03-setting 4
+  tap_id source setting-ui && key KEYCODE_DPAD_CENTER && shot 04-auto-source 3
+  key KEYCODE_BACK
+  sleep 2
+  # 使用說明：打開後按右鍵翻兩頁
+  if tap_id guide setting-guide && key KEYCODE_DPAD_CENTER; then
+    shot 09-guide-1 3
+    key KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
+    shot 09-guide-5 2
+    key KEYCODE_BACK
+    sleep 2
+  fi
+  # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
+  for n in 1 2 3 4 5; do
+    if ! adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "SettingActivity"; then
+      ensure_front "style-$n"
+      tap_text '\(Setting\|设置\|設定\)' "style-reopen-$n" && key KEYCODE_DPAD_CENTER
+      sleep 3
+    fi
+    tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
+    shot "05-style$n-setting" 4
+    # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
+    adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity:" | head -2 | tee -a "$OUT/style-check.txt"
+    adb shell pidof "$PKG" | tee -a "$OUT/style-check.txt" || echo "APP NOT RUNNING" | tee -a "$OUT/style-check.txt"
+    key KEYCODE_BACK
+    shot "05-style$n-home" 5
+    # 復古電視（按鈕在右）／電影院（按鈕在左）：返回→焦點到面板；往影片走→回影片；一路往面板走→進面板
+    if [ "$n" = 3 ] || [ "$n" = 4 ]; then
+      if [ "$n" = 3 ]; then AWAY=KEYCODE_DPAD_LEFT; TOWARD=KEYCODE_DPAD_RIGHT; else AWAY=KEYCODE_DPAD_RIGHT; TOWARD=KEYCODE_DPAD_LEFT; fi
+      key KEYCODE_BACK; sleep 1
+      shot "05-style$n-panel" 2
+      key $AWAY KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN; sleep 1
+      shot "05-style$n-content" 2
+      key $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD $TOWARD; sleep 1
+      shot "05-style$n-edge" 2
+      adb shell pidof "$PKG" >/dev/null || echo "APP NOT RUNNING after panel nav $n" | tee -a "$OUT/style-check.txt"
+    fi
+    tap_text '\(Setting\|设置\|設定\)' "style-home-$n" && key KEYCODE_DPAD_CENTER
+    sleep 3
+  done
+  # 回到首頁按返回離開 App（觸發換桌面圖示），再從新的「繪本森林」圖示啟動，確認能正常開啟
+  key KEYCODE_BACK KEYCODE_BACK KEYCODE_BACK KEYCODE_BACK KEYCODE_BACK
+  sleep 3
+  adb shell pidof "$PKG" >/dev/null && echo "still running after back" | tee -a "$OUT/style-check.txt"
+  adb shell pm dump "$PKG" 2>/dev/null | grep -A2 -E "enabledComponents|disabledComponents" | tee -a "$OUT/style-check.txt"
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherForest" | tee -a "$OUT/style-check.txt"
+  shot "06-relaunch-forest" 8
+else
+  # 手機版：點底部導覽列的「設定」，再點「自動倉口」
+  { tap_id setting home-ui || tap_text '\(Setting\|设置\|設定\)' home-ui2; } && shot 03-setting 4
+  tap_id source setting-ui && shot 04-auto-source 3
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  tap_id guide setting-guide && shot 09-guide-1 3 && adb shell input swipe 900 1200 200 1200 200 && shot 09-guide-2 2
+fi
+
+# 自主測試（伺服器模擬器測試同一套）：測 CI 倉口的三個站點，空白站與空分類站應該低分、測試站高分
+if [ "$FLAVOR" = "leanback" ]; then
+  SDIR=/sdcard/Android/data/$PKG/files
+  adb shell rm -f "$SDIR/selftest.json" "$SDIR/selftest.done"
+  adb shell am start -n "$PKG/.ui.activity.SelfTestActivity" --es ci_list http://10.0.2.2:8765/list.json --ei ci_from 0 --ei ci_count 1
+  for i in $(seq 1 24); do
+    sleep 10
+    adb shell ls "$SDIR/selftest.done" >/dev/null 2>&1 && break
+  done
+  shot 11-selftest 1
+  adb shell cat "$SDIR/selftest.json" > "$OUT/selftest.json" 2>/dev/null
+  cat "$OUT/selftest.json"; echo
+fi
+
+adb logcat -d -t 400 > "$OUT/logcat.txt" 2>/dev/null || true
+kill "$LOGCAT_PID" 2>/dev/null || true
+grep -n -E -A25 "FATAL EXCEPTION|CustomActivityOnCrash|Fatal signal" "$OUT/.full-logcat.txt" | head -400 > "$OUT/errors.txt" 2>/dev/null || true
+grep -E "VM exiting|Start proc [0-9]+:$PKG|Process $PKG .*died|lowmemorykiller: Kill|am_kill" "$OUT/.full-logcat.txt" | head -100 >> "$OUT/errors.txt" 2>/dev/null || true
+rm -f "$OUT/.full-logcat.txt"
+adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null || true
+adb logcat -d | grep -E "AndroidRuntime|ActivityTaskManager|ActivityManager|fongmi" | tail -300 > "$OUT/app-log.txt" 2>/dev/null || true
+exit 0

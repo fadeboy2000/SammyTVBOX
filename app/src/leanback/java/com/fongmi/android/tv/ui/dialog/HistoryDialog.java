@@ -7,10 +7,12 @@ import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.DialogHistoryBinding;
 import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.ui.adapter.ConfigAdapter;
-import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnClickListener {
+
+    private static final String KEY_TYPE = "type";
+    private static final String KEY_READ_ONLY = "readOnly";
 
     private DialogHistoryBinding binding;
     private ConfigAdapter adapter;
@@ -23,22 +25,33 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
 
     public HistoryDialog vod() {
         type = 0;
+        persist(KEY_TYPE, type);
         return this;
     }
 
     public HistoryDialog live() {
         type = 1;
+        persist(KEY_TYPE, type);
         return this;
     }
 
     public HistoryDialog wall() {
         type = 2;
+        persist(KEY_TYPE, type);
         return this;
     }
 
     public HistoryDialog readOnly() {
         readOnly = true;
+        persist(KEY_READ_ONLY, readOnly);
         return this;
+    }
+
+    /** 重建后把列表类型读回来：否则 type 退成 0，弹窗会列出另一种类型的记录。 */
+    @Override
+    protected void restoreArguments() {
+        type = persistedInt(KEY_TYPE, type);
+        readOnly = persistedBoolean(KEY_READ_ONLY, readOnly);
     }
 
     public void show(FragmentActivity activity) {
@@ -60,7 +73,6 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
         adapter = new ConfigAdapter(this);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 16));
         binding.recycler.setAdapter(adapter.readOnly(readOnly).addAll(type));
     }
 
@@ -70,9 +82,10 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
         dismiss();
     }
 
+    /** 启停切换（原删除按钮功能替换）：就地翻转落库并刷新，不关弹窗。 */
     @Override
-    public void onDeleteClick(Config item) {
-        if (adapter.remove(item) == 0) dismiss();
+    public void onActionClick(Config item) {
+        adapter.toggle(item);
     }
 
     @Override

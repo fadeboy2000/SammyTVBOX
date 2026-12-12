@@ -13,5 +13,5 @@
     android:nextFocusDown="@id/episode"
     android:singleLine="true"
     android:textColor="@color/text"
-    android:textSize="16sp"
+    android:textSize="@dimen/ag_text_label"
     tools:text="FHD" />
