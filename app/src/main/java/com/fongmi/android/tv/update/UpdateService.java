@@ -395,6 +395,11 @@ public class UpdateService extends Service {
                 Notify.show(R.string.update_need_install_permission);
                 return;
             }
+            int problem = checkArchive(context, apk);
+            if (problem != 0) {
+                Notify.show(problem);
+                return;
+            }
             Uri uri = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".provider", apk);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
@@ -404,6 +409,41 @@ public class UpdateService extends Service {
             e.printStackTrace();
             Notify.show(R.string.update_install_failed);
         }
+    }
+
+    /**
+     * 安装前自检（肥山米看電影）：系统安装程序失败时只会说「未安装应用程序」，App 拿不到原因。
+     * 这里先看安装包能不能解析、版本号是否更新、签名是否和已安装的一致，有问题就直接说清楚。
+     * 读不到签名信息时不拦（交给系统安装程序）。
+     */
+    private static int checkArchive(Context context, File apk) {
+        try {
+            android.content.pm.PackageManager pm = context.getPackageManager();
+            int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : android.content.pm.PackageManager.GET_SIGNATURES;
+            android.content.pm.PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
+            if (archive == null) return R.string.update_bad_package;
+            if (!context.getPackageName().equals(archive.packageName)) return R.string.update_bad_package;
+            long newCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? archive.getLongVersionCode() : archive.versionCode;
+            if (newCode <= BuildConfig.VERSION_CODE) return R.string.update_not_newer;
+            android.content.pm.PackageInfo self = pm.getPackageInfo(context.getPackageName(), flags);
+            java.util.Set<String> mine = certs(self);
+            java.util.Set<String> theirs = certs(archive);
+            if (!mine.isEmpty() && !theirs.isEmpty() && java.util.Collections.disjoint(mine, theirs)) return R.string.update_sign_mismatch;
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static java.util.Set<String> certs(android.content.pm.PackageInfo info) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        if (info == null) return out;
+        android.content.pm.Signature[] list = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && info.signingInfo != null) list = info.signingInfo.getApkContentsSigners();
+        if (list == null) list = info.signatures;
+        if (list != null) for (android.content.pm.Signature sig : list) out.add(sig.toCharsString());
+        return out;
     }
 
     /** 字节数 → 「94.6 MB」。用于通知与弹窗里的体量展示。 */

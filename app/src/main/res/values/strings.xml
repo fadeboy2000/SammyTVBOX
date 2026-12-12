@@ -1791,6 +1791,9 @@
 
 
 
+    <string name="update_bad_package">安装包不完整，请到「设置 → 版本」重新下载</string>
+    <string name="update_not_newer">这个安装包不比现在的版本新，不需要安装</string>
+    <string name="update_sign_mismatch">新版本的签名和目前安装的不同，无法覆盖安装。请先移除 App，再手动安装一次最新版（之后就能自动更新）</string>
     <string name="update_install_failed">无法启动安装程序</string>
 
 
