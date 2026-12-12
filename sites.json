@@ -1,32 +1,7 @@
 {
- "updated": "2026-12-12T11:52:57+00:00",
+ "updated": "2026-12-12T12:27:57+00:00",
  "depots": {
-  "https://0.12yue.de5.net/5/x4.json": {
-   "checked": 40,
-   "suspect": [],
-   "empty": []
-  },
-  "https://raw.liucn.cc/box/m.json": {
-   "checked": 7,
-   "suspect": [],
-   "empty": []
-  },
-  "https://chigua.eu.org": {
-   "checked": 4,
-   "suspect": [],
-   "empty": []
-  },
-  "https://tv.xn--yhqu5zs87a.top": {
-   "checked": 1,
-   "suspect": [],
-   "empty": []
-  },
   "https://zhangqun1818.serv00.net/zq/api.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
-  "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json": {
    "checked": 0,
    "suspect": [],
    "empty": []
@@ -36,8 +11,42 @@
    "suspect": [],
    "empty": []
   },
-  "https://www.cttv.vip/ys/json/ctys.json": {
-   "checked": 30,
+  "https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json": {
+   "checked": 4,
+   "suspect": [
+    "夸克推送",
+    "百度推送",
+    "UC推送",
+    "移动推送"
+   ],
+   "empty": [
+    "百度推送",
+    "UC推送",
+    "移动推送"
+   ]
+  },
+  "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json": {
+   "checked": 12,
+   "suspect": [],
+   "empty": []
+  },
+  "https://0.12yue.de5.net/5/x4.json": {
+   "checked": 40,
+   "suspect": [],
+   "empty": []
+  },
+  "http://hb.小虎斑.site:25252/仅供测试": {
+   "checked": 1,
+   "suspect": [],
+   "empty": []
+  },
+  "https://raw.liucn.cc/box/m.json": {
+   "checked": 7,
+   "suspect": [],
+   "empty": []
+  },
+  "https://7337.kstore.vip/xw/测试勿传": {
+   "checked": 2,
    "suspect": [],
    "empty": []
   },
@@ -46,33 +55,12 @@
    "suspect": [],
    "empty": []
   },
-  "https://raw.githubusercontent.com/dxawi/0/main/0.json": {
-   "checked": 2,
-   "suspect": [],
-   "empty": []
-  },
-  "http://宝盒接口.top": {
-   "checked": 23,
-   "suspect": [],
-   "empty": []
-  },
-  "https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json": {
-   "checked": 5,
-   "suspect": [
-    "百度推送",
-    "UC推送",
-    "天翼推送",
-    "123推送",
-    "移动推送"
-   ],
-   "empty": []
-  },
   "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg": {
    "checked": 4,
    "suspect": [],
    "empty": []
   },
-  "http://47.96.82.41:5188/svip/svip.json": {
+  "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json": {
    "checked": 0,
    "suspect": [],
    "empty": []
@@ -82,13 +70,18 @@
    "suspect": [],
    "empty": []
   },
-  "https://7337.kstore.vip/xw/测试勿传": {
-   "checked": 2,
+  "http://宝盒接口.top": {
+   "checked": 23,
    "suspect": [],
    "empty": []
   },
-  "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json": {
-   "checked": 12,
+  "https://chigua.eu.org": {
+   "checked": 4,
+   "suspect": [],
+   "empty": []
+  },
+  "http://47.96.82.41:5188/svip/svip.json": {
+   "checked": 0,
    "suspect": [],
    "empty": []
   },
@@ -97,14 +90,35 @@
    "suspect": [],
    "empty": []
   },
+  "https://raw.githubusercontent.com/dxawi/0/main/0.json": {
+   "checked": 2,
+   "suspect": [],
+   "empty": []
+  },
   "https://17264.kstore.space/哈基米.png": {
-   "checked": 20,
+   "checked": 21,
    "suspect": [
     "夸克推送",
     "优惜",
     "百度",
-    "天翼"
+    "天翼",
+    "xunlei"
    ],
+   "empty": [
+    "夸克推送",
+    "优惜",
+    "百度",
+    "天翼"
+   ]
+  },
+  "https://www.cttv.vip/ys/json/ctys.json": {
+   "checked": 30,
+   "suspect": [],
+   "empty": []
+  },
+  "https://tv.xn--yhqu5zs87a.top": {
+   "checked": 1,
+   "suspect": [],
    "empty": []
   }
  }
