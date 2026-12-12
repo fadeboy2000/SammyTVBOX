@@ -1,526 +1,1881 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
+
+
+
+
+
+
     <!-- App -->
+
+
+
     <string name="app_name">肥山米看電影</string>
 
+
+
+
+
+
+
     <!-- Live -->
-    <string name="live_pass">Pass</string>
-    <string name="live_refresh">Refresh</string>
-    <string name="live_line">Line <xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="live_pass">密码</string>
+
+
+
+    <string name="live_refresh">刷新</string>
+
+
+
+    <string name="live_line">线路 <xliff:g name="name">%s</xliff:g></string>
+
+
+
+
+
+
 
     <!-- Home toolbar (R169) -->
-    <string name="home_refresh">Refresh</string>
-    <string name="home_refresh_doing">Refreshing…</string>
-    <string name="home_refresh_done">Home refreshed</string>
-    <string name="home_refresh_fail">Refresh failed, check your network</string>
-    <string name="home_refresh_no_source">No source yet, add one in Settings</string>
+    <string name="home_refresh">刷新首页</string>
+    <string name="home_refresh_doing">刷新中…</string>
+    <string name="home_refresh_done">首页已刷新</string>
+    <string name="home_refresh_fail">没刷新成功，请检查网络后再试</string>
+    <string name="home_refresh_no_source">还没有点播源，请先到设置里导入</string>
 
     <!-- Detail -->
-    <string name="detail_title"><xliff:g name="name">%s</xliff:g> : <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_site">Site: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_year">Year: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_area">Area: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_type">Type: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_director">Director: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_actor">Actor: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_content">Summary: <xliff:g name="name">%s</xliff:g></string>
-    <string name="detail_desc">Summary</string>
+
+
+
+    <string name="detail_title"><xliff:g name="name">%s</xliff:g>：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_site">站源：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_year">年份：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_area">地区：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_type">类型：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_director">导演：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_actor">演员：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_content">简介：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="detail_desc">简介</string>
+
+
+
+
+
+
 
     <!-- Keep -->
-    <string name="keep">Keep</string>
-    <string name="keep_add">Added</string>
-    <string name="keep_del">Removed</string>
+
+
+
+    <string name="keep">收藏</string>
+
+
+
+    <string name="keep_add">已加入收藏</string>
+
+
+
+    <string name="keep_del">已取消收藏</string>
+
+
+
+
+
+
 
     <!-- Play -->
-    <string name="play">Play</string>
-    <string name="pause">Pause</string>
-    <string name="play_op">OP</string>
-    <string name="play_ed">ED</string>
+
+
+
+    <string name="play">播放</string>
+
+
+
+    <string name="pause">暂停</string>
+
+
+
+    <string name="play_op">片头</string>
+
+
+
+    <string name="play_ed">片尾</string>
+
+
+
     <string name="play_exo">EXO</string>
+
+
+
     <string name="play_mpv">MPV</string>
-    <string name="play_other">Other</string>
-    <string name="play_next">Next</string>
-    <string name="play_prev">Prev</string>
-    <string name="play_stop">Stop</string>
-    <string name="play_repeat">Repeat</string>
+
+
+
+    <string name="play_other">其它</string>
+
+
+
+    <string name="play_next">下集</string>
+
+
+
+    <string name="play_prev">上集</string>
+
+
+
+    <string name="play_stop">停止</string>
+
+
+
+    <string name="play_repeat">循环</string>
+
+
+
     <string name="play_forward">→</string>
+
+
+
     <string name="play_backward">←</string>
-    <string name="play_speed">Speed</string>
-    <string name="play_speed_hint">Speed <xliff:g name="speed">%1$s</xliff:g></string>
-    <string name="play_reset">Reset</string>
-    <string name="play_replay">Replay</string>
-    <string name="play_decode">Hard</string>
-    <string name="play_timer">Timer</string>
-    <string name="play_edition">Title</string>
-    <string name="play_chapter">Chapter</string>
-    <string name="play_scale">Default</string>
-    <string name="play_config">Config</string>
-    <string name="play_change">Change</string>
-    <string name="play_invert">Invert</string>
-    <string name="play_across">Across</string>
-    <string name="play_reverse">Reverse</string>
-    <string name="play_track_text">Text</string>
-    <string name="play_track_audio">Audio</string>
-    <string name="play_track_video">Video</string>
-    <string name="play_forward_hint">Normal play switched</string>
-    <string name="play_backward_hint">Reverse play switched</string>
-    <string name="play_ready">Ready to play: <xliff:g name="name">%s</xliff:g></string>
-    <string name="play_switch_flag">Switching flag to <xliff:g name="name">%s</xliff:g></string>
-    <string name="play_switch_site">Switching site to <xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="play_speed">倍速</string>
+
+
+
+    <string name="play_speed_hint">倍速 <xliff:g name="speed">%1$s</xliff:g></string>
+
+
+
+    <string name="play_reset">刷新</string>
+
+
+
+    <string name="play_replay">重播</string>
+
+
+
+    <string name="play_decode">硬解</string>
+
+
+
+    <string name="play_timer">定时</string>
+
+
+
+    <string name="play_edition">标题</string>
+
+
+
+    <string name="play_chapter">章节</string>
+
+
+
+    <string name="play_scale">原始</string>
+
+
+
+    <string name="play_config">配置</string>
+
+
+
+    <string name="play_change">换源</string>
+
+
+
+    <string name="play_invert">反转</string>
+
+
+
+    <string name="play_across">跨类</string>
+
+
+
+    <string name="play_reverse">倒序</string>
+
+
+
+    <string name="play_track_text">字幕</string>
+
+
+
+    <string name="play_track_audio">音轨</string>
+
+
+
+    <string name="play_track_video">视轨</string>
+
+
+
+    <string name="play_forward_hint">已切换正序播放</string>
+
+
+
+    <string name="play_backward_hint">已切换倒序播放</string>
+
+
+
+    <string name="play_ready">准备播放：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="play_switch_flag">正在切换线路至「<xliff:g name="name">%s</xliff:g>」</string>
+
+
+
+    <string name="play_switch_site">正在切换站源至「<xliff:g name="name">%s</xliff:g>」</string>
+
+
+
+
+
+
 
     <!-- Playback Setting -->
-    <string name="setting_tab_offset">Offset</string>
-    <string name="setting_effect_basic">Basic</string>
-    <string name="setting_effect_scene">Scene</string>
-    <string name="setting_effect_custom">Custom</string>
-    <string name="setting_preset_original">Original</string>
+
+
+
+    <string name="setting_tab_offset">偏移</string>
+
+
+
+    <string name="setting_effect_basic">基础</string>
+
+
+
+    <string name="setting_effect_scene">场景</string>
+
+
+
+    <string name="setting_effect_custom">自定义</string>
+
+
+
+    <string name="setting_preset_original">原始</string>
+
+
+
+
+
+
 
     <!-- Speed Setting -->
-    <string name="speed_setting">Speed settings</string>
-    <string name="speed_setting_reset">Reset</string>
-    <string name="speed_setting_current">Playback speed</string>
-    <string name="speed_setting_long_press">Long press speed</string>
-    <string name="speed_setting_quick">Quick select</string>
-    <string name="speed_setting_skip_silence">Skip silence</string>
+
+
+
+    <string name="speed_setting">倍速设置</string>
+
+
+
+    <string name="speed_setting_reset">重置</string>
+
+
+
+    <string name="speed_setting_current">播放速度</string>
+
+
+
+    <string name="speed_setting_long_press">长按倍速</string>
+
+
+
+    <string name="speed_setting_quick">快速选择</string>
+
+
+
+    <string name="speed_setting_skip_silence">跳过无声片段</string>
+
+
+
+
+
+
 
     <!-- Audio Setting -->
-    <string name="audio_setting">Audio settings</string>
-    <string name="audio_effect_compare">Compare</string>
-    <string name="audio_effect_reset">Reset</string>
-    <string name="audio_effect_tab_preset">Effects</string>
-    <string name="audio_effect_tab_equalizer">Adjust</string>
-    <string name="audio_effect_tab_advanced">Advanced</string>
-    <string name="audio_offset">Audio offset</string>
-    <string name="audio_effect_category_tone">Tone</string>
-    <string name="audio_effect_category_genre">Genre</string>
-    <string name="audio_effect_natural">Natural</string>
-    <string name="audio_effect_vocal">Vocal</string>
-    <string name="audio_effect_cinema">Cinema</string>
-    <string name="audio_effect_bass">Bass</string>
-    <string name="audio_effect_treble">Treble</string>
-    <string name="audio_effect_pop">Pop</string>
-    <string name="audio_effect_rock">Rock</string>
-    <string name="audio_effect_dance">Dance</string>
-    <string name="audio_effect_electronic">Electro</string>
-    <string name="audio_effect_hiphop">Hip-hop</string>
-    <string name="audio_effect_jazz">Jazz</string>
-    <string name="audio_effect_classical">Classical</string>
-    <string name="audio_effect_custom">Custom</string>
-    <string name="audio_effect_stability">Stable volume</string>
-    <string name="audio_effect_stability_summary">Reduce volume changes within a video</string>
-    <string name="audio_effect_boost">Volume boost</string>
-    <string name="audio_effect_dialogue">Voice boost</string>
-    <string name="audio_effect_balance">Channel balance</string>
-    <string name="audio_effect_headroom">Headroom / preamp</string>
-    <string name="audio_effect_loudness">Loudness balance</string>
-    <string name="audio_effect_loudness_summary">Balance average volume across videos</string>
-    <string name="audio_effect_center_gain">Center gain</string>
-    <string name="audio_channel_mode">Channel mode</string>
-    <string name="audio_channel_auto">Auto</string>
-    <string name="audio_channel_stereo">Stereo</string>
-    <string name="audio_channel_mono">Mono</string>
-    <string name="audio_channel_reverse">Reverse</string>
-    <string name="audio_effect_balance_center">Center</string>
-    <string name="audio_effect_balance_left">L %1$d%%</string>
-    <string name="audio_effect_balance_right">R %1$d%%</string>
+
+
+
+    <string name="audio_setting">音质设置</string>
+
+
+
+    <string name="audio_effect_compare">比较</string>
+
+
+
+    <string name="audio_effect_reset">重置</string>
+
+
+
+    <string name="audio_effect_tab_preset">效果</string>
+
+
+
+    <string name="audio_effect_tab_equalizer">调整</string>
+
+
+
+    <string name="audio_effect_tab_advanced">进阶</string>
+
+
+
+    <string name="audio_offset">音轨偏移</string>
+
+
+
+    <string name="audio_effect_category_tone">音色</string>
+
+
+
+    <string name="audio_effect_category_genre">曲风</string>
+
+
+
+    <string name="audio_effect_natural">自然</string>
+
+
+
+    <string name="audio_effect_vocal">人声</string>
+
+
+
+    <string name="audio_effect_cinema">影院</string>
+
+
+
+    <string name="audio_effect_bass">低音</string>
+
+
+
+    <string name="audio_effect_treble">高音</string>
+
+
+
+    <string name="audio_effect_pop">流行</string>
+
+
+
+    <string name="audio_effect_rock">摇滚</string>
+
+
+
+    <string name="audio_effect_dance">舞曲</string>
+
+
+
+    <string name="audio_effect_electronic">电音</string>
+
+
+
+    <string name="audio_effect_hiphop">嘻哈</string>
+
+
+
+    <string name="audio_effect_jazz">爵士</string>
+
+
+
+    <string name="audio_effect_classical">古典</string>
+
+
+
+    <string name="audio_effect_custom">自定义</string>
+
+
+
+    <string name="audio_effect_stability">音量稳定</string>
+
+
+
+    <string name="audio_effect_stability_summary">缩小音量差距</string>
+
+
+
+    <string name="audio_effect_boost">音量增益</string>
+
+
+
+    <string name="audio_effect_dialogue">语音增强</string>
+
+
+
+    <string name="audio_effect_balance">声道平衡</string>
+
+
+
+    <string name="audio_effect_headroom">前级衰减</string>
+
+
+
+    <string name="audio_effect_loudness">响度平衡</string>
+
+
+
+    <string name="audio_effect_loudness_summary">平衡各片音量</string>
+
+
+
+    <string name="audio_effect_center_gain">中置声道增益</string>
+
+
+
+    <string name="audio_channel_mode">声道模式</string>
+
+
+
+    <string name="audio_channel_auto">自动</string>
+
+
+
+    <string name="audio_channel_stereo">立体</string>
+
+
+
+    <string name="audio_channel_mono">单声</string>
+
+
+
+    <string name="audio_channel_reverse">反转</string>
+
+
+
+    <string name="audio_effect_balance_center">中央</string>
+
+
+
+    <string name="audio_effect_balance_left">左 %1$d%%</string>
+
+
+
+    <string name="audio_effect_balance_right">右 %1$d%%</string>
+
+
+
+
+
+
 
     <!-- Video Setting -->
-    <string name="video_setting">Video settings</string>
-    <string name="video_effect_compare">Compare</string>
-    <string name="video_effect_reset">Reset</string>
-    <string name="video_effect_tab_preset">Effects</string>
-    <string name="video_effect_tab_adjust">Adjust</string>
-    <string name="video_effect_category_boost">Boost</string>
-    <string name="video_effect_category_tone">Style</string>
-    <string name="video_effect_natural">Natural</string>
-    <string name="video_effect_vivid">Vivid</string>
-    <string name="video_effect_clear">Clear</string>
-    <string name="video_effect_bright">Bright</string>
-    <string name="video_effect_cinema">Cinema</string>
-    <string name="video_effect_soft">Soft</string>
-    <string name="video_effect_warm">Warm</string>
-    <string name="video_effect_cool">Cool</string>
-    <string name="video_effect_comfort">Comfort</string>
-    <string name="video_effect_anime">Anime</string>
-    <string name="video_effect_sport">Sport</string>
-    <string name="video_effect_game">Game</string>
-    <string name="video_effect_custom">Custom</string>
-    <string name="video_effect_saturation">Saturation</string>
-    <string name="video_effect_contrast">Contrast</string>
-    <string name="video_effect_brightness">Brightness</string>
-    <string name="video_effect_gamma">Gamma</string>
-    <string name="video_effect_hue">Hue</string>
-    <string name="video_effect_temperature">Color temperature</string>
-    <string name="video_effect_sharpness">Sharpness</string>
-    <string name="video_effect_shadow">Shadow lift</string>
+
+
+
+    <string name="video_setting">画质设置</string>
+
+
+
+    <string name="video_effect_compare">比较</string>
+
+
+
+    <string name="video_effect_reset">重置</string>
+
+
+
+    <string name="video_effect_tab_preset">效果</string>
+
+
+
+    <string name="video_effect_tab_adjust">调整</string>
+
+
+
+    <string name="video_effect_category_boost">增强</string>
+
+
+
+    <string name="video_effect_category_tone">风格</string>
+
+
+
+    <string name="video_effect_natural">自然</string>
+
+
+
+    <string name="video_effect_vivid">臻彩</string>
+
+
+
+    <string name="video_effect_clear">清晰</string>
+
+
+
+    <string name="video_effect_bright">明亮</string>
+
+
+
+    <string name="video_effect_cinema">影院</string>
+
+
+
+    <string name="video_effect_soft">柔和</string>
+
+
+
+    <string name="video_effect_warm">暖色</string>
+
+
+
+    <string name="video_effect_cool">冷色</string>
+
+
+
+    <string name="video_effect_comfort">护眼</string>
+
+
+
+    <string name="video_effect_anime">动画</string>
+
+
+
+    <string name="video_effect_sport">运动</string>
+
+
+
+    <string name="video_effect_game">游戏</string>
+
+
+
+    <string name="video_effect_custom">自定义</string>
+
+
+
+    <string name="video_effect_saturation">饱和度</string>
+
+
+
+    <string name="video_effect_contrast">对比度</string>
+
+
+
+    <string name="video_effect_brightness">亮度</string>
+
+
+
+    <string name="video_effect_gamma">伽马</string>
+
+
+
+    <string name="video_effect_hue">色相</string>
+
+
+
+    <string name="video_effect_temperature">色温</string>
+
+
+
+    <string name="video_effect_sharpness">锐利度</string>
+
+
+
+    <string name="video_effect_shadow">阴影提亮</string>
+
+
+
+
+
+
 
     <!-- Subtitle Setting -->
-    <string name="subtitle_setting">Subtitle settings</string>
+
+
+
+    <string name="subtitle_setting">字幕设置</string>
+
+
+
     <string name="subtitle_search_api_title">Assrt</string>
+
+
+
     <string name="subtitle_search_token_hint">Token</string>
-    <string name="subtitle_reset">Reset</string>
-    <string name="subtitle_tab_appearance">Appearance</string>
-    <string name="subtitle_tab_adjust">Adjust</string>
-    <string name="subtitle_tab_advanced">Advanced</string>
-    <string name="subtitle_offset">Subtitle offset</string>
-    <string name="subtitle_size">Size</string>
-    <string name="subtitle_position">Position</string>
-    <string name="subtitle_style_source">Style source</string>
-    <string name="subtitle_style_original">Original</string>
-    <string name="subtitle_style_system">System</string>
-    <string name="subtitle_style_custom">Custom</string>
-    <string name="subtitle_system_setting">System caption settings</string>
-    <string name="subtitle_text_color">Text color</string>
-    <string name="subtitle_text_opacity">Text transparency</string>
-    <string name="subtitle_edge_style">Edge style</string>
-    <string name="subtitle_edge_none">None</string>
-    <string name="subtitle_edge_outline">Outline</string>
-    <string name="subtitle_edge_shadow">Shadow</string>
-    <string name="subtitle_edge_color">Edge color</string>
-    <string name="subtitle_edge_opacity">Edge transparency</string>
-    <string name="subtitle_edge_width">Edge width</string>
-    <string name="subtitle_shadow_strength">Shadow strength</string>
-    <string name="subtitle_background">Background</string>
-    <string name="subtitle_background_opacity">Background transparency</string>
-    <string name="subtitle_secondary_track">Secondary subtitles</string>
-    <string name="subtitle_secondary_off">Off</string>
-    <string name="subtitle_secondary_auto">Auto</string>
-    <string name="subtitle_secondary_select">Select</string>
-    <string name="subtitle_secondary_track_select">Secondary subtitle</string>
-    <string name="subtitle_secondary_position">Secondary position</string>
-    <string name="subtitle_color_white">White</string>
-    <string name="subtitle_color_yellow">Yellow</string>
-    <string name="subtitle_color_cyan">Cyan</string>
-    <string name="subtitle_color_green">Green</string>
-    <string name="subtitle_color_orange">Orange</string>
-    <string name="subtitle_color_pink">Pink</string>
-    <string name="subtitle_color_red">Red</string>
-    <string name="subtitle_color_blue">Blue</string>
-    <string name="subtitle_color_black">Black</string>
-    <string name="subtitle_color_gray">Gray</string>
-    <string name="subtitle_color_transparent">Transparent</string>
-    <string name="subtitle_background_dim">Dim black</string>
+
+
+
+    <string name="subtitle_reset">重置</string>
+
+
+
+    <string name="subtitle_tab_appearance">外观</string>
+
+
+
+    <string name="subtitle_tab_adjust">调整</string>
+
+
+
+    <string name="subtitle_tab_advanced">进阶</string>
+
+
+
+    <string name="subtitle_offset">字幕偏移</string>
+
+
+
+    <string name="subtitle_size">大小</string>
+
+
+
+    <string name="subtitle_position">位置</string>
+
+
+
+    <string name="subtitle_style_source">样式来源</string>
+
+
+
+    <string name="subtitle_style_original">原始</string>
+
+
+
+    <string name="subtitle_style_system">系统</string>
+
+
+
+    <string name="subtitle_style_custom">自定义</string>
+
+
+
+    <string name="subtitle_system_setting">系统字幕设置</string>
+
+
+
+    <string name="subtitle_text_color">文字颜色</string>
+
+
+
+    <string name="subtitle_text_opacity">文字透明度</string>
+
+
+
+    <string name="subtitle_edge_style">边框样式</string>
+
+
+
+    <string name="subtitle_edge_none">无</string>
+
+
+
+    <string name="subtitle_edge_outline">描边</string>
+
+
+
+    <string name="subtitle_edge_shadow">阴影</string>
+
+
+
+    <string name="subtitle_edge_color">边框颜色</string>
+
+
+
+    <string name="subtitle_edge_opacity">边框透明度</string>
+
+
+
+    <string name="subtitle_edge_width">边框粗细</string>
+
+
+
+    <string name="subtitle_shadow_strength">阴影强度</string>
+
+
+
+    <string name="subtitle_background">背景</string>
+
+
+
+    <string name="subtitle_background_opacity">背景透明度</string>
+
+
+
+    <string name="subtitle_secondary_track">双字幕</string>
+
+
+
+    <string name="subtitle_secondary_off">关闭</string>
+
+
+
+    <string name="subtitle_secondary_auto">自动</string>
+
+
+
+    <string name="subtitle_secondary_select">指定</string>
+
+
+
+    <string name="subtitle_secondary_track_select">副字幕</string>
+
+
+
+    <string name="subtitle_secondary_position">副字幕位置</string>
+
+
+
+    <string name="subtitle_color_white">白色</string>
+
+
+
+    <string name="subtitle_color_yellow">黄色</string>
+
+
+
+    <string name="subtitle_color_cyan">青色</string>
+
+
+
+    <string name="subtitle_color_green">绿色</string>
+
+
+
+    <string name="subtitle_color_orange">橙色</string>
+
+
+
+    <string name="subtitle_color_pink">粉色</string>
+
+
+
+    <string name="subtitle_color_red">红色</string>
+
+
+
+    <string name="subtitle_color_blue">蓝色</string>
+
+
+
+    <string name="subtitle_color_black">黑色</string>
+
+
+
+    <string name="subtitle_color_gray">灰色</string>
+
+
+
+    <string name="subtitle_color_transparent">透明</string>
+
+
+
+    <string name="subtitle_background_dim">半透明黑色</string>
+
+
+
+
+
+
 
     <!-- Danmaku Setting -->
-    <string name="danmaku">Danmaku</string>
-    <string name="danmaku_select">Select danmaku</string>
-    <string name="danmaku_setting">Danmaku setting</string>
-    <string name="danmaku_text_size">Text scale</string>
-    <string name="danmaku_transparency">Opacity</string>
-    <string name="danmaku_text_bold">Bold</string>
-    <string name="danmaku_style_mode">Text style</string>
-    <string name="danmaku_style_none">None</string>
-    <string name="danmaku_style_shadow">Shadow</string>
-    <string name="danmaku_style_stroke">Stroke</string>
-    <string name="danmaku_style_projection">Projection</string>
-    <string name="danmaku_shadow_transparency">Shadow opacity</string>
-    <string name="danmaku_stroke_width">Stroke width</string>
-    <string name="danmaku_projection_offset_x">Projection offset X</string>
-    <string name="danmaku_projection_offset_y">Projection offset Y</string>
-    <string name="danmaku_projection_transparency">Projection opacity</string>
-    <string name="danmaku_color_mode">Color mode</string>
-    <string name="danmaku_color_default">Default</string>
-    <string name="danmaku_color_colorful">Colorful</string>
-    <string name="danmaku_color_gradient">Gradient</string>
-    <string name="danmaku_color_override_hint">Original colors will be ignored</string>
-    <string name="danmaku_auto">Auto</string>
-    <string name="danmaku_duration">Scroll duration</string>
-    <string name="danmaku_fixed_duration">Fixed duration</string>
-    <string name="danmaku_time_offset">Time offset</string>
-    <string name="danmaku_max_on_screen">Max on screen</string>
-    <string name="danmaku_scroll_area_ratio">Scroll area</string>
-    <string name="danmaku_max_scroll_lines">Max scroll rows</string>
-    <string name="danmaku_max_top_lines">Max top rows</string>
-    <string name="danmaku_max_bottom_lines">Max bottom rows</string>
-    <string name="danmaku_line_spacing">Line gap</string>
-    <string name="danmaku_scroll_gap_ratio">Row gap</string>
-    <string name="danmaku_show_scroll">Scrolling</string>
-    <string name="danmaku_show_top">Top pinned</string>
-    <string name="danmaku_show_bottom">Bottom pinned</string>
-    <string name="danmaku_show_reverse">Reverse scroll</string>
-    <string name="danmaku_show_positioned">Positioned</string>
-    <string name="danmaku_show_subtitle">Subtitle type</string>
-    <string name="danmaku_show_special">Special type</string>
-    <string name="danmaku_section_appearance">Appearance</string>
-    <string name="danmaku_section_display">Display</string>
-    <string name="danmaku_section_timing">Timing</string>
-    <string name="danmaku_section_density">Density</string>
-    <string name="danmaku_reset">Reset</string>
+
+
+
+    <string name="danmaku">弹幕</string>
+
+
+
+    <string name="danmaku_select">选择弹幕</string>
+
+
+
+    <string name="danmaku_setting">弹幕设置</string>
+
+
+
+    <string name="danmaku_text_size">字体缩放</string>
+
+
+
+    <string name="danmaku_transparency">透明度</string>
+
+
+
+    <string name="danmaku_text_bold">粗体</string>
+
+
+
+    <string name="danmaku_style_mode">字体效果</string>
+
+
+
+    <string name="danmaku_style_none">无</string>
+
+
+
+    <string name="danmaku_style_shadow">阴影</string>
+
+
+
+    <string name="danmaku_style_stroke">描边</string>
+
+
+
+    <string name="danmaku_style_projection">投影</string>
+
+
+
+    <string name="danmaku_shadow_transparency">阴影透明度</string>
+
+
+
+    <string name="danmaku_stroke_width">描边宽度</string>
+
+
+
+    <string name="danmaku_projection_offset_x">投影水平偏移</string>
+
+
+
+    <string name="danmaku_projection_offset_y">投影垂直偏移</string>
+
+
+
+    <string name="danmaku_projection_transparency">投影透明度</string>
+
+
+
+    <string name="danmaku_color_mode">颜色模式</string>
+
+
+
+    <string name="danmaku_color_default">原色</string>
+
+
+
+    <string name="danmaku_color_colorful">彩色</string>
+
+
+
+    <string name="danmaku_color_gradient">渐变</string>
+
+
+
+    <string name="danmaku_color_override_hint">忽略弹幕原始颜色</string>
+
+
+
+    <string name="danmaku_auto">自动</string>
+
+
+
+    <string name="danmaku_duration">滚动时间</string>
+
+
+
+    <string name="danmaku_fixed_duration">固定显示时间</string>
+
+
+
+    <string name="danmaku_time_offset">时间偏移</string>
+
+
+
+    <string name="danmaku_max_on_screen">最多同时显示</string>
+
+
+
+    <string name="danmaku_scroll_area_ratio">滚动区域</string>
+
+
+
+    <string name="danmaku_max_scroll_lines">最大滚动行数</string>
+
+
+
+    <string name="danmaku_max_top_lines">最大顶部行数</string>
+
+
+
+    <string name="danmaku_max_bottom_lines">最大底部行数</string>
+
+
+
+    <string name="danmaku_line_spacing">垂直间距</string>
+
+
+
+    <string name="danmaku_scroll_gap_ratio">水平间距</string>
+
+
+
+    <string name="danmaku_show_scroll">滚动弹幕</string>
+
+
+
+    <string name="danmaku_show_top">顶部固定</string>
+
+
+
+    <string name="danmaku_show_bottom">底部固定</string>
+
+
+
+    <string name="danmaku_show_reverse">反向滚动</string>
+
+
+
+    <string name="danmaku_show_positioned">定位弹幕</string>
+
+
+
+    <string name="danmaku_show_subtitle">字幕型</string>
+
+
+
+    <string name="danmaku_show_special">特效型</string>
+
+
+
+    <string name="danmaku_section_appearance">外观</string>
+
+
+
+    <string name="danmaku_section_display">显示</string>
+
+
+
+    <string name="danmaku_section_timing">时间</string>
+
+
+
+    <string name="danmaku_section_density">密度</string>
+
+
+
+    <string name="danmaku_reset">重置</string>
+
+
+
+
+
+
 
     <!-- Parse -->
-    <string name="parse">Parse</string>
-    <string name="parse_god">Super</string>
-    <string name="parse_from">Parse from: <xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="parse">解析</string>
+
+
+
+    <string name="parse_god">超级解析</string>
+
+
+
+    <string name="parse_from">解析来自：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+
+
+
 
     <!-- Push -->
-    <string name="push">Push</string>
-    <string name="push_image" translatable="false">data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCADwAPADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACvN7bxhffFCaRPB+oWZ8KSQX1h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g74M+K1mbfxR4fs9UYLtS5ZNlxH/ALkq4dfoDitbp7mFmtjGvNNudPbbcQtH6NjIP41518fo5NY8G+FfAFsxS88da3DaTbSQy2ULCWdwRzwFX8GNTyfBX4nfCdd/w38bf8JHoqf8yx4w/ertzkrFcDkdwAQoHcml+F9n4v8AiP8AHCLxZ4w8H3Xg6Hwxop020sZ3WSF7yaQmWWGQcOvlhVyOOcZOKaVtbkt30seofFbVo/C/gCS2s9Y07w3dXTRabp9xqUBmt/NcgLEYwDuDKGXFdhptmun6fa2qrGiwRLEFhQRoAoAwqjhRxwB0p11ZW98ipcwRXCK6yKsqBgGByGGe4PQ1PUFhRRRSGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVhePP+RH8Rf9g64/9FNW7WD483HwN4i2RvK/9nXOI413Mx8puAO5NNbgfB/jX4kWV58A/hN8NZdQaw0u40+PVvEl1Dy0NjHI2yMdi7sPlU9XEQ/ir6Q+DPw1vPGOt6f8RfGGljTBZ262/hTwww/d6LZgAK7L/wA92ULk/wAIAHYBfFf2N/2XJtelsfiN47tWeKIRjR9LuoyN4jUIk8in+EBRsB643dMZ+6K1m0tEYwTerCiiisTYKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z</string>
+
+
+
+    <string name="push">推送</string>
+
+
+
+
+
+
 
     <!-- Setting -->
-    <string name="setting_live">Live</string>
-    <string name="setting_player">Player setting</string>
-    <string name="setting_danmaku">Danmaku setting</string>
-    <string name="setting_incognito">Incognito mode</string>
-    <string name="setting_theme_color">Theme color</string>
-    <string name="setting_auto">Auto</string>
-    <string name="setting_custom">Custom</string>
+
+
+
+    <string name="setting_live">直播</string>
+
+
+
+    <string name="setting_player">播放设置</string>
+
+
+
+    <string name="setting_danmaku">弹幕设置</string>
+
+
+
+    <string name="setting_incognito">无痕模式</string>
+
+
+
+    <string name="setting_theme_color">主题色彩</string>
+
+
+
+    <string name="setting_auto">自动</string>
+
+
+
+    <string name="setting_custom">自定义</string>
+
+
+
     <string name="setting_doh">DoH</string>
-    <string name="setting_cache">Cache</string>
-    <string name="setting_backup">Backup</string>
-    <string name="setting_restore">Restore</string>
-    <string name="setting_version">Version</string>
-    <string name="setting_choose">Choose</string>
-    <string name="setting_off">Off</string>
-    <string name="setting_on">On</string>
+
+
+
+    <string name="setting_cache">缓存</string>
+
+
+
+    <string name="setting_backup">备份</string>
+
+
+
+    <string name="setting_restore">恢复</string>
+
+
+
+    <string name="setting_version">版本</string>
+
+
+
+    <string name="setting_choose">选择</string>
+
+
+
+    <string name="setting_off">关</string>
+
+
+
+    <string name="setting_on">开</string>
+
+
+
+
+
+
 
     <!-- Backup & Restore -->
-    <string name="restore_select">Select backup</string>
-    <string name="restore_success">Restore successful</string>
-    <string name="restore_fail">Restore failed</string>
-    <string name="backup_success">Backup successful</string>
-    <string name="backup_fail">Backup failed</string>
+
+
+
+    <string name="restore_select">选择备份</string>
+
+
+
+    <string name="restore_success">恢复成功</string>
+
+
+
+    <string name="restore_fail">恢复失败</string>
+
+
+
+    <string name="backup_success">备份成功</string>
+
+
+
+    <string name="backup_fail">备份失败</string>
+
+
+
+
+
+
 
     <!-- Player -->
-    <string name="player_engine">Engine</string>
-    <string name="player_debug">Debug</string>
-    <string name="player_render">Render</string>
-    <string name="player_scale">Scale</string>
-    <string name="player_background">Background play</string>
-    <string name="player_audio_pass_through">Audio passthrough</string>
-    <string name="player_audio_decode">Audio software decode</string>
-    <string name="player_video_decode">Video software decode</string>
-    <string name="player_dolby_vision_output">Dolby Vision</string>
-    <string name="player_aac_track">Prefer aac track</string>
-    <string name="player_adblock">Remove ads</string>
-    <string name="player_tunnel">Tunnel mode</string>
-    <string name="player_buffer">Buffer time</string>
-    <string name="player_decode_setting">Decode setting</string>
-    <string name="player_preload_setting">Preload setting</string>
-    <string name="player_preload">Preload</string>
-    <string name="player_preload_next">Preload next episode</string>
-    <string name="player_preload_threads">Preload threads</string>
-    <string name="player_preload_threads_value">%1$d threads</string>
-    <string name="player_preload_size">Preload size</string>
-    <string name="player_preload_time">Preload time</string>
-    <string name="player_preload_time_value">%1$d seconds</string>
+
+
+
+    <string name="player_engine">播放引擎</string>
+
+
+
+    <string name="player_debug">调试</string>
+
+
+
+    <string name="player_render">渲染方式</string>
+
+
+
+    <string name="player_scale">缩放比例</string>
+
+
+
+    <string name="player_background">后台播放</string>
+
+
+
+    <string name="player_audio_pass_through">音频直通</string>
+
+
+
+    <string name="player_audio_decode">音频软解</string>
+
+
+
+    <string name="player_video_decode">视频软解</string>
+
+
+
+    <string name="player_dolby_vision_output">杜比视界</string>
+
+
+
+    <string name="player_aac_track">AAC优先</string>
+
+
+
+    <string name="player_adblock">智能去广</string>
+
+
+
+    <string name="player_tunnel">隧道模式</string>
+
+
+
+    <string name="player_buffer">缓冲时间</string>
+
+
+
+    <string name="player_decode_setting">解码设置</string>
+
+
+
+    <string name="player_preload_setting">预载设置</string>
+
+
+
+    <string name="player_preload">预载</string>
+
+
+
+    <string name="player_preload_next">预载下集</string>
+
+
+
+    <string name="player_preload_threads">预载线程</string>
+
+
+
+    <string name="player_preload_threads_value">%1$d 条</string>
+
+
+
+    <string name="player_preload_size">预载容量</string>
+
+
+
+    <string name="player_preload_time">预载时间</string>
+
+
+
+    <string name="player_preload_time_value">%1$d 秒</string>
+
+
+
     <string name="player_mpv_conf">mpv.conf</string>
+
+
+
     <string name="player_mpv_gpu_next">gpu-next</string>
+
+
+
     <string name="player_mpv_vulkan">vulkan</string>
-    <string name="player_mpv_conf_import_success">Imported mpv.conf</string>
+
+
+
+    <string name="player_mpv_conf_import_success">已导入 mpv.conf</string>
+
+
+
     <string name="player_ua">User-Agent</string>
 
+
+
+
+
+
+
     <!-- Danmaku -->
-    <string name="danmaku_load">Danmaku load</string>
-    <string name="danmaku_api">Search API</string>
-    <string name="danmaku_auto_load">Auto search</string>
-    <string name="danmaku_spider_first">Spider first</string>
+
+
+
+    <string name="danmaku_load">弹幕加载</string>
+
+
+
+    <string name="danmaku_api">搜索接口</string>
+
+
+
+    <string name="danmaku_auto_load">自动搜索</string>
+
+
+
+    <string name="danmaku_spider_first">爬虫优先</string>
+
+
+
+
+
+
 
     <!-- Search -->
-    <string name="search_keyword">Keywords…</string>
-    <string name="search_record">History</string>
-    <string name="search_suggest">Suggest</string>
-    <string name="search_hot">Hot</string>
+
+
+
+    <string name="search_keyword">输入关键字</string>
+
+
+
+    <string name="search_record">历史</string>
+
+
+
+    <string name="search_suggest">建议</string>
+
+
+
+    <string name="search_hot">热搜</string>
+
+
+
+
+
+
 
     <!-- Dialog -->
-    <string name="dialog_edit">Edit</string>
-    <string name="dialog_positive">OK</string>
-    <string name="dialog_negative">Cancel</string>
-    <string name="dialog_select_edition">Select title</string>
-    <string name="dialog_select_chapter">Select chapter</string>
-    <string name="dialog_config_hint">Please enter the config…</string>
-    <string name="dialog_config_name">Please enter the name…</string>
+
+
+
+    <string name="dialog_edit">修改</string>
+
+
+
+    <string name="dialog_positive">确定</string>
+
+
+
+    <string name="dialog_negative">取消</string>
+
+
+
+    <string name="dialog_select_edition">选择标题</string>
+
+
+
+    <string name="dialog_select_chapter">选择章节</string>
+
+
+
+    <string name="dialog_config_hint">输入配置地址</string>
+
+
+
+    <string name="dialog_config_name">输入名称</string>
+
+
+
+
+
+
 
     <!-- Error -->
-    <string name="error_config_get">Configuration get failed</string>
-    <string name="error_play_next">It\'s the last episode!</string>
-    <string name="error_play_prev">It\'s the first episode!</string>
-    <string name="error_play_parse">Unable to parse url</string>
-    <string name="error_play_drm">This device does not support the required DRM scheme</string>
-    <string name="error_play_url">Unable to load url</string>
-    <string name="error_play_timeout">Timed out</string><string name="error_audio_effect_unsupported">Audio settings are unavailable for the current playback mode</string>
-    <string name="error_decode_unsupported">This device does not support this video. Try another episode or source</string>
-    <string name="error_audio_effect_passthrough">Audio settings are unavailable for passthrough audio</string>
-    <string name="error_audio_effect_apply">Unable to apply audio settings</string>
-    <string name="error_video_effect_unsupported">Video settings are unavailable for the current playback mode</string>
-    <string name="error_video_effect_decode">Video settings require hardware video decoding</string>
-    <string name="error_video_effect_drm">Video settings are unavailable for DRM video</string>
-    <string name="error_video_effect_tunnel">Video settings are unavailable in tunnel mode</string>
-    <string name="error_video_effect_dolby_vision_passthrough">Video settings are unavailable for Dolby Vision passthrough</string>
-    <string name="error_play_tvbus">Error code: <xliff:g name="name">%s</xliff:g></string>
-    <string name="error_detail">No play data</string>
-    <string name="error_empty">Nothing here 👀</string>
+
+
+
+    <string name="error_config_get">配置获取失败</string>
+
+
+
+    <string name="error_play_next">已是最后一集</string>
+
+
+
+    <string name="error_play_prev">已是第一集</string>
+
+
+
+    <string name="error_play_parse">播放地址解析失败</string>
+
+
+
+    <string name="error_play_drm">此设备不支持所需的 DRM scheme</string>
+
+
+
+    <string name="error_play_url">播放地址加载失败</string>
+
+
+
+    <string name="error_play_timeout">连接超时</string>
+
+
+
+    <string name="error_decode_unsupported">本机无法播放该视频，请换集或换源</string>
+
+
+
+    <string name="error_audio_effect_unsupported">当前播放方式不支持音质设置</string>
+
+
+
+    <string name="error_audio_effect_passthrough">音频直通不支持音质设置</string>
+
+
+
+    <string name="error_audio_effect_apply">音质设置应用失败</string>
+
+
+
+    <string name="error_video_effect_unsupported">当前播放方式不支持画质设置</string>
+
+
+
+    <string name="error_video_effect_decode">画质设置需要视频硬解</string>
+
+
+
+    <string name="error_video_effect_drm">DRM 视频不支持画质设置</string>
+
+
+
+    <string name="error_video_effect_tunnel">隧道模式不支持画质设置</string>
+
+
+
+    <string name="error_video_effect_dolby_vision_passthrough">杜比视界直通不支持画质设置</string>
+
+
+
+    <string name="error_play_tvbus">错误代码：<xliff:g name="name">%s</xliff:g></string>
+
+
+
+    <string name="error_detail">暂无播放数据</string>
+
+
+
+    <string name="error_empty">这里什么都没有</string>
+
+
+
+
+
+
 
     <!-- Crash -->
-    <string name="crash_info">An unexpected error occurred.\nSorry for the inconvenience.</string>
-    <string name="crash_restart">Restart app</string>
-    <string name="crash_details">Error details</string>
-    <string name="crash_details_title">Error details</string>
-    <string name="crash_details_close">Close</string>
-    <string name="crash_details_copy">Copy</string>
+
+
+
+    <string name="crash_info">出现异常\n请重启应用</string>
+
+
+
+    <string name="crash_restart">重新启动</string>
+
+
+
+    <string name="crash_details">错误信息</string>
+
+
+
+    <string name="crash_details_title">错误信息</string>
+
+
+
+    <string name="crash_details_close">关闭</string>
+
+
+
+    <string name="crash_details_copy">复制</string>
+
+
+
+
+
+
 
     <!-- Hint -->
-    <string name="copied">Copied</string>
-    <string name="open_url_fail">No browser available</string>
+
+
+
+    <string name="copied">已复制</string>
+
+
+
+    <string name="open_url_fail">未找到可用的浏览器</string>
+
+
+
+
+
+
 
     <!-- UNIT -->
-    <string name="all">All</string>
-    <string name="yes">Yes</string>
-    <string name="none">None</string>
-    <string name="times">times</string>
+
+
+
+    <string name="all">全部</string>
+
+
+
+    <string name="yes">有</string>
+
+
+
+    <string name="none">无</string>
+
+
+
+    <string name="times">倍</string>
+
+
+
+
+
+
 
     <string-array name="select_decode">
-        <item>Soft</item>
-        <item>Hard</item>
+
+
+
+        <item>软解</item>
+
+
+
+        <item>硬解</item>
+
+
+
     </string-array>
+
+
+
+
+
+
 
     <string-array name="select_dolby_vision_output">
-        <item>Auto</item>
-        <item>On</item>
-        <item>Off</item>
+
+
+
+        <item>自动</item>
+
+
+
+        <item>开</item>
+
+
+
+        <item>关</item>
+
+
+
     </string-array>
 
+
+
+
+
+
+
+    <string-array name="select_size">
+
+
+
+        <item>小</item>
+
+
+
+        <item>中</item>
+
+
+
+        <item>大</item>
+
+
+
+        <item>特大</item>
+
+
+
+    </string-array>
+
+
+
+
+
+
+
+    <string-array name="select_scale">
+
+
+
+        <item>原始</item>
+
+
+
+        <item>16:9</item>
+
+
+
+        <item>4:3</item>
+
+
+
+        <item>填充</item>
+
+
+
+        <item>裁剪</item>
+
+
+
+    </string-array>
+
+
+
+
+
+
+
+    <string-array name="audio_effect_stability_levels">
+
+
+
+        <item>关闭</item>
+
+
+
+        <item>轻微</item>
+
+
+
+        <item>柔和</item>
+
+
+
+        <item>标准</item>
+
+
+
+        <item>明显</item>
+
+
+
+        <item>强力</item>
+
+
+
+    </string-array>
+
+
+
+
+
+
+
+    <string-array name="select_track">
+
+
+
+        <item>选择音轨</item>
+
+
+
+        <item>选择视轨</item>
+
+
+
+        <item>选择字幕</item>
+
+
+
+    </string-array>
+
+
+
+
+
+
+
+<string name="setting_vod_source">点播源</string>
+
+
+
+    <string name="setting_live_source">直播源</string>
+
+
+
+    <string name="setting_wall_source">壁纸源</string>
+
+
+
+    <string name="boot_live_unready">直播未就绪，未能自动进入</string>
+
+
+
+
+
+
+
+    <!-- ============ 在线更新（R161）：主源 + 8 个加速节点 ============ -->
+
+
+
+    <string name="update_mirror_auto">自动（选最快节点）</string>
+
+    <string name="update_mirror_auto_none">无可用节点</string>
+
+
+    <string name="update_mirror_direct">直连 GitHub</string>
+
+
+
+    <string name="update_delay_unknown">—</string>
+
+
+
+    <string name="update_delay_timeout">超时</string>
+
+    <string name="update_delay_blocked">不可用</string>
+
+
+    <string name="update_delay_ms">%d ms</string>
+
+
+
+    <string name="update_check_failed_network">检查失败，请重试</string>
+
+
+
+    <string name="update_check_failed_empty">没有找到适合本版本的发布包</string>
+
+
+
+    <string name="update_checking">检查中…</string>
+
+
+
+    <string name="update_latest_short">已是最新</string>
+
+
+
+    <string name="update_available_short">可更新 %s</string>
+
+
+
+    <string name="update_downloading_short">下载中 %d%%</string>
+
+
+
+    <string name="update_failed_short">检查失败</string>
+
+
+
+    <string name="update_title">发现新版本</string>
+
+
+
+    <string name="update_current">当前版本</string>
+
+
+
+    <string name="update_latest">最新版本</string>
+
+
+
+    <string name="update_size">安装包 %s</string>
+
+
+
+    <string name="update_view_log">查看更新日志</string>
+
+
+
+    <string name="update_later">稍后</string>
+
+
+
+    <string name="update_download_install">下载并安装</string>
+
+
+
+    <string name="update_log_title">更新日志</string>
+
+
+
+    <string name="update_close">关闭</string>
+
+
+
+    <string name="update_source_title">下载源</string>
+
+
+
+    <string name="update_source_measuring">正在测速…</string>
+
+
+
+    <string name="update_source_ready">可用节点 %1$d/%2$d · 点击即选定</string>
+
+
+
+    <string name="update_retest">重新测速</string>
+
+
+
+    <string name="update_downloading">正在下载 %s</string>
+
+
+
+    <string name="update_from_source">来源 %s</string>
+
+
+
+    <string name="update_background_hint">可返回继续浏览，后台会继续下载</string>
+
+
+
+    <string name="update_cancel_download">取消下载</string>
+
+
+
+    <string name="update_to_background">转到后台</string>
+
+
+
+    <string name="update_download_done">下载完成</string>
+
+
+
+    <string name="update_download_done_desc">%s 已下载，可安装</string>
+
+
+
+    <string name="update_install">安装</string>
+
+
+
+    <string name="update_install_now">立即安装</string>
+
+
+
+    <string name="update_file_missing">安装包不见了，请重新下载</string>
+
+
+
+    <string name="update_need_install_permission">请先允许「安装未知应用」，再点一次安装</string>
+
+
+
+    <string name="update_install_failed">无法启动安装程序</string>
+
+
+
+    <string name="update_download_failed">下载失败</string>
+
+
+
+    <string name="update_cancel">取消</string>
+
+
+
+    <string name="update_downloading_unknown">准备中…</string>
+
+
+
+    <string name="update_speed_left">%1$s/s · 剩余约 %2$d 秒</string>
+
+
+
+    <string name="update_progress_text">%1$s / %2$s</string>
+
+    <string name="source_switch">换仓口</string>
+    <string name="source_pick">选择仓口</string>
+    <string name="source_search_depot">本仓口找不到这部片，正在到「%1$s」搜索…</string>
+    <string name="source_fallback_site">播放失败换站点：%1$s</string>
+    <string name="source_fallback_depot">播放失败换仓口：%1$s</string>
+    <string name="site_switch">换站点</string>
+    <string name="ui_style">界面风格</string>
+    <string name="ui_style_japan">日式 · 和纸</string>
+    <string name="ui_style_taiwan">台湾 · 夜市</string>
+    <string name="ui_style_china">大陆 · 宫廷</string>
+    <string name="ui_style_icon_hint">桌面图示会在离开 App 后更换</string>
+    <string name="source_title">自动仓口</string>
+    <string name="source_setting">自动仓口</string>
+    <string name="source_on">开</string>
+    <string name="source_off">关</string>
+    <string name="source_never">尚未检测</string>
+    <string name="source_summary">%1$s · %2$d/%3$d 可用 · 上次 %4$s</string>
+    <string name="source_auto">自动检测：%1$s</string>
+    <string name="source_interval">每 %1$d 小时</string>
+    <string name="source_catalogs">目录地址</string>
+    <string name="source_catalogs_hint">每行一个目录地址（多仓 JSON、地址列表或纯文本）</string>
+    <string name="source_proxy_hint">GitHub 加速前缀（选填），例如 https://gh-proxy.org/</string>
+    <string name="source_reset">恢复默认</string>
+    <string name="source_check_now">立即检测</string>
+    <string name="source_cancel">停止</string>
+    <string name="source_checking">检测中 %1$d/%2$d…</string>
+    <string name="source_empty">暂无检测结果，按「立即检测」开始。</string>
+    <string name="source_item_ok">可用 · %1$d 分 · %2$d ms · %3$d 个站点</string>
+    <string name="source_item_fail">失效 · %1$s</string>
+    <string name="source_item_current">使用中</string>
+    <string name="source_switched">已切换到仓口：%1$s</string>
+    <string name="source_switched_from">仓口「%1$s」无法使用，已自动切换到「%2$s」</string>
+    <string name="source_offline">网络不稳定，已使用上次成功的配置</string>
+    <string name="source_error_download">下载失败</string>
+    <string name="source_error_json">不是有效的配置 JSON</string>
+    <string name="source_error_parse">无法解析配置</string>
+    <string name="source_error_depot">这是多仓列表，请加到目录地址</string>
+    <string name="source_error_sites">没有任何站点</string>
+
+    <string name="live_fallback">当前仓口没有可用直播，已改用最近可用的直播源</string>
+    <string name="search_view_text">纯文字列表</string>
+    <string name="search_view_poster">海报模式</string>
+    <string name="guide">使用说明</string>
+    <string name="guide_hint">%1$d / %2$d · ◀ ▶ 翻页 · 返回 离开</string>
+    <string name="auto_update">自动更新</string>
+    <string name="min_quality">最低解析度</string>
+    <string name="min_quality_any">不限</string>
+    <string name="min_quality_720">720p</string>
+    <string name="min_quality_1080">1080p</string>
+    <string name="min_quality_2k">2K</string>
+    <string name="min_quality_4k">4K</string>
+    <string name="error_quality_low">画质低于设定的最低解析度（%1$s）</string>
+    <string name="detail_research">重新搜索</string>
+
+    <!-- 只有英文版有、未翻譯的字串 -->
+    <string name="push_image" translatable="false">data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCADwAPADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACvN7bxhffFCaRPB+oWZ8KSQX1hd65C7reWd/GwRPKjZdrAHLZPB4OcY3aPxe1j+z/CiWMeo6lo95rN3DpdpqOlWn2ma2mkJ2vt/u/KQT2zXXafafYbGGAyNO6KA8zKqtI38TkKAMsck4AGSafmI42H4S2T7Z7/AFjWNQ1JvDx8OT3rXjI00JOWmKrwJicnzBzzVO78L+JfAdi174a1C88RwaZoK6fZeGb6WNftdyjArPJdPzvK5B6A8dMV6PRRcLGL4a8VWHiaK7S1u7Wa+sJRa6hbWtwJvslwFDPEzDHK7sdB0+orarloPDOo6f47bUtPudPsfD9xbOb7TorBRPdXhYYnaYEHIQbec5/IjqaACiiikMKKimuIrdQZZFjBzjccZwCTj8AT+FcVbfFrTNdl0dPDdpeeI4dYtbq4sdSs4j9g3QEqUln/AOWe5xtBKkZpgd1UX2iIXAg81PPKlxFuG4qCATj0yRz71wVjp/jnxZb2E+sXMPhW0vNImttS0izcS3NvdOSFlhuVPBVeRjPP5i/ovw98PeC5bHXLqV7vWNN0lNJfxDq0+65ktVbdiV+FJLcliM5oEdnRXiev/tWeG21R9G8D6bqPxI11Tg2+gRFreM88yXB+RRx1G6vmb9ov9or4iaes+jar4lsvDmqS5RvDXhKXzbi2BGALq852tkn5Isk4525BNqDZLmkfY/xI+O3gT4Sqn/CUeIrWwuHIC2ke6a4Oe/lICwHuRj3rvq/NT4Xfs1apF8XvhtbeLA41zWJn1++0uYkvZ2MBDJ5+cnfM4K7eq4AJ3MQn6V0pRUbWCMnLcKKKKgsKKKKACiiigAooooAKKKKACiiigAooooA4T4xag2h+G7HW21bVdLtdK1O2u7mPR7X7RLex79n2ZkHOx2dckcjFd0DkA0yaLzoZI9zJvUruQ4YZHUHsa8w03xO3wa06503xXPeDwpo9rB5fjLW75Jpb6eWVgY2RBuypKjOOnX1L3Fsep0VV/tSz3zobuAPAVWVTIAYywyoYdiQRjPrXOeJvil4d8K2eoTz3v219PuILW7ttOQ3M0EkxAjDomSuc55xxSGdbSEgdTiuDvtY8d61caja6Potjof2DVoI0vdYmM0WoWOA0rxLH80b/AMI3gjrz6DfCW11a4d/Eeq3/AIiSHXl17TY7iUxf2fIgxHGhjILIvXaxIJ5INMRcuPiv4eFzp0NjcS62LzVW0Yy6TGbmO3uVXcyzMvCBR1J6d6qaXqHjzxDcaRdzadY+FbW31C5j1HT7qQXct1aqCsLxSJgIWPzEMMjgfXrrPTNP0OK6a0tbXT45pnu7gwxrEHkbl5HwBlj1LHk968s8XftSeDtD1JtG0D7Z468R52jSvDUJumBzj55B8ij15JGDxTWuyFtudP4d+EemaU/h+81W+1DxPrmhSXUljrGq3Ba4j+0Z8xcrtDLtO0BgcAYFTeL/AIjeB/g3o0Z1vVtN8O2aL+5tFwrMOeI4UG49/uivL7yL4y/Ej59Y1bT/AIReH5RkWmnkXurOvXBk+4h6cryOeKs+EPhD4D+H94dQ0/Rn13XmO59e8RSG8u2b+8C3Cn3UCnp1YteiGN8bviB8TPk+GvgWSw0uQceJvGGbW3x03xwD55B1wenHIqnH8ALTxMZNX+K/jW+8di0BuJraSb7BotoB8xJRSAQoH3ieg5Fdf8QPiFo/w98PN4g8caubCw5+z2i8z3bgZ2RRjqTxz0Gckgc14Z8QbzUPHHhgeMvjF9o8E/DS2kX+yfAdk5S+1iT7yC4OQctj7vBABPyY3tUb9NBO3XUrfEv9oaN/CF7pvwrji8DfD2wf7Jc+Kre0ET3UxGPs+nQjaXlIGS/BHUmMYZtf9mL9l218L6pY+N/GGl+Tr87CTR9Bum82TT16i4uWIG+4P3ugCHsrYWLofhf8L72+1XTfiH8QtLt9O1C1jC+FfBMMYW10C36q7RgAed0PIypAJAYARegeOfHLeAfh/wCL/GtzIDPptg7W7Sfda4f5IV+hcov/AAKm5fZiJR+1Iwfgj/xX/wAcvil8QHzJaWlwnhXS3PIEVvhrgqe6tLtYY9TXvtea/s5eA3+HPwX8L6POpW/NqLu8LcsbiYmWQMe5Bfb/AMBFelVnLcuOwUUUVJQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVFc2sN5C8NxEk8LjDRyKGVvqDUtFAHGa38HfBviKLXY9Q0OG4XXJoZ9R/eSIbiSH/AFTMVYEFe2MdBXSWeg6bpupahqFpp9tbX+oMjXl1DCqy3BRdqGRgMttXgZ6CvOvHH7SngfwXfHS476XxJ4hJ2ponh+I3l0zehCfKp6feI61yd1q3xn+JibkTTvhB4ek4868K32rSL/sp9yM4zwfmGRV2fUm66HsPjDx54d+H+mtqHiPWrLRrQdJLuYIW9lHVj7AE15G37Q/iX4ifuvhT4Fu9atW4/wCEi8QBrHTR/tKD88o6cDB5qDw78FfA3hfVP7Xu7S68c+JDy+teKJjdPu9URvlUZJxgAj1rubzV7q+ULJKRGOBGnyqPbApaINWec3nwZv8AxlJ5/wAVvHl94rXO4+HNDJstMX/ZbaQ0g9yQeTXd6Db6Z4N0saZ4X0ex8O6eP+WNjCqFvdmxlj7nn3ptWLWza4jlmd0t7WFTJNczMFjiUDJZmPAAAJpXbHZIYqzXk4UB5pXP1JrjfiB8XLPwBrUHhXw9ph8b/Eu8GLXQ7RgYrQkcSXL5wigHcQSOOSVB31zuofFHXfixeXvhz4RSjS/D0BMOs/Ea+iIhhAALpaA43uAcbvcEbRtkq/oz+Av2Z/hze6zEJotMlk/e6tcYfVfEdyckIhODsJz6D7x4+ZjMpKDUXrJ9DSNOVSLmtIrd/p5spTeEdI+C9nJ8WvjZrY8W+OFIFjbp81vaScmO3soTgF85O8gY+98uGdrvgXwLrfivxRbfFT4qW6jxABu8OeE3yYdEiJyskinrOcA8jKkAnDACJvgPwHrXijxNbfFL4p2yrr6ru8OeE25g0SEnKySKes5wDyMqQCcMAIvR7i5ku5mllcvIxySa1cjBRC5uZLyZ5ZnLyMckmvP/AI1WZ8W618LvhqgLJrurf2xqiDobK1XeUf2c7ce6V6FZWxvLuGBesjBfp71yXwqVfH37RvxG8YYD6f4eii8Jaa2OAyfvbr8RIQM+jVMe5Uux75RRRUlBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABWX4i8T6R4R0yTUdb1O00mxjGWuLyZYkHtljyfatSvk7xd+yx4x0/xy/jCz1PS/inKrb00vxwJCYhn7sRVvKz0xlABjpVRSe5LbWx3lx+0tdeNJpLL4VeD9R8ayhth1e5U2WlxnOM+c4BfGDwo5xwayb/AOFvirx5+8+KPxAma1blvC/hDNraY/uSTH95IOe5HQc02T9pKy0BINK+I3hTXvhhIoEST+R9q0s9gFmiHIz7YHHNd3oklh4s07+0PDer6f4isDj99p1wsoXPZgDwfbrVO8dkJWluyt4W0Xw/8PbE2PhDw/Y+HrYjDNbxAzSf78hyzfiSasTTSXEheV2kc9WY5NEkLwuUkRkYdVYYNMrMsKKfFE80ixxqXdjgKoyTXIfEX4tad8NdRg8O6Vp0njP4kXgAsvDdh83k5G7zLhh9xQvzYPOMHhcuGk3sJu250HizxNoHw28My+I/F2pJpWlR8RoeZ7p+0cSdWY+3QZJwASPJ9Wt9d+OFjBrXxA+0eA/hLuD2HhK3kK6hrIUgq1wRghGOG29gBjHEpcvhhfDPiOPxr8Tr+Hxx8SyN1po686ZoQ6qqJ0LLxz1zzy37w2de8Q2Wg6LL8RfiVdyS2Jbbp2lj/W6jL1WONOyfpjk8dfNrYy1T6vhlzVPwXqe9hcrvR+u498lFbfzS8l/mamveLtD8HeA4Nc8R2sfh7wBp+ItF8L2KhX1CQZKoF43ZPJJ45JPGSV+H/wAP9Z8S+JLX4o/FK1RdfVc+HPCZH7jQ4eqyOp/5bcA8jKkAnDACJvw9+Hus+JPEtt8UvilbKPEIXPh3woR+40OHqrup/wCW3Q8jKkZPzYEfpdxcSXczyyuXkY5JNdlGiqCet5Pd9/8AgHm4rFPFSVo8sF8MVsv82+r6hcXEl3M8srF5GOSTUVFFanIM1bxNB4C8I+JPFlyFaLRdPluVRzgSSBTsT6scL/wIVn/s+2lh8Jfgz4NtfEeow2Ws+IphPI144V7m+uiZRH7vjC4/2a5f47Wp8Taf4A+G0fL+MNbSe/QDOdPtcTTZ9ORGR9DXqXiC4XVPip4Y0O3vtBki0+1m1O90e8t/Mvdn+rt7i3OMRhJAQW9Gx6VfQjqd/RRRUFhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBDdWsN9byW9zDHcQSDa8UqhlYehB4Irx3xR+yX4D1jUW1bQob3wLr3JXUvC9y1m4J55QfJjPXCgn1r2iimm1sJpPc+eLjQfjr8OU2wXei/F7RY+lvqKDT9SC+iyD92T/tMST6VRs/2iPBf9oJpfjCw1r4Ya2/At/EFowtnP8AsTAEFf8AabaK+la5j4m6VZax8PvENvf2dvfW/wBgnfyrmJZE3CNiDhgRkVV090TZrZngGqfFjXPijql/4S+DBjjtLcmPWPiFeri0tFAyy22fvt2DfUjjEgy9Hk8O/B3TbnTfBHmX2t3m7+1vF18S95fSFizFWOdqluePQHk/Oa2h3c2m/s0/CqytHNta3djNLcQw/KsrB1ILY68sx+pzU3gex0uD+1fEXiLjw5oFq99e5x+82glIxkjLMRwuecY7181mGMrTr/UcPo9rn3uT5XhaWD/tbGvmSu0umjt823t0GSSaJ8O/C7+OvHTudPLH+z9Lzm41SfqFUH+HPU/ieOvRfDr4d6z4i8TW/wAU/inbofEe3Ph7wqw/caJD1R3Q/wDLbocHlTyfnwI/G/CHxK1CP4hWHxa+M/g3W59Gngjfw3eWdv5umaUpJ2v5WeGwAysTu/iCk7GX6o8O+JtD+J1rJqnhXxFZeJYT80gt5MTR56b4zhk+hA+lezhcHDA0+SG73fc+WzDM6uaVvaVNEto9l/XUs3FxJdTPLKxeRjkk1FT5I3hcpIjIw6qwwaZXSecFS20DXVxFEv3pGCj8TUVStrlr4R0XWvEt9/x5aLYzXsgzjdsQnaPc4IHvigDlvAca+PP2nvGWvgb9L8HafD4bsTn5ftD/AL24YD+8vEZ9sV33gu+HiLx54v1OLUdE1Sxs5o9KtvsVvi9s5Ix/pMFxIevz7GCjpnnsa5P9mjSz4G+BFvr/AIglEF7q/wBo8TatcyKRhpsyl2HXiMJnvxXafCFbiTwLZX95f6Vq13qTPfSalo9r9nguw7HZLt6ljGEyx6kVciEdpRRRUFhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFYXjz/kR/EX/YOuP/RTVu1hePP+RH8Rf9g64/8ARTU1uB8p2P8Aybv8H/8AsHT/APoUdRfETQ5vE194J+CNhK0MusSLr3iyeNsG3s0+ZImIOAcLnDD7wiP8VdV8OLewtfgH8LPEGtP5Wg6Bot1qV6/HKoUKoASMszDAHfpWB8IPEln4L8C+LPjj8QIXn13xxdmPTdLQF55rcHEFrCp+YhyoGOR5ccZPFedRwrWNrYlrsl9yPfxOPTyvDYGL01cv/AnZfr9x6H4v+I7/AAysf7SW3mvLnVwNK8J+Crb/AJelUBUdo/4UAIJPYMB1Kiuf8FfsV6fDoZ1nWdXvdE+Il5M17Lqnhmb7JFZuxBEEUajYY1OM8ZPPIGK7r4M/DHWJtcufiT8QVSXxzqkXl29mDui0W0OSttF6Ngnew6knnlifZq7qcfYx5U7vq/M8WvV+sT52rJaJdktvn5nzldt8avhYpTVdMsvjD4bj4FzZKLTV4155MfSQ9OFyT61e8F/GTwF8Rbo2Onay2h68p2yaF4gQ2tyj4GVG7hjz0BNe/wBcZ8RPg74M+K1mbfxR4fs9UYLtS5ZNlxH/ALkq4dfoDitbp7mFmtjGvNNudPbbcQtH6NjIP41518fo5NY8G+FfAFsxS88da3DaTbSQy2ULCWdwRzwFX8GNTyfBX4nfCdd/w38bf8JHoqf8yx4w/ertzkrFcDkdwAQoHcml+F9n4v8AiP8AHCLxZ4w8H3Xg6Hwxop020sZ3WSF7yaQmWWGQcOvlhVyOOcZOKaVtbkt30seofFbVo/C/gCS2s9Y07w3dXTRabp9xqUBmt/NcgLEYwDuDKGXFdhptmun6fa2qrGiwRLEFhQRoAoAwqjhRxwB0p11ZW98ipcwRXCK6yKsqBgGByGGe4PQ1PUFhRRRSGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVhePP+RH8Rf9g64/9FNW7WD483HwN4i2RvK/9nXOI413Mx8puAO5NNbgfB/jX4kWV58A/hN8NZdQaw0u40+PVvEl1Dy0NjHI2yMdi7sPlU9XEQ/ir6Q+DPw1vPGOt6f8RfGGljTBZ262/hTwww/d6LZgAK7L/wA92ULk/wAIAHYBfFf2N/2XJtelsfiN47tWeKIRjR9LuoyN4jUIk8in+EBRsB643dMZ+6K1m0tEYwTerCiiisTYKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z</string>
     <string-array name="select_engine">
         <item>EXO</item>
         <item>MPV</item>
     </string-array>
-
     <string-array name="select_render">
         <item>Surface</item>
         <item>Texture</item>
     </string-array>
 
-    <string-array name="select_size">
-        <item>Small</item>
-        <item>Medium</item>
-        <item>Large</item>
-        <item>Extra</item>
-    </string-array>
-
-    <string-array name="select_scale">
-        <item>Default</item>
-        <item>16:9</item>
-        <item>4:3</item>
-        <item>Fill</item>
-        <item>Zoom</item>
-    </string-array>
-
-    <string-array name="audio_effect_stability_levels">
-        <item>Off</item>
-        <item>Slight</item>
-        <item>Soft</item>
-        <item>Standard</item>
-        <item>Noticeable</item>
-        <item>Strong</item>
-    </string-array>
-
-    <string-array name="select_track">
-        <item>Select audio track</item>
-        <item>Select video track</item>
-        <item>Select subtitle track</item>
-    </string-array>
-
-<string name="setting_vod_source">Vod source</string>
-    <string name="setting_live_source">Live source</string>
-    <string name="setting_wall_source">Wallpaper source</string>
-    <string name="boot_live_unready">Live source not ready, auto live launch skipped</string>
-
-    <!-- ============ 在线更新（R161）：主源 + 8 个加速节点 ============ -->
-    <string name="update_mirror_auto">Auto (fastest)</string>
-    <string name="update_mirror_auto_none">No node available</string>
-    <string name="update_mirror_direct">GitHub direct</string>
-    <string name="update_delay_unknown">—</string>
-    <string name="update_delay_timeout">Timeout</string>
-    <string name="update_delay_blocked">Unavailable</string>
-    <string name="update_delay_ms">%d ms</string>
-    <string name="update_check_failed_network">Check failed, please retry</string>
-    <string name="update_check_failed_empty">No release found for this build</string>
-    <string name="update_checking">Checking…</string>
-    <string name="update_latest_short">Up to date</string>
-    <string name="update_available_short">Update to %s</string>
-    <string name="update_downloading_short">Downloading %d%%</string>
-    <string name="update_failed_short">Check failed</string>
-    <string name="update_title">New version found</string>
-    <string name="update_current">Current version</string>
-    <string name="update_latest">Latest version</string>
-    <string name="update_size">Package %s</string>
-    <string name="update_view_log">View changelog</string>
-    <string name="update_later">Later</string>
-    <string name="update_download_install">Download and install</string>
-    <string name="update_log_title">Changelog</string>
-    <string name="update_close">Close</string>
-    <string name="update_source_title">Download source</string>
-    <string name="update_source_measuring">Measuring…</string>
-    <string name="update_source_ready">%1$d of %2$d available, tap to select</string>
-    <string name="update_retest">Re-measure</string>
-    <string name="update_downloading">Downloading %s</string>
-    <string name="update_from_source">Source %s</string>
-    <string name="update_background_hint">You can go back, download continues in background</string>
-    <string name="update_cancel_download">Cancel download</string>
-    <string name="update_to_background">Run in background</string>
-    <string name="update_download_done">Download complete</string>
-    <string name="update_download_done_desc">%s is ready to install</string>
-    <string name="update_install">Install</string>
-    <string name="update_install_now">Install now</string>
-    <string name="update_file_missing">Package file not found</string>
-    <string name="update_need_install_permission">Please allow installing unknown apps, then tap install again</string>
-    <string name="update_install_failed">Cannot start the installer</string>
-    <string name="update_download_failed">Download failed</string>
-    <string name="update_cancel">Cancel</string>
-    <string name="update_downloading_unknown">Preparing…</string>
-    <string name="update_speed_left">%1$s/s · about %2$d s left</string>
-    <string name="update_progress_text">%1$s / %2$s</string>
-
-    <string name="source_switch">Switch source</string>
-    <string name="source_pick">Choose a source</string>
-    <string name="source_search_depot">Not found here. Searching in source %1$s…</string>
-    <string name="source_fallback_site">Site fallback: %1$s</string>
-    <string name="source_fallback_depot">Source fallback: %1$s</string>
-    <string name="site_switch">Switch site</string>
-    <string name="ui_style">UI style</string>
-    <string name="ui_style_japan">Japanese · Washi</string>
-    <string name="ui_style_taiwan">Taiwanese · Night market</string>
-    <string name="ui_style_china">Chinese · Palace</string>
-    <string name="ui_style_icon_hint">The home screen icon changes after you exit the app</string>
-    <string name="source_title">Auto source</string>
-    <string name="source_setting">Auto source</string>
-    <string name="source_on">On</string>
-    <string name="source_off">Off</string>
-    <string name="source_never">not checked yet</string>
-    <string name="source_summary">%1$s · %2$d/%3$d available · last %4$s</string>
-    <string name="source_auto">Auto check: %1$s</string>
-    <string name="source_interval">Every %1$d h</string>
-    <string name="source_catalogs">Catalogs</string>
-    <string name="source_catalogs_hint">One catalog URL per line (multi-depot JSON, URL list or plain text)</string>
-    <string name="source_proxy_hint">GitHub proxy prefix (optional), e.g. https://gh-proxy.org/</string>
-    <string name="source_reset">Reset</string>
-    <string name="source_check_now">Check now</string>
-    <string name="source_cancel">Stop</string>
-    <string name="source_checking">Checking %1$d/%2$d…</string>
-    <string name="source_empty">No results yet. Press \"Check now\" to start.</string>
-    <string name="source_item_ok">Available · score %1$d · %2$d ms · %3$d sites</string>
-    <string name="source_item_fail">Unavailable · %1$s</string>
-    <string name="source_item_current">In use</string>
-    <string name="source_switched">Switched to source: %1$s</string>
-    <string name="source_switched_from">Source \"%1$s\" is unavailable, switched to \"%2$s\"</string>
-    <string name="source_offline">Network unstable, using the last working config</string>
-    <string name="source_error_download">Download failed</string>
-    <string name="source_error_json">Not a valid config JSON</string>
-    <string name="source_error_parse">Unable to parse config</string>
-    <string name="source_error_depot">This is a multi-depot list, add it as a catalog</string>
-    <string name="source_error_sites">No sites</string>
-
-    <string name="live_fallback">No working live source here, switched to the last working one</string>
-    <string name="search_view_text">Text list</string>
-    <string name="search_view_poster">Posters</string>
-    <string name="guide">User guide</string>
-    <string name="guide_hint">%1$d / %2$d · ◀ ▶ page · Back to exit</string>
-    <string name="auto_update">Auto update</string>
-    <string name="min_quality">Minimum resolution</string>
-    <string name="min_quality_any">Any</string>
-    <string name="min_quality_720">720p</string>
-    <string name="min_quality_1080">1080p</string>
-    <string name="min_quality_2k">2K</string>
-    <string name="min_quality_4k">4K</string>
-    <string name="error_quality_low">Below the minimum resolution (%1$s)</string>
-    <string name="detail_research">Search again</string>
 </resources>
