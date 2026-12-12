@@ -1881,4 +1881,5 @@
         <item>Texture</item>
     </string-array>
 
+    <string name="history_switch_depot">正在切換到這部片原本的倉口…</string>
 </resources>

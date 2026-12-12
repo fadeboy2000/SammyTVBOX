@@ -136,7 +136,9 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
             refreshToolbar();
             return;
         }
-        VideoActivity.start(this, item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic(), null, false, true);
+        com.fongmi.android.tv.utils.HistoryOpen.open(item,
+                () -> VideoActivity.start(this, item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic(), null, false, true),
+                () -> CollectActivity.start(this, item.getVodName()));
     }
 
     @Override

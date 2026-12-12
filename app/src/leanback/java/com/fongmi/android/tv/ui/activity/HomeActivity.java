@@ -1441,7 +1441,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // ⛔ R123：是否「普通启动」必须带上下文 —— 冷启动的 HOME 是「开机把桌面拉起来」，
         //   热启动的 HOME 是「用户按主页键回来」，两者对续播的期望正好相反。见 isPlainLaunch 注释。
         if (!isPlainLaunch(getIntent(), reuse)) return;
-        List<History> items = History.get();
+        List<History> items = History.getCurrent();
         if (items.isEmpty()) {
             // R137（F6）：History.get() 按当前配置 cid 过滤 —— 冷启动早期配置未就绪时 cid 为空，
             // 查空不代表「真没历史」。挂起补判标记，等配置就绪回调（evaluateBoot 汇聚点）再查一次；
@@ -1477,7 +1477,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         pendingHistoryCheck = false;
         if (bootInteracted) return;
         if (mBootTarget != BootTarget.NONE) return;
-        List<History> items = History.get();
+        List<History> items = History.getCurrent();
         if (items.isEmpty()) return;
         History item = items.get(0);
         if (TextUtils.isEmpty(item.getVodId())) return;
@@ -2173,7 +2173,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
 
     private void clearHistory() {
         removeHistorySection();
-        History.clear(VodConfig.getCid());
+        History.clearAll();
         mPresenter.setDelete(false);
         mHistoryAdapter.clear();
     }
@@ -2682,7 +2682,9 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     public void onItemClick(History item) {
         bootInteracted = true;   // 老人已经在操作了 → 放弃本次自动抢屏跳转
         // 首页「最近观看」行 = 显式续播：始终恢复上次播放，不受「退出自动续播」开关影响
-        VideoActivity.start(this, item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic(), null, false, true);
+        com.fongmi.android.tv.utils.HistoryOpen.open(item,
+                () -> VideoActivity.start(this, item.getSiteKey(), item.getVodId(), item.getVodName(), item.getVodPic(), null, false, true),
+                () -> CollectActivity.start(this, item.getVodName()));
     }
 
     @Override
@@ -2691,7 +2693,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     }
 
     private void deleteHistory(History item) {
-        mHistoryAdapter.remove(item.delete());
+        mHistoryAdapter.remove(item.deleteEverywhere());
         if (mHistoryAdapter.size() > 0) return;
         removeHistorySection();
         mPresenter.setDelete(false);

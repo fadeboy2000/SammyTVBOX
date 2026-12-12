@@ -86,7 +86,39 @@ public class History implements Diffable<History> {
         return items == null ? Collections.emptyList() : items;
     }
 
+    /**
+     * 觀看紀錄列表：<b>所有倉口</b>的紀錄一起顯示（Mina 2026-12-12：換倉口後紀錄不能不見）。
+     *
+     * <p>紀錄本來就是按倉口（cid）分開存的，自動換倉口 / 按「換倉口」之後只看得到新倉口的紀錄，
+     * 看起來像被清掉。現在列表合併所有倉口，同一部片只留最新一筆，最多 60 筆。
+     * 點到其他倉口的紀錄時由 {@code utils.HistoryOpen} 先切回那個倉口再播放。</p>
+     *
+     * <p>開機自動續播仍用 {@link #getCurrent()}（只看目前倉口），避免一開機就自動切倉口。</p>
+     */
     public static List<History> get() {
+        try {
+            List<History> all = AppDatabase.get().getHistoryDao().findAll(System.currentTimeMillis() - Constant.HISTORY_TIME);
+            if (all == null || all.isEmpty()) return getCurrent();
+            int cid = VodConfig.getCid();
+            java.util.Set<String> disabled = SiteVisibility.disabledSnapshot();
+            java.util.Set<String> names = new java.util.HashSet<>();
+            List<History> items = new ArrayList<>();
+            for (History item : all) {
+                if (item.getCid() == cid && disabled.contains(item.getSiteKey())) continue;
+                String name = item.getVodName() == null ? "" : item.getVodName().trim();
+                if (!name.isEmpty() && !names.add(name)) continue;
+                items.add(item);
+                if (items.size() >= 60) break;
+            }
+            return items;
+        } catch (Throwable e) {
+            e.printStackTrace();
+            return getCurrent();
+        }
+    }
+
+    /** 只取目前倉口的紀錄（舊行為）：開機自動續播、同步、系統瀏覽用。 */
+    public static List<History> getCurrent() {
         return get(VodConfig.getCid());
     }
 
@@ -128,6 +160,11 @@ public class History implements Diffable<History> {
 
     public static void clear(int cid) {
         Task.executeSerial(() -> delete(cid));
+    }
+
+    /** 清除全部觀看紀錄（所有倉口）。 */
+    public static void clearAll() {
+        Task.executeSerial(() -> AppDatabase.get().getHistoryDao().delete());
     }
 
     public static void sync(List<History> targets) {
@@ -400,6 +437,14 @@ public class History implements Diffable<History> {
     public History delete() {
         AppDatabase.get().getHistoryDao().delete(getCid(), getKey());
         AppDatabase.get().getTrackDao().delete(getKey());
+        return this;
+    }
+
+    /** 使用者刪除這筆紀錄：連同其他倉口的同名紀錄一起刪，免得刪掉後又冒出舊倉口那筆。 */
+    public History deleteEverywhere() {
+        delete();
+        String name = getVodName();
+        if (name != null && !name.trim().isEmpty()) AppDatabase.get().getHistoryDao().deleteByName(name);
         return this;
     }
 

@@ -82,7 +82,7 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
     }
 
     public void removeSelected() {
-        for (History item : getSelected()) item.delete();
+        for (History item : getSelected()) item.deleteEverywhere();
         List<History> remain = getItems().stream().filter(item -> !selected.contains(item.getKey())).collect(Collectors.toList());
         selected.clear();
         setItems(remain);

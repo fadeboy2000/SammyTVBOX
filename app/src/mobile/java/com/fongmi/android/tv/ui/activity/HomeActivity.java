@@ -371,7 +371,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         // 退出自动续播关闭：不再自动跳入上次观看的节目，落在首页
         if (!Setting.isAutoResume()) return;
         if (!isPlainLaunch(getIntent())) return;
-        List<History> items = History.get();
+        List<History> items = History.getCurrent();
         if (items.isEmpty()) {
             // R137（F6）：History.get() 按当前配置 cid 过滤 —— 冷启动早期配置未就绪时 cid 为空，
             // 查空不代表「真没历史」。挂起补判标记，等配置就绪回调再查一次。
@@ -400,7 +400,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         pendingHistoryCheck = false;
         if (bootInteracted) return;
         if (mBootTarget != BootTarget.NONE) return;
-        List<History> items = History.get();
+        List<History> items = History.getCurrent();
         if (items.isEmpty()) return;
         History item = items.get(0);
         if (TextUtils.isEmpty(item.getVodId())) return;

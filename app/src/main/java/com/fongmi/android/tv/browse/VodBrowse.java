@@ -61,7 +61,7 @@ class VodBrowse {
 
     @NonNull
     static ImmutableList<MediaItem> getHistory() {
-        return History.get().stream().map(VodBrowse::historyItem).collect(ImmutableList.toImmutableList());
+        return History.getCurrent().stream().map(VodBrowse::historyItem).collect(ImmutableList.toImmutableList());
     }
 
     @NonNull

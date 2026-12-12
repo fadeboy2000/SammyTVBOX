@@ -105,7 +105,7 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
     /** 删除选中项并退出其选中状态，返回删除数量。 */
     public int removeSelected() {
         int count = selected.size();
-        for (History item : getSelected()) item.delete();
+        for (History item : getSelected()) item.deleteEverywhere();
         List<History> remain = getItems().stream().filter(item -> !selected.contains(item.getKey())).collect(Collectors.toList());
         selected.clear();
         setItems(remain);
@@ -116,7 +116,7 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
     public void clear() {
         super.clear();
         setDelete(false);
-        History.clear(VodConfig.getCid());
+        History.clearAll();
     }
 
     @NonNull
