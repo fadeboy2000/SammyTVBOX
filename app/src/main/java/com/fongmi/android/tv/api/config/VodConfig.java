@@ -487,7 +487,13 @@ public class VodConfig extends BaseConfig {
 
     public void setHome(Site site) {
         setHome(getConfig(), site, true);
+        com.fongmi.android.tv.api.source.HomePicker.markManual(getConfig().getId());
         RefreshEvent.home();
+    }
+
+    /** 自动挑选首页站（HomePicker）：存起来，但不算「使用者手动选的」，也不触发首页重载。 */
+    public void setHomeAuto(Site site) {
+        setHome(getConfig(), site, true);
     }
 
     public String getWall() {

@@ -96,7 +96,8 @@ public class SitePickDialog extends BaseAlertDialog {
         adapter.setCurrentKey(currentKey);
         binding.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recycler.setAdapter(adapter);
-        adapter.setItems(VodConfig.get().getSites());
+        // 首頁空白的站點不列出來（SiteStatus：連續兩次確認是空的才隱藏；使用中的站點一定保留）。
+        adapter.setItems(com.fongmi.android.tv.api.source.SiteStatus.visible(VodConfig.get().getSites(), currentKey));
         binding.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.recycler.setVisibility(empty ? View.GONE : View.VISIBLE);
         // 列表高度不再在这里手算：交给布局里的 CustomRecyclerView + app:maxHeight，

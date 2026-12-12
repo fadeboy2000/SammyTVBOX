@@ -1,6 +1,7 @@
 """CI 用的假站點（type 4 遠端爬蟲格式），讓模擬器有固定的分類、篩選與影片可以測。
 
-GET /config.json           → 只有一個站點的配置
+GET /config.json           → 兩個站點：第一個（預設首頁站）首頁空白，第二個才有分類 → 測自動挑首頁站
+GET /empty                 → 空白站點（沒有分類也沒有影片）
 GET /api?filter=true       → 首頁：分類 + 篩選（年份 31 個值）+ 推薦
 GET /api?t=..&pg=..        → 分類列表
 GET /api?wd=..             → 搜尋
@@ -36,7 +37,10 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/config.json":
-            return self._send({"sites": [{"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1}]})
+            return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1}]})
+        if url.path == "/empty":
+            return self._send({"list": []})
         if "ids" in q:
             vid = q["ids"].split(",")[0]
             return self._send({"list": [{"vod_id": vid, "vod_name": vid.replace("-", " ") + " 第一季", "vod_pic": "", "vod_remarks": "全3集",

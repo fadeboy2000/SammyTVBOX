@@ -12,6 +12,10 @@
 
 只用標準函式庫；若安裝了 cryptography 也能解開 AES-CBC 加密的配置。
 評分規則與 App 內 SourceHealth.computeScore() 一致。
+
+另外輸出 sites.json：每個健康倉口裡「首頁是空的」HTTP 型站點（type 0/1/4）。
+只有連線成功、格式正確、卻沒有任何分類也沒有任何影片，而且連續兩天都這樣，才列入 empty。
+App（b41 起）只用它在「換站點」清單隱藏站點；healthy.json 格式完全不變，舊版不受影響。
 """
 
 import argparse
@@ -243,7 +247,62 @@ def check(item):
     if isinstance(obj, dict) and isinstance(obj.get("urls"), list):
         children = [{"name": c.get("name", ""), "url": c.get("url", "")} for c in obj["urls"] if isinstance(c, dict) and c.get("url")]
         return item, None, children
-    return item, inspect(obj, latency), []
+    result = inspect(obj, latency)
+    if isinstance(obj, dict) and isinstance(obj.get("sites"), list):
+        result["_sites"] = [x for x in obj["sites"] if isinstance(x, dict)]
+    return item, result, []
+
+
+SITE_TIMEOUT = 8
+MAX_SITES_PER_DEPOT = 60
+
+
+def site_home(site):
+    """仿 App 讀首頁：回傳 (分類數, 影片數)；連不上或格式不對回傳 None（= 不判定）。"""
+    api = str(site.get("api", ""))
+    kind = site.get("type")
+    try:
+        if kind == 4:
+            url = api + ("&" if "?" in api else "?") + "filter=true"
+        else:
+            url = api
+        status, body = http_get(url, SITE_TIMEOUT, 2 * 1024 * 1024)
+        if status >= 400:
+            return None
+        text = body.decode("utf-8", errors="ignore").strip()
+        if kind == 0:
+            if "<rss" not in text:
+                return None
+            return len(re.findall(r"<ty[\s>]", text)), len(re.findall(r"<video[\s>]", text))
+        obj = json.loads(text)
+        if not isinstance(obj, dict):
+            return None
+        return len(obj.get("class") or []), len(obj.get("list") or [])
+    except Exception:
+        return None
+
+
+def check_sites(depots, previous):
+    """depots: {倉口網址: [站點...]}；previous: 上一次的 sites.json depots。"""
+    jobs = []
+    for url, sites in depots.items():
+        http = [x for x in sites if x.get("type") in (0, 1, 4) and str(x.get("api", "")).startswith("http") and x.get("key")]
+        for site in http[:MAX_SITES_PER_DEPOT]:
+            jobs.append((url, site))
+    out = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        for (url, site), res in zip(jobs, pool.map(lambda j: site_home(j[1]), jobs)):
+            entry = out.setdefault(url, {"checked": 0, "suspect": [], "empty": []})
+            if res is None:
+                continue
+            entry["checked"] += 1
+            if res == (0, 0):
+                entry["suspect"].append(str(site["key"]))
+    for url, entry in out.items():
+        prev = previous.get(url) or {}
+        before = set(prev.get("suspect") or []) | set(prev.get("empty") or [])
+        entry["empty"] = [k for k in entry["suspect"] if k in before]
+    return out
 
 
 def short_name(url):
@@ -308,6 +367,11 @@ def main():
                 results[item["url"]] = (item, result)
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    depot_sites = {}
+    for url, (item, result) in results.items():
+        sites = result.pop("_sites", None)
+        if sites:
+            depot_sites[url] = sites
     items = []
     for url, (item, result) in results.items():
         prev = previous.get(url, {})
@@ -323,6 +387,18 @@ def main():
     with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
         json.dump({"updated": now, "total": len(items), "healthy": len(healthy), "items": items}, f, ensure_ascii=False, indent=2)
     print(f"checked {len(items)} sources, {len(healthy)} healthy")
+
+    previous_sites = {}
+    try:
+        with open(f"{args.out}/sites.json", encoding="utf-8") as f:
+            previous_sites = json.load(f).get("depots") or {}
+    except (OSError, ValueError, AttributeError):
+        pass
+    ok_urls = {e["url"] for e in items if e.get("ok") and e["score"] >= MIN_SCORE}
+    depots = check_sites({u: depot_sites[u] for u in ok_urls if u in depot_sites}, previous_sites)
+    with open(f"{args.out}/sites.json", "w", encoding="utf-8") as f:
+        json.dump({"updated": now, "depots": depots}, f, ensure_ascii=False, indent=1)
+    print(f"sites: {sum(e['checked'] for e in depots.values())} checked, {sum(len(e['suspect']) for e in depots.values())} empty today, {sum(len(e['empty']) for e in depots.values())} hidden")
 
 
 if __name__ == "__main__":

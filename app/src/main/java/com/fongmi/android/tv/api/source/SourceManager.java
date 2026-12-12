@@ -128,6 +128,15 @@ public class SourceManager {
                 SourceSetting.putLastCheck(System.currentTimeMillis());
                 running.set(false);
                 App.post(this::notifyFinish);
+                // 順便更新「首頁空白站點」紀錄（獨立背景工作，不拖住倉口檢測的完成狀態）。
+                Task.execute(() -> {
+                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                    try {
+                        SiteStatus.refresh();
+                    } catch (Throwable e) {
+                        e.printStackTrace();
+                    }
+                });
                 if (auto && SourceSetting.isEnabled()) App.post(this::evaluateCurrent);
             }
         });
