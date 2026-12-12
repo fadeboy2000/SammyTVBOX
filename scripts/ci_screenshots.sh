@@ -86,7 +86,11 @@ if [ "$FLAVOR" = "leanback" ]; then
   curl -s --max-time 10 -d "do=setting" --data-urlencode "text=http://10.0.2.2:8765/config.json" --data-urlencode "name=CI" http://127.0.0.1:9978/action || true
   sleep 2
   shot 06-mock-config 1
-  tap_id positive mock-dialog && key KEYCODE_DPAD_CENTER
+  tap_id positive mock-dialog
+  sleep 2
+  # 觸控點一下可能就已經按下「確定」；對話框還在才再按確定鍵
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/mock-dialog2.xml" >/dev/null 2>&1
+  grep -q "id/positive" "$OUT/mock-dialog2.xml" && key KEYCODE_DPAD_CENTER
   sleep 15
   key KEYCODE_BACK
   sleep 3
@@ -123,6 +127,27 @@ fi
 if [ "$FLAVOR" = "leanback" ]; then
   tap_id viewMode home-viewmode && key KEYCODE_DPAD_CENTER && shot 08-home-text 4
   tap_id viewMode home-viewmode2 && key KEYCODE_DPAD_CENTER && sleep 2
+  # 返回鍵：首頁 → 詳情 → 重新搜索 → 返回要回到詳情，再返回回到首頁
+  resumed() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -o "ui.activity.[A-Za-z]*"; }
+  if tap_text '\(推荐影片 1\|分类[0-9]* 1\)' nav-home && key KEYCODE_DPAD_CENTER; then
+    sleep 5
+    echo "detail: $(resumed)" | tee "$OUT/nav-check.txt"
+    shot 10-nav-detail 1
+    if tap_id research nav-detail && key KEYCODE_DPAD_CENTER; then
+      sleep 5
+      echo "research: $(resumed)" | tee -a "$OUT/nav-check.txt"
+      shot 10-nav-research 1
+      key KEYCODE_BACK
+      sleep 3
+      echo "back from research: $(resumed)" | tee -a "$OUT/nav-check.txt"
+      shot 10-nav-back 1
+      key KEYCODE_BACK
+      sleep 3
+      echo "back from detail: $(resumed)" | tee -a "$OUT/nav-check.txt"
+    else
+      echo "research button not found" | tee -a "$OUT/nav-check.txt"
+    fi
+  fi
 fi
 
 if [ -n "${CONFIG_URL:-}" ]; then

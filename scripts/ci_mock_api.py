@@ -37,6 +37,11 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/config.json":
             return self._send({"sites": [{"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1}]})
+        if "ids" in q:
+            vid = q["ids"].split(",")[0]
+            return self._send({"list": [{"vod_id": vid, "vod_name": vid.replace("-", " ") + " 第一季", "vod_pic": "", "vod_remarks": "全3集",
+                                         "vod_content": "CI 测试影片", "vod_play_from": "测试线路",
+                                         "vod_play_url": "第1集$%s/v/1.mp4#第2集$%s/v/2.mp4#第3集$%s/v/3.mp4" % (HOST, HOST, HOST)}]})
         if "wd" in q:
             return self._send({"list": vods(q["wd"], 12, "1080P"), "page": 1, "pagecount": 1})
         if "t" in q:

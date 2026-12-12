@@ -1070,6 +1070,8 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         if (TextUtils.isEmpty(name)) name = mBinding.name.getText().toString();
         String keyword = baseTitle(name);
         if (TextUtils.isEmpty(keyword)) return;
+        // 去搜尋頁時先暫停，按返回回到這一頁再按 OK 繼續，不會兩部片同時播
+        if (player().isPlaying()) onPaused();
         CollectActivity.start(this, keyword);
     }
 

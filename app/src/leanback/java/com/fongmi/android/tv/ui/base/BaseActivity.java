@@ -331,7 +331,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         // R171：删掉旧的「2 秒双击退出」—— 唯一 backToHome()=false 的首页已覆写本方法
         // （handleBack 走 3 次连按），那条 confirmExit 分支在现网不可达。
         // 契约：backToHome() 返回 false 的页面必须自行覆写 onBackInvoked。
-        if (backToHome()) goHome();
+        // 肥山米看電影：返回鍵一律回「上一頁」（Mina 要求）。只有這一頁已是任務最底層
+        // （例如從投屏、推送直接打開）、後面沒有頁面可回時，才回首頁，避免直接跳出 App。
+        if (!backToHome()) return;
+        if (isTaskRoot()) goHome();
+        else finish();
     }
 
     /**
