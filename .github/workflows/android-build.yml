@@ -91,10 +91,12 @@ jobs:
             local tag="b${CODE}-$1" src="$2" name="$3"
             [ -f "$src" ] || { echo "missing $src"; return 1; }
             cp "$src" "$name"
+            # 有些傳輸管道擋 .apk，另外附一份 zip（App 自動更新只抓 .apk）
+            zip -j -q "${name%.apk}.zip" "$name"
             if gh release view "$tag" >/dev/null 2>&1; then
-              gh release upload "$tag" "$name" --clobber
+              gh release upload "$tag" "$name" "${name%.apk}.zip" --clobber
             else
-              gh release create "$tag" "$name" --target "$GITHUB_SHA" --latest=false \
+              gh release create "$tag" "$name" "${name%.apk}.zip" --target "$GITHUB_SHA" --latest=false \
                 --title "肥山米看電影 b${N} ($1)" --notes "自動編譯 ${GITHUB_SHA::7}（${GITHUB_REF_NAME}）"
             fi
             gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E "^b[0-9]+-$1\$" \
