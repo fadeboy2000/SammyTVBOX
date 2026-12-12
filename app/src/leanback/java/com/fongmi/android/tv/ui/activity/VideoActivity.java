@@ -114,6 +114,11 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     private EpisodeAdapter mEpisodeAdapter;
     private QualityAdapter mQualityAdapter;
     private ArrayAdapter mArrayAdapter;
+    /** 分段大小：100 集以內每段 20，500 集以內每段 50，更多每段 100（柯南上千集也只要十幾段）。 */
+    private int mChunk = 20;
+    /** 數字鍵跳集：在選集／分段上按數字鍵輸入集數，停 1.2 秒後跳過去。 */
+    private int mJumpNumber;
+    private final Runnable mJumpRunnable = this::jumpToEpisode;
     private ViewGroup.LayoutParams mFrameParams;
     private CustomKeyDownVod mKeyDown;
     private Clock mClock;
@@ -388,7 +393,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         mBinding.array.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
-                if (mEpisodeAdapter.getItemCount() > 20 && position > 1) mBinding.episode.setSelectedPosition((position - 2) * 20);
+                if (mEpisodeAdapter.getItemCount() > mChunk && position > 1) mBinding.episode.setSelectedPosition((position - 2) * mChunk);
             }
         });
     }
@@ -866,27 +871,66 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         items.add(getString(mHistory.getRevPlayText()));
         mBinding.array.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
         mBinding.arrayTitle.setVisibility(mBinding.array.getVisibility());
-        if (mHistory.isRevSort()) for (int i = size; i > 0; i -= 20) items.add(i + "-" + Math.max(i - 19, 1));
-        else for (int i = 0; i < size; i += 20) items.add((i + 1) + "-" + Math.min(i + 20, size));
+        mChunk = chunkSize(size);
+        int c = mChunk;
+        if (mHistory.isRevSort()) for (int i = size; i > 0; i -= c) items.add(i + "-" + Math.max(i - c + 1, 1));
+        else for (int i = 0; i < size; i += c) items.add((i + 1) + "-" + Math.min(i + c, size));
         mArrayAdapter.addAll(items);
     }
 
+    static int chunkSize(int size) {
+        return size <= 100 ? 20 : size <= 500 ? 50 : 100;
+    }
+
+    private boolean isInRow(View focused, View row) {
+        for (View v = focused; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) if (v == row) return true;
+        return false;
+    }
+
+    /** 數字鍵跳集（遙控器有數字鍵時）：只在詳情頁的選集或分段列上有效。 */
+    private boolean onDigitKey(KeyEvent event) {
+        if (isFullscreen() || event.getAction() != KeyEvent.ACTION_DOWN) return false;
+        int code = event.getKeyCode();
+        if (code < KeyEvent.KEYCODE_0 || code > KeyEvent.KEYCODE_9) return false;
+        View focused = getCurrentFocus();
+        if (focused == null || mEpisodeAdapter.getItemCount() <= 1) return false;
+        if (!isInRow(focused, mBinding.episode) && !isInRow(focused, mBinding.array)) return false;
+        int next = mJumpNumber * 10 + (code - KeyEvent.KEYCODE_0);
+        if (next > mEpisodeAdapter.getItemCount() || next > 99999) next = code - KeyEvent.KEYCODE_0;
+        mJumpNumber = next;
+        if (mJumpNumber > 0) Notify.show(getString(R.string.episode_jump_typing, mJumpNumber));
+        App.removeCallbacks(mJumpRunnable);
+        App.post(mJumpRunnable, 1200);
+        return true;
+    }
+
+    private void jumpToEpisode() {
+        int n = mJumpNumber;
+        mJumpNumber = 0;
+        int size = mEpisodeAdapter.getItemCount();
+        if (n < 1 || n > size || mBinding == null) return;
+        int pos = mHistory.isRevSort() ? size - n : n - 1;
+        mBinding.episode.setSelectedPosition(pos);
+        mBinding.episode.requestFocus();
+        Notify.show(getString(R.string.episode_jump_done, n));
+    }
+
     private int findFocusDown(int index) {
-        List<Integer> orders = Arrays.asList(R.id.flag, R.id.quality, R.id.episode, R.id.array);
+        List<Integer> orders = Arrays.asList(R.id.flag, R.id.quality, R.id.array, R.id.episode);
         for (int i = 0; i < orders.size(); i++) if (i > index) if (isVisible(findViewById(orders.get(i)))) return orders.get(i);
         return 0;
     }
 
     private int findFocusUp(int index) {
-        List<Integer> orders = Arrays.asList(R.id.flag, R.id.quality, R.id.episode, R.id.array);
+        List<Integer> orders = Arrays.asList(R.id.flag, R.id.quality, R.id.array, R.id.episode);
         for (int i = orders.size() - 1; i >= 0; i--) if (i < index) if (isVisible(findViewById(orders.get(i)))) return orders.get(i);
         return 0;
     }
 
     private void updateFocus() {
-        mEpisodeAdapter.setNextFocusUp(findFocusUp(2));
+        mEpisodeAdapter.setNextFocusUp(findFocusUp(3));
         mFlagAdapter.setNextFocusDown(findFocusDown(0));
-        mEpisodeAdapter.setNextFocusDown(findFocusDown(2));
+        mEpisodeAdapter.setNextFocusDown(findFocusDown(3));
         notifyItemChanged(mBinding.episode, mEpisodeAdapter);
         notifyItemChanged(mBinding.flag, mFlagAdapter);
     }
@@ -1577,6 +1621,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             notifyServiceLost();
             return true;
         }
+        if (onDigitKey(event)) return true;
         if (KeyUtil.isMediaFastForward(event)) return onSeekForward();
         if (KeyUtil.isMediaRewind(event)) return onSeekBack();
         return super.dispatchKeyEvent(event);

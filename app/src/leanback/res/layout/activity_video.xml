@@ -325,6 +325,28 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
+            <!-- 排序／分段放在選集上面：集數多時先在這裡挑「1-100、101-200…」再往下選集（Mina 2026-12-12） -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/arrayTitle"
+                style="@style/Ag.GroupTitle"
+                android:layout_marginBottom="@dimen/ag_space_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/detail_group_sort"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <androidx.leanback.widget.HorizontalGridView
+                android:id="@+id/array"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/ag_space_4"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingStart="@dimen/ag_space_6"
+                android:paddingEnd="@dimen/ag_space_6"
+                android:visibility="gone" />
+
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/episodeTitle"
                 style="@style/Ag.GroupTitle"
@@ -346,26 +368,6 @@
                 android:paddingEnd="@dimen/ag_space_6"
                 android:visibility="gone" />
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/arrayTitle"
-                style="@style/Ag.GroupTitle"
-                android:layout_marginBottom="@dimen/ag_space_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/detail_group_sort"
-                android:visibility="gone"
-                tools:visibility="visible" />
-
-            <androidx.leanback.widget.HorizontalGridView
-                android:id="@+id/array"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/ag_space_4"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:paddingStart="@dimen/ag_space_6"
-                android:paddingEnd="@dimen/ag_space_6"
-                android:visibility="gone" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.core.widget.NestedScrollView>

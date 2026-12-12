@@ -36,7 +36,9 @@
     <string name="keep_batch_hint">點選要刪除的收藏，再按「刪除所選」</string>
     <string name="detail_group_flag">線路</string>
     <string name="detail_group_episode">選集</string>
-    <string name="detail_group_sort">排序</string>
+    <string name="detail_group_sort">排序・分段（集數多時先選段再往下選集）</string>
+    <string name="episode_jump_typing">跳到第 %d 集…</string>
+    <string name="episode_jump_done">第 %d 集，按 OK 播放</string>
 
     <!-- Collect -->
     <string name="collect_result">“%s”的搜尋結果</string>
