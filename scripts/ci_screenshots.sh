@@ -238,6 +238,16 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 2
   fi
+  # 雲盤帳號頁
+  if tap_id cloudAccount setting-cloud && key KEYCODE_DPAD_CENTER; then
+    shot 10-cloud-account 3
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
+    shot 10-cloud-menu 2
+    key KEYCODE_BACK
+    sleep 1
+    key KEYCODE_BACK
+    sleep 2
+  fi
   # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
   for n in 1 2 3 4 5; do
     if ! adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "SettingActivity"; then
@@ -281,6 +291,7 @@ else
   { tap_id setting home-ui || tap_text '\(Setting\|设置\|設定\)' home-ui2; } && shot 03-setting 4
   tap_id source setting-ui && shot 04-auto-source 3
   adb shell input keyevent KEYCODE_BACK; sleep 2
+  tap_id cloudAccount setting-cloud && shot 10-cloud-account 3 && { adb shell input keyevent KEYCODE_BACK; sleep 2; }
   tap_id guide setting-guide && shot 09-guide-1 3 && adb shell input swipe 900 1200 200 1200 200 && shot 09-guide-2 2
 fi
 

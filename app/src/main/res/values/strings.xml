@@ -1898,4 +1898,22 @@
     <string name="self_test_done">自主測試結束：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
     <string name="self_test_stopped">已停止：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
     <string name="self_test_none">目前沒有可以測試的倉口。\n\n按任何鍵離開</string>
+    <string name="cloud_account">雲盤帳號</string>
+    <string name="cloud_account_hint">有些站點會跳出「XX雲盤登錄」或要你輸入 Cookie 的視窗。在這裡填一次就會永遠記住，之後自動幫你填好。\n沒有帳號的雲盤選「沒有帳號，略過」：它的登入視窗會自動關掉，需要它的站點也不再出現在「換站點」清單。\n密碼和 Cookie 會加密存在這台機器上。</string>
+    <string name="cloud_auto_close">自動關掉站點跳出的視窗（登入、匯入、關注列表…）：%s</string>
+    <string name="cloud_on">開</string>
+    <string name="cloud_off">關</string>
+    <string name="cloud_status_none">未設定</string>
+    <string name="cloud_status_skip">略過（沒有帳號）</string>
+    <string name="cloud_status_account">帳號 %s</string>
+    <string name="cloud_status_cookie">已填 Cookie</string>
+    <string name="cloud_fill_account">填帳號、密碼</string>
+    <string name="cloud_fill_cookie">填 Cookie</string>
+    <string name="cloud_skip">沒有帳號，略過</string>
+    <string name="cloud_clear">清除</string>
+    <string name="cloud_back">返回</string>
+    <string name="cloud_save">儲存</string>
+    <string name="cloud_user">帳號（手機號碼或信箱）</string>
+    <string name="cloud_password">密碼</string>
+    <string name="cloud_cookie_hint">貼上 Cookie</string>
 </resources>

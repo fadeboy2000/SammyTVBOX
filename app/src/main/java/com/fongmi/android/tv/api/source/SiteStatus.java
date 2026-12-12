@@ -249,6 +249,8 @@ public final class SiteStatus {
     public static boolean isHidden(Site site) {
         try {
             if (site == null || site.isEmpty()) return false;
+            // 需要「設成略過」的雲盤（設定 → 雲盤帳號）的站點也藏起來
+            if (CloudAccount.isSkippedSite(site)) return true;
             String depot = depot();
             if (TextUtils.isEmpty(depot)) return false;
             synchronized (SiteStatus.class) {

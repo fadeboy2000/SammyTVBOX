@@ -205,6 +205,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // R137（F2）：全应用前台/后台时刻 —— 熄屏快照据此泛化为「熄屏时本应用任意页面前台」，
         // 修复「熄屏时停在直播/点播页 + 进程被杀 → 唤醒后不算唤醒 → 直达失效」的缺口。
         BootSession.onSelfVisible();
+        // 站點程式跳出的雲盤登入／關注視窗：自動填帳號或關掉（設定 → 雲盤帳號）
+        com.fongmi.android.tv.utils.CloudLoginWatcher.start();
     }
 
     @Override
