@@ -124,7 +124,7 @@ public class SiteManageAdapter extends RecyclerView.Adapter<SiteManageAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Site item = items.get(position);
-        holder.binding.text.setText(item.getName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getKey()) + com.fongmi.android.tv.api.source.SiteStatus.testLabel(item));
+        holder.binding.text.setText(item.getName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getKey()) + com.fongmi.android.tv.api.source.SiteStatus.scoreLabel(item));
         if (pickMode) {
             // 选择模式：列表里全是已启用的源，「已开/已关」没有意义；当前正在使用的源
             // 用主色「使用中」标出来，老人一眼知道哪个是正在看的站。

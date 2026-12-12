@@ -37,6 +37,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/list.json":  # 倉口清單（healthy.json 格式），給自主測試用
+            return self._send({"urls": [{"name": "CI倉口", "url": HOST + "/config.json"}]})
         if url.path == "/config.json":
             return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_hollow", "name": "CI空分類站", "type": 4, "api": HOST + "/hollow", "searchable": 1, "quickSearch": 1},

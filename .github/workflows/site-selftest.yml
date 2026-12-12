@@ -1,0 +1,96 @@
+name: Site self-test (emulator)
+
+# 每天凌晨 02:30（台北時間），在 GitHub 的機器上開 Android 模擬器，
+# 用 App 的「自主測試」逐倉口、逐站點實測（含伺服器直接跑不了的爬蟲型站點），
+# 分數寫進 sources 分支 sites.json 的 depots.*.emu（App 顯示成「伺服器」分數）。
+# 公開倉庫的 Actions 不收費。
+on:
+  schedule:
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+    inputs:
+      per_part:
+        description: "每台模擬器測幾個倉口"
+        default: "6"
+      minutes:
+        description: "每台最多跑幾分鐘"
+        default: "300"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-selftest
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download latest phone APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p apk
+          TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=20" --jq '[.[] | select(.tag_name | endswith("-mobile"))][0].tag_name')
+          echo "release $TAG"
+          gh release download "$TAG" -R "${{ github.repository }}" -p '*.apk' -D apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Self-test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/ci_selftest.sh ${{ matrix.part }} ${{ github.event.inputs.per_part || '6' }} ${{ github.event.inputs.minutes || '300' }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-${{ matrix.part }}
+          path: out/
+          if-no-files-found: ignore
+
+  publish:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selftest-*
+          path: parts
+          merge-multiple: true
+
+      - name: Merge into sites.json
+        run: |
+          git fetch origin sources
+          git worktree add -B sources publish origin/sources
+          python3 scripts/merge_selftest.py parts publish/sites.json
+
+      - name: Publish
+        working-directory: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sites.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update emulator site scores $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin sources

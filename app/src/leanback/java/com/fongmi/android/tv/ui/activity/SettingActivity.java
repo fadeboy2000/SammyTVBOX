@@ -184,6 +184,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
         mBinding.guide.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.GuideActivity.start(this));
+        mBinding.selfTest.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.SelfTestActivity.start(this));
         mBinding.autoUpdate.setOnClickListener(view -> {
             com.fongmi.android.tv.update.AutoUpdate.toggle();
             mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));

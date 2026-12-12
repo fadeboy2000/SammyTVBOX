@@ -1882,4 +1882,12 @@
     </string-array>
 
     <string name="history_switch_depot">正在切換到這部片原本的倉口…</string>
+    <string name="self_test">自主測試</string>
+    <string name="self_test_intro">自主測試會一個倉口一個倉口，逐一實際測試每個站點並評分（自測分數）。\n分數低於 %1$d 或連不上的站點，會從「換站點」清單隱藏。\n\n這次會測 %2$d 個倉口，可能需要好幾個小時，適合晚上不看的時候。\n測試時暫停自動換倉口和自動更新，結束後會回到原本的倉口。\n\n按 OK 開始，按返回離開。</string>
+    <string name="self_test_running">自主測試中…\n\n倉口 %1$d／%2$d：%3$s\n站點 %4$d／%5$d：%6$s\n\n按遙控器任何鍵停止</string>
+    <string name="self_test_loading">自主測試中…\n\n倉口 %1$d／%2$d：%3$s\n正在載入倉口…\n\n按遙控器任何鍵停止</string>
+    <string name="self_test_stopping">正在停止，回到原本的倉口…</string>
+    <string name="self_test_done">自主測試結束：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
+    <string name="self_test_stopped">已停止：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
+    <string name="self_test_none">目前沒有可以測試的倉口。\n\n按任何鍵離開</string>
 </resources>

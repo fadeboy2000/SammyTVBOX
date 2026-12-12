@@ -266,6 +266,7 @@ public class SourceManager {
     }
 
     private void evaluateCurrent() {
+        if (SelfTest.isRunning()) return;
         Config current = VodConfig.get().getConfig();
         if (current.isEmpty()) {
             SourceHealth best = pickBest(null);
@@ -286,7 +287,7 @@ public class SourceManager {
         Activity activity = App.activity();
         if (activity == null) return false;
         String name = activity.getClass().getSimpleName();
-        return name.equals("VideoActivity") || name.equals("LiveActivity") || name.equals("CastActivity");
+        return name.equals("VideoActivity") || name.equals("LiveActivity") || name.equals("CastActivity") || SelfTest.isRunning();
     }
 
     private boolean isHomeForeground() {

@@ -133,7 +133,7 @@ public class VodConfig extends BaseConfig {
             // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
             if (inDepot || isCanceled(e) || config.isEmpty()) throw e;
             SourceManager.get().onLoadFailed(config, e);
-            if (SourceSetting.isEnabled() && failover(config)) return;
+            if (SourceSetting.isEnabled() && !com.fongmi.android.tv.api.source.SelfTest.isRunning() && failover(config)) return;
             this.config = config;
             throw e;
         }

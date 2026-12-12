@@ -91,16 +91,26 @@ public final class SiteStatus {
      * 首頁讀得到 20、首頁速度 20、分類 ≥2 個 15、有影片 20、詳情有播放網址 15。
      */
     static void evaluate(Site site) {
+        score(site, false);
+    }
+
+    /**
+     * 測一個站點並回傳分數（0~100）。
+     * selfTest = false（每日背景檢查）：連不上回傳 -1（不確定），只記錄空不空。
+     * selfTest = true（自主測試）：連不上 / 出錯算 0 分。
+     */
+    public static int score(Site site, boolean selfTest) {
         boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
         long start = android.os.SystemClock.elapsedRealtime();
         Result result;
         try {
             result = SiteApi.homeContent(site);
         } catch (Throwable e) {
-            return;
+            return selfTest ? 0 : -1;
         }
         long ms = android.os.SystemClock.elapsedRealtime() - start;
-        if (skipped || result == null || result.hasMsg()) return;
+        if (skipped) return -1;
+        if (result == null || result.hasMsg()) return selfTest ? 0 : -1;
         boolean hollow = isHollow(site, result);
         int types = result.getTypes().size();
         int score = 20 + (ms <= 1000 ? 20 : ms >= 8000 ? 0 : Math.round(20f * (8000 - ms) / 7000)) + (types >= 2 ? 15 : types == 1 ? 7 : 0);
@@ -124,7 +134,8 @@ public final class SiteStatus {
                 }
             }
         }
-        record(site, hollow, Math.min(100, Math.round(score * 100f / 90)));
+        record(site, hollow);
+        return hollow ? Math.min(score, 30) : Math.min(100, Math.round(score * 100f / 90));
     }
 
     /**
@@ -183,6 +194,8 @@ public final class SiteStatus {
             String depot = depot();
             if (TextUtils.isEmpty(depot)) return false;
             synchronized (SiteStatus.class) {
+                int self = selfScore(depot, site);
+                if (self >= 0) return self < SELF_MIN;
                 long[] item = local().get(id(depot, site));
                 if (item != null && System.currentTimeMillis() - item[1] < EXPIRE) {
                     if (item[0] == 0) return false;
@@ -334,13 +347,16 @@ public final class SiteStatus {
             if (depots == null) return map;
             for (Map.Entry<String, JsonElement> entry : depots.entrySet()) {
                 if (!entry.getValue().isJsonObject()) continue;
-                JsonElement scores = entry.getValue().getAsJsonObject().get("scores");
-                if (scores == null || !scores.isJsonObject()) continue;
                 Map<String, Integer> items = new HashMap<>();
-                for (Map.Entry<String, JsonElement> item : scores.getAsJsonObject().entrySet()) {
-                    try {
-                        items.put(item.getKey(), item.getValue().getAsInt());
-                    } catch (Throwable ignored) {
+                // emu = 伺服器模擬器實測（含爬蟲站點）；scores = 伺服器直接測 HTTP 站點，兩者都有時用 scores
+                for (String field : new String[]{"emu", "scores"}) {
+                    JsonElement scores = entry.getValue().getAsJsonObject().get(field);
+                    if (scores == null || !scores.isJsonObject()) continue;
+                    for (Map.Entry<String, JsonElement> item : scores.getAsJsonObject().entrySet()) {
+                        try {
+                            items.put(item.getKey(), item.getValue().getAsInt());
+                        } catch (Throwable ignored) {
+                        }
                     }
                 }
                 if (!items.isEmpty()) map.put(entry.getKey(), items);
@@ -350,11 +366,8 @@ public final class SiteStatus {
         return map;
     }
 
-    /**
-     * 測試分數（和實際觀看產生的 ★ 分數完全分開存、分開算）：
-     * 伺服器每晚測得到的站點用伺服器分數；伺服器測不到的（爬蟲站點）用電視盒自己背景測的分數；都沒有回傳 -1。
-     */
-    public static int testScore(Site site) {
+    /** 伺服器評分（每晚伺服器測的），沒有回傳 -1。 */
+    public static int serverScore(Site site) {
         try {
             if (site == null || site.isEmpty()) return -1;
             String depot = depot();
@@ -362,20 +375,86 @@ public final class SiteStatus {
             synchronized (SiteStatus.class) {
                 Map<String, Integer> scores = remoteScores().get(depot);
                 Integer server = scores == null ? null : scores.get(site.getKey());
-                if (server != null) return Math.max(0, Math.min(100, server));
-                long[] item = local().get(id(depot, site));
-                if (item != null && item[2] >= 0 && System.currentTimeMillis() - item[1] < EXPIRE) return (int) item[2];
-                return -1;
+                return server == null ? -1 : Math.max(0, Math.min(100, server));
             }
         } catch (Throwable e) {
             return -1;
         }
     }
 
-    /** 顯示在換站點清單 ★ 分數後面，例如「 測試72」；沒有分數回傳空字串。 */
-    public static String testLabel(Site site) {
-        int score = testScore(site);
-        return score < 0 ? "" : "　測試" + score;
+    /**
+     * 換站點清單裡 ★ 觀看分數後面的兩個分數，三者分開存、分開算、互不混用：
+     * 「伺服器NN」= 每晚伺服器測的；「自測NN」= 在這台電視按「自主測試」測出來的。
+     */
+    public static String scoreLabel(Site site) {
+        int server = serverScore(site);
+        int self;
+        synchronized (SiteStatus.class) {
+            self = site == null ? -1 : selfScore(depot(), site);
+        }
+        return (server < 0 ? "" : "　伺服器" + server) + (self < 0 ? "" : "　自測" + self);
+    }
+
+    /** 換站點清單排序：伺服器評分高的在前，沒有伺服器分數的排在後面（維持原順序）。 */
+    public static List<Site> sortByServer(List<Site> sites) {
+        List<Site> items = new ArrayList<>(sites);
+        Map<String, Integer> score = new HashMap<>();
+        for (Site site : items) score.put(site.getKey(), serverScore(site));
+        items.sort((a, b) -> Integer.compare(score.get(b.getKey()), score.get(a.getKey())));
+        return items;
+    }
+
+    /* ---------- 自主測試分數（Prefers site_selftest：id → [分數, 時間]） ---------- */
+
+    private static final String KEY_SELF = "site_selftest";
+    /** 自主測試低於這個分數（含連不上 = 0）就在換站點清單隱藏。 */
+    public static final int SELF_MIN = 40;
+    private static final long SELF_EXPIRE = TimeUnit.DAYS.toMillis(14);
+    private static Map<String, long[]> self;
+
+    private static Map<String, long[]> self() {
+        if (self != null) return self;
+        self = new HashMap<>();
+        try {
+            String text = Prefers.getString(KEY_SELF, "");
+            if (!TextUtils.isEmpty(text)) {
+                JsonObject object = JsonParser.parseString(text).getAsJsonObject();
+                for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                    JsonArray array = entry.getValue().getAsJsonArray();
+                    self.put(entry.getKey(), new long[]{array.get(0).getAsLong(), array.get(1).getAsLong()});
+                }
+            }
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+        return self;
+    }
+
+    private static int selfScore(String depot, Site site) {
+        if (TextUtils.isEmpty(depot) || site == null) return -1;
+        long[] item = self().get(id(depot, site));
+        if (item == null || System.currentTimeMillis() - item[1] > SELF_EXPIRE) return -1;
+        return (int) item[0];
+    }
+
+    public static synchronized void recordSelf(String depot, Site site, int score) {
+        try {
+            if (TextUtils.isEmpty(depot) || site == null || site.isEmpty() || score < 0) return;
+            Map<String, long[]> map = self();
+            map.put(id(depot, site), new long[]{score, System.currentTimeMillis()});
+            long now = System.currentTimeMillis();
+            map.entrySet().removeIf(entry -> now - entry.getValue()[1] > SELF_EXPIRE);
+            JsonObject object = new JsonObject();
+            for (Map.Entry<String, long[]> entry : map.entrySet()) {
+                JsonArray array = new JsonArray();
+                array.add(entry.getValue()[0]);
+                array.add(entry.getValue()[1]);
+                object.add(entry.getKey(), array);
+            }
+            Prefers.put(KEY_SELF, object.toString());
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
     }
 
     /** sites.json：{"depots": {"倉口網址": {"empty": ["站點key", ...]}}}；格式不對回傳 null。 */

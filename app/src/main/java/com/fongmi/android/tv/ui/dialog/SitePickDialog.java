@@ -97,7 +97,7 @@ public class SitePickDialog extends BaseAlertDialog {
         binding.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recycler.setAdapter(adapter);
         // 首頁空白的站點不列出來（SiteStatus：連續兩次確認是空的才隱藏；使用中的站點一定保留）。
-        adapter.setItems(com.fongmi.android.tv.api.source.SiteStatus.visible(VodConfig.get().getSites(), currentKey));
+        adapter.setItems(com.fongmi.android.tv.api.source.SiteStatus.sortByServer(com.fongmi.android.tv.api.source.SiteStatus.visible(VodConfig.get().getSites(), currentKey)));
         // 這個倉口還沒檢查過（或超過 24 小時）就在背景檢查，下次打開清單就會把空站點藏起來。
         com.fongmi.android.tv.api.source.SourceManager.refreshSites();
         binding.empty.setVisibility(empty ? View.VISIBLE : View.GONE);

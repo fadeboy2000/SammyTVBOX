@@ -72,12 +72,13 @@ public final class HomePicker {
         VodConfig config = VodConfig.get();
         if (config.getSites().size() < 2) return false;
         if (ElderLock.isLocked()) return false;
+        if (SelfTest.isRunning()) return false;
         return !isManual(VodConfig.getCid());
     }
 
     private static Result pick(Site home) {
         List<Site> candidates = new ArrayList<>();
-        for (Site site : VodConfig.get().getSites()) {
+        for (Site site : SiteStatus.sortByServer(VodConfig.get().getSites())) {
             if (site.getKey().equals(home.getKey()) || SiteStatus.isHidden(site)) continue;
             candidates.add(site);
             if (candidates.size() >= MAX_PROBE) break;

@@ -85,6 +85,13 @@
             android:exported="false"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
+        <!-- 自主測試。exported：伺服器每晚的模擬器測試要用 adb am start 帶參數啟動。 -->
+        <activity
+            android:name=".ui.activity.SelfTestActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
         <activity
             android:name=".ui.activity.CrashActivity"
             android:process=":error_activity"

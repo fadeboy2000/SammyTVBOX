@@ -215,6 +215,20 @@ else
   tap_id guide setting-guide && shot 09-guide-1 3 && adb shell input swipe 900 1200 200 1200 200 && shot 09-guide-2 2
 fi
 
+# 自主測試（伺服器模擬器測試同一套）：測 CI 倉口的三個站點，空白站與空分類站應該低分、測試站高分
+if [ "$FLAVOR" = "leanback" ]; then
+  SDIR=/sdcard/Android/data/$PKG/files
+  adb shell rm -f "$SDIR/selftest.json" "$SDIR/selftest.done"
+  adb shell am start -n "$PKG/.ui.activity.SelfTestActivity" --es ci_list http://10.0.2.2:8765/list.json --ei ci_from 0 --ei ci_count 1
+  for i in $(seq 1 24); do
+    sleep 10
+    adb shell ls "$SDIR/selftest.done" >/dev/null 2>&1 && break
+  done
+  shot 11-selftest 1
+  adb shell cat "$SDIR/selftest.json" > "$OUT/selftest.json" 2>/dev/null
+  cat "$OUT/selftest.json"; echo
+fi
+
 adb logcat -d -t 400 > "$OUT/logcat.txt" 2>/dev/null || true
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null || true
 adb logcat -d | grep -E "AndroidRuntime|ActivityTaskManager|ActivityManager|fongmi" | tail -300 > "$OUT/app-log.txt" 2>/dev/null || true

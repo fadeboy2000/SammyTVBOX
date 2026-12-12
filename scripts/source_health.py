@@ -512,6 +512,10 @@ def main():
         pass
     ok_urls = {e["url"] for e in items if e.get("ok") and e["score"] >= MIN_SCORE}
     depots = check_sites({u: depot_sites[u] for u in ok_urls if u in depot_sites}, previous_sites)
+    # 模擬器自主測試的分數（site-selftest.yml 寫的 emu）原樣保留
+    for url, prev in previous_sites.items():
+        if isinstance(prev, dict) and prev.get("emu"):
+            depots.setdefault(url, {"checked": 0, "suspect": [], "empty": [], "scores": {}})["emu"] = prev["emu"]
     with open(f"{args.out}/sites.json", "w", encoding="utf-8") as f:
         json.dump({"updated": now, "depots": depots}, f, ensure_ascii=False, indent=1)
     print(f"sites: {sum(e['checked'] for e in depots.values())} checked, {sum(len(e['suspect']) for e in depots.values())} empty today, {sum(len(e['empty']) for e in depots.values())} hidden")
