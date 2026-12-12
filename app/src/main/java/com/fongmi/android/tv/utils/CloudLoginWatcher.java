@@ -31,7 +31,7 @@ public class CloudLoginWatcher {
     private static final long INTERVAL = 800;
     public static final String KEY_AUTO_CLOSE = "spider_popup_auto_close";
     /** 站點程式自己跳出、跟看片無關的視窗（都是簡體字，App 自己的畫面全是繁體，不會誤關）。 */
-    private static final String[] POPUP = {"云盘登录", "网盘登录", "登录导入", "我的关注", "关注列表", "扫码登录", "清除配置", "设置Cookie", "设置登录", "输入Cookie", "输入cookie", "手动输入"};
+    private static final String[] POPUP = {"云盘登录", "网盘登录", "登录导入", "我的关注", "关注列表", "扫码登录", "清除配置", "设置Cookie", "设置登录", "输入Cookie", "输入cookie", "手动输入", "选择域名", "切换域名", "选择线路域名"};
 
     /** 設定 → 雲盤帳號 → 「自動關掉站點跳出的視窗」，預設開。 */
     public static boolean isAutoClose() {
@@ -109,16 +109,32 @@ public class CloudLoginWatcher {
             fill(account, texts);
             return;
         }
-        if ((account != null && account.isSkipped()) || isAutoClose()) close(texts);
+        if ((account != null && account.isSkipped()) || isAutoClose()) close(root, texts);
     }
 
-    private static void close(List<TextView> texts) {
-        for (String label : new String[]{"取消", "关闭", "關閉", "关 闭", "Cancel", "Close"}) {
+    private static void close(View root, List<TextView> texts) {
+        // 「选择域名」這種沒有取消鍵的：按「当前」= 維持現在的域名
+        for (String label : new String[]{"取消", "关闭", "關閉", "关 闭", "Cancel", "Close", "当前", "當前"}) {
             View button = find(texts, label);
             if (button != null) {
                 button.performClick();
+                // 按了還沒關（例如「当前」只是選項）：0.6 秒後再補一個返回
+                App.post(() -> {
+                    if (root.isAttachedToWindow() && root.isShown()) back(root);
+                }, 600);
                 return;
             }
+        }
+        back(root);
+    }
+
+    private static void back(View root) {
+        // 都沒有按鈕可按：送一個「返回」給那個視窗，跟使用者按返回鍵一樣把它關掉
+        try {
+            long now = android.os.SystemClock.uptimeMillis();
+            root.dispatchKeyEvent(new android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK, 0));
+            root.dispatchKeyEvent(new android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BACK, 0));
+        } catch (Throwable ignored) {
         }
     }
 

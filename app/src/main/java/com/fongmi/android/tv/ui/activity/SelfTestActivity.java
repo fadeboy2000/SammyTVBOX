@@ -188,11 +188,29 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         onAnyKey(KeyEvent.KEYCODE_BACK);
     }
 
-    /** 按主畫面鍵離開也算「按遙控器打斷」。 */
+    /**
+     * 按主畫面鍵離開也算「按遙控器打斷」。
+     *
+     * <p>⚠ 有些站點程式載入時會自己開一個畫面（例如「正在读取扩展配置」進度條），系統一樣會呼叫這裡，
+     * 以前就被當成使用者離開、一個站點都沒測就停了。所以等 1.5 秒再看：App 還在前景（只是被站點的畫面蓋住）就繼續測。</p>
+     */
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
-        if (!ci && state == State.RUNNING) stopTest();
+        if (ci || state != State.RUNNING) return;
+        text.postDelayed(() -> {
+            if (state == State.RUNNING && !isFinishing() && !appInForeground()) stopTest();
+        }, 1500);
+    }
+
+    private boolean appInForeground() {
+        try {
+            android.app.ActivityManager.RunningAppProcessInfo info = new android.app.ActivityManager.RunningAppProcessInfo();
+            android.app.ActivityManager.getMyMemoryState(info);
+            return info.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+        } catch (Throwable e) {
+            return true;
+        }
     }
 
     @Override
