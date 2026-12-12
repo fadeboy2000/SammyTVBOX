@@ -261,6 +261,95 @@
         <item name="ag_title_font">serif</item>
     </style>
 
+    <style name="Theme.App.Study" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#2E5442</item>
+        <item name="ag_card">#3B6652</item>
+        <item name="ag_group_bg">#3B6652</item>
+        <item name="ag_stroke">#5E8A74</item>
+        <item name="ag_btn_bg">#355E4A</item>
+        <item name="ag_btn_stroke">#7FA88F</item>
+        <item name="ag_text">#F4F1E6</item>
+        <item name="ag_text_sub">#D8E3D6</item>
+        <item name="ag_text_hint">#A9C2B2</item>
+        <item name="ag_primary">#F2C14E</item>
+        <item name="ag_primary_bg">#4A5A2E</item>
+        <item name="ag_primary_text">#FFE08A</item>
+        <item name="ag_focus_ring">#F2C14E</item>
+        <item name="ag_focus_overlay">#40F2C14E</item>
+        <item name="ag_danger">#FF8A7A</item>
+        <item name="ag_danger_bg">#5A2E2E</item>
+        <item name="ag_danger_stroke">#8A4A4A</item>
+        <item name="ag_warn_text">#FFD166</item>
+        <item name="ag_on_primary">#2B1E0A</item>
+        <item name="ag_logo">@mipmap/ic_launcher_study</item>
+        <item name="ag_r_s">4dp</item>
+        <item name="ag_r_m">8dp</item>
+        <item name="ag_r_l">12dp</item>
+        <item name="ag_r_full">8dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_study</item>
+        <item name="ag_title_font">serif</item>
+    </style>
+
+    <style name="Theme.App.Magic" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#1A1033</item>
+        <item name="ag_card">#2A1A4A</item>
+        <item name="ag_group_bg">#2A1A4A</item>
+        <item name="ag_stroke">#4B3577</item>
+        <item name="ag_btn_bg">#2E1F52</item>
+        <item name="ag_btn_stroke">#5B4590</item>
+        <item name="ag_text">#F3ECFF</item>
+        <item name="ag_text_sub">#D8CCF5</item>
+        <item name="ag_text_hint">#A497C5</item>
+        <item name="ag_primary">#F6D77A</item>
+        <item name="ag_primary_bg">#3D3212</item>
+        <item name="ag_primary_text">#FFE59A</item>
+        <item name="ag_focus_ring">#FFD54A</item>
+        <item name="ag_focus_overlay">#4DF6D77A</item>
+        <item name="ag_danger">#FF8FB0</item>
+        <item name="ag_danger_bg">#3A1630</item>
+        <item name="ag_danger_stroke">#6B2250</item>
+        <item name="ag_warn_text">#FFD166</item>
+        <item name="ag_on_primary">#2A1A4A</item>
+        <item name="ag_logo">@mipmap/ic_launcher_magic</item>
+        <item name="ag_r_s">6dp</item>
+        <item name="ag_r_m">12dp</item>
+        <item name="ag_r_l">16dp</item>
+        <item name="ag_r_full">100dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_magic</item>
+        <item name="ag_title_font">serif</item>
+    </style>
+
+    <style name="Theme.App.Love" parent="Theme.App">
+        <item name="ag_bg">#FFE9EE</item>
+        <item name="ag_card">#FFFFFF</item>
+        <item name="ag_group_bg">#FFFFFF</item>
+        <item name="ag_stroke">#F8BBD0</item>
+        <item name="ag_btn_bg">#FFF0F4</item>
+        <item name="ag_btn_stroke">#F48FB1</item>
+        <item name="ag_text">#5A2236</item>
+        <item name="ag_text_sub">#8A4A60</item>
+        <item name="ag_text_hint">#B88A9A</item>
+        <item name="ag_primary">#E2557B</item>
+        <item name="ag_primary_bg">#FFD6E0</item>
+        <item name="ag_primary_text">#B83B5E</item>
+        <item name="ag_focus_ring">#FFB300</item>
+        <item name="ag_focus_overlay">#40FFB300</item>
+        <item name="ag_danger">#C8553D</item>
+        <item name="ag_danger_bg">#F6DDD5</item>
+        <item name="ag_danger_stroke">#E0A090</item>
+        <item name="ag_warn_text">#9A5B00</item>
+        <item name="ag_on_primary">#FFFFFF</item>
+        <item name="ag_logo">@mipmap/ic_launcher_love</item>
+        <item name="ag_r_s">12dp</item>
+        <item name="ag_r_m">18dp</item>
+        <item name="ag_r_l">24dp</item>
+        <item name="ag_r_full">100dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_love</item>
+        <item name="ag_title_font">serif</item>
+    </style>
+
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowBackground">?attr/ag_bg</item>
         <item name="android:windowDisablePreview">true</item>

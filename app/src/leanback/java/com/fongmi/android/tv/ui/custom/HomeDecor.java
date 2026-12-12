@@ -43,7 +43,9 @@ import java.util.List;
  *   <li>昭和復古電視：影片放進木頭電視的螢幕裡；直播/搜尋/收藏/歷史/設定與四顆小按鈕（海報模式、換倉口、換站點、重新整理）
  *       移到右邊「控制面板」，上面有兩顆裝飾旋鈕。</li>
  *   <li>電影院之夜：標題列變跑馬燈招牌；功能按鈕在左邊「售票口」；上方「今日上映」大圖跟著選到的影片換。</li>
- *   <li>其他風格：版面不變，只換外觀（繪本森林的樹葉按鈕在這裡套；樹洞、木牌、拍立得在各 Presenter 裡）。</li>
+ *   <li>魔法・學院：按鈕是左邊「魔藥櫃」的瓶子；上方水晶球「預言」選到的影片。</li>
+ *   <li>愛情・信箱：按鈕是右邊「情書信箱」的信封；上面顯示選到影片的「緣分指數」。</li>
+ *   <li>其他風格：版面不變，只換外觀（繪本森林的樹葉、學習教室的小按鈕在這裡套；樹洞、木牌、拍立得、課本、印章在各 Presenter 裡）。</li>
  * </ul>
  *
  * <p>穩定性原則：側邊面板的按鈕就是原本那一組（同一份 Func 清單、點了走同一個 onItemClick），
@@ -93,6 +95,8 @@ public class HomeDecor {
         return switch (UiStyle.get()) {
             case UiStyle.RETRO -> Product.gap(context, 236);
             case UiStyle.CINEMA -> Product.gap(context, 218);
+            case UiStyle.MAGIC -> Product.gap(context, 206);
+            case UiStyle.LOVE -> Product.gap(context, 240);
             default -> 0;
         };
     }
@@ -120,8 +124,23 @@ public class HomeDecor {
             case UiStyle.FOREST -> {
                 for (TextView pill : pills()) pill.setBackgroundResource(R.drawable.selector_forest_leaf);
             }
+            case UiStyle.STUDY -> stylePills(R.drawable.selector_study_pill, R.color.study_pill_text);
+            case UiStyle.MAGIC -> buildMagic();
+            case UiStyle.LOVE -> buildLove();
             default -> {
             }
+        }
+    }
+
+    /** 右邊放面板的風格（復古電視、愛情信箱）；其他有面板的放左邊（電影院、魔法學院）。 */
+    private boolean panelRight() {
+        return style == UiStyle.RETRO || style == UiStyle.LOVE;
+    }
+
+    private void stylePills(int background, int textColor) {
+        for (TextView pill : pills()) {
+            pill.setBackgroundResource(background);
+            pill.setTextColor(ContextCompat.getColorStateList(activity, textColor));
         }
     }
 
@@ -237,15 +256,20 @@ public class HomeDecor {
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         clp.topMargin = dp(4);
         right.addView(binding.contentArea, clp);
-
-        focusWatcher = (oldFocus, newFocus) -> onFocusMoved(newFocus);
-        binding.getRoot().getViewTreeObserver().addOnGlobalFocusChangeListener(focusWatcher);
+        watchFocus();
     }
 
     private View buildHero() {
+        boolean magic = style == UiStyle.MAGIC;
         FrameLayout hero = new FrameLayout(activity);
-        hero.setBackgroundResource(R.drawable.cinema_hero_bg);
+        hero.setBackgroundResource(magic ? R.drawable.magic_hero_bg : R.drawable.cinema_hero_bg);
         hero.setPadding(dp(18), dp(12), dp(14), dp(12));
+        if (magic) {
+            ImageView orb = new ImageView(activity);
+            orb.setImageResource(R.drawable.magic_orb);
+            orb.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            hero.addView(orb, new FrameLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
+        }
         heroImage = new ImageView(activity);
         heroImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         heroImage.setVisibility(View.GONE);
@@ -256,16 +280,17 @@ public class HomeDecor {
         text.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         tlp.setMarginEnd(dp(136));
+        if (magic) tlp.setMarginStart(dp(126));
         hero.addView(text, tlp);
 
         float body = activity.getResources().getDimension(R.dimen.ag_text_body);
         float title = activity.getResources().getDimension(R.dimen.ag_text_title);
-        TextView tag = heroText(body * 0.85f, 0xFFF5C542, false);
-        tag.setText(R.string.home_now_showing);
+        TextView tag = heroText(body * 0.85f, magic ? 0xFFF6D77A : 0xFFF5C542, false);
+        tag.setText(magic ? R.string.home_orb_tag : R.string.home_now_showing);
         text.addView(tag);
         heroName = heroText(title * 1.15f, 0xFFFFF4DC, true);
         heroName.setTypeface(Typeface.SERIF, Typeface.BOLD);
-        heroName.setText(R.string.home_hero_hint);
+        heroName.setText(magic ? R.string.home_orb_hint : R.string.home_hero_hint);
         heroName.setTextSize(TypedValue.COMPLEX_UNIT_PX, body);
         text.addView(heroName);
         heroInfo = heroText(body * 0.9f, 0xFFD9CBB0, false);
@@ -289,13 +314,19 @@ public class HomeDecor {
     }
 
     private void onFocusMoved(View focused) {
-        if (heroName == null || focused == null || !isIn(focused, binding.recycler)) return;
+        if (focused == null || !isIn(focused, binding.recycler)) return;
         Vod vod = findVod(focused);
         if (vod == null || vod == heroVod) return;
         heroVod = vod;
+        if (fateHearts != null) {
+            fateHearts.setText(fate(vod.getName()));
+            fateName.setText(vod.getName());
+            return;
+        }
+        if (heroName == null) return;
         float title = activity.getResources().getDimension(R.dimen.ag_text_title);
         heroName.setTextSize(TypedValue.COMPLEX_UNIT_PX, title * 1.15f);
-        heroName.setText(vod.getName());
+        heroName.setText(style == UiStyle.MAGIC ? activity.getString(R.string.home_orb_name, vod.getName()) : vod.getName());
         String info = join(vod.getRemarks(), vod.getSiteName());
         heroInfo.setText(info);
         heroInfo.setVisibility(TextUtils.isEmpty(info) ? View.GONE : View.VISIBLE);
@@ -330,6 +361,137 @@ public class HomeDecor {
         }
         return null;
     }
+
+    // ---------------------------------------------------------------- 魔法・學院
+
+    private void buildMagic() {
+        stylePills(R.drawable.selector_magic_pill, R.color.magic_pill_text);
+        LinearLayout body = replaceContentWithBody();
+        body.setPadding(dp(24), dp(4), dp(24), dp(10));
+
+        panel = new LinearLayout(activity);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundResource(R.drawable.magic_shelf);
+        panel.setPadding(dp(10), dp(8), dp(10), dp(10));
+        body.addView(panel, new LinearLayout.LayoutParams(dp(140), ViewGroup.LayoutParams.MATCH_PARENT));
+        panel.addView(panelTitle(R.string.home_potion_shelf, 0xFFF6D77A), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34)));
+        funcBox = new LinearLayout(activity);
+        funcBox.setOrientation(LinearLayout.VERTICAL);
+        panel.addView(funcBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout right = new LinearLayout(activity);
+        right.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        rlp.setMarginStart(dp(10));
+        body.addView(right, rlp);
+        right.addView(buildHero(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(170)));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        clp.topMargin = dp(4);
+        right.addView(binding.contentArea, clp);
+        watchFocus();
+    }
+
+    private TextView panelTitle(int text, int color) {
+        TextView title = new TextView(activity);
+        title.setText(text);
+        title.setGravity(Gravity.CENTER);
+        title.setTextColor(color);
+        title.setTypeface(Typeface.SERIF, Typeface.BOLD);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body));
+        return title;
+    }
+
+    // ---------------------------------------------------------------- 愛情・信箱
+
+    private TextView fateHearts;
+    private TextView fateName;
+
+    private void buildLove() {
+        stylePills(R.drawable.selector_love_pill, R.color.love_pill_text);
+        LinearLayout body = replaceContentWithBody();
+        body.setPadding(dp(12), dp(2), dp(12), dp(12));
+
+        FrameLayout area = new FrameLayout(activity);
+        area.setBackgroundResource(R.drawable.love_area);
+        area.setPadding(dp(6), dp(6), dp(6), dp(6));
+        area.addView(binding.contentArea, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        body.addView(area, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        panel = new LinearLayout(activity);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundResource(R.drawable.love_box);
+        panel.setPadding(dp(10), dp(8), dp(10), dp(10));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(180), ViewGroup.LayoutParams.MATCH_PARENT);
+        plp.setMarginStart(dp(12));
+        body.addView(panel, plp);
+        panel.addView(panelTitle(R.string.home_love_box, 0xFFFFFFFF), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32)));
+
+        LinearLayout fate = new LinearLayout(activity);
+        fate.setOrientation(LinearLayout.VERTICAL);
+        fate.setGravity(Gravity.CENTER);
+        fate.setBackgroundResource(R.drawable.love_fate);
+        fate.setPadding(dp(6), dp(4), dp(6), dp(4));
+        float small = activity.getResources().getDimension(R.dimen.ag_text_body) * 0.72f;
+        TextView tag = heroText(small, 0xFFB83B5E, false);
+        tag.setText(R.string.home_fate);
+        tag.setGravity(Gravity.CENTER);
+        fate.addView(tag);
+        fateHearts = heroText(small * 1.7f, 0xFFE2557B, false);
+        fateHearts.setText("♡♡♡♡♡");
+        fateHearts.setGravity(Gravity.CENTER);
+        fate.addView(fateHearts);
+        fateName = heroText(small, 0xFF8A6A76, false);
+        fateName.setText(R.string.home_fate_hint);
+        fateName.setGravity(Gravity.CENTER);
+        fate.addView(fateName);
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fl.bottomMargin = dp(4);
+        panel.addView(fate, fl);
+
+        funcBox = new LinearLayout(activity);
+        funcBox.setOrientation(LinearLayout.VERTICAL);
+        panel.addView(funcBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        watchFocus();
+    }
+
+    /** 同一部片每次都一樣的緣分（3~5 顆心），不會每次移過去都變。 */
+    private static String fate(String name) {
+        int n = 3 + (name == null ? 0 : Math.abs(name.hashCode() % 3));
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 5; i++) sb.append(i < n ? '♥' : '♡');
+        return sb.toString();
+    }
+
+    private void watchFocus() {
+        focusWatcher = (oldFocus, newFocus) -> onFocusMoved(newFocus);
+        binding.getRoot().getViewTreeObserver().addOnGlobalFocusChangeListener(focusWatcher);
+    }
+
+    /** 魔藥瓶：上圓下方的瓶身，選到時變亮＋金框。 */
+    private android.graphics.drawable.Drawable potion(int color) {
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_focused}, bottle(androidx.core.graphics.ColorUtils.blendARGB(color, 0xFFFFFFFF, 0.25f), dp(4), 0xFFFFE48A));
+        states.addState(new int[]{}, bottle(color, dp(2), 0x66FFFFFF));
+        return states;
+    }
+
+    private android.graphics.drawable.Drawable bottle(int color, int stroke, int strokeColor) {
+        android.graphics.drawable.GradientDrawable body = new android.graphics.drawable.GradientDrawable();
+        body.setColor(color);
+        float top = dp(30), bottom = dp(12);
+        body.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
+        body.setStroke(stroke, strokeColor);
+        android.graphics.drawable.GradientDrawable neck = new android.graphics.drawable.GradientDrawable();
+        neck.setColor(0xFFC9B79A);
+        neck.setCornerRadius(dp(3));
+        android.graphics.drawable.LayerDrawable layer = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{body, neck});
+        layer.setLayerInset(0, 0, dp(7), 0, 0);
+        layer.setLayerGravity(1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        layer.setLayerSize(1, dp(26), dp(10));
+        return layer;
+    }
+
+    private static final int[] POTIONS = {0xFF3C8DD9, 0xFFD94C7A, 0xFF3DA86B, 0xFFD99A3C, 0xFF7A5BC8, 0xFF2BA7A0};
 
     // ---------------------------------------------------------------- 共用
 
@@ -368,6 +530,17 @@ public class HomeDecor {
                 button.setBackgroundResource(R.drawable.selector_retro_btn);
                 button.setTextColor(0xFF2A1B10);
                 button.setTypeface(Typeface.SERIF, Typeface.BOLD);
+            } else if (style == UiStyle.MAGIC) {
+                button.setBackground(potion(POTIONS[funcViews.size() % POTIONS.length]));
+                button.setTextColor(0xFFFFFFFF);
+                button.setShadowLayer(dp(2), 0, dp(1), 0x99000000);
+                button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                button.setPadding(0, dp(6), 0, 0);
+            } else if (style == UiStyle.LOVE) {
+                button.setBackgroundResource(R.drawable.selector_love_env);
+                button.setTextColor(ContextCompat.getColorStateList(activity, R.color.love_env_text));
+                button.setTypeface(Typeface.SERIF, Typeface.BOLD);
+                button.setPadding(0, dp(8), 0, 0);
             } else {
                 button.setBackgroundResource(R.drawable.selector_cinema_btn);
                 button.setTextColor(ContextCompat.getColorStateList(activity, R.color.cinema_btn_text));
@@ -417,8 +590,8 @@ public class HomeDecor {
         if (dir == 0) return false;
         View focused = activity.getCurrentFocus();
         if (focused == null) return false;
-        int toward = style == UiStyle.RETRO ? View.FOCUS_RIGHT : View.FOCUS_LEFT;
-        int away = style == UiStyle.RETRO ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
+        int toward = panelRight() ? View.FOCUS_RIGHT : View.FOCUS_LEFT;
+        int away = panelRight() ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
         if (isIn(focused, panel)) {
             View next = focused.focusSearch(dir);
             if (next != null && isIn(next, panel)) return false;
@@ -426,7 +599,7 @@ public class HomeDecor {
                 if (!binding.recycler.requestFocus()) focusFirstContent();
                 return true;
             }
-            // 電影院往上可以到跑馬燈上的按鈕
+            // 電影院／魔法／愛情往上可以到標題列的小按鈕
             if (dir == View.FOCUS_UP && next != null && isIn(next, binding.toolbar)) return false;
             return true;
         }

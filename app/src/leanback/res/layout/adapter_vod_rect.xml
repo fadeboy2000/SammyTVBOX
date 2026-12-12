@@ -25,6 +25,53 @@
         android:src="@drawable/forest_clip"
         android:visibility="gone" />
 
+    <!-- 學習・教室：選到時蓋「100分」印章（跟著外框的 focused 狀態，見 selector_study_stamp） -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/stamp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="18dp"
+        android:duplicateParentState="true"
+        android:src="@drawable/selector_study_stamp"
+        android:visibility="gone" />
+
+    <!-- 愛情・信箱：封面右下愛心（選到變紅）＋左上「心動！」 -->
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/heart"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@+id/image"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="4dp"
+        android:duplicateParentState="true"
+        android:shadowColor="#80000000"
+        android:shadowRadius="3"
+        android:text="♥"
+        android:textColor="@color/love_heart_text"
+        android:textSize="20sp"
+        android:visibility="gone" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_margin="4dp"
+        android:background="@drawable/selector_love_badge"
+        android:duplicateParentState="true"
+        android:paddingStart="8dp"
+        android:paddingTop="1dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp"
+        android:text="@string/home_heart"
+        android:textColor="@color/love_badge_text"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/year"
         android:layout_width="wrap_content"

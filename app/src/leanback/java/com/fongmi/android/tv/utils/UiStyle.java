@@ -8,7 +8,8 @@ import com.fongmi.android.tv.R;
 import com.github.catvod.utils.Prefers;
 
 /**
- * 電視版介面風格：日式「和紙」（預設）、台灣「夜市」、大陸「宮廷」、昭和「復古電視」、「電影院之夜」、「繪本森林」。
+ * 電視版介面風格：日式「和紙」（預設）、台灣「夜市」、大陸「宮廷」、昭和「復古電視」、「電影院之夜」、「繪本森林」、
+ * 「學習・教室」、「魔法・學院」、「愛情・信箱」。
  *
  * <p>後三種除了配色還會改首頁擺法（{@link com.fongmi.android.tv.ui.custom.HomeDecor}）：
  * 復古電視＝按鈕在右邊控制面板；電影院＝按鈕在左邊售票口＋今日上映大圖；繪本森林＝只換按鈕/分類/海報外觀。
@@ -30,8 +31,11 @@ public class UiStyle {
     public static final int RETRO = 3;
     public static final int CINEMA = 4;
     public static final int FOREST = 5;
-    private static final int COUNT = 6;
-    private static final String[] LAUNCHERS = {"LauncherJapan", "LauncherTaiwan", "LauncherChina", "LauncherRetro", "LauncherCinema", "LauncherForest"};
+    public static final int STUDY = 6;
+    public static final int MAGIC = 7;
+    public static final int LOVE = 8;
+    private static final int COUNT = 9;
+    private static final String[] LAUNCHERS = {"LauncherJapan", "LauncherTaiwan", "LauncherChina", "LauncherRetro", "LauncherCinema", "LauncherForest", "LauncherStudy", "LauncherMagic", "LauncherLove"};
 
     public static int get() {
         int value = Prefers.getInt(KEY, JAPAN);
@@ -55,6 +59,9 @@ public class UiStyle {
             case RETRO -> R.style.Theme_App_Retro;
             case CINEMA -> R.style.Theme_App_Cinema;
             case FOREST -> R.style.Theme_App_Forest;
+            case STUDY -> R.style.Theme_App_Study;
+            case MAGIC -> R.style.Theme_App_Magic;
+            case LOVE -> R.style.Theme_App_Love;
             default -> R.style.Theme_App;
         };
     }
@@ -66,6 +73,9 @@ public class UiStyle {
             case RETRO -> R.string.ui_style_retro;
             case CINEMA -> R.string.ui_style_cinema;
             case FOREST -> R.string.ui_style_forest;
+            case STUDY -> R.string.ui_style_study;
+            case MAGIC -> R.string.ui_style_magic;
+            case LOVE -> R.string.ui_style_love;
             default -> R.string.ui_style_japan;
         });
     }
@@ -74,7 +84,7 @@ public class UiStyle {
         return get() == style;
     }
 
-    /** 桌面圖示／橫幅跟著風格換：六個 activity-alias 只啟用目前風格那一個。只在離開 App 時呼叫。 */
+    /** 桌面圖示／橫幅跟著風格換：九個 activity-alias 只啟用目前風格那一個。只在離開 App 時呼叫。 */
     public static void applyLauncher() {
         try {
             PackageManager pm = App.get().getPackageManager();
