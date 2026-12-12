@@ -251,7 +251,10 @@ if [ "$FLAVOR" = "leanback" ]; then
     adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity:" | head -2 | tee -a "$OUT/style-check.txt"
     adb shell pidof "$PKG" | tee -a "$OUT/style-check.txt" || echo "APP NOT RUNNING" | tee -a "$OUT/style-check.txt"
     key KEYCODE_BACK
-    shot "05-style$n-home" 5
+    sleep 3
+    # 截圖用海報模式（按鈕寫「海報模式」代表現在是純文字列表）
+    tap_text '海報模式' "poster-$n" && key KEYCODE_DPAD_CENTER
+    shot "05-style$n-home" 3
     # 復古電視（按鈕在右）／電影院（按鈕在左）：返回→焦點到面板；往影片走→回影片；一路往面板走→進面板
     if [ "$n" = 3 ] || [ "$n" = 4 ]; then
       if [ "$n" = 3 ]; then AWAY=KEYCODE_DPAD_LEFT; TOWARD=KEYCODE_DPAD_RIGHT; else AWAY=KEYCODE_DPAD_RIGHT; TOWARD=KEYCODE_DPAD_LEFT; fi

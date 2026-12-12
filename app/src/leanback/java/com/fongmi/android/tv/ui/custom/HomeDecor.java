@@ -71,8 +71,11 @@ public class HomeDecor {
         try {
             decor.build();
         } catch (Throwable e) {
-            // 版面裝飾絕不能讓首頁開不起來：出錯就退回原本版面（面板沒建好 hasPanel() 會是 false）
+            // 版面裝飾絕不能讓首頁開不起來：出錯就收起面板、退回原本的功能列（hasPanel() 會是 false）
+            e.printStackTrace();
+            if (decor.panel != null) decor.panel.setVisibility(View.GONE);
             decor.panel = null;
+            decor.funcBox = null;
         }
         return decor;
     }
@@ -168,6 +171,9 @@ public class HomeDecor {
         flp.setMargins(0, dp(4), 0, dp(6));
         panel.addView(funcBox, flp);
 
+        // 標題列有 animateLayoutChanges：移走的按鈕會先留在「消失動畫」裡、還掛著舊的 parent，
+        // 這時加到面板會丟 IllegalStateException（b53~b58 的面板因此沒建成）。先關掉動畫再搬。
+        binding.toolbar.setLayoutTransition(null);
         TextView[] pills = pills();
         for (int row = 0; row < 2; row++) {
             LinearLayout line = new LinearLayout(activity);
@@ -227,7 +233,7 @@ public class HomeDecor {
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         rlp.setMarginStart(dp(10));
         body.addView(right, rlp);
-        right.addView(buildHero(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(140)));
+        right.addView(buildHero(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         clp.topMargin = dp(4);
         right.addView(binding.contentArea, clp);
@@ -243,13 +249,13 @@ public class HomeDecor {
         heroImage = new ImageView(activity);
         heroImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         heroImage.setVisibility(View.GONE);
-        hero.addView(heroImage, new FrameLayout.LayoutParams(dp(84), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        hero.addView(heroImage, new FrameLayout.LayoutParams(dp(120), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
 
         LinearLayout text = new LinearLayout(activity);
         text.setOrientation(LinearLayout.VERTICAL);
         text.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        tlp.setMarginEnd(dp(100));
+        tlp.setMarginEnd(dp(136));
         hero.addView(text, tlp);
 
         float body = activity.getResources().getDimension(R.dimen.ag_text_body);
@@ -298,7 +304,7 @@ public class HomeDecor {
             heroImage.setVisibility(View.GONE);
         } else {
             heroImage.setVisibility(View.VISIBLE);
-            ImgUtil.load(vod.getName(), vod.getPic(), heroImage, true, dp(84), dp(116));
+            ImgUtil.load(vod.getName(), vod.getPic(), heroImage, true, dp(120), dp(166));
         }
     }
 
