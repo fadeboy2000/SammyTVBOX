@@ -69,12 +69,24 @@ public class SourceManager {
     }
 
     public void start() {
+        // 只給 CI 模擬器用：adb shell setprop debug.sammytv.noauto 1 → 不自動找倉口、不背景檢查站點
+        // （真實倉口裡有些站點程式偵測到模擬器會直接結束 App，畫面測試改用固定的假倉口）。一般裝置沒有這個值。
+        if (ciNoAuto()) return;
         long remain = SourceSetting.getIntervalMillis() - (System.currentTimeMillis() - SourceSetting.getLastCheck());
         // 第一次安裝（從未檢測過）時盡快開始，讓空白的 App 自己找到可用倉口。
         boolean firstRun = SourceSetting.getLastCheck() == 0;
         schedule(firstRun ? FIRST_RUN_DELAY : Math.max(FIRST_DELAY, remain));
         App.removeCallbacks(sitePeriodic);
         App.post(sitePeriodic, FIRST_DELAY);
+    }
+
+    private static boolean ciNoAuto() {
+        try {
+            Class<?> props = Class.forName("android.os.SystemProperties");
+            return "1".equals(props.getMethod("get", String.class).invoke(null, "debug.sammytv.noauto"));
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     private void onSitePeriodic() {

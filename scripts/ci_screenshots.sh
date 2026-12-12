@@ -53,6 +53,8 @@ key() {
 for p in com.google.android.apps.maps com.google.android.youtube com.google.android.apps.photos com.google.android.gm com.google.android.calendar com.android.chrome com.google.android.apps.messaging com.google.android.apps.docs com.google.android.apps.youtube.music com.google.android.videos; do
   adb shell pm disable-user --user 0 "$p" >/dev/null 2>&1 || true
 done
+# 電視版畫面測試只用固定的假倉口：真實倉口裡有些站點程式偵測到模擬器會直接結束 App（logcat: VM exiting with result code 0）
+if [ "$FLAVOR" = "leanback" ]; then adb shell setprop debug.sammytv.noauto 1; else adb shell setprop debug.sammytv.noauto 0; fi
 # 預先允許「所有檔案存取」，避免手機版開啟時被權限頁擋住
 adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 # 跟使用者一樣從桌面圖示（launcher alias）啟動，才能測到切換風格時換圖示的行為
