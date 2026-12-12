@@ -60,9 +60,9 @@ public class CloudAccountActivity extends Activity {
         scroll.addView(list);
         setContentView(scroll);
 
-        TextView title = text(getString(R.string.cloud_account), 26, Color.WHITE);
+        TextView title = text(getString(R.string.cloud_account), 30, Color.WHITE);
         list.addView(title);
-        TextView hint = text(getString(R.string.cloud_account_hint), 15, 0xFFB8BCC6);
+        TextView hint = text(getString(R.string.cloud_account_hint), 17, 0xFFB8BCC6);
         hint.setPadding(0, dp(6), 0, dp(14));
         list.addView(hint);
 
@@ -94,7 +94,7 @@ public class CloudAccountActivity extends Activity {
     }
 
     private TextView row() {
-        TextView view = text("", 20, Color.WHITE);
+        TextView view = text("", 22, Color.WHITE);
         view.setFocusable(true);
         view.setClickable(true);
         view.setGravity(Gravity.CENTER_VERTICAL);

@@ -30,7 +30,7 @@ import java.io.InputStream;
  */
 public class GuideActivity extends Activity {
 
-    private static final int PAGES = 14;
+    private static final int PAGES = 16;
 
     private ImageView image;
     private TextView hint;
