@@ -65,6 +65,11 @@ android {
     }
 
     buildTypes {
+        // 肥山米看電影：CI 發布的是 debug 版。沒指定簽章時 Gradle 會用每台機器隨機產生的 debug 金鑰，
+        // 每次編譯簽章都不同，Android 會拒絕覆蓋安裝（「未安裝應用程式」）。有 storeFile 時一律用固定金鑰。
+        debug {
+            if (localProps['storeFile']) signingConfig = signingConfigs.release
+        }
         release {
             minifyEnabled = true
             shrinkResources = true

@@ -64,6 +64,16 @@ jobs:
           find app/build/outputs -name "*.apk" -exec cp {} apk/ \;
           ls -la apk
 
+      # 確認每個 APK 都用固定的 CI 金鑰簽章，否則 App 內自動更新會裝不上
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          EXPECTED=03be98ccc6c149e868851810739b0c37c0eddd3ad6c4990fd5bb5c78e1accb23
+          for f in apk/*.apk; do
+            "$APKSIGNER" verify --print-certs "$f" | tee /tmp/cert.txt | grep -i "SHA-256"
+            grep -qi "$EXPECTED" /tmp/cert.txt || { echo "::error::$f is not signed with ci/sammytv-ci.jks"; exit 1; }
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: apk
