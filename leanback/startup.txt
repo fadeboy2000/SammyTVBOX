@@ -1,0 +1,4 @@
+TotalTime: 0
+WaitTime: 7
+--- after 30s
+skipped-frame warnings: 0

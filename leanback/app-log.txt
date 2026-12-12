@@ -1,0 +1,300 @@
+12-12 16:22:56.996  5598  5598 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:22:57.128   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:59.740  5634  5634 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:22:59.742  5634  5634 I AndroidRuntime: Using default boot image
+12-12 16:22:59.742  5634  5634 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:22:59.799  5634  5634 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:23:00.813  5634  5634 D AndroidRuntime: Shutting down VM
+12-12 16:23:03.013  5598  5715 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=7122940053355159508 targetSdk=37
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Permission grant result requestId=7122940053355159508 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:05.261   520   555 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{1716db1 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t15 f}}
+12-12 16:23:05.267   520   555 W ActivityTaskManager: Activity pause timeout for ActivityRecord{1716db1 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t15 f}}
+12-12 16:23:05.318   520   828 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:23:05.318   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@373b931
+12-12 16:23:05.620   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:23:05.620   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:23:09.938  5784  5784 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:23:09.940  5784  5784 I AndroidRuntime: Using default boot image
+12-12 16:23:09.940  5784  5784 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:23:10.001  5784  5784 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:23:11.015  5784  5784 D AndroidRuntime: Shutting down VM
+12-12 16:23:14.506  5869  5869 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:23:14.508  5869  5869 I AndroidRuntime: Using default boot image
+12-12 16:23:14.508  5869  5869 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:23:14.571  5869  5869 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:23:15.586  5869  5869 D AndroidRuntime: Shutting down VM
+12-12 16:23:16.653   520   864 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:23:16.653   520   864 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=16 attached=false
+12-12 16:23:16.656   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=16 suggestType=3
+12-12 16:23:16.972   520  1896 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:23:16.972   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@adc8c03
+12-12 16:23:17.762   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:23:17.762   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s108ms
+12-12 16:23:17.858   520   864 W InputManager-JNI: Input channel object '1b6a3e4 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:23:19.669  5598  5921 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:19.669  5598  5921 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:19.679  5598  5921 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:23:20.265  5598  5951 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:23:20.267   520  1896 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:23:20.582   520  1896 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (287514)
+12-12 16:23:20.615   520   552 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +344ms
+12-12 16:23:20.965  5598  5964 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:23:21.002   520  2256 I ActivityManager: Process com.fongmi.android.tv (pid 5598) has died: fg +50 TOP 
+12-12 16:23:21.002   520  1623 I WindowManager: WIN DEATH: Window{a7bcbac u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:23:21.003   520  1623 W InputManager-JNI: Input channel object 'a7bcbac com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:23:21.011   520  2256 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 16000ms for start-requested
+12-12 16:23:21.013   520  2256 W ActivityTaskManager: Force removing ActivityRecord{dc1a411 u0 com.fongmi.android.tv/.LauncherJapan t16}: app died, no saved state
+12-12 16:23:21.027   520   555 W ActivityManager: setHasOverlayUi called on unknown pid: 5598
+12-12 16:23:21.035   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:21.055   520   547 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:23:21.055   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@b1eea88
+12-12 16:23:27.824  5972  5972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:23:27.826  5972  5972 I AndroidRuntime: Using default boot image
+12-12 16:23:27.826  5972  5972 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:23:27.885  5972  5972 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:23:28.900  5972  5972 D AndroidRuntime: Shutting down VM
+12-12 16:23:32.789  5988  5988 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:23:32.791  5988  5988 I AndroidRuntime: Using default boot image
+12-12 16:23:32.791  5988  5988 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:23:32.854  5988  5988 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:23:33.871  5988  5988 D AndroidRuntime: Shutting down VM
+12-12 16:23:37.016   520   564 I ActivityManager: Start proc 6009:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:23:37.097   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:37.493  6009  6009 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:23:37.631   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-4475990851548282024 targetSdk=37
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-4475990851548282024 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:39.442   520   842 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:23:39.442   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@582758d
+12-12 16:23:39.607   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=16 attached=false
+12-12 16:23:39.607   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=16 attached=false
+12-12 16:23:43.367  6009  6116 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:45.059  6142  6142 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:23:45.061  6142  6142 I AndroidRuntime: Using default boot image
+12-12 16:23:45.061  6142  6142 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:23:45.123  6142  6142 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:23:46.139  6142  6142 D AndroidRuntime: Shutting down VM
+12-12 16:23:50.226   520   746 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:23:50.227   520   746 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=17 attached=false
+12-12 16:23:50.229   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=17 suggestType=3
+12-12 16:23:50.459   520  2575 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:23:50.460   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@2c0bb49
+12-12 16:23:51.322   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:23:51.322   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s95ms
+12-12 16:23:51.327   520  2778 W InputManager-JNI: Input channel object '2081cdd Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:23:52.942  6009  6243 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:52.943  6009  6243 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:52.956  6009  6243 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:23:53.438  6009  6294 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:23:53.439   520   746 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:23:53.510   520  2778 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (316150)
+12-12 16:23:53.607   520   552 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +149ms
+12-12 16:23:54.174  6009  6306 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:23:54.224   520  2576 I WindowManager: WIN DEATH: Window{62cbf5a u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:23:54.229   520  1535 I ActivityManager: Process com.fongmi.android.tv (pid 6009) has died: fg +50 TOP 
+12-12 16:23:54.230   520  2576 W InputManager-JNI: Input channel object '62cbf5a com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:23:54.237   520  1535 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 64000ms for start-requested
+12-12 16:23:54.239   520  1535 W ActivityTaskManager: Force removing ActivityRecord{71ab187 u0 com.fongmi.android.tv/.LauncherJapan t17}: app died, no saved state
+12-12 16:23:54.250   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:54.253   520   555 W ActivityManager: setHasOverlayUi called on unknown pid: 6009
+12-12 16:23:54.289   520  2575 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:23:54.289   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@72641ed
+12-12 16:24:01.397  6318  6318 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:24:01.399  6318  6318 I AndroidRuntime: Using default boot image
+12-12 16:24:01.399  6318  6318 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:24:01.462  6318  6318 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:24:02.476  6318  6318 D AndroidRuntime: Shutting down VM
+12-12 16:24:06.346  6334  6334 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:24:06.348  6334  6334 I AndroidRuntime: Using default boot image
+12-12 16:24:06.348  6334  6334 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:24:06.407  6334  6334 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:24:07.422  6334  6334 D AndroidRuntime: Shutting down VM
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3577826984553899350 targetSdk=37
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3577826984553899350 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:24:12.954   520  2435 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:24:12.954   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@e24350b
+12-12 16:24:13.064   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=17 attached=false
+12-12 16:24:13.064   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=17 attached=false
+12-12 16:24:18.535  6373  6373 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:24:18.537  6373  6373 I AndroidRuntime: Using default boot image
+12-12 16:24:18.537  6373  6373 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:24:18.597  6373  6373 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:24:19.608  6373  6373 D AndroidRuntime: Shutting down VM
+12-12 16:24:23.655   520  1623 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:24:23.655   520  1623 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=18 attached=false
+12-12 16:24:23.668   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=18 suggestType=3
+12-12 16:24:23.679   520   564 I ActivityManager: Start proc 6411:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:24:23.702   520   555 W ActivityManager: Stopping service due to app idle: u0a145 -2m33s974ms com.fongmi.android.tv/.service.DLNARendererService
+12-12 16:24:23.920   520   746 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:24:23.921   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@b3bdb7
+12-12 16:24:24.311  6411  6411 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:24:25.002   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:24:25.003   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s347ms
+12-12 16:24:25.009   520  2435 W InputManager-JNI: Input channel object 'c7fb248 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:24:25.087   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:25.122   520   746 I ActivityManager: Killing 3470:com.google.android.configupdater/u0a95 (adj 975): empty #17
+12-12 16:24:27.988  6411  6434 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:24:27.988  6411  6434 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:24:27.996  6411  6434 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:24:28.556  6411  6493 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:24:28.557   520  1535 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:24:28.589   520  1535 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (349079)
+12-12 16:24:28.660   520   552 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +68ms
+12-12 16:24:29.170  6411  6506 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:24:29.224   520  1623 I ActivityManager: Process com.fongmi.android.tv (pid 6411) has died: fg +50 TOP 
+12-12 16:24:29.240   520  1623 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 1000ms for start-requested
+12-12 16:24:29.241   520  1623 W ActivityTaskManager: Force removing ActivityRecord{2439acf u0 com.fongmi.android.tv/.LauncherJapan t18}: app died, no saved state
+12-12 16:24:29.254   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:29.276   520  1623 W WindowManager: Failed to deliver inset state change to w=Window{e867f66 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:24:29.276   520  1623 W WindowManager: 	at com.android.server.wm.ActivityTaskManagerService$LocalService.handleAppDied(ActivityTaskManagerService.java:5752)
+12-12 16:24:29.276   520  1623 W WindowManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3026)
+12-12 16:24:29.276   520  1623 W WindowManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3122)
+12-12 16:24:29.276   520  1623 W WindowManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1437)
+12-12 16:24:29.281   520  1623 W InputManager-JNI: Input channel object 'e867f66 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:24:29.322   520   555 W ActivityManager: setHasOverlayUi called on unknown pid: 6411
+12-12 16:24:29.343   520  1535 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:24:29.347   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@2379462
+12-12 16:24:30.245   520   564 I ActivityManager: Start proc 6512:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:24:30.323   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:30.718  6512  6512 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:24:30.869   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:35.056  6560  6560 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:24:35.058  6560  6560 I AndroidRuntime: Using default boot image
+12-12 16:24:35.058  6560  6560 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:24:35.117  6560  6560 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:24:36.132  6560  6560 D AndroidRuntime: Shutting down VM
+12-12 16:24:36.528  6512  6614 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:24:40.005  6664  6664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:24:40.007  6664  6664 I AndroidRuntime: Using default boot image
+12-12 16:24:40.007  6664  6664 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:24:40.075  6664  6664 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:24:41.087  6664  6664 D AndroidRuntime: Shutting down VM
+12-12 16:24:46.249   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3262223712087987570 targetSdk=37
+12-12 16:24:46.249   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3262223712087987570 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:24:46.713   520   547 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:24:46.713   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@5a691b3
+12-12 16:24:46.892   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=18 attached=false
+12-12 16:24:46.892   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=18 attached=false
+12-12 16:24:47.436   520  1277 I ActivityManager: Process com.google.android.apps.wellbeing (pid 1341) has died: cch+75 CEM 
+12-12 16:25:09.698  7073  7073 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:25:09.700  7073  7073 I AndroidRuntime: Using default boot image
+12-12 16:25:09.700  7073  7073 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:25:09.758  7073  7073 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:25:10.770  7073  7073 D AndroidRuntime: Shutting down VM
+12-12 16:25:14.951   520   746 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:25:14.951   520   746 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=19 attached=false
+12-12 16:25:14.954   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=19 suggestType=3
+12-12 16:25:15.206   520  1277 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:25:15.206   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@4862066
+12-12 16:25:15.855   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:25:15.870   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +903ms
+12-12 16:25:15.896   520  1046 W InputManager-JNI: Input channel object 'dda8bdb Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:25:18.296  6512  7164 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:25:18.297  6512  7164 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:25:18.308  6512  7164 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:25:18.937  6512  7188 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:25:18.938   520   548 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:25:19.248   520   548 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (384157)
+12-12 16:25:19.328   520   552 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +340ms
+12-12 16:25:19.698  6512  7210 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:25:19.727   520   614 I WindowManager: WIN DEATH: Window{73f49c0 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:25:19.727   520   614 W InputManager-JNI: Input channel object '73f49c0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:25:19.728   520   548 I ActivityManager: Process com.fongmi.android.tv (pid 6512) has died: fg +50 TOP 
+12-12 16:25:19.733   520   548 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 4000ms for start-requested
+12-12 16:25:19.736   520   548 W ActivityTaskManager: Force removing ActivityRecord{23c9cd5 u0 com.fongmi.android.tv/.LauncherJapan t19}: app died, no saved state
+12-12 16:25:19.745   520   555 W ActivityManager: setHasOverlayUi called on unknown pid: 6512
+12-12 16:25:19.749   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:25:19.758   520   548 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:25:19.761   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@3d36e29
+12-12 16:25:23.741   520   564 I ActivityManager: Start proc 7217:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:25:23.815   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:25:24.205  7217  7217 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:25:24.360   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:25:25.930  7253  7253 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:25:25.932  7253  7253 I AndroidRuntime: Using default boot image
+12-12 16:25:25.932  7253  7253 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:25:25.992  7253  7253 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:25:27.007  7253  7253 D AndroidRuntime: Shutting down VM
+12-12 16:25:30.379  7217  7328 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:25:30.886  7335  7335 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:25:30.889  7335  7335 I AndroidRuntime: Using default boot image
+12-12 16:25:30.889  7335  7335 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:25:30.951  7335  7335 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:25:31.962  7335  7335 D AndroidRuntime: Shutting down VM
+12-12 16:25:37.080   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=5972806115450465766 targetSdk=37
+12-12 16:25:37.080   767   767 V GrantPermissionsViewModel: Permission grant result requestId=5972806115450465766 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:25:37.482   520   614 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:25:37.482   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@cb84404
+12-12 16:25:37.608   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=19 attached=false
+12-12 16:25:37.608   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=19 attached=false
+12-12 16:25:39.241   520   564 I ActivityManager: Start proc 7452:com.google.android.projection.gearhead:shared/u0a99 for service {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.LauncherIconStateVerificationService}
+12-12 16:26:00.372  7706  7706 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:26:00.374  7706  7706 I AndroidRuntime: Using default boot image
+12-12 16:26:00.374  7706  7706 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:26:00.432  7706  7706 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:26:01.447  7706  7706 D AndroidRuntime: Shutting down VM
+12-12 16:26:05.664   520  2778 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:26:05.664   520  2778 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=20 attached=false
+12-12 16:26:05.668   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=20 suggestType=3
+12-12 16:26:05.990   520  1046 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:26:05.996   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@30e3ea7
+12-12 16:26:06.819   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:26:06.820   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s153ms
+12-12 16:26:06.827   520   548 W InputManager-JNI: Input channel object '8308978 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:26:08.354  7217  7790 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:26:08.354  7217  7790 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:26:08.367  7217  7790 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:26:08.941  7217  7813 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:26:08.944   520  2778 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:26:09.266   520  2393 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (434816)
+12-12 16:26:09.322   520   552 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +371ms
+12-12 16:26:09.738  7217  7842 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:26:09.758   520   548 I ActivityManager: Process com.fongmi.android.tv (pid 7217) has died: fg +50 TOP 
+12-12 16:26:09.760   520  1540 I WindowManager: WIN DEATH: Window{db57cc0 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:26:09.760   520  1540 W InputManager-JNI: Input channel object 'db57cc0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:26:09.770   520   548 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 16000ms for start-requested
+12-12 16:26:09.772   520   548 W ActivityTaskManager: Force removing ActivityRecord{55f43d5 u0 com.fongmi.android.tv/.LauncherJapan t20}: app died, no saved state
+12-12 16:26:09.781   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:26:09.787   520   555 W ActivityManager: setHasOverlayUi called on unknown pid: 7217
+12-12 16:26:09.842   520  2393 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:26:09.851   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@8d9be4f
+12-12 16:26:16.879  7850  7850 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:26:16.881  7850  7850 I AndroidRuntime: Using default boot image
+12-12 16:26:16.882  7850  7850 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:26:16.944  7850  7850 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:26:17.960  7850  7850 D AndroidRuntime: Shutting down VM
+12-12 16:26:21.832  7867  7867 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:26:21.834  7867  7867 I AndroidRuntime: Using default boot image
+12-12 16:26:21.834  7867  7867 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:26:21.893  7867  7867 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:26:22.906  7867  7867 D AndroidRuntime: Shutting down VM
+12-12 16:26:25.786   520   564 I ActivityManager: Start proc 7883:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:26:25.860   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:26:26.235  7883  7883 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:26:26.408   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:26:28.050   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-6608792057669445695 targetSdk=37
+12-12 16:26:28.050   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-6608792057669445695 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:26:28.331   520  1540 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:26:28.332   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@411566c
+12-12 16:26:28.551   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=20 attached=false
+12-12 16:26:28.551   520   556 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=20 attached=false
+12-12 16:26:31.673  7883  7963 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:26:34.147  8001  8001 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:26:34.149  8001  8001 I AndroidRuntime: Using default boot image
+12-12 16:26:34.149  8001  8001 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:26:34.207  8001  8001 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:26:35.222  8001  8001 D AndroidRuntime: Shutting down VM
+12-12 16:26:45.444   520  2669 D ActivityManager: freezer override set to true
+12-12 16:26:45.461   520  2669 D ActivityManager: freezer override set to false
+12-12 16:26:45.540   520  2669 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherForest} from uid 2000
+12-12 16:26:53.848   520  2393 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.SelfTestActivity (has extras)} from uid 2000
+12-12 16:26:53.848   520  2393 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=21 attached=false
+12-12 16:26:53.851   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=103000a task=21 suggestType=3
+12-12 16:26:54.045   520   548 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:26:54.045   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@78ac6dd
+12-12 16:26:54.335   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:26:54.336   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.ui.activity.SelfTestActivity: +481ms
+12-12 16:26:54.362   520  2768 W InputManager-JNI: Input channel object 'c1ada31 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:26:56.804  7883  8236 D EventBus: No subscribers registered for event class com.fongmi.android.tv.event.ConfigEvent
+12-12 16:26:56.804  7883  8236 D EventBus: No subscribers registered for event class com.fongmi.android.tv.event.ConfigEvent

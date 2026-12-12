@@ -1,0 +1,197 @@
+12-12 16:14:36.564   518  2304 D ActivityManager: freezer override set to true
+12-12 16:14:36.565   518  2304 D ActivityManager: freezer override set to false
+12-12 16:14:36.632   518   867 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.HomeActivity} from uid 2000
+12-12 16:14:36.633   518   867 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=14 attached=false
+12-12 16:14:36.645   757   825 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f1402dd task=14 suggestType=3
+12-12 16:14:36.685   518   563 I ActivityManager: Start proc 3553:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+12-12 16:14:36.719   518   563 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-12 16:14:37.331   518  1953 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:14:37.331   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@7bd0a63
+12-12 16:14:38.048  3553  3553 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:14:39.725   518   551 W system_server: Failed to determine oat file name for dex location /data/app/~~euJKTBsZCmP_wuuLQwdibw==/com.fongmi.android.tv-rjOcSIfApXzm2jX90UI1xw==/base.apk: Dalvik cache directory does not exist
+12-12 16:14:39.745   518  2291 W InputManager-JNI: Input channel object '9dbef5 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:14:39.746   518   551 I ActivityTaskManager: Displayed com.fongmi.android.tv/.ui.activity.HomeActivity: +3s79ms
+12-12 16:14:40.214   518   554 I ActivityManager: Killing 1300:com.android.cellbroadcastreceiver/u0a67 (adj 985): empty #17
+12-12 16:14:41.472   518   563 I ActivityManager: Start proc 3652:com.google.android.onetimeinitializer/u0a89 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+12-12 16:14:41.604   518  2293 I ActivityManager: com.google.android.packageinstaller is exempt from freezer
+12-12 16:14:41.606   518  2293 I ActivityManager: Killing 2828:com.android.externalstorage/u0a65 (adj 985): empty #17
+12-12 16:14:41.620   518   563 I ActivityManager: Start proc 3668:com.google.android.packageinstaller/u0a58 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}
+12-12 16:14:41.718   518  1028 I ActivityManager: Killing 2916:com.google.android.documentsui/u0a61 (adj 985): empty #17
+12-12 16:14:41.769   518   563 W ActivityManager: Slow operation: 53ms so far, now at startProcess: returned from zygote!
+12-12 16:14:41.769   518   563 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating battery stats
+12-12 16:14:41.769   518   563 W ActivityManager: Slow operation: 53ms so far, now at startProcess: building log message
+12-12 16:14:41.769   518   563 I ActivityManager: Start proc 3682:com.google.android.partnersetup/u0a95 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.GooglePartnerSetup}
+12-12 16:14:41.769   518   563 W ActivityManager: Slow operation: 53ms so far, now at startProcess: starting to update pids map
+12-12 16:14:41.769   518   563 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-12 16:14:42.798   518   563 I ActivityManager: Start proc 3705:com.google.android.projection.gearhead:shared/u0a99 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+12-12 16:14:42.801   518   563 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+12-12 16:14:42.965   518  1018 I ActivityManager: Killing 3138:com.android.traceur/u0a70 (adj 985): empty #17
+12-12 16:14:43.030   518   563 W ActivityManager: Slow operation: 59ms so far, now at startProcess: returned from zygote!
+12-12 16:14:43.031   518   563 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done updating battery stats
+12-12 16:14:43.031   518   563 W ActivityManager: Slow operation: 60ms so far, now at startProcess: building log message
+12-12 16:14:43.031   518   563 I ActivityManager: Start proc 3721:com.google.android.settings.intelligence/u0a90 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-12 16:14:43.032   518   563 W ActivityManager: Slow operation: 60ms so far, now at startProcess: starting to update pids map
+12-12 16:14:43.034   518   563 W ActivityManager: Slow operation: 62ms so far, now at startProcess: done updating pids map
+12-12 16:14:43.424   518   867 I ActivityManager: Killing 3226:com.android.camera2/u0a116 (adj 985): empty #17
+12-12 16:14:43.450   518   563 I ActivityManager: Start proc 3741:com.google.android.setupwizard/u0a92 for broadcast {com.google.android.setupwizard/com.google.android.setupwizard.deferred.ComponentStateMitigationReceiver}
+12-12 16:14:43.716   518   867 I ActivityManager: Killing 3245:com.android.contacts/u0a94 (adj 985): empty #17
+12-12 16:14:43.754   518   563 I ActivityManager: Start proc 3761:com.google.pixel.exo/u0a135 for broadcast {com.google.pixel.exo/com.google.pixel.exo.core.StateRefreshReceiver}
+12-12 16:14:43.774   518   563 W ActivityManager: Slow operation: 67ms so far, now at startProcess: starting to update pids map
+12-12 16:14:43.794   518   563 W ActivityManager: Slow operation: 86ms so far, now at startProcess: done updating pids map
+12-12 16:14:44.250  3553  3777 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:14:44.385   518  1017 W ActivityManager: Unable to start service Intent { act=com.google.pixel.exo.WIRECUTTER pkg=com.google.pixel.exo.bootstrapping } U=0: not found
+12-12 16:14:44.671   518  1922 I ActivityManager: Killing 3264:com.android.dynsystem/1000 (adj 985): empty #17
+12-12 16:14:48.284   518   518 W ActivityManager: Unable to start service Intent { act=android.service.contentcapture.ContentCaptureService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService } U=0: not found
+12-12 16:14:54.968  3553  3600 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:14:54.968  3553  3600 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:14:55.178  3553  3600 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:14:57.330  3553  4000 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.ui.activity.HomeActivity
+12-12 16:14:57.338   518  2304 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:14:58.164   518   551 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +813ms
+12-12 16:14:58.335   518   823 W system_server: Long monitor contention with owner android.anim (555) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=1 in int com.android.server.wm.ActivityTaskManagerService.getLastResumedActivityUserId() for 179ms
+12-12 16:14:58.361  3553  4037 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:14:58.732   518  1233 I WindowManager: WIN DEATH: Window{b4650ed u0 com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+12-12 16:14:58.734   518  1233 W InputManager-JNI: Input channel object 'b4650ed com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-12 16:14:58.741   518  2303 I ActivityManager: Process com.fongmi.android.tv (pid 3553) has died: vis+1 TOP 
+12-12 16:14:58.749   518  2303 W ActivityTaskManager: Force removing ActivityRecord{2a39e7e u0 com.fongmi.android.tv/.ui.activity.HomeActivity t14}: app died, no saved state
+12-12 16:14:58.781   518   554 W ActivityManager: setHasOverlayUi called on unknown pid: 3553
+12-12 16:14:58.803   518  2135 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:14:58.803   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@5a4ead0
+12-12 16:14:59.390   518   562 I ActivityManager: Waited long enough for: ServiceRecord{52c7804 u0 com.google.pixel.exo/.core.PersistentService}
+12-12 16:15:00.109  1560  3152 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:15:00.110  1560  3152 D MediaProvider: Deleted 0 Android/media items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:15:00.110  1560  3152 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.fongmi.android.tv. Reason: owner_package_changed:/storage/emulated/0/tv/.net_pan_order
+12-12 16:15:00.110  1560  3152 D MediaProvider: Orphaned 1 items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:15:00.111  1560  3152 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:15:00.470   518  2304 W ActivityManager: Unable to start service Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.d.a.a (has extras) } U=0: not found
+12-12 16:15:00.987   518   546 W ActivityManager: Unable to start service Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.d.a.a (has extras) } U=0: not found
+12-12 16:15:02.592   518  2304 I ActivityManager: Finished processing BOOT_COMPLETED for u0
+12-12 16:15:04.316   518   563 I ActivityManager: Start proc 4123:com.google.android.googlequicksearchbox/u0a101 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-12 16:15:07.050   518   546 I ActivityManager: Killing 2597:com.android.managedprovisioning/u0a66 (adj 975): empty #17
+12-12 16:15:09.481   518  2231 I ActivityManager: Process com.google.android.gms (pid 1132) has died: fg  BTOP
+12-12 16:15:09.485   518  2231 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 1000ms for connection
+12-12 16:15:09.485   518  2231 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.icing.service.AppIndexingService in 11000ms for connection
+12-12 16:15:09.485   518  2231 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 21000ms for start-requested
+12-12 16:15:09.486   518  2231 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 30999ms for connection
+12-12 16:15:09.486   518  2231 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 40999ms for start-requested
+12-12 16:15:09.518   518  1235 I ActivityManager: Process com.google.android.gms.persistent (pid 1025) has died: vis BTOP
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 50950ms for start-requested
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 60950ms for start-requested
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 70950ms for connection
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 80950ms for connection
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 90950ms for connection
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 100950ms for start-requested
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 110950ms for start-requested
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 120950ms for connection
+12-12 16:15:09.535   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 130950ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 140950ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 150950ms for connection
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 160950ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 170950ms for connection
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 180950ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 190950ms for connection
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 200949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.presencemanager.service.PresenceManagerPresenceReportService in 210949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 220949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 230949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 240949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 250949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 260949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 270949ms for start-requested
+12-12 16:15:09.536   518  1235 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 280949ms for connection
+12-12 16:15:09.543   518   563 I ActivityManager: Start proc 4301:com.google.android.gms.persistent/u0a102 for content provider {com.google.android.gms/com.google.android.gms.chimera.container.GmsModuleProvider}
+12-12 16:15:09.776   518  1235 D ActivityManager: freezer override set to true
+12-12 16:15:09.776   518  1235 D ActivityManager: freezer override set to false
+12-12 16:15:10.432   518   563 I ActivityManager: Start proc 4402:com.google.android.gms/u0a102 for service {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService}
+12-12 16:15:10.749   518  2135 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-12 16:15:10.749   518  2135 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@b466811
+12-12 16:15:19.142   518  2293 W ActivityManager: Unable to start service Intent { act=com.google.android.finsky.BIND_PLAY_MODULE_SERVICE pkg=com.android.vending } U=0: not found
+12-12 16:15:19.167   518   832 W ActivityManager: Unable to start service Intent { act=com.google.android.finsky.BIND_PLAY_MODULE_SERVICE pkg=com.android.vending } U=0: not found
+12-12 16:15:46.128   518   625 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-12 16:15:46.407   518   563 I ActivityManager: Start proc 4718:com.google.android.webview:webview_service/u0a109 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-12 16:15:46.794   518   605 I ActivityManager: Killing 3278:com.android.dynsystem:dynsystem/1000 (adj 975): empty #17
+12-12 16:15:46.807   518  1017 I ActivityManager: Killing 1698:com.android.imsserviceentitlement/u0a91 (adj 985): empty #17
+12-12 16:15:46.807   518  1017 I ActivityManager: Killing 3348:com.android.shell/2000 (adj 985): empty #18
+12-12 16:16:02.455   518  1903 I ActivityManager: Killing 1284:com.google.android.cellbroadcastreceiver/u0a137 (adj 975): empty #17
+12-12 16:16:03.720   518   562 W ActivityManager: Stopping service due to app idle: u0a135 -1m19s342ms com.google.pixel.exo/.core.PersistentService
+12-12 16:16:03.722   518   849 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@e5056df
+12-12 16:16:07.154   518   849 I ActivityManager: Killing 3479:com.google.android.deskclock/u0a122 (adj 975): empty #17
+12-12 16:16:40.815   518  2302 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.HomeActivity} from uid 2000
+12-12 16:16:56.038   518  1953 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.HomeActivity} from uid 2000
+12-12 16:17:06.103  4833  4833 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:06.119  4833  4833 I AndroidRuntime: Using default boot image
+12-12 16:17:06.120  4833  4833 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:06.285  4833  4833 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:07.350  4833  4833 D AndroidRuntime: Shutting down VM
+12-12 16:17:08.198   759   759 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3791927126295430792 targetSdk=37
+12-12 16:17:08.198   759   759 V GrantPermissionsViewModel: Permission grant result requestId=3791927126295430792 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:17:08.709   518   554 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{caa29b8 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14 f}}
+12-12 16:17:08.768   518   554 W ActivityTaskManager: Activity pause timeout for ActivityRecord{caa29b8 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t14 f}}
+12-12 16:17:08.794   518   554 I ActivityManager: Killing 3652:com.google.android.onetimeinitializer/u0a89 (adj 975): empty #17
+12-12 16:17:08.795   518   554 I ActivityManager: Killing 3018:com.android.providers.calendar/u0a60 (adj 985): empty #17
+12-12 16:17:08.796   518   554 I ActivityManager: Killing 3705:com.google.android.projection.gearhead:shared/u0a99 (adj 985): empty #18
+12-12 16:17:08.796   518   554 I ActivityManager: Killing 3668:com.google.android.packageinstaller/u0a58 (adj 995): empty #19
+12-12 16:17:08.936   518   547 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:17:08.936   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@c9d93d4
+12-12 16:17:08.973   518   555 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=14 attached=false
+12-12 16:17:08.973   518   555 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=14 attached=false
+12-12 16:17:10.934  4861  4861 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:10.936  4861  4861 I AndroidRuntime: Using default boot image
+12-12 16:17:10.936  4861  4861 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:11.002  4861  4861 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:12.028  4861  4861 D AndroidRuntime: Shutting down VM
+12-12 16:17:15.726   518  2297 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.HomeActivity} from uid 2000
+12-12 16:17:15.727   518  2297 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:17:15.730   757   825 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f1402dd task=15 suggestType=3
+12-12 16:17:15.739   518   563 I ActivityManager: Start proc 4909:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+12-12 16:17:16.046   518  2298 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:17:16.052   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@9611806
+12-12 16:17:16.458  4909  4909 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:17:17.414   518   551 W system_server: Failed to determine oat file name for dex location /data/app/~~euJKTBsZCmP_wuuLQwdibw==/com.fongmi.android.tv-rjOcSIfApXzm2jX90UI1xw==/base.apk: Dalvik cache directory does not exist
+12-12 16:17:17.414   518   551 I ActivityTaskManager: Displayed com.fongmi.android.tv/.ui.activity.HomeActivity: +1s686ms
+12-12 16:17:17.463   518  2291 W InputManager-JNI: Input channel object '3ca822c Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:17:19.578   518   547 I ActivityManager: Killing 1042:com.android.settings/1000 (adj 915): empty #17
+12-12 16:17:19.680   518   554 W ActivityManager: setHasOverlayUi called on unknown pid: 1042
+12-12 16:17:22.745  4909  4968 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:17:23.987  4909  4932 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:17:23.987  4909  4932 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:17:24.187  4909  4932 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:17:25.672  4909  5000 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.ui.activity.HomeActivity
+12-12 16:17:25.674   518  2297 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:17:25.750   518   547 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (88026)
+12-12 16:17:25.987   518   551 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +289ms
+12-12 16:17:26.177  4909  5013 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:17:26.334   518   547 I WindowManager: WIN DEATH: Window{a5f7f78 u0 com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+12-12 16:17:26.337   518   547 W InputManager-JNI: Input channel object 'a5f7f78 com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-12 16:17:26.341   518  2298 I ActivityManager: Process com.fongmi.android.tv (pid 4909) has died: vis+1 TOP 
+12-12 16:17:26.344   518  2298 W ActivityTaskManager: Force removing ActivityRecord{3c30483 u0 com.fongmi.android.tv/.ui.activity.HomeActivity t15}: app died, no saved state
+12-12 16:17:26.422   518   554 W ActivityManager: setHasOverlayUi called on unknown pid: 4909
+12-12 16:17:26.436   518   604 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:17:26.437   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@51101fe
+12-12 16:17:32.638   518  2298 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.HomeActivity} from uid 2000
+12-12 16:17:42.692  5042  5042 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:42.695  5042  5042 I AndroidRuntime: Using default boot image
+12-12 16:17:42.695  5042  5042 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:42.762  5042  5042 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:43.776  5042  5042 D AndroidRuntime: Shutting down VM
+12-12 16:17:44.644  5058  5058 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:44.646  5058  5058 I AndroidRuntime: Using default boot image
+12-12 16:17:44.646  5058  5058 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:44.704  5058  5058 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:45.718  5058  5058 D AndroidRuntime: Shutting down VM
+12-12 16:17:46.585  5074  5074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:46.587  5074  5074 I AndroidRuntime: Using default boot image
+12-12 16:17:46.587  5074  5074 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:46.646  5074  5074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:47.657  5074  5074 D AndroidRuntime: Shutting down VM
+12-12 16:17:48.493   759   759 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-1359889922614357651 targetSdk=37
+12-12 16:17:48.493   759   759 V GrantPermissionsViewModel: Permission grant result requestId=-1359889922614357651 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:17:49.062   518   604 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:17:49.062   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@c17dcbe
+12-12 16:17:49.125   518   555 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:17:49.125   518   555 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:17:50.581  5095  5095 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:50.583  5095  5095 I AndroidRuntime: Using default boot image
+12-12 16:17:50.583  5095  5095 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:50.642  5095  5095 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:51.659  5095  5095 D AndroidRuntime: Shutting down VM

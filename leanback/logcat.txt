@@ -1,0 +1,404 @@
+--------- beginning of main
+12-12 16:26:51.165   321  8199 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:51.165   321  8199 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e32fceb2d0DISCARDED)
+12-12 16:26:51.165   321  8199 I resolv  : _cache_remove_p: entry 373 removed (count=247)
+12-12 16:26:51.165   321  8199 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:51.165   321  8198 D resolv  : doQuery: (1, 28)
+12-12 16:26:51.165   321  8198 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:26:51.165   321  8198 D resolv  : res_nsend
+12-12 16:26:51.165   321  8198 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:51.166   321  8198 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e33fcf0e90
+12-12 16:26:51.166   321  8198 D resolv  : doQuery: rcode=0, ancount=0
+12-12 16:26:51.167   321  8199 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 298, min_samples = 8
+12-12 16:26:51.167   321  8199 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:51.167   321  8199 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:51.168   321  8199 D resolv  : send_dg: new DG socket
+12-12 16:26:51.168   321  8199 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:51.168   321  8199 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:26:51.444   321  8199 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:26:51.444   321  8199 I resolv  : res_nsend: used send_dg 68 terrno: 0
+12-12 16:26:51.444   321  8199 I resolv  : res_stats_set_sample: rcode = 0, sec = 276
+12-12 16:26:51.444   321  8199 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 50, count = 64
+12-12 16:26:51.444   321  8199 D resolv  : res_nsend: got answer:
+12-12 16:26:51.444   321  8199 I resolv  : answer_getTTL: TTL = 30
+12-12 16:26:51.444   321  8199 I resolv  : _cache_add_p: entry 418 added (count=248)
+12-12 16:26:51.444   321  8199 I resolv  : cache_dump_mru_locked: MRU LIST (248):  418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 377 376 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 315 314 170 169 166 375 374 162 163 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:51.444   321  8199 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:26:51.444   321  8197 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+12-12 16:26:52.253   321  8200 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:26:52.253   321  8200 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:26:52.253   321  8202 D resolv  : doQuery: (1, 1)
+12-12 16:26:52.253   321  8202 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:26:52.253   321  8202 D resolv  : res_nsend
+12-12 16:26:52.253   321  8202 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:52.253   321  8202 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e31fce94d0
+12-12 16:26:52.253   321  8202 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:26:52.253   321  8201 D resolv  : doQuery: (1, 28)
+12-12 16:26:52.253   321  8201 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:26:52.253   321  8201 D resolv  : res_nsend
+12-12 16:26:52.253   321  8201 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:52.253   321  8201 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fced090
+12-12 16:26:52.253   321  8201 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:26:53.591   338   402 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-12 16:26:53.602   173   173 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-12 16:26:53.603  8205  8206 I Gralloc4: mapper 4.x is not supported
+12-12 16:26:53.610  8205  8206 D HostConnection: createUnique: call
+12-12 16:26:53.610  8205  8206 D HostConnection: HostConnection::get() New Host Connection established 0x7672aede2150, tid 8206
+12-12 16:26:53.611  8205  8206 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-12 16:26:53.611  8205  8206 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-12 16:26:53.619  8205  8206 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 16:26:53.835   321  8209 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:26:53.835   321  8209 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:26:53.835   321  8212 D resolv  : doQuery: (1, 1)
+12-12 16:26:53.835   321  8212 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:26:53.836   321  8212 D resolv  : res_nsend
+12-12 16:26:53.836   321  8212 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:53.836   321  8212 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e36fce92c0DISCARDED)
+12-12 16:26:53.836   321  8212 I resolv  : _cache_remove_p: entry 374 removed (count=247)
+12-12 16:26:53.836   321  8212 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:53.836   321  8211 D resolv  : doQuery: (1, 28)
+12-12 16:26:53.837   321  8211 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:26:53.837   321  8211 D resolv  : res_nsend
+12-12 16:26:53.837   321  8211 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:53.837   321  8211 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e34fce87f0DISCARDED)
+12-12 16:26:53.837   321  8211 I resolv  : _cache_remove_p: entry 375 removed (count=246)
+12-12 16:26:53.837   321  8211 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:53.837   321  8211 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 298, min_samples = 8
+12-12 16:26:53.837   321  8211 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:53.837   321  8211 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:53.837   321  8211 D resolv  : send_dg: new DG socket
+12-12 16:26:53.837   321  8211 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:53.837   321  8211 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:26:53.838   321  8212 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 298, min_samples = 8
+12-12 16:26:53.838   321  8212 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:53.839   321  8212 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:53.839   321  8212 D resolv  : send_dg: new DG socket
+12-12 16:26:53.839   321  8212 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:53.839   321  8212 I resolv  : retrying_poll: 56 retrying_poll
+--------- beginning of system
+12-12 16:26:53.848   520  2393 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.SelfTestActivity (has extras)} from uid 2000
+12-12 16:26:53.848   520  2393 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=21 attached=false
+12-12 16:26:53.849   520  2393 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10145; state: DISABLED
+12-12 16:26:53.849   520  2393 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10145; state: DISABLED
+12-12 16:26:53.850   520  2393 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10145; state: DISABLED
+12-12 16:26:53.850   520  2393 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10145; state: DISABLED
+12-12 16:26:53.850   520  2393 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10145; state: DISABLED
+12-12 16:26:53.851   520  2393 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10145; state: DISABLED
+12-12 16:26:53.851   766   805 D PhoneStartingWindowTypeAlgorithm: preferredStartingWindowType newTask:true taskSwitch:true processRunning:true allowTaskSnapshot:true activityCreated:false useEmptySplashScreen:true legacySplashScreen:false topIsHome:false
+12-12 16:26:53.851   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=103000a task=21 suggestType=3
+12-12 16:26:53.853   766   813 D StartingSurfaceDrawer: window attributes color: 0 icon null duration 0 brandImage null
+12-12 16:26:53.854   766   813 D SplashScreenView: Build android.window.SplashScreenView{968d7df V.E...... ......ID 0,0-0,0}
+12-12 16:26:53.854   766   813 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-12 16:26:53.854   766   813 D SplashScreenView: Branding: view: android.view.View{8e40c2c G.ED..... ......I. 0,0-0,0 #10204a6 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-12 16:26:53.854   766   813 D StartingSurfaceDrawer: fillViewWithIcon surfaceWindowView android.window.SplashScreenView{968d7df V.E...... ......ID 0,0-0,0}
+12-12 16:26:53.872   338   402 D goldfish-address-space: claimShared: Ask to claim region [0x3f4fd2000 0x3f57bb000]
+12-12 16:26:53.892   382   382 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-12 16:26:53.900   766   802 W Looper  : Slow delivery took 34ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda5@ad6c6f5 m=0
+12-12 16:26:53.900   338   402 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-12 16:26:53.935  7883  8220 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-12 16:26:53.936  7883  8220 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-12 16:26:53.937  7883  8220 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-12 16:26:53.940   338   426 D goldfish-address-space: claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-12 16:26:53.954   766   802 W Looper  : Drained
+12-12 16:26:53.956  1470  1470 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-12 16:26:53.956  1470  1470 E HwDetectorWithState: a: 3
+12-12 16:26:53.971  1032  1646 D EGL_emulation: app_time_stats: avg=8787.51ms min=16.63ms max=25544.44ms count=5
+12-12 16:26:54.045   520   548 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:26:54.045   520   548 W RemoteSmartspaceService: could not bind to Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } using flags 67112961
+12-12 16:26:54.045   520   520 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@78ac6dd
+12-12 16:26:54.117   321  8212 I resolv  : retrying_poll: 56 retrying_poll returning 1
+12-12 16:26:54.117   321  8212 I resolv  : res_nsend: used send_dg 358 terrno: 0
+12-12 16:26:54.117   321  8212 I resolv  : res_stats_set_sample: rcode = 0, sec = 278
+12-12 16:26:54.117   321  8212 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 51, count = 64
+12-12 16:26:54.117   321  8212 D resolv  : res_nsend: got answer:
+12-12 16:26:54.117   321  8212 I resolv  : answer_getTTL: TTL = 29
+12-12 16:26:54.117   321  8212 I resolv  : _cache_add_p: entry 419 added (count=247)
+12-12 16:26:54.117   321  8212 I resolv  : cache_dump_mru_locked: MRU LIST (247):  419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 377 376 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 315 314 170 169 166 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:54.117   321  8212 D resolv  : doQuery: rcode=0, ancount=18
+12-12 16:26:54.150   520   556 D CompatibilityChangeReporter: Compat change id reported: 158002302; UID 10145; state: ENABLED
+12-12 16:26:54.153  7883  8219 D HostConnection: createUnique: call
+12-12 16:26:54.153  7883  8219 D HostConnection: HostConnection::get() New Host Connection established 0x755cfd029750, tid 8219
+12-12 16:26:54.156  7883  8219 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 16:26:54.157   173   173 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+12-12 16:26:54.161  7883  8219 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-12 16:26:54.163  7883  8219 D EGL_emulation: eglCreateContext: 0x755cfd02ac50: maj 3 min 0 rcv 3
+12-12 16:26:54.170  7883  8219 D EGL_emulation: eglMakeCurrent: 0x755cfd02ac50: ver 3 0 (tinfo 0x755f2666b080) (first time)
+12-12 16:26:54.182   382   415 E HWComposer: getSupportedContentTypes: getSupportedContentTypes failed for display 4619827259835644672: Unsupported (8)
+12-12 16:26:54.182   173   173 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-12 16:26:54.182  7883  8219 I Gralloc4: mapper 4.x is not supported
+12-12 16:26:54.183  7883  8219 D HostConnection: createUnique: call
+12-12 16:26:54.183  7883  8219 D HostConnection: HostConnection::get() New Host Connection established 0x755cfd029210, tid 8219
+12-12 16:26:54.183  7883  8219 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-12 16:26:54.183  7883  8219 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-12 16:26:54.194   173   173 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-12 16:26:54.194  7883  8219 W Gralloc4: allocator 4.x is not supported
+12-12 16:26:54.195   338   426 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-12 16:26:54.199  7883  8219 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-12 16:26:54.201   338   426 D goldfish-address-space: claimShared: Ask to claim region [0x3f6775000 0x3f6f5e000]
+12-12 16:26:54.202   338   426 D goldfish-address-space: claimShared: Ask to claim region [0x3f6f5e000 0x3f7747000]
+12-12 16:26:54.329   321  8211 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:26:54.329   321  8211 I resolv  : res_nsend: used send_dg 172 terrno: 0
+12-12 16:26:54.329   321  8211 I resolv  : res_stats_set_sample: rcode = 0, sec = 492
+12-12 16:26:54.329   321  8211 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 52, count = 64
+12-12 16:26:54.329   321  8211 D resolv  : res_nsend: got answer:
+12-12 16:26:54.329   321  8211 I resolv  : answer_getTTL: TTL = 49
+12-12 16:26:54.329   321  8211 I resolv  : _cache_add_p: entry 420 added (count=248)
+12-12 16:26:54.329   321  8211 I resolv  : cache_dump_mru_locked: MRU LIST (248):  420 419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 377 376 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 315 314 170 169 166 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:54.329   321  8211 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:26:54.330   766   805 D StartingSurfaceDrawer: Task start finish, remove starting surface for task 21
+12-12 16:26:54.330   766   805 V StartingSurfaceDrawer: Removing splash screen window for task: 21
+12-12 16:26:54.330   321  8209 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+12-12 16:26:54.335   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:26:54.336   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.ui.activity.SelfTestActivity: +481ms
+12-12 16:26:54.362   520  2768 W InputManager-JNI: Input channel object 'c1ada31 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:26:54.368  1375  1375 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3420 
+12-12 16:26:54.369  1375  1375 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2002 
+12-12 16:26:54.369  1375  1375 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():31 Notify device unlocked.
+12-12 16:26:54.898   321  8232 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:26:54.898   321  8232 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:26:54.898   321  8234 D resolv  : doQuery: (1, 1)
+12-12 16:26:54.898   321  8234 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:26:54.898   321  8234 D resolv  : res_nsend
+12-12 16:26:54.898   321  8234 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:54.898   321  8234 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e33fcf2750DISCARDED)
+12-12 16:26:54.898   321  8234 I resolv  : _cache_remove_p: entry 376 removed (count=247)
+12-12 16:26:54.898   321  8234 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:54.898   321  8233 D resolv  : doQuery: (1, 28)
+12-12 16:26:54.898   321  8233 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:26:54.898   321  8233 D resolv  : res_nsend
+12-12 16:26:54.898   321  8233 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:54.898   321  8233 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e34fce8690DISCARDED)
+12-12 16:26:54.898   321  8233 I resolv  : _cache_remove_p: entry 377 removed (count=246)
+12-12 16:26:54.898   321  8233 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:54.898   321  8233 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 300, min_samples = 8
+12-12 16:26:54.898   321  8233 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:54.898   321  8233 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:54.898   321  8233 D resolv  : send_dg: new DG socket
+12-12 16:26:54.898   321  8233 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:54.898   321  8233 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:26:54.900   321  8234 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 300, min_samples = 8
+12-12 16:26:54.900   321  8234 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:54.900   321  8234 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:54.900   321  8234 D resolv  : send_dg: new DG socket
+12-12 16:26:54.900   321  8234 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:54.900   321  8234 I resolv  : retrying_poll: 56 retrying_poll
+12-12 16:26:55.725   321  8234 I resolv  : retrying_poll: 56 retrying_poll returning 1
+12-12 16:26:55.725   321  8234 I resolv  : res_nsend: used send_dg 115 terrno: 0
+12-12 16:26:55.725   321  8234 I resolv  : res_stats_set_sample: rcode = 0, sec = 825
+12-12 16:26:55.725   321  8234 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 53, count = 64
+12-12 16:26:55.725   321  8234 D resolv  : res_nsend: got answer:
+12-12 16:26:55.725   321  8234 I resolv  : answer_getTTL: TTL = 60
+12-12 16:26:55.725   321  8234 I resolv  : _cache_add_p: entry 421 added (count=247)
+12-12 16:26:55.725   321  8234 I resolv  : cache_dump_mru_locked: MRU LIST (247):  421 420 419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 315 314 170 169 166 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:55.725   321  8234 D resolv  : doQuery: rcode=0, ancount=3
+12-12 16:26:56.273  4213  4443 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-12 16:26:56.273  4213  4443 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-12 16:26:56.274  4213  4443 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-12 16:26:56.275  4213  4443 I FontLog : Pulling font file for id = 8, cache size = 8 [CONTEXT service_id=132 ]
+12-12 16:26:56.277  4213  4443 I FontLog : Pulling font file for id = 8, cache size = 8 [CONTEXT service_id=132 ]
+12-12 16:26:56.789  7883  8236 W ngmi.android.t: Accessing hidden method Ljava/net/Proxy;-><init>()V (max-target-r, reflection, denied)
+12-12 16:26:56.804  7883  8236 D EventBus: No subscribers registered for event class com.fongmi.android.tv.event.ConfigEvent
+12-12 16:26:56.804  7883  8236 D EventBus: No subscribers registered for event class org.greenrobot.eventbus.NoSubscriberEvent
+12-12 16:26:56.804  7883  8236 D EventBus: No subscribers registered for event class com.fongmi.android.tv.event.ConfigEvent
+12-12 16:26:56.804  7883  8236 D EventBus: No subscribers registered for event class org.greenrobot.eventbus.NoSubscriberEvent
+12-12 16:26:57.312  7883  8242 D TV-home : ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.313  7883  8242 D TV-home : │ {"class": [{"type_id": "c1", "type_name": "综合配置"}, {"type_id": "c2", "type_name": "网盘配置"}], "list": []}
+12-12 16:26:57.313  7883  8242 D TV-home : └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.317  7883  8241 D TV-home : ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.317  7883  8241 D TV-home : │ {"list": []}
+12-12 16:26:57.317  7883  8241 D TV-home : └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.323  7883  8243 D TV-home : ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.323  7883  8243 D TV-home : │ {"class": [{"type_id": "1", "type_name": "电影"}, {"type_id": "2", "type_name": "综艺"}, {"type_id": "3", "type_name": "日剧"}, {"type_id": "4", "type_name": "日本动画"}], "filters": {"1": [{"key": "year", "name": "年份", "value": [{"n": "全部", "v": ""}, {"n": "2026", "v": "2026"}, {"n": "2025", "v": "2025"}, {"n": "2024", "v": "2024"}, {"n": "2023", "v": "2023"}, {"n": "2022", "v": "2022"}, {"n": "2021", "v": "2021"}, {"n": "2020", "v": "2020"}, {"n": "2019", "v": "2019"}, {"n": "2018", "v": "2018"}, {"n": "2017", "v": "2017"}, {"n": "2016", "v": "2016"}, {"n": "2015", "v": "2015"}, {"n": "2014", "v": "2014"}, {"n": "2013", "v": "2013"}, {"n": "2012", "v": "2012"}, {"n": "2011", "v": "2011"}, {"n": "2010", "v": "2010"}, {"n": "2009", "v": "2009"}, {"n": "2008", "v": "2008"}, {"n": "2007", "v": "2007"}, {"n": "2006", "v": "2006"}, {"n": "2005", "v": "2005"}, {"n": "2004", "v": "2004"}, {"n": "2003", "v": "2003"}, {"n": "2002", "v": "2002"}, {"n": "2001", "v": "2001"}, {"n": "2000", "v": "2000"}, {"n": "1999", "v": "1999"}, {"n": "1998", "v": "1998"}, {"n": "1997", "v": "1997"}]}, {"key": "area", "name": "地区", "value": [{"n": "全部", "v": ""}, {"n": "大陆", "v": "大陆"}, {"n": "香港", "v": "香港"}, {"n": "台湾", "v": "台湾"}, {"n": "日本", "v": "日本"}, {"n": "韩国", "v": "韩国"}, {"n": "美国", "v": "美国"}, {"n": "英国", "v": "英国"}, {"n": "法国", "v": "法国"}, {"n": "泰国", "v": "泰国"}, {"n": "印度", "v": "印度"}]}], "2": [{"key": "year", "name": "年份", "value": [{"n": "全部", "v": ""}, {"n": "2026", "v": "2026"}, {"n": "2025", "v": "2025"}, {"n": "2024", "v": "2024"}, {"n": "2023", "v": "2023"}, {"n": "2022", "v": "2022"}, {"n": "2021", "v": "2021"}, {"n": "2020", "v": "2020"}, {"n": "2019", "v": "2019"}, {"n": "2018", "v": "2018"}, {"n": "2017", "v": "2017"}, {"n": "2016", "v": "2016"}, {"n": "2015", "v": "2015"}, {"n": "2014", "v": "2014"}, {"n": "2013", "v": "2013"}, {"n": "2012", "v": "2012"}, {"n": "2011", "v": "2011"}, {"n": "2010", "v": "2010"}, {"n": "2009", "v": "2009"}, {"n": "2008", "v": "2008"}, {"n": "2007", "v": "2007"}, {"n": "2006", "v": "2006"}, {"n": "2005", "v": "2005"}, {"n": "2004", "v": "2004"}, {"n": "2003", "v": "2003"}, {"n": "2002", "v": "2002"}, {"n": "2001", "v": "2001"}, {"n": "2000", "v": "2000"}, {"n": "1999", "v": "1999"}, {"n": "1998", "v": "1998"}, {"n": "1997", "v": "1997"}]}, {"key": "area", "name": "地区", "value": [{"n": "全部", "v": ""}, {"n": "大陆", "v": "大陆"}, {"n": "香港", "v": "香港"}, {"n": "台湾", "v": "台湾"}, {"n": "日本", "v": "日本"}, {"n": "韩国", "v": "韩国"}, {"n": "美国", "v": "美国"}, {"n": "英国", "v": "英国"}, {"n": "法国", "v": "法国"}, {"n": "泰国", "v": "泰国"}, {"n": "印度", "v": "印度"}]}], "3": [{"key": "year", "name": "年份", "value": [{"n": "全部", "v": ""}, {"n": "2026", "v": "2026"}, {"n": "2025", "v": "2025"}, {"n": "2024", "v": "2024"}, {"n": "2023", "v": "2023"}, {"n": "2022", "v": "2022"}, {"n": "2021", "v": "2021"}, {"n": "2020", "v": "2020"}, {"n": "2019", "v": "2019"}, {"n": "2018", "v": "2018"}, {"n": "2017", "v": "2017"}, {"n": "2016", "v": "2016"}, {"n": "2015", "v": "2015"}, {"n": "2014", "v": "2014"}, {"n": "2013", "v": "2013"}, {"n": "2012", "v": "2012"}, {"n": "2011", "v": "2011"}, {"n": "2010", "v": "2010"}, {"n": "2009", "v": "2009"}, {"n": "2008", "v": "2008"}, {"n": "2007", "v": "2007"}, {"n": "2006", "v": "2006"}, {"n": "2005", "v": "2005"}, {"n": "2004", "v": "2004"}, {"n": "2003", "v": "2003"}, {"n": "2002", "v": "2002"}, {"n": "2001", "v": "2001"}, {"n": "2000", "v": "2000"}, {"n": "1999", "v": "1999"}, {"n": "1998", "v": "1998"}, {"n": "1997", "v": "1997"}]}, {"key": "area", "name": "地区", "value": [{"n": "全部", "v": ""}, {"n": "大陆", "v": "大陆"}, {"n": "香港", "v": "香港"}, {"n": "台湾", "v": "台湾"}, {"n": "日本", "v": "日本"}, {"n": "韩国", "v": "韩国"}, {"n": "美国", "v": "美国"}, {"n"
+12-12 16:26:57.323  7883  8243 D TV-home : │ : "英国", "v": "英国"}, {"n": "法国", "v": "法国"}, {"n": "泰国", "v": "泰国"}, {"n": "印度", "v": "印度"}]}], "4": [{"key": "year", "name": "年份", "value": [{"n": "全部", "v": ""}, {"n": "2026", "v": "2026"}, {"n": "2025", "v": "2025"}, {"n": "2024", "v": "2024"}, {"n": "2023", "v": "2023"}, {"n": "2022", "v": "2022"}, {"n": "2021", "v": "2021"}, {"n": "2020", "v": "2020"}, {"n": "2019", "v": "2019"}, {"n": "2018", "v": "2018"}, {"n": "2017", "v": "2017"}, {"n": "2016", "v": "2016"}, {"n": "2015", "v": "2015"}, {"n": "2014", "v": "2014"}, {"n": "2013", "v": "2013"}, {"n": "2012", "v": "2012"}, {"n": "2011", "v": "2011"}, {"n": "2010", "v": "2010"}, {"n": "2009", "v": "2009"}, {"n": "2008", "v": "2008"}, {"n": "2007", "v": "2007"}, {"n": "2006", "v": "2006"}, {"n": "2005", "v": "2005"}, {"n": "2004", "v": "2004"}, {"n": "2003", "v": "2003"}, {"n": "2002", "v": "2002"}, {"n": "2001", "v": "2001"}, {"n": "2000", "v": "2000"}, {"n": "1999", "v": "1999"}, {"n": "1998", "v": "1998"}, {"n": "1997", "v": "1997"}]}, {"key": "area", "name": "地区", "value": [{"n": "全部", "v": ""}, {"n": "大陆", "v": "大陆"}, {"n": "香港", "v": "香港"}, {"n": "台湾", "v": "台湾"}, {"n": "日本", "v": "日本"}, {"n": "韩国", "v": "韩国"}, {"n": "美国", "v": "美国"}, {"n": "英国", "v": "英国"}, {"n": "法国", "v": "法国"}, {"n": "泰国", "v": "泰国"}, {"n": "印度", "v": "印度"}]}]}, "list": [{"vod_id": "推荐影片-1", "vod_name": "推荐影片 1", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-2", "vod_name": "推荐影片 2", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-3", "vod_name": "推荐影片 3", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-4", "vod_name": "推荐影片 4", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-5", "vod_name": "推荐影片 5", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-6", "vod_name": "推荐影片 6", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-7", "vod_name": "推荐影片 7", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-8", "vod_name": "推荐影片 8", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-9", "vod_name": "推荐影片 9", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-10", "vod_name": "推荐影片 10", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-11", "vod_name": "推荐影片 11", "vod_pic": "", "vod_remarks": "HD"}, {"vod_id": "推荐影片-12", "vod_name": "推荐影片 12", "vod_pic": "", "vod_remarks": "HD"}]}
+12-12 16:26:57.323  7883  8243 D TV-home : └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.331  7883  8242 D TV-category: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.331  7883  8242 D TV-category: │ key=ci_hollow,tid=c1,page=1,filter=false,extend={}
+12-12 16:26:57.331  7883  8242 D TV-category: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.356  7883  8243 D TV-detail: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.357  7883  8243 D TV-detail: │ key=ci_mock,id=推荐影片-1
+12-12 16:26:57.357  7883  8243 D TV-detail: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.358  7883  8219 D EGL_emulation: app_time_stats: avg=1517.15ms min=241.34ms max=2792.96ms count=2
+12-12 16:26:57.367  7883  8242 D TV-category: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.367  7883  8242 D TV-category: │ {"list": [], "page": 1, "pagecount": 1}
+12-12 16:26:57.367  7883  8242 D TV-category: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.367  7883  8242 D TV-category: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.367  7883  8242 D TV-category: │ key=ci_hollow,tid=c2,page=1,filter=false,extend={}
+12-12 16:26:57.367  7883  8242 D TV-category: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.372  7883  8243 D TV-detail: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.372  7883  8243 D TV-detail: │ {"list": [{"vod_id": "推荐影片-1", "vod_name": "推荐影片 1 第一季", "vod_pic": "", "vod_remarks": "全3集", "vod_content": "CI 测试影片", "vod_play_from": "测试线路", "vod_play_url": "第1集$http://10.0.2.2:8765/v/1.mp4#第2集$http://10.0.2.2:8765/v/2.mp4#第3集$http://10.0.2.2:8765/v/3.mp4"}]}
+12-12 16:26:57.372  7883  8243 D TV-detail: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.385  7883  8242 D TV-category: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.385  7883  8242 D TV-category: │ {"list": [], "page": 1, "pagecount": 1}
+12-12 16:26:57.385  7883  8242 D TV-category: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:26:57.391   321  8244 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:26:57.392   321  8244 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:26:57.392   321  8245 D resolv  : doQuery: (1, 28)
+12-12 16:26:57.392   321  8245 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:26:57.392   321  8245 D resolv  : res_nsend
+12-12 16:26:57.392   321  8245 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:57.392   321  8245 I resolv  : resolv_cache_lookup: NOT IN CACHE
+12-12 16:26:57.392   321  8245 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:57.392   321  8245 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 305, min_samples = 8
+12-12 16:26:57.392   321  8245 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:57.392   321  8245 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:57.392   321  8245 D resolv  : send_dg: new DG socket
+12-12 16:26:57.393   321  8245 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:57.393   321  8245 I resolv  : retrying_poll: 57 retrying_poll
+12-12 16:26:57.393   321  8246 D resolv  : doQuery: (1, 1)
+12-12 16:26:57.393   321  8246 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:26:57.393   321  8246 D resolv  : res_nsend
+12-12 16:26:57.393   321  8246 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:57.393   321  8246 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fcecb50
+12-12 16:26:57.393   321  8246 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:26:57.675   321  8245 I resolv  : retrying_poll: 57 retrying_poll returning 1
+12-12 16:26:57.675   321  8245 I resolv  : res_nsend: used send_dg 33 terrno: 0
+12-12 16:26:57.675   321  8245 I resolv  : res_stats_set_sample: rcode = 0, sec = 282
+12-12 16:26:57.675   321  8245 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 54, count = 64
+12-12 16:26:57.675   321  8245 D resolv  : res_nsend: got answer:
+12-12 16:26:57.675   321  8245 I resolv  : answer_getTTL: TTL = 0
+12-12 16:26:57.675   321  8245 I resolv  : cache_dump_mru_locked: MRU LIST (247):  166 421 420 419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 315 314 170 169 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:57.675   321  8245 D resolv  : doQuery: rcode=0, ancount=0
+12-12 16:26:57.675   321  8244 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+12-12 16:26:58.313   321  8233 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:26:58.313   321  8233 I resolv  : res_nsend: used send_dg 197 terrno: 0
+12-12 16:26:58.313   321  8233 I resolv  : res_stats_set_sample: rcode = 0, sec = 3415
+12-12 16:26:58.313   321  8233 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 55, count = 64
+12-12 16:26:58.313   321  8233 D resolv  : res_nsend: got answer:
+12-12 16:26:58.313   321  8233 I resolv  : answer_getTTL: TTL = 57
+12-12 16:26:58.313   321  8233 I resolv  : _cache_add_p: entry 422 added (count=248)
+12-12 16:26:58.313   321  8233 I resolv  : cache_dump_mru_locked: MRU LIST (248):  422 166 421 420 419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 315 314 170 169 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:58.313   321  8233 D resolv  : doQuery: rcode=0, ancount=3
+12-12 16:26:58.314   321  8232 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+12-12 16:26:58.316   321  8247 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:26:58.316   321  8247 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:26:58.316   321  8249 D resolv  : doQuery: (1, 1)
+12-12 16:26:58.316   321  8249 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:26:58.316   321  8249 D resolv  : res_nsend
+12-12 16:26:58.316   321  8249 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:58.316   321  8249 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e33fcf21b0DISCARDED)
+12-12 16:26:58.316   321  8249 I resolv  : _cache_remove_p: entry 314 removed (count=247)
+12-12 16:26:58.316   321  8249 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:58.316   321  8248 D resolv  : doQuery: (1, 28)
+12-12 16:26:58.316   321  8248 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:26:58.316   321  8248 D resolv  : res_nsend
+12-12 16:26:58.316   321  8248 I resolv  : resolv_cache_lookup: lookup
+12-12 16:26:58.316   321  8248 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e33fcefb70DISCARDED)
+12-12 16:26:58.316   321  8248 I resolv  : _cache_remove_p: entry 315 removed (count=246)
+12-12 16:26:58.316   321  8248 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:26:58.316   321  8248 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 353, min_samples = 8
+12-12 16:26:58.316   321  8248 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:58.316   321  8248 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:58.316   321  8248 D resolv  : send_dg: new DG socket
+12-12 16:26:58.316   321  8248 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:58.317   321  8248 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:26:58.318   321  8249 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 353, min_samples = 8
+12-12 16:26:58.318   321  8249 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:26:58.318   321  8249 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:26:58.318   321  8249 D resolv  : send_dg: new DG socket
+12-12 16:26:58.318   321  8249 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:26:58.318   321  8249 I resolv  : retrying_poll: 56 retrying_poll
+12-12 16:26:58.467   321  8249 I resolv  : retrying_poll: 56 retrying_poll returning 1
+12-12 16:26:58.467   321  8249 I resolv  : res_nsend: used send_dg 119 terrno: 0
+12-12 16:26:58.467   321  8249 I resolv  : res_stats_set_sample: rcode = 0, sec = 149
+12-12 16:26:58.467   321  8249 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 56, count = 64
+12-12 16:26:58.467   321  8249 D resolv  : res_nsend: got answer:
+12-12 16:26:58.467   321  8249 I resolv  : answer_getTTL: TTL = 60
+12-12 16:26:58.467   321  8249 I resolv  : _cache_add_p: entry 423 added (count=247)
+12-12 16:26:58.467   321  8249 I resolv  : cache_dump_mru_locked: MRU LIST (247):  423 422 166 421 420 419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 170 169 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:58.467   321  8249 D resolv  : doQuery: rcode=0, ancount=3
+12-12 16:26:58.473   321  8248 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:26:58.473   321  8248 I resolv  : res_nsend: used send_dg 115 terrno: 0
+12-12 16:26:58.473   321  8248 I resolv  : res_stats_set_sample: rcode = 0, sec = 157
+12-12 16:26:58.473   321  8248 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 57, count = 64
+12-12 16:26:58.473   321  8248 D resolv  : res_nsend: got answer:
+12-12 16:26:58.473   321  8248 I resolv  : answer_getTTL: TTL = 59
+12-12 16:26:58.473   321  8248 I resolv  : _cache_add_p: entry 424 added (count=248)
+12-12 16:26:58.473   321  8248 I resolv  : cache_dump_mru_locked: MRU LIST (248):  424 423 422 166 421 420 419 162 163 418 160 417 416 306 305 415 414 338 337 379 102 154 152 150 151 149 147 413 412 392 393 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 174 175 378 172 170 169 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:26:58.473   321  8248 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:00.027   766   820 D EGL_emulation: app_time_stats: avg=27152.07ms min=27152.07ms max=27152.07ms count=1
+12-12 16:27:00.198   321  8250 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:27:00.198   321  8250 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:27:00.198   321  8252 D resolv  : doQuery: (1, 1)
+12-12 16:27:00.198   321  8252 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:27:00.198   321  8252 D resolv  : res_nsend
+12-12 16:27:00.198   321  8252 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:00.198   321  8252 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fce9270
+12-12 16:27:00.198   321  8252 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:00.198   321  8251 D resolv  : doQuery: (1, 28)
+12-12 16:27:00.198   321  8251 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:27:00.198   321  8251 D resolv  : res_nsend
+12-12 16:27:00.198   321  8251 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:00.199   321  8251 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fcea4d0
+12-12 16:27:00.199   321  8251 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:00.818   321  8253 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:27:00.818   321  8253 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:27:00.819   321  8255 D resolv  : doQuery: (1, 1)
+12-12 16:27:00.819   321  8255 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:27:00.819   321  8255 D resolv  : res_nsend
+12-12 16:27:00.819   321  8255 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:00.819   321  8255 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fcecfb0
+12-12 16:27:00.819   321  8255 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:00.819   321  8254 D resolv  : doQuery: (1, 28)
+12-12 16:27:00.819   321  8254 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:27:00.819   321  8254 D resolv  : res_nsend
+12-12 16:27:00.819   321  8254 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:00.819   321  8254 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e33fcef390
+12-12 16:27:00.819   321  8254 D resolv  : doQuery: rcode=0, ancount=1
+12-12 16:27:00.819   321  8253 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+12-12 16:27:02.090   321  8256 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:27:02.091   321  8256 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:27:02.091   321  8258 D resolv  : doQuery: (1, 1)
+12-12 16:27:02.091   321  8258 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:27:02.091   321  8258 D resolv  : res_nsend
+12-12 16:27:02.091   321  8258 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:02.091   321  8258 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fcec290
+12-12 16:27:02.091   321  8258 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:02.091   321  8257 D resolv  : doQuery: (1, 28)
+12-12 16:27:02.091   321  8257 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:27:02.091   321  8257 D resolv  : res_nsend
+12-12 16:27:02.091   321  8257 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:02.091   321  8257 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e33fcefed0
+12-12 16:27:02.091   321  8257 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:02.586   321  8259 D resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-12 16:27:02.586   321  8259 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:27:02.586   321  8260 D resolv  : doQuery: (1, 28)
+12-12 16:27:02.586   321  8261 D resolv  : doQuery: (1, 1)
+12-12 16:27:02.586   321  8261 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:27:02.586   321  8260 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:27:02.586   321  8260 D resolv  : res_nsend
+12-12 16:27:02.586   321  8260 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:02.586   321  8260 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x77e32fcebd50DISCARDED)
+12-12 16:27:02.587   321  8260 I resolv  : _cache_remove_p: entry 379 removed (count=247)
+12-12 16:27:02.587   321  8260 I resolv  : resolv_populate_res_for_net: netid=100
+12-12 16:27:02.587   321  8260 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 352, min_samples = 8
+12-12 16:27:02.587   321  8260 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:27:02.587   321  8260 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:27:02.587   321  8260 D resolv  : send_dg: new DG socket
+12-12 16:27:02.587   321  8261 D resolv  : res_nsend
+12-12 16:27:02.587   321  8261 I resolv  : resolv_cache_lookup: lookup
+12-12 16:27:02.587   321  8260 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:27:02.587   321  8260 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:27:02.587   321  8261 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77e32fce8a90
+12-12 16:27:02.587   321  8261 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:27:02.660   321  8260 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:27:02.660   321  8260 I resolv  : res_nsend: used send_dg 88 terrno: 0
+12-12 16:27:02.660   321  8260 I resolv  : res_stats_set_sample: rcode = 0, sec = 73
+12-12 16:27:02.660   321  8260 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 58, count = 64
+12-12 16:27:02.660   321  8260 D resolv  : res_nsend: got answer:
+12-12 16:27:02.660   321  8260 I resolv  : answer_getTTL: TTL = 60
+12-12 16:27:02.660   321  8260 I resolv  : _cache_add_p: entry 425 added (count=248)
+12-12 16:27:02.660   321  8260 I resolv  : cache_dump_mru_locked: MRU LIST (248):  425 102 174 175 172 378 393 392 424 423 422 166 421 420 419 162 163 418 160 417 416 306 305 415 414 338 337 154 152 150 151 149 147 413 412 411 410 366 143 354 353 107 400 409 408 407 406 138 136 359 405 133 134 132 285 286 125 123 404 126 403 128 127 121 120 119 401 118 117 115 260 70 113 114 86 85 105 106 99 100 399 94 398 93 271 272 92 91 87 90 397 396 7 8 395 394 81 82 73 265 80 79 266 267 77 78 74 75 263 264 343 344 346 345 341 342 180 181 320 322 220 221 219 218 213 214 182 184 212 215 391 390 389 204 388 200 210 211 176 177 198 197 199 196 195 328 387 193 386 385 188 335 384 383 382 381 380 183 317 318 155 153 170 169 370 369 282 281 280 279 104 103 340 339 216 217 334 333 332 331 330 329 327 326 325 323 321 319 179 178 316 173 308 307 300 299 298 297 296 295 251 252 249 250 278 277 248 247 231 230 209 208 207 205 203 202 190 189 187 186 157 156 110 109 68 67 66 65 64 63 11 12 23 24 56 18 60 59 58 53 55 54 32 31 26 25 21 20
+12-12 16:27:02.660   321  8260 D resolv  : doQuery: rcode=0, ancount=0
+12-12 16:27:02.660   321  8259 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+12-12 16:27:03.553   321   321 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.06ms>
+12-12 16:27:03.553   321   321 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-12 16:27:03.553   321   321 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.02ms>
+12-12 16:27:03.553   321   321 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-12 16:27:04.924   338   426 D goldfish-address-space: claimShared: Ask to claim region [0x3f7747000 0x3f7f30000]
+12-12 16:27:04.928   173   173 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-12 16:27:04.928  8266  8267 I Gralloc4: mapper 4.x is not supported
+12-12 16:27:04.934  8266  8267 D HostConnection: createUnique: call
+12-12 16:27:04.934  8266  8267 D HostConnection: HostConnection::get() New Host Connection established 0x733f68a14450, tid 8267
+12-12 16:27:04.934  8266  8267 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-12 16:27:04.935  8266  8267 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-12 16:27:04.948  8266  8267 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 

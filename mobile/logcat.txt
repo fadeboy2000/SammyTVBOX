@@ -1,0 +1,403 @@
+--------- beginning of main
+12-12 16:17:23.549   323  4972 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eda4e9790
+12-12 16:17:23.549   323  4972 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:23.549   323  4971 D resolv  : doQuery: (1, 28)
+12-12 16:17:23.549   323  4971 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:23.549   323  4971 D resolv  : res_nsend
+12-12 16:17:23.550   323  4971 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:23.550   323  4971 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eea4eab70
+12-12 16:17:23.550   323  4971 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:23.701   323  4974 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:23.701   323  4974 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:23.701   323  4976 D resolv  : doQuery: (1, 1)
+12-12 16:17:23.701   323  4976 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:23.701   323  4976 D resolv  : res_nsend
+12-12 16:17:23.701   323  4976 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:23.701   323  4976 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eca4dfb90
+12-12 16:17:23.701   323  4976 D resolv  : doQuery: rcode=0, ancount=1
+12-12 16:17:23.701   323  4975 D resolv  : doQuery: (1, 28)
+12-12 16:17:23.701   323  4975 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:23.701   323  4975 D resolv  : res_nsend
+12-12 16:17:23.701   323  4975 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:23.701   323  4975 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eda4eabd0
+12-12 16:17:23.701   323  4975 D resolv  : doQuery: rcode=0, ancount=1
+12-12 16:17:23.841  4909  4929 D EGL_emulation: app_time_stats: avg=407.45ms min=24.27ms max=1162.09ms count=3
+12-12 16:17:23.986  4909  4932 D TV-Path : ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:23.987  4909  4932 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:17:23.987  4909  4932 D TV-Path : └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:23.987  4909  4932 D TV-Path : ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:23.987  4909  4932 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:17:23.987  4909  4932 D TV-Path : └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:24.184  4909  4932 D TV-Shell: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:24.187  4909  4932 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:17:24.187  4909  4932 D TV-Shell: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:24.567   323  4980 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:24.567   323  4980 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:24.567   323  4981 D resolv  : doQuery: (1, 28)
+12-12 16:17:24.568   323  4981 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:24.568   323  4981 D resolv  : res_nsend
+12-12 16:17:24.571   323  4981 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:24.571   323  4981 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eea4eb270
+12-12 16:17:24.572   323  4981 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:24.582   323  4982 D resolv  : doQuery: (1, 1)
+12-12 16:17:24.586   323  4982 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:24.586   323  4982 D resolv  : res_nsend
+12-12 16:17:24.586   323  4982 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:24.586   323  4982 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eea4ebc10
+12-12 16:17:24.586   323  4982 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:24.602   323  4983 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:24.606   323  4983 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:24.606   323  4984 D resolv  : doQuery: (1, 28)
+12-12 16:17:24.607   323  4984 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:24.607   323  4984 D resolv  : res_nsend
+12-12 16:17:24.607   323  4984 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:24.607   323  4984 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eea4ea1d0
+12-12 16:17:24.607   323  4984 D resolv  : doQuery: rcode=0, ancount=0
+12-12 16:17:24.617   323  4985 D resolv  : doQuery: (1, 1)
+12-12 16:17:24.617   323  4985 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:24.617   323  4985 D resolv  : res_nsend
+12-12 16:17:24.617   323  4985 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:24.618   323  4985 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eea4ec4d0
+12-12 16:17:24.618   323  4985 D resolv  : doQuery: rcode=0, ancount=3
+12-12 16:17:24.618   323  4983 I ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-12 16:17:24.861   323  4989 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:24.861   323  4989 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:24.862   323  4991 D resolv  : doQuery: (1, 1)
+12-12 16:17:24.862   323  4991 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:24.862   323  4991 D resolv  : res_nsend
+12-12 16:17:24.862   323  4991 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:24.863   323  4991 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x7c8f0a4e46f0DISCARDED)
+12-12 16:17:24.863   323  4991 I resolv  : _cache_remove_p: entry 40 removed (count=85)
+12-12 16:17:24.863   323  4991 I resolv  : resolv_populate_res_for_net: netid=101
+12-12 16:17:24.864   323  4990 D resolv  : doQuery: (1, 28)
+12-12 16:17:24.864   323  4990 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:24.864   323  4990 D resolv  : res_nsend
+12-12 16:17:24.864   323  4990 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:24.864   323  4990 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x7c8f1a4e4550DISCARDED)
+12-12 16:17:24.864   323  4990 I resolv  : _cache_remove_p: entry 41 removed (count=84)
+12-12 16:17:24.864   323  4990 I resolv  : resolv_populate_res_for_net: netid=101
+12-12 16:17:24.864   323  4990 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 130, min_samples = 8
+12-12 16:17:24.864   323  4990 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:17:24.864   323  4990 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:17:24.864   323  4990 D resolv  : send_dg: new DG socket
+12-12 16:17:24.865   323  4990 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:17:24.865   323  4990 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:17:24.866   323  4991 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 130, min_samples = 8
+12-12 16:17:24.867   323  4991 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:17:24.867   323  4991 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:17:24.867   323  4991 D resolv  : send_dg: new DG socket
+12-12 16:17:24.867   323  4991 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:17:24.867   323  4991 I resolv  : retrying_poll: 56 retrying_poll
+12-12 16:17:24.869  4909  4929 D EGL_emulation: app_time_stats: avg=25.83ms min=4.68ms max=55.02ms count=30
+12-12 16:17:24.987   323  4992 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:24.987   323  4992 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:25.012   323  4994 D resolv  : doQuery: (1, 1)
+12-12 16:17:25.012   323  4994 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:25.012   323  4994 D resolv  : res_nsend
+12-12 16:17:25.012   323  4994 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:25.012   323  4994 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eea4ec150
+12-12 16:17:25.012   323  4994 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:25.013   323  4993 D resolv  : doQuery: (1, 28)
+12-12 16:17:25.013   323  4993 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:25.013   323  4993 D resolv  : res_nsend
+12-12 16:17:25.013   323  4993 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:25.013   323  4993 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8efa4e4bf0
+12-12 16:17:25.013   323  4993 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:25.153   323  4991 I resolv  : retrying_poll: 56 retrying_poll returning 1
+12-12 16:17:25.153   323  4991 I resolv  : res_nsend: used send_dg 189 terrno: 0
+12-12 16:17:25.153   323  4991 I resolv  : res_stats_set_sample: rcode = 0, sec = 286
+12-12 16:17:25.153   323  4991 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 28, count = 64
+12-12 16:17:25.153   323  4991 D resolv  : res_nsend: got answer:
+12-12 16:17:25.153   323  4991 I resolv  : answer_getTTL: TTL = 60
+12-12 16:17:25.153   323  4991 I resolv  : _cache_add_p: entry 91 added (count=85)
+12-12 16:17:25.153   323  4991 I resolv  : cache_dump_mru_locked: MRU LIST (85):  91 42 39 33 34 32 31 27 28 22 21 90 89 25 26 15 16 13 14 20 19 2 88 1 4 87 86 85 84 82 81 11 12 30 59 83 58 57 37 38 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 56 53 55 54 46 47 52 50 48 45 18 17 51 49 7 8 44 43 36 35 10 9 6 5
+12-12 16:17:25.153   323  4991 D resolv  : doQuery: rcode=0, ancount=3
+12-12 16:17:25.172  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 1339(Lcom/github/catvod/en/BaseApi;.<init>) must not be abstract or native
+12-12 16:17:25.172  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 1501(Lcom/github/catvod/en/NetPan;.<init>) must not be abstract or native
+12-12 16:17:25.172  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 1952(Lcom/github/catvod/spider/GuanYing;.<init>) must not be abstract or native
+12-12 16:17:25.173  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 2454(Lcom/github/catvod/spider/TgYunDouBanPan;.<init>) must not be abstract or native
+12-12 16:17:25.173  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 2475(Lcom/github/catvod/spider/TgYunPanLocal;.<init>) must not be abstract or native
+12-12 16:17:25.173  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 2516(Lcom/github/catvod/spider/Wogg;.<init>) must not be abstract or native
+12-12 16:17:25.173  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 2896(Lcom/github/catvod/spider/kongbai;.<init>) must not be abstract or native
+12-12 16:17:25.175  4909  4932 W ngmi.android.t: This dex file is invalid and will be rejected in the future. Error is: Constructor 21308(Lcom/github/catvod/utils/server/Server;.<init>) must not be abstract or native
+12-12 16:17:25.182  4909  4932 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.182  4909  4932 D TV-SpiderDebug: │ 自定義爬蟲代碼載入成功！
+12-12 16:17:25.183  4909  4932 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.203   323  4990 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:17:25.203   323  4990 I resolv  : res_nsend: used send_dg 220 terrno: 0
+12-12 16:17:25.203   323  4990 I resolv  : res_stats_set_sample: rcode = 0, sec = 338
+12-12 16:17:25.203   323  4990 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 29, count = 64
+12-12 16:17:25.203   323  4990 D resolv  : res_nsend: got answer:
+12-12 16:17:25.203   323  4990 I resolv  : answer_getTTL: TTL = 60
+12-12 16:17:25.203   323  4990 I resolv  : _cache_add_p: entry 92 added (count=86)
+12-12 16:17:25.203   323  4990 I resolv  : cache_dump_mru_locked: MRU LIST (86):  92 91 42 39 33 34 32 31 27 28 22 21 90 89 25 26 15 16 13 14 20 19 2 88 1 4 87 86 85 84 82 81 11 12 30 59 83 58 57 37 38 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 56 53 55 54 46 47 52 50 48 45 18 17 51 49 7 8 44 43 36 35 10 9 6 5
+12-12 16:17:25.203   323  4990 D resolv  : doQuery: rcode=0, ancount=2
+12-12 16:17:25.203   323  4989 I ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-12 16:17:25.278  4909  4932 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.278  4909  4932 D TV-SpiderDebug: │ arm64-v8a/libstub.so length:1584576
+12-12 16:17:25.278  4909  4932 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.596   323   374 I netd    : trafficSwapActiveStatsMap() <12.90ms>
+12-12 16:17:25.597   323   374 I netd    : tetherGetStats() -> {[]} <0.33ms>
+12-12 16:17:25.643   323   374 I netd    : bandwidthSetGlobalAlert(2097152) <0.21ms>
+12-12 16:17:25.652   323   374 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.59ms>
+12-12 16:17:25.653   323   374 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.43ms>
+12-12 16:17:25.669  4909  5000 W ngmi.android.t: Accessing hidden method Landroid/app/ActivityThread;->currentActivityThread()Landroid/app/ActivityThread; (unsupported, reflection, allowed)
+12-12 16:17:25.670  4909  5000 W ngmi.android.t: Accessing hidden field Landroid/app/ActivityThread;->mActivities:Landroid/util/ArrayMap; (unsupported, reflection, allowed)
+12-12 16:17:25.670  4909  5000 W ngmi.android.t: Accessing hidden field Landroid/app/ActivityThread$ActivityClientRecord;->paused:Z (unsupported, reflection, allowed)
+12-12 16:17:25.670  4909  5000 W ngmi.android.t: Accessing hidden field Landroid/app/ActivityThread$ActivityClientRecord;->activity:Landroid/app/Activity; (unsupported, reflection, allowed)
+12-12 16:17:25.670  4909  5000 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.672  4909  5000 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.ui.activity.HomeActivity
+12-12 16:17:25.672  4909  5000 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+--------- beginning of system
+12-12 16:17:25.674   518  2297 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-12 16:17:25.678  4909  5000 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.679  4909  5000 D TV-SpiderDebug: │ commonConfig : https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/json/peizhi.json
+12-12 16:17:25.679  4909  5000 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.679  4909  5000 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.679  4909  5000 D TV-SpiderDebug: │ commonConfig basePath: https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/
+12-12 16:17:25.679  4909  5000 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.691   323  5002 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:25.691   323  5002 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:25.691   323  5003 D resolv  : doQuery: (1, 28)
+12-12 16:17:25.691   323  5003 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:25.691   323  5003 D resolv  : res_nsend
+12-12 16:17:25.691   323  5003 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:25.691   323  5003 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8eda4eb4d0
+12-12 16:17:25.691   323  5003 D resolv  : doQuery: rcode=0, ancount=1
+12-12 16:17:25.728   323  5004 D resolv  : doQuery: (1, 1)
+12-12 16:17:25.728   323  5004 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:25.728   323  5004 D resolv  : res_nsend
+12-12 16:17:25.729   323  5004 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:25.729   323  5004 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8efa4e7a10
+12-12 16:17:25.729   323  5004 D resolv  : doQuery: rcode=0, ancount=6
+12-12 16:17:25.729   323  5002 I ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-12 16:17:25.750   518   547 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (88026)
+12-12 16:17:25.754   406   406 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-12 16:17:25.849  4909  5000 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.849  4909  5000 D TV-SpiderDebug: │ commonConfig: {"services":".\/json\/services.json","panOrder":"quark|dp|uc|ali|yd|p123|ty|115###原畫|普畫","aliToken":"","quarkCookie":"","ucCookie":"","ucToken":"","ucUt":"","115Cookie":"","pwdRb115":"","goServerUrl":"http:\/\/127.0.0.1:9966","ydAuth":"","tyAuth":"","p123Auth":"","proxy":"http:\/\/127.0.0.1:1072","tgPic":"true"}
+12-12 16:17:25.849  4909  5000 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.850  4909  5000 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.850  4909  5000 D TV-SpiderDebug: │ commonConfig services: https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/json/services.json
+12-12 16:17:25.850  4909  5000 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:25.900  4909  4929 D EGL_emulation: app_time_stats: avg=29.10ms min=7.94ms max=80.16ms count=28
+12-12 16:17:25.987   518   551 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +289ms
+12-12 16:17:26.031   518  1234 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10145; state: ENABLED
+12-12 16:17:26.031   518  1234 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10145; state: DISABLED
+12-12 16:17:26.037   323  5008 D resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10145 0}
+12-12 16:17:26.037   323  5008 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-12 16:17:26.037   323  5010 D resolv  : doQuery: (1, 28)
+12-12 16:17:26.037   323  5010 D resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-12 16:17:26.038   323  5010 D resolv  : res_nsend
+12-12 16:17:26.038   323  5010 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:26.038   323  5010 I resolv  : resolv_cache_lookup: NOT IN CACHE (STALE ENTRY 0x7c8f0a4e6530DISCARDED)
+12-12 16:17:26.038   323  5010 I resolv  : _cache_remove_p: entry 13 removed (count=85)
+12-12 16:17:26.038   323  5010 I resolv  : resolv_populate_res_for_net: netid=101
+12-12 16:17:26.038   323  5010 I resolv  : res_stats_usable_server: NS stats: S 64 + E 0 + T 0 + I 0 = 64, rtt = 140, min_samples = 8
+12-12 16:17:26.038   323  5010 I resolv  : res_stats_usable_server: success rate 100
+12-12 16:17:26.038   323  5010 D resolv  : res_nsend: Querying server (# 1) address = 10.0.2.3:53
+12-12 16:17:26.038   323  5010 D resolv  : send_dg: new DG socket
+12-12 16:17:26.038   323  5010 I resolv  : get_timeout: using timeout of 5000 msec
+12-12 16:17:26.038   323  5010 I resolv  : retrying_poll: 55 retrying_poll
+12-12 16:17:26.043   323  5011 D resolv  : doQuery: (1, 1)
+12-12 16:17:26.044   323  5011 D resolv  : res_nmkquery: (QUERY, IN, A)
+12-12 16:17:26.044   323  5011 D resolv  : res_nsend
+12-12 16:17:26.044   323  5011 I resolv  : resolv_cache_lookup: lookup
+12-12 16:17:26.044   323  5011 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7c8efa4e2910
+12-12 16:17:26.044   323  5011 D resolv  : doQuery: rcode=0, ancount=4
+12-12 16:17:26.050   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3f73c6000 0x3f7e97000]
+12-12 16:17:26.053   323  5010 I resolv  : retrying_poll: 55 retrying_poll returning 1
+12-12 16:17:26.053   323  5010 I resolv  : res_nsend: used send_dg 155 terrno: 0
+12-12 16:17:26.053   323  5010 I resolv  : res_stats_set_sample: rcode = 0, sec = 15
+12-12 16:17:26.053   323  5010 I resolv  : res_cache_add_stats_sample_locked: adding sample to stats, next = 30, count = 64
+12-12 16:17:26.053   323  5010 D resolv  : res_nsend: got answer:
+12-12 16:17:26.053   323  5010 I resolv  : answer_getTTL: TTL = 1770
+12-12 16:17:26.053   323  5010 I resolv  : _cache_add_p: entry 93 added (count=86)
+12-12 16:17:26.053   323  5010 I resolv  : cache_dump_mru_locked: MRU LIST (86):  93 14 45 48 92 91 42 39 33 34 32 31 27 28 22 21 90 89 25 26 15 16 20 19 2 88 1 4 87 86 85 84 82 81 11 12 30 59 83 58 57 37 38 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 56 53 55 54 46 47 52 50 18 17 51 49 7 8 44 43 36 35 10 9 6 5
+12-12 16:17:26.053   323  5010 D resolv  : doQuery: rcode=0, ancount=4
+12-12 16:17:26.127  4909  5007 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:26.127  4909  5007 D TV-SpiderDebug: │ tgsou-go-linux-amd64:localMd5:c455a0d7551539bfa89fe60a1ecb5cc4
+12-12 16:17:26.127  4909  5007 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:26.131  4909  5006 W System.err: java.net.ConnectException: Failed to connect to /127.0.0.1:9966
+12-12 16:17:26.131  4909  5006 W System.err: 	at okhttp3.internal.connection.ConnectPlan.connectSocket(ConnectPlan.kt:285)
+12-12 16:17:26.131  4909  5006 W System.err: 	at okhttp3.internal.connection.ConnectPlan.connectTcp(ConnectPlan.kt:144)
+12-12 16:17:26.131  4909  5006 W System.err: 	at okhttp3.internal.connection.FastFallbackExchangeFinder$launchTcpConnect$1.runOnce(FastFallbackExchangeFinder.kt:147)
+12-12 16:17:26.131  4909  5006 W System.err: 	at okhttp3.internal.concurrent.TaskRunner$runnable$1.run(TaskRunner.kt:81)
+12-12 16:17:26.131  4909  5006 W System.err: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-12 16:17:26.131  4909  5006 W System.err: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-12 16:17:26.131  4909  5006 W System.err: 	at java.lang.Thread.run(Thread.java:920)
+12-12 16:17:26.132  4909  5006 W System.err: Caused by: java.net.ConnectException: failed to connect to /127.0.0.1 (port 9966) from /127.0.0.1 (port 58520) after 1000ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-12 16:17:26.132  4909  5006 W System.err: 	at libcore.io.IoBridge.isConnected(IoBridge.java:349)
+12-12 16:17:26.132  4909  5006 W System.err: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:238)
+12-12 16:17:26.132  4909  5006 W System.err: 	at libcore.io.IoBridge.connect(IoBridge.java:180)
+12-12 16:17:26.132  4909  5006 W System.err: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-12 16:17:26.132  4909  5006 W System.err: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-12 16:17:26.132  4909  5006 W System.err: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-12 16:17:26.132  4909  5006 W System.err: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-12 16:17:26.132  4909  5006 W System.err: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-12 16:17:26.132  4909  5006 W System.err: 	at java.net.Socket.connect(Socket.java:621)
+12-12 16:17:26.132  4909  5006 W System.err: 	at okhttp3.internal.platform.Platform.connectSocket(Platform.kt:173)
+12-12 16:17:26.132  4909  5006 W System.err: 	at okhttp3.internal.connection.ConnectPlan.connectSocket(ConnectPlan.kt:283)
+12-12 16:17:26.132  4909  5006 W System.err: 	... 6 more
+12-12 16:17:26.132  4909  5006 W System.err: Caused by: android.system.ErrnoException: isConnected failed: ECONNREFUSED (Connection refused)
+12-12 16:17:26.132  4909  5006 W System.err: 	at libcore.io.IoBridge.isConnected(IoBridge.java:336)
+12-12 16:17:26.132  4909  5006 W System.err: 	... 16 more
+12-12 16:17:26.136  4909  5006 D TV-SpiderDebug: ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:26.136  4909  5006 D TV-SpiderDebug: │ goProxy_arm64:不存在:
+12-12 16:17:26.136  4909  5006 D TV-SpiderDebug: └────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+12-12 16:17:26.177  4909  5013 I ngmi.android.t: System.exit called, status: 0
+12-12 16:17:26.177  4909  5013 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:17:26.251   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3f4a5c000 0x3f552d000]
+12-12 16:17:26.334   518   547 I WindowManager: WIN DEATH: Window{a5f7f78 u0 com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+--------- beginning of kernel
+12-12 16:17:26.533     0     0 I binder  : undelivered transaction 450366, process died.
+12-12 16:17:26.337   518   547 W InputManager-JNI: Input channel object 'a5f7f78 com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity (client)' was disposed without first being removed with the input manager!
+12-12 16:17:26.340   518   564 I libprocessgroup: Successfully killed process cgroup uid 10145 pid 4909 in 0ms
+12-12 16:17:26.341   518  2298 I ActivityManager: Process com.fongmi.android.tv (pid 4909) has died: vis+1 TOP 
+12-12 16:17:26.344   518  2298 W ActivityTaskManager: Force removing ActivityRecord{3c30483 u0 com.fongmi.android.tv/.ui.activity.HomeActivity t15}: app died, no saved state
+12-12 16:17:26.363   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f49e4000]
+12-12 16:17:26.369   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3f552d000 0x3f5f11000]
+12-12 16:17:26.375   406   406 E BpTransactionCompletedListener: Failed to transact (-32)
+12-12 16:17:26.391   757   806 W Looper  : Slow delivery took 38ms wmshell.main h=android.os.Handler c=com.android.wm.shell.legacysplitscreen.LegacySplitScreenController$SplitScreenImpl$$ExternalSyntheticLambda1@c33fec4 m=0
+12-12 16:17:26.403   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3f5f11000 0x3f68f5000]
+12-12 16:17:26.422   518   554 W ActivityManager: setHasOverlayUi called on unknown pid: 4909
+12-12 16:17:26.428   757   806 W Looper  : Drained
+12-12 16:17:26.430   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3f68f5000 0x3f72d9000]
+12-12 16:17:26.436   518   604 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:17:26.436   518   604 W RemoteSmartspaceService: could not bind to Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } using flags 67112961
+12-12 16:17:26.437   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@51101fe
+12-12 16:17:26.442   348   425 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7e5000 0x3fb1c9000]
+12-12 16:17:26.463  1798  2500 I OpenGLRenderer: Davey! duration=193846ms; Flags=1, FrameTimelineVsyncId=1030, IntendedVsync=43086658389, Vsync=43136658387, InputEventId=0, HandleInputStart=43152292085, AnimationStart=43152292917, PerformTraversalsStart=43152293087, DrawStart=43400607195, FrameDeadline=43153325053, FrameInterval=43152288719, FrameStartTime=16666666, SyncQueued=43400803020, SyncStart=43412773874, IssueDrawCommandsStart=43524262198, SwapBuffers=43524948349, FrameCompleted=236944654841, DequeueBufferDuration=4448, QueueBufferDuration=4227500, GpuCompleted=236944654841, SwapBuffersCompleted=43624513619, DisplayPresentTime=1353442850685394123, 
+12-12 16:17:26.463   348   348 D goldfish-address-space: claimShared: Ask to claim region [0x3fb1c9000 0x3fbbad000]
+12-12 16:17:26.542   327   327 I Zygote  : Process 4909 exited cleanly (0)
+12-12 16:17:26.741     0     0 I init    : Untracked pid 5016 exited with status 0
+12-12 16:17:27.546   323   374 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.13ms>
+12-12 16:17:27.546   323   374 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.05ms>
+12-12 16:17:27.546   323   374 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.07ms>
+12-12 16:17:27.546   323   374 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.06ms>
+12-12 16:17:32.675     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5032 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-12 16:17:32.638   518  2298 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fongmi.android.tv/.ui.activity.HomeActivity} from uid 2000
+12-12 16:17:37.449  4402  5040 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+12-12 16:17:37.455   518   604 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10102; state: ENABLED
+12-12 16:17:37.455   518   604 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10102; state: DISABLED
+12-12 16:17:37.455   518   604 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10102; state: ENABLED
+12-12 16:17:37.640   757   842 D EGL_emulation: app_time_stats: avg=30000.40ms min=30000.40ms max=30000.40ms count=1
+12-12 16:17:40.282     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-12 16:17:41.603  1327  3151 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-12 16:17:41.604  1327  1327 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-12 16:17:41.604  1327  1327 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-12 16:17:41.605  1327  1327 I Dialer  : VvmTaskReceiver - task received
+12-12 16:17:41.605  1327  1327 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-12 16:17:41.605  1327  1327 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-12 16:17:41.605  1327  1327 I Dialer  : RetryPolicy - retry #3 for com.android.voicemail.impl.ActivationTask@afd2bd3 queued, executing in 5000
+12-12 16:17:41.605  1327  1327 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@afd2bd3 added
+12-12 16:17:41.605  1327  1327 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-12 16:17:41.605  1327  1327 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-12 16:17:42.692  5042  5042 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:42.695  5042  5042 I AndroidRuntime: Using default boot image
+12-12 16:17:42.695  5042  5042 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:42.701  5042  5042 W libc    : Access denied finding property "odsign.verification.success"
+12-12 16:17:42.692  5042  5042 W app_process: type=1400 audit(0.0:40): avc: denied { read } for name="u:object_r:odsign_prop:s0" dev="tmpfs" ino=206 scontext=u:r:shell:s0 tcontext=u:object_r:odsign_prop:s0 tclass=file permissive=0
+12-12 16:17:42.702  5042  5042 W app_process: ART APEX data files are untrusted.
+12-12 16:17:42.702  5042  5042 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 16:17:42.746  5042  5042 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 16:17:42.746  5042  5042 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt68l.dat
+12-12 16:17:42.751  5042  5042 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 16:17:42.752  5042  5042 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*1585996318])
+12-12 16:17:42.762  5042  5042 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:42.767  5042  5056 V UiAutomation: Init UiAutomation@7c3cc2d[id=3, flags=0]
+12-12 16:17:42.769   518   518 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-12 16:17:42.770  1798  1898 I A       : NGA disabled due to not being eligible.
+12-12 16:17:43.672  4402  4499 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-12 16:17:43.773  5042  5042 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-12 16:17:43.776  5042  5042 D AndroidRuntime: Shutting down VM
+12-12 16:17:43.778   518   518 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-12 16:17:43.779  1798  1927 I A       : NGA disabled due to not being eligible.
+12-12 16:17:44.644  5058  5058 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:44.646  5058  5058 I AndroidRuntime: Using default boot image
+12-12 16:17:44.646  5058  5058 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:44.646  5058  5058 W libc    : Access denied finding property "odsign.verification.success"
+12-12 16:17:44.647  5058  5058 W app_process: ART APEX data files are untrusted.
+12-12 16:17:44.647  5058  5058 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 16:17:44.644  5058  5058 W app_process: type=1400 audit(0.0:41): avc: denied { read } for name="u:object_r:odsign_prop:s0" dev="tmpfs" ino=206 scontext=u:r:shell:s0 tcontext=u:object_r:odsign_prop:s0 tclass=file permissive=0
+12-12 16:17:44.690  5058  5058 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 16:17:44.690  5058  5058 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt68l.dat
+12-12 16:17:44.695  5058  5058 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 16:17:44.695  5058  5058 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*1585996318])
+12-12 16:17:44.704  5058  5058 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:44.708   518   518 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-12 16:17:44.709  5058  5072 V UiAutomation: Init UiAutomation@d0900ff[id=4, flags=0]
+12-12 16:17:44.710  1798  1967 I A       : NGA disabled due to not being eligible.
+12-12 16:17:45.714  5058  5058 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-12 16:17:45.717   518   518 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-12 16:17:45.718  1798  1927 I A       : NGA disabled due to not being eligible.
+12-12 16:17:45.718  5058  5058 D AndroidRuntime: Shutting down VM
+12-12 16:17:46.585  5074  5074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:46.587  5074  5074 I AndroidRuntime: Using default boot image
+12-12 16:17:46.587  5074  5074 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:46.587  5074  5074 W libc    : Access denied finding property "odsign.verification.success"
+12-12 16:17:46.588  5074  5074 W app_process: ART APEX data files are untrusted.
+12-12 16:17:46.588  5074  5074 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 16:17:46.584  5074  5074 W app_process: type=1400 audit(0.0:42): avc: denied { read } for name="u:object_r:odsign_prop:s0" dev="tmpfs" ino=206 scontext=u:r:shell:s0 tcontext=u:object_r:odsign_prop:s0 tclass=file permissive=0
+12-12 16:17:46.631  5074  5074 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 16:17:46.631  5074  5074 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt68l.dat
+12-12 16:17:46.636  5074  5074 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 16:17:46.636  5074  5074 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*1585996318])
+12-12 16:17:46.645  1327  3151 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@afd2bd3
+12-12 16:17:46.646  5074  5074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:46.646  1327  3151 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-12 16:17:46.650  5074  5088 V UiAutomation: Init UiAutomation@24e35d1[id=5, flags=0]
+12-12 16:17:46.652  1798  1967 I A       : NGA disabled due to not being eligible.
+12-12 16:17:46.653   518   518 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-12 16:17:46.665  1710  3505 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-12 16:17:46.665  1327  3151 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-12 16:17:46.666  1327  3151 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-12 16:17:46.668  1710  3505 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-12 16:17:46.677   957  1351 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-12 16:17:46.677   957  1351 D SmsNumberUtils: destAddr is not formatted.
+12-12 16:17:46.677   957  1351 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-12 16:17:46.690   518   562 W BroadcastQueue: Permission Denial: broadcasting Intent { act=com.android.voicemailomtp.sms.REQUEST_SENT flg=0x10 pkg=com.android.dialer } from com.android.dialer (pid=-1, uid=10097) requires com.android.dialer.permission.DIALER_ORIGIN due to registered receiver BroadcastFilter{a14d85b 10097/u0 ReceiverList{d0f8b6a 1327 com.android.dialer/10097/u0 remote:42df555}}
+12-12 16:17:47.655  5074  5074 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-12 16:17:47.657  5074  5074 D AndroidRuntime: Shutting down VM
+12-12 16:17:47.660   518   518 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-12 16:17:47.660  1798  1927 I A       : NGA disabled due to not being eligible.
+12-12 16:17:48.492   518   552 D AutofillManagerService: onBackKeyPressed()
+12-12 16:17:48.493   518   552 E RemoteAugmentedAutofillService: Bad service name for flags 1048704: com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService
+12-12 16:17:48.493   759   759 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-1359889922614357651 targetSdk=37
+12-12 16:17:48.493   759   759 V GrantPermissionsViewModel: Permission grant result requestId=-1359889922614357651 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:17:48.495   348   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f9b09000 0x3fa15d000]
+12-12 16:17:48.663   406   406 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-12 16:17:48.665  1370  1370 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3420 
+12-12 16:17:48.666  1370  1370 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2002 
+12-12 16:17:48.666  1370  1370 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():31 Notify device unlocked.
+12-12 16:17:48.757   348   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f8ad1000]
+12-12 16:17:48.810   757   806 W Looper  : Slow delivery took 53ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda5@95b61ad m=0
+12-12 16:17:48.833   757   806 W Looper  : Drained
+12-12 16:17:48.981  1508  1508 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-12 16:17:48.981  1508  1508 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-12 16:17:48.981  1508  1508 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-12 16:17:49.062   518   604 W ActivityManager: Unable to start service Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } U=0: not found
+12-12 16:17:49.062   518   604 W RemoteSmartspaceService: could not bind to Intent { act=android.service.smartspace.SmartspaceService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiSmartspaceService } using flags 67112961
+12-12 16:17:49.062   518   518 W ActivityManager: Unbind failed: could not find connection for android.app.LoadedApk$ServiceDispatcher$InnerConnection@c17dcbe
+12-12 16:17:49.123   518   604 W InputManager-JNI: Input channel object '99aeab com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (client)' was disposed without first being removed with the input manager!
+12-12 16:17:49.125   518   555 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:17:49.125   518   555 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=15 attached=false
+12-12 16:17:50.581  5095  5095 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 16:17:50.583  5095  5095 I AndroidRuntime: Using default boot image
+12-12 16:17:50.583  5095  5095 I AndroidRuntime: Leaving lock profiling enabled
+12-12 16:17:50.583  5095  5095 W libc    : Access denied finding property "odsign.verification.success"
+12-12 16:17:50.584  5095  5095 W app_process: ART APEX data files are untrusted.
+12-12 16:17:50.585  5095  5095 I app_process: Core platform API reporting enabled, enforcing=false
+12-12 16:17:50.580  5095  5095 W app_process: type=1400 audit(0.0:43): avc: denied { read } for name="u:object_r:odsign_prop:s0" dev="tmpfs" ino=206 scontext=u:r:shell:s0 tcontext=u:object_r:odsign_prop:s0 tclass=file permissive=0
+12-12 16:17:50.627  5095  5095 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-12 16:17:50.627  5095  5095 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt68l.dat
+12-12 16:17:50.632  5095  5095 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-12 16:17:50.633  5095  5095 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*1585996318])
+12-12 16:17:50.642  5095  5095 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-12 16:17:50.645   518   518 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-12 16:17:50.646  5095  5109 V UiAutomation: Init UiAutomation@cd89f75[id=6, flags=0]
+12-12 16:17:50.647  1798  1967 I A       : NGA disabled due to not being eligible.
+12-12 16:17:51.653  5095  5095 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1993c; boundsInParent: Rect(0, 0 - 0, 49); boundsInScreen: Rect(101, 290 - 101, 339); packageName: com.google.android.apps.nexuslauncher; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.google.android.apps.nexuslauncher:id/subtitle_text; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-12 16:17:51.655  5095  5095 W AccessibilityNodeInfoDumper: Fetch time: 4ms
+12-12 16:17:51.656   518   518 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-12 16:17:51.657  1798  1956 I A       : NGA disabled due to not being eligible.
+12-12 16:17:51.659  5095  5095 D AndroidRuntime: Shutting down VM

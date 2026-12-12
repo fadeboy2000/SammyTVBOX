@@ -1,0 +1,447 @@
+=== app not running at after-auto
+12-12 16:19:10.878   520  1865 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:19:11.040  1474  3193 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:11.045  1474  3193 D MediaProvider: Deleted 0 Android/media items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.045  1474  3193 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.fongmi.android.tv. Reason: owner_package_changed:/storage/emulated/0/tv/.net_pan_order
+12-12 16:19:11.057  1474  3193 D MediaProvider: Orphaned 1 items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.061  1474  3193 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:21.453   170   170 I lowmemorykiller: lmkd data connection established
+12-12 16:19:21.476   170   170 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-12 16:19:21.476   170   170 I lowmemorykiller: Properties reinitilized
+12-12 16:19:21.476  4174  4174 I lowmemorykiller: lmkd updated properties successfully
+12-12 16:19:21.476   170   170 I lowmemorykiller: lmkd data connection dropped
+12-12 16:19:21.476   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:19:22.307   520  2768 I ActivityManager: Process com.google.android.gms (pid 1180) has died: fg  BTOP
+12-12 16:19:22.343   520  2576 I ActivityManager: Process com.google.android.gms.persistent (pid 1045) has died: fg  BTOP
+=== app not in front at after-auto
+    mResumedActivity: ActivityRecord{fc14d06 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t12}
+MemTotal:        2015572 kB
+MemFree:          251772 kB
+MemAvailable:     775524 kB
+12-12 16:19:10.878   520  1865 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:19:11.040  1474  3193 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:11.045  1474  3193 D MediaProvider: Deleted 0 Android/media items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.045  1474  3193 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.fongmi.android.tv. Reason: owner_package_changed:/storage/emulated/0/tv/.net_pan_order
+12-12 16:19:11.057  1474  3193 D MediaProvider: Orphaned 1 items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.061  1474  3193 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:16.308   520   564 I ActivityManager: Start proc 4017:com.google.android.googlequicksearchbox/u0a101 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-12 16:19:21.453   170   170 I lowmemorykiller: lmkd data connection established
+12-12 16:19:21.476   170   170 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-12 16:19:21.476   170   170 I lowmemorykiller: Properties reinitilized
+12-12 16:19:21.476  4174  4174 I lowmemorykiller: lmkd updated properties successfully
+12-12 16:19:21.476   170   170 I lowmemorykiller: lmkd data connection dropped
+12-12 16:19:21.476   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:19:22.307   520  2768 I ActivityManager: Process com.google.android.gms (pid 1180) has died: fg  BTOP
+12-12 16:19:22.343   520  2576 I ActivityManager: Process com.google.android.gms.persistent (pid 1045) has died: fg  BTOP
+12-12 16:19:22.355   520   564 I ActivityManager: Start proc 4213:com.google.android.gms.persistent/u0a102 for content provider {com.google.android.gms/com.google.android.gms.chimera.container.GmsModuleProvider}
+12-12 16:19:22.677   520   564 I ActivityManager: Start proc 4268:com.google.android.gms/u0a102 for service {com.google.android.gms/com.google.android.gms.icing.service.IndexService}
+12-12 16:20:03.317   520   564 I ActivityManager: Start proc 4622:com.google.android.apps.wallpaper/u0a126 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver}
+12-12 16:20:03.633   520   564 I ActivityManager: Start proc 4676:com.google.android.webview:webview_service/u0a108 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-12 16:21:11.802   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+=== app not in front at before-mock
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          248404 kB
+MemAvailable:     801744 kB
+12-12 16:19:10.878   520  1865 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:19:11.040  1474  3193 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:11.045  1474  3193 D MediaProvider: Deleted 0 Android/media items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.045  1474  3193 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.fongmi.android.tv. Reason: owner_package_changed:/storage/emulated/0/tv/.net_pan_order
+12-12 16:19:11.057  1474  3193 D MediaProvider: Orphaned 1 items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.061  1474  3193 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:16.308   520   564 I ActivityManager: Start proc 4017:com.google.android.googlequicksearchbox/u0a101 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-12 16:19:21.453   170   170 I lowmemorykiller: lmkd data connection established
+12-12 16:19:21.476   170   170 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-12 16:19:21.476   170   170 I lowmemorykiller: Properties reinitilized
+12-12 16:19:21.476  4174  4174 I lowmemorykiller: lmkd updated properties successfully
+12-12 16:19:21.476   170   170 I lowmemorykiller: lmkd data connection dropped
+12-12 16:19:21.476   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:19:22.307   520  2768 I ActivityManager: Process com.google.android.gms (pid 1180) has died: fg  BTOP
+12-12 16:19:22.343   520  2576 I ActivityManager: Process com.google.android.gms.persistent (pid 1045) has died: fg  BTOP
+12-12 16:19:22.355   520   564 I ActivityManager: Start proc 4213:com.google.android.gms.persistent/u0a102 for content provider {com.google.android.gms/com.google.android.gms.chimera.container.GmsModuleProvider}
+12-12 16:19:22.677   520   564 I ActivityManager: Start proc 4268:com.google.android.gms/u0a102 for service {com.google.android.gms/com.google.android.gms.icing.service.IndexService}
+12-12 16:20:03.317   520   564 I ActivityManager: Start proc 4622:com.google.android.apps.wallpaper/u0a126 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver}
+12-12 16:20:03.633   520   564 I ActivityManager: Start proc 4676:com.google.android.webview:webview_service/u0a108 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-12 16:21:11.802   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:27.062   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:39.242   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=6109614389158409453 targetSdk=37
+12-12 16:21:39.242   767   767 V GrantPermissionsViewModel: Permission grant result requestId=6109614389158409453 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+=== app not in front at before-settings
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          316568 kB
+MemAvailable:     727708 kB
+12-12 16:19:10.878   520  1865 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:19:11.040  1474  3193 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:11.045  1474  3193 D MediaProvider: Deleted 0 Android/media items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.045  1474  3193 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.fongmi.android.tv. Reason: owner_package_changed:/storage/emulated/0/tv/.net_pan_order
+12-12 16:19:11.057  1474  3193 D MediaProvider: Orphaned 1 items belonging to com.fongmi.android.tv on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-12 16:19:11.061  1474  3193 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fongmi.android.tv flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-12 16:19:16.308   520   564 I ActivityManager: Start proc 4017:com.google.android.googlequicksearchbox/u0a101 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-12 16:19:21.453   170   170 I lowmemorykiller: lmkd data connection established
+12-12 16:19:21.476   170   170 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-12 16:19:21.476   170   170 I lowmemorykiller: Properties reinitilized
+12-12 16:19:21.476  4174  4174 I lowmemorykiller: lmkd updated properties successfully
+12-12 16:19:21.476   170   170 I lowmemorykiller: lmkd data connection dropped
+12-12 16:19:21.476   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:19:22.307   520  2768 I ActivityManager: Process com.google.android.gms (pid 1180) has died: fg  BTOP
+12-12 16:19:22.343   520  2576 I ActivityManager: Process com.google.android.gms.persistent (pid 1045) has died: fg  BTOP
+12-12 16:19:22.355   520   564 I ActivityManager: Start proc 4213:com.google.android.gms.persistent/u0a102 for content provider {com.google.android.gms/com.google.android.gms.chimera.container.GmsModuleProvider}
+12-12 16:19:22.677   520   564 I ActivityManager: Start proc 4268:com.google.android.gms/u0a102 for service {com.google.android.gms/com.google.android.gms.icing.service.IndexService}
+12-12 16:20:03.317   520   564 I ActivityManager: Start proc 4622:com.google.android.apps.wallpaper/u0a126 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver}
+12-12 16:20:03.633   520   564 I ActivityManager: Start proc 4676:com.google.android.webview:webview_service/u0a108 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-12 16:21:11.802   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:27.062   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:39.242   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=6109614389158409453 targetSdk=37
+12-12 16:21:39.242   767   767 V GrantPermissionsViewModel: Permission grant result requestId=6109614389158409453 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:21:48.766   520  2778 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:48.790   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=14 suggestType=3
+12-12 16:21:48.881   520   564 I ActivityManager: Start proc 4866:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:21:49.522  4866  4866 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:21:50.355   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:21:50.359   520   548 W InputManager-JNI: Input channel object 'be0693e Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:21:50.369   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s585ms
+12-12 16:21:50.461   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:53.343  4866  4889 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:21:53.344  4866  4889 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:21:53.354  4866  4889 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:21:53.987  4866  4947 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:21:55.017  4866  4976 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:21:55.045   520  3633 I ActivityManager: Process com.fongmi.android.tv (pid 4866) has died: fg +50 TOP 
+12-12 16:21:55.046   520  2576 I WindowManager: WIN DEATH: Window{97cc6aa u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:21:55.046   520  2576 W InputManager-JNI: Input channel object '97cc6aa com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:21:55.052   520  3633 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 1000ms for start-requested
+12-12 16:21:55.055   520  3633 W ActivityTaskManager: Force removing ActivityRecord{9cd2643 u0 com.fongmi.android.tv/.LauncherJapan t14}: app died, no saved state
+12-12 16:21:55.324   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:56.058   520   564 I ActivityManager: Start proc 4985:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:21:56.134   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:56.515  4985  4985 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:21:56.642   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:01.788  4985  5073 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:22:33.464   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-5769779287325142359 targetSdk=37
+12-12 16:22:33.464   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-5769779287325142359 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+=== app not in front at style-1
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          307736 kB
+MemAvailable:     726456 kB
+12-12 16:19:21.476   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:19:22.307   520  2768 I ActivityManager: Process com.google.android.gms (pid 1180) has died: fg  BTOP
+12-12 16:19:22.343   520  2576 I ActivityManager: Process com.google.android.gms.persistent (pid 1045) has died: fg  BTOP
+12-12 16:19:22.355   520   564 I ActivityManager: Start proc 4213:com.google.android.gms.persistent/u0a102 for content provider {com.google.android.gms/com.google.android.gms.chimera.container.GmsModuleProvider}
+12-12 16:19:22.677   520   564 I ActivityManager: Start proc 4268:com.google.android.gms/u0a102 for service {com.google.android.gms/com.google.android.gms.icing.service.IndexService}
+12-12 16:20:03.317   520   564 I ActivityManager: Start proc 4622:com.google.android.apps.wallpaper/u0a126 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver}
+12-12 16:20:03.633   520   564 I ActivityManager: Start proc 4676:com.google.android.webview:webview_service/u0a108 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-12 16:21:11.802   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:27.062   520  1277 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:39.242   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=6109614389158409453 targetSdk=37
+12-12 16:21:39.242   767   767 V GrantPermissionsViewModel: Permission grant result requestId=6109614389158409453 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:21:48.766   520  2778 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:21:48.790   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=14 suggestType=3
+12-12 16:21:48.881   520   564 I ActivityManager: Start proc 4866:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:21:49.522  4866  4866 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:21:50.355   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:21:50.359   520   548 W InputManager-JNI: Input channel object 'be0693e Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:21:50.369   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s585ms
+12-12 16:21:50.461   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:53.343  4866  4889 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:21:53.344  4866  4889 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:21:53.354  4866  4889 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:21:53.987  4866  4947 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:21:55.017  4866  4976 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:21:55.045   520  3633 I ActivityManager: Process com.fongmi.android.tv (pid 4866) has died: fg +50 TOP 
+12-12 16:21:55.046   520  2576 I WindowManager: WIN DEATH: Window{97cc6aa u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:21:55.046   520  2576 W InputManager-JNI: Input channel object '97cc6aa com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:21:55.052   520  3633 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 1000ms for start-requested
+12-12 16:21:55.055   520  3633 W ActivityTaskManager: Force removing ActivityRecord{9cd2643 u0 com.fongmi.android.tv/.LauncherJapan t14}: app died, no saved state
+12-12 16:21:55.324   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:56.058   520   564 I ActivityManager: Start proc 4985:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:21:56.134   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:56.515  4985  4985 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:21:56.642   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:01.788  4985  5073 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:22:33.464   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-5769779287325142359 targetSdk=37
+12-12 16:22:33.464   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-5769779287325142359 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:22:48.570   520  2768 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:22:48.581   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=15 suggestType=3
+12-12 16:22:49.682   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:22:49.683   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s111ms
+12-12 16:22:49.736   520  3633 W InputManager-JNI: Input channel object '9f0b76b Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:22:51.374  4985  5513 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:22:51.374  4985  5513 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:22:51.383  4985  5513 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:22:51.893  4985  5561 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:22:52.497  4985  5591 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:22:52.519   520   690 I ActivityManager: Process com.fongmi.android.tv (pid 4985) has died: fg +50 TOP 
+12-12 16:22:52.519   520   746 I WindowManager: WIN DEATH: Window{1007ac2 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:22:52.519   520   746 W InputManager-JNI: Input channel object '1007ac2 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:22:52.522   520   690 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 4000ms for start-requested
+12-12 16:22:52.531   520   690 W ActivityTaskManager: Force removing ActivityRecord{13e154f u0 com.fongmi.android.tv/.LauncherJapan t15}: app died, no saved state
+12-12 16:22:52.542   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:56.530   520   564 I ActivityManager: Start proc 5598:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:22:56.610   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:56.996  5598  5598 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:22:57.128   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:03.013  5598  5715 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=7122940053355159508 targetSdk=37
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Permission grant result requestId=7122940053355159508 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+=== app not in front at style-2
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          313112 kB
+MemAvailable:     738864 kB
+12-12 16:21:55.017  4866  4976 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:21:55.045   520  3633 I ActivityManager: Process com.fongmi.android.tv (pid 4866) has died: fg +50 TOP 
+12-12 16:21:55.046   520  2576 I WindowManager: WIN DEATH: Window{97cc6aa u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:21:55.046   520  2576 W InputManager-JNI: Input channel object '97cc6aa com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:21:55.052   520  3633 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 1000ms for start-requested
+12-12 16:21:55.055   520  3633 W ActivityTaskManager: Force removing ActivityRecord{9cd2643 u0 com.fongmi.android.tv/.LauncherJapan t14}: app died, no saved state
+12-12 16:21:55.324   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:56.058   520   564 I ActivityManager: Start proc 4985:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:21:56.134   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:21:56.515  4985  4985 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:21:56.642   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:01.788  4985  5073 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:22:33.464   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-5769779287325142359 targetSdk=37
+12-12 16:22:33.464   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-5769779287325142359 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:22:48.570   520  2768 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:22:48.581   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=15 suggestType=3
+12-12 16:22:49.682   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:22:49.683   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s111ms
+12-12 16:22:49.736   520  3633 W InputManager-JNI: Input channel object '9f0b76b Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:22:51.374  4985  5513 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:22:51.374  4985  5513 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:22:51.383  4985  5513 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:22:51.893  4985  5561 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:22:52.497  4985  5591 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:22:52.519   520   690 I ActivityManager: Process com.fongmi.android.tv (pid 4985) has died: fg +50 TOP 
+12-12 16:22:52.519   520   746 I WindowManager: WIN DEATH: Window{1007ac2 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:22:52.519   520   746 W InputManager-JNI: Input channel object '1007ac2 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:22:52.522   520   690 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 4000ms for start-requested
+12-12 16:22:52.531   520   690 W ActivityTaskManager: Force removing ActivityRecord{13e154f u0 com.fongmi.android.tv/.LauncherJapan t15}: app died, no saved state
+12-12 16:22:52.542   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:56.530   520   564 I ActivityManager: Start proc 5598:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:22:56.610   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:56.996  5598  5598 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:22:57.128   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:03.013  5598  5715 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=7122940053355159508 targetSdk=37
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Permission grant result requestId=7122940053355159508 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:16.653   520   864 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:23:16.656   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=16 suggestType=3
+12-12 16:23:17.762   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:23:17.762   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s108ms
+12-12 16:23:17.858   520   864 W InputManager-JNI: Input channel object '1b6a3e4 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:23:19.669  5598  5921 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:19.669  5598  5921 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:19.679  5598  5921 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:23:20.265  5598  5951 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:23:20.965  5598  5964 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:23:21.002   520  2256 I ActivityManager: Process com.fongmi.android.tv (pid 5598) has died: fg +50 TOP 
+12-12 16:23:21.002   520  1623 I WindowManager: WIN DEATH: Window{a7bcbac u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:23:21.003   520  1623 W InputManager-JNI: Input channel object 'a7bcbac com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:23:21.011   520  2256 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 16000ms for start-requested
+12-12 16:23:21.013   520  2256 W ActivityTaskManager: Force removing ActivityRecord{dc1a411 u0 com.fongmi.android.tv/.LauncherJapan t16}: app died, no saved state
+12-12 16:23:21.035   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:37.016   520   564 I ActivityManager: Start proc 6009:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:23:37.097   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:37.493  6009  6009 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:23:37.631   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-4475990851548282024 targetSdk=37
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-4475990851548282024 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:43.367  6009  6116 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+=== app not in front at style-3
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          428236 kB
+MemAvailable:     856804 kB
+12-12 16:22:49.736   520  3633 W InputManager-JNI: Input channel object '9f0b76b Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:22:51.374  4985  5513 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:22:51.374  4985  5513 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:22:51.383  4985  5513 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:22:51.893  4985  5561 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:22:52.497  4985  5591 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:22:52.519   520   690 I ActivityManager: Process com.fongmi.android.tv (pid 4985) has died: fg +50 TOP 
+12-12 16:22:52.519   520   746 I WindowManager: WIN DEATH: Window{1007ac2 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:22:52.519   520   746 W InputManager-JNI: Input channel object '1007ac2 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:22:52.522   520   690 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 4000ms for start-requested
+12-12 16:22:52.531   520   690 W ActivityTaskManager: Force removing ActivityRecord{13e154f u0 com.fongmi.android.tv/.LauncherJapan t15}: app died, no saved state
+12-12 16:22:52.542   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:56.530   520   564 I ActivityManager: Start proc 5598:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:22:56.610   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:22:56.996  5598  5598 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:22:57.128   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:03.013  5598  5715 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=7122940053355159508 targetSdk=37
+12-12 16:23:04.759   767   767 V GrantPermissionsViewModel: Permission grant result requestId=7122940053355159508 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:16.653   520   864 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:23:16.656   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=16 suggestType=3
+12-12 16:23:17.762   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:23:17.762   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s108ms
+12-12 16:23:17.858   520   864 W InputManager-JNI: Input channel object '1b6a3e4 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:23:19.669  5598  5921 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:19.669  5598  5921 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:19.679  5598  5921 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:23:20.265  5598  5951 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:23:20.965  5598  5964 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:23:21.002   520  2256 I ActivityManager: Process com.fongmi.android.tv (pid 5598) has died: fg +50 TOP 
+12-12 16:23:21.002   520  1623 I WindowManager: WIN DEATH: Window{a7bcbac u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:23:21.003   520  1623 W InputManager-JNI: Input channel object 'a7bcbac com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:23:21.011   520  2256 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 16000ms for start-requested
+12-12 16:23:21.013   520  2256 W ActivityTaskManager: Force removing ActivityRecord{dc1a411 u0 com.fongmi.android.tv/.LauncherJapan t16}: app died, no saved state
+12-12 16:23:21.035   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:37.016   520   564 I ActivityManager: Start proc 6009:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:23:37.097   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:37.493  6009  6009 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:23:37.631   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-4475990851548282024 targetSdk=37
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-4475990851548282024 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:43.367  6009  6116 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:50.226   520   746 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:23:50.229   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=17 suggestType=3
+12-12 16:23:51.322   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:23:51.322   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s95ms
+12-12 16:23:51.327   520  2778 W InputManager-JNI: Input channel object '2081cdd Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:23:52.942  6009  6243 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:52.943  6009  6243 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:52.956  6009  6243 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:23:53.438  6009  6294 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:23:54.174  6009  6306 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:23:54.224   520  2576 I WindowManager: WIN DEATH: Window{62cbf5a u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:23:54.229   520  1535 I ActivityManager: Process com.fongmi.android.tv (pid 6009) has died: fg +50 TOP 
+12-12 16:23:54.230   520  2576 W InputManager-JNI: Input channel object '62cbf5a com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:23:54.237   520  1535 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 64000ms for start-requested
+12-12 16:23:54.239   520  1535 W ActivityTaskManager: Force removing ActivityRecord{71ab187 u0 com.fongmi.android.tv/.LauncherJapan t17}: app died, no saved state
+12-12 16:23:54.250   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3577826984553899350 targetSdk=37
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3577826984553899350 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+=== app not in front at style-4
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          298328 kB
+MemAvailable:     759184 kB
+12-12 16:23:37.016   520   564 I ActivityManager: Start proc 6009:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:23:37.097   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:37.493  6009  6009 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:23:37.631   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=-4475990851548282024 targetSdk=37
+12-12 16:23:39.005   767   767 V GrantPermissionsViewModel: Permission grant result requestId=-4475990851548282024 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:23:43.367  6009  6116 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:23:50.226   520   746 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:23:50.229   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=17 suggestType=3
+12-12 16:23:51.322   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:23:51.322   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s95ms
+12-12 16:23:51.327   520  2778 W InputManager-JNI: Input channel object '2081cdd Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:23:52.942  6009  6243 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:52.943  6009  6243 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:23:52.956  6009  6243 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:23:53.438  6009  6294 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:23:54.174  6009  6306 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:23:54.224   520  2576 I WindowManager: WIN DEATH: Window{62cbf5a u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:23:54.229   520  1535 I ActivityManager: Process com.fongmi.android.tv (pid 6009) has died: fg +50 TOP 
+12-12 16:23:54.230   520  2576 W InputManager-JNI: Input channel object '62cbf5a com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:23:54.237   520  1535 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 64000ms for start-requested
+12-12 16:23:54.239   520  1535 W ActivityTaskManager: Force removing ActivityRecord{71ab187 u0 com.fongmi.android.tv/.LauncherJapan t17}: app died, no saved state
+12-12 16:23:54.250   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3577826984553899350 targetSdk=37
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3577826984553899350 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:24:23.655   520  1623 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:24:23.668   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=18 suggestType=3
+12-12 16:24:23.679   520   564 I ActivityManager: Start proc 6411:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:24:23.702   520   555 W ActivityManager: Stopping service due to app idle: u0a145 -2m33s974ms com.fongmi.android.tv/.service.DLNARendererService
+12-12 16:24:24.311  6411  6411 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:24:25.002   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:24:25.003   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s347ms
+12-12 16:24:25.009   520  2435 W InputManager-JNI: Input channel object 'c7fb248 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:24:25.087   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:27.988  6411  6434 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:24:27.988  6411  6434 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:24:27.996  6411  6434 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:24:28.556  6411  6493 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:24:29.170  6411  6506 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:24:29.224   520  1623 I ActivityManager: Process com.fongmi.android.tv (pid 6411) has died: fg +50 TOP 
+12-12 16:24:29.240   520  1623 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 1000ms for start-requested
+12-12 16:24:29.241   520  1623 W ActivityTaskManager: Force removing ActivityRecord{2439acf u0 com.fongmi.android.tv/.LauncherJapan t18}: app died, no saved state
+12-12 16:24:29.254   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:29.276   520  1623 W WindowManager: Failed to deliver inset state change to w=Window{e867f66 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:24:29.281   520  1623 W InputManager-JNI: Input channel object 'e867f66 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:24:30.245   520   564 I ActivityManager: Start proc 6512:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:24:30.323   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:30.718  6512  6512 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:24:30.869   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:36.528  6512  6614 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:24:46.249   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3262223712087987570 targetSdk=37
+12-12 16:24:46.249   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3262223712087987570 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:24:47.340   170   170 I lowmemorykiller: lmkd data connection established
+12-12 16:24:47.361   170   170 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-12 16:24:47.361   170   170 I lowmemorykiller: Properties reinitilized
+12-12 16:24:47.361  6782  6782 I lowmemorykiller: lmkd updated properties successfully
+12-12 16:24:47.361   170   170 I lowmemorykiller: lmkd data connection dropped
+12-12 16:24:47.361   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:24:47.433   170   170 I lowmemorykiller: Kill 'com.google.android.apps.wellbeing' (1341), uid 10098, oom_score_adj 975 to free 102496kB rss, 20124kB swap; reason: device is not responding
+12-12 16:24:47.436   520  1277 I ActivityManager: Process com.google.android.apps.wellbeing (pid 1341) has died: cch+75 CEM 
+=== app not in front at style-5
+    mResumedActivity: ActivityRecord{97002b7 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+MemTotal:        2015572 kB
+MemFree:          281816 kB
+MemAvailable:     747248 kB
+12-12 16:24:12.548   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3577826984553899350 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:24:23.655   520  1623 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:24:23.668   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=18 suggestType=3
+12-12 16:24:23.679   520   564 I ActivityManager: Start proc 6411:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:24:23.702   520   555 W ActivityManager: Stopping service due to app idle: u0a145 -2m33s974ms com.fongmi.android.tv/.service.DLNARendererService
+12-12 16:24:24.311  6411  6411 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:24:25.002   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:24:25.003   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +1s347ms
+12-12 16:24:25.009   520  2435 W InputManager-JNI: Input channel object 'c7fb248 Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:24:25.087   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:27.988  6411  6434 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:24:27.988  6411  6434 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:24:27.996  6411  6434 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:24:28.556  6411  6493 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:24:29.170  6411  6506 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:24:29.224   520  1623 I ActivityManager: Process com.fongmi.android.tv (pid 6411) has died: fg +50 TOP 
+12-12 16:24:29.240   520  1623 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 1000ms for start-requested
+12-12 16:24:29.241   520  1623 W ActivityTaskManager: Force removing ActivityRecord{2439acf u0 com.fongmi.android.tv/.LauncherJapan t18}: app died, no saved state
+12-12 16:24:29.254   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:29.276   520  1623 W WindowManager: Failed to deliver inset state change to w=Window{e867f66 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:24:29.281   520  1623 W InputManager-JNI: Input channel object 'e867f66 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:24:30.245   520   564 I ActivityManager: Start proc 6512:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:24:30.323   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:30.718  6512  6512 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:24:30.869   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:24:36.528  6512  6614 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:24:46.249   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=3262223712087987570 targetSdk=37
+12-12 16:24:46.249   767   767 V GrantPermissionsViewModel: Permission grant result requestId=3262223712087987570 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:24:47.340   170   170 I lowmemorykiller: lmkd data connection established
+12-12 16:24:47.361   170   170 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-12 16:24:47.361   170   170 I lowmemorykiller: Properties reinitilized
+12-12 16:24:47.361  6782  6782 I lowmemorykiller: lmkd updated properties successfully
+12-12 16:24:47.361   170   170 I lowmemorykiller: lmkd data connection dropped
+12-12 16:24:47.361   170   170 I lowmemorykiller: closing lmkd data connection
+12-12 16:24:47.433   170   170 I lowmemorykiller: Kill 'com.google.android.apps.wellbeing' (1341), uid 10098, oom_score_adj 975 to free 102496kB rss, 20124kB swap; reason: device is not responding
+12-12 16:24:47.436   520  1277 I ActivityManager: Process com.google.android.apps.wellbeing (pid 1341) has died: cch+75 CEM 
+12-12 16:25:14.951   520   746 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.fongmi.android.tv/.LauncherJapan} from uid 2000
+12-12 16:25:14.954   766   805 D StartingSurfaceDrawer: addSplashScreen com.fongmi.android.tv theme=7f14030a task=19 suggestType=3
+12-12 16:25:15.855   520   552 W system_server: Failed to determine oat file name for dex location /data/app/~~RxL9eVvuHt_IlIYhf2soCw==/com.fongmi.android.tv-u5spJQfoI6_MFxVBOzLuqw==/base.apk: Dalvik cache directory does not exist
+12-12 16:25:15.870   520   552 I ActivityTaskManager: Displayed com.fongmi.android.tv/.LauncherJapan: +903ms
+12-12 16:25:15.896   520  1046 W InputManager-JNI: Input channel object 'dda8bdb Splash Screen com.fongmi.android.tv (client)' was disposed without first being removed with the input manager!
+12-12 16:25:18.296  6512  7164 D TV-Path : │ Deleted:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:25:18.297  6512  7164 D TV-Path : │ Create:/data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar
+12-12 16:25:18.308  6512  7164 D TV-Shell: │ Shell command 'chmod 777 /data/user/0/com.fongmi.android.tv/cache/jar/d74627a7388983c27953ec3f7868f003.jar' with exit code '0'
+12-12 16:25:18.937  6512  7188 D TV-SpiderDebug: │ getActivity:com.fongmi.android.tv.LauncherJapan
+12-12 16:25:19.698  6512  7210 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 16:25:19.727   520   614 I WindowManager: WIN DEATH: Window{73f49c0 u0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-12 16:25:19.727   520   614 W InputManager-JNI: Input channel object '73f49c0 com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan (client)' was disposed without first being removed with the input manager!
+12-12 16:25:19.728   520   548 I ActivityManager: Process com.fongmi.android.tv (pid 6512) has died: fg +50 TOP 
+12-12 16:25:19.733   520   548 W ActivityManager: Scheduling restart of crashed service com.fongmi.android.tv/.service.DLNARendererService in 4000ms for start-requested
+12-12 16:25:19.736   520   548 W ActivityTaskManager: Force removing ActivityRecord{23c9cd5 u0 com.fongmi.android.tv/.LauncherJapan t19}: app died, no saved state
+12-12 16:25:19.749   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:25:23.741   520   564 I ActivityManager: Start proc 7217:com.fongmi.android.tv/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.service.DLNARendererService}
+12-12 16:25:23.815   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:25:24.205  7217  7217 V GraphicsEnvironment: ANGLE Developer option for 'com.fongmi.android.tv' set to: 'default'
+12-12 16:25:24.360   766   825 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.fongmi.android.tv
+12-12 16:25:30.379  7217  7328 D ProfileInstaller: Installing profile for com.fongmi.android.tv
+12-12 16:25:37.080   767   767 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.STORAGE uid=10145 selectedLocations=0 package=com.fongmi.android.tv presentedButtons=9 clickedButton=0 sessionId=5972806115450465766 targetSdk=37
+12-12 16:25:37.080   767   767 V GrantPermissionsViewModel: Permission grant result requestId=5972806115450465766 callingUid=10145 callingPackage=com.fongmi.android.tv permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=11
+12-12 16:25:39.241   520   564 I ActivityManager: Start proc 7452:com.google.android.projection.gearhead:shared/u0a99 for service {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.LauncherIconStateVerificationService}

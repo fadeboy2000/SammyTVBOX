@@ -1,0 +1,18 @@
+    mResumedActivity: ActivityRecord{9ad7f3f u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t16}
+  ResumedActivity: ActivityRecord{9ad7f3f u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t16}
+6009
+    mResumedActivity: ActivityRecord{99229 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t17}
+  ResumedActivity: ActivityRecord{99229 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t17}
+    mResumedActivity: ActivityRecord{b978b52 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t18}
+  ResumedActivity: ActivityRecord{b978b52 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t18}
+6512
+    mResumedActivity: ActivityRecord{dcd6d87 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t19}
+  ResumedActivity: ActivityRecord{dcd6d87 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t19}
+7217
+    mResumedActivity: ActivityRecord{a401c87 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t20}
+  ResumedActivity: ActivityRecord{a401c87 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t20}
+7883
+still running after back
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.fongmi.android.tv/.LauncherForest }
+Error type 3
+Error: Activity class {com.fongmi.android.tv/com.fongmi.android.tv.LauncherForest} does not exist.
