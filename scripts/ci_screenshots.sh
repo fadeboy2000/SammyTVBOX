@@ -248,6 +248,15 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 2
   fi
+  # 一鍵清除觀看紀錄：只拍確認視窗，按返回取消
+  if tap_id clearHistory setting-clear; then
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q '要清除全部觀看紀錄' || key KEYCODE_DPAD_CENTER
+    shot 10-clear-history 2
+    key KEYCODE_BACK
+    sleep 1
+  fi
   # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
   in_setting() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "\.SettingActivity"; }
   for n in 1 2 3 4 5; do

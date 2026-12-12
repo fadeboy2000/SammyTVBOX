@@ -195,6 +195,11 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     }
 
     @Override
+    public void onClearAll() {
+        com.fongmi.android.tv.utils.ClearRecords.search(requireActivity(), mRecordAdapter::clearAll);
+    }
+
+    @Override
     public void onDataChanged(int size) {
         mBinding.record.setVisibility(size == 0 ? View.GONE : View.VISIBLE);
         mBinding.recordRecycler.setVisibility(size == 0 ? View.GONE : View.VISIBLE);

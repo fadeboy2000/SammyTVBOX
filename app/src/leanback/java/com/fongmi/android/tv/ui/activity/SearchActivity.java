@@ -154,6 +154,11 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
     }
 
     @Override
+    public void onClearAll() {
+        com.fongmi.android.tv.utils.ClearRecords.search(this, mRecordAdapter::clearAll);
+    }
+
+    @Override
     public void onDataChanged(int size) {
         mBinding.recordLayout.setVisibility(size == 0 ? View.GONE : View.VISIBLE);
         if (size == 0) focusFirst(mBinding.wordRecycler);

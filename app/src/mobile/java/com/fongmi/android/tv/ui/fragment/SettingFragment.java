@@ -147,6 +147,8 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
         mBinding.guide.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.GuideActivity.start(requireActivity()));
+        mBinding.clearSearch.setOnClickListener(view -> com.fongmi.android.tv.utils.ClearRecords.search(requireActivity(), null));
+        mBinding.clearHistory.setOnClickListener(view -> com.fongmi.android.tv.utils.ClearRecords.history(requireActivity(), null));
         mBinding.cloudAccount.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.CloudAccountActivity.start(requireActivity()));
         mBinding.selfTest.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.SelfTestActivity.start(requireActivity()));
         mBinding.autoUpdate.setOnClickListener(view -> {

@@ -31,6 +31,10 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
         void onItemClick(String text);
 
         void onDataChanged(int size);
+
+        /** 最後一顆「清除全部」：由頁面跳確認，確認後呼叫 {@link #clearAll()}。 */
+        default void onClearAll() {
+        }
     }
 
     private List<String> getItems() {
@@ -47,13 +51,24 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
     public void add(String item) {
         checkToAdd(item);
         notifyDataSetChanged();
-        listener.onDataChanged(getItemCount());
+        listener.onDataChanged(mItems.size());
         Setting.putKeyword(App.gson().toJson(mItems));
+    }
+
+    /** 清掉全部搜尋紀錄（已存的紀錄由 ClearRecords 清）。 */
+    public void clearAll() {
+        mItems.clear();
+        notifyDataSetChanged();
+        listener.onDataChanged(0);
+    }
+
+    private boolean isClear(int position) {
+        return position == mItems.size();
     }
 
     @Override
     public int getItemCount() {
-        return mItems.size();
+        return mItems.isEmpty() ? 0 : mItems.size() + 1;
     }
 
     @NonNull
@@ -64,6 +79,11 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        if (isClear(position)) {
+            holder.binding.text.setText(com.fongmi.android.tv.R.string.clear_search_chip);
+            holder.binding.text.setOnClickListener(v -> listener.onClearAll());
+            return;
+        }
         String text = mItems.get(position);
         holder.binding.text.setText(text);
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(text));
@@ -86,7 +106,8 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
             if (position == RecyclerView.NO_POSITION || position >= mItems.size()) return true;
             mItems.remove(position);
             notifyItemRemoved(position);
-            listener.onDataChanged(getItemCount());
+            if (mItems.isEmpty()) notifyDataSetChanged();
+            listener.onDataChanged(mItems.size());
             Setting.putKeyword(App.gson().toJson(mItems));
             return true;
         }

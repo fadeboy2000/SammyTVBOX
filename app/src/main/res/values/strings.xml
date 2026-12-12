@@ -1916,4 +1916,12 @@
     <string name="cloud_user">帳號（手機號碼或信箱）</string>
     <string name="cloud_password">密碼</string>
     <string name="cloud_cookie_hint">貼上 Cookie</string>
+    <string name="clear_search_chip">✕ 清除全部</string>
+    <string name="clear_search_confirm">要清除全部搜尋紀錄嗎？</string>
+    <string name="clear_search_done">搜尋紀錄已清除</string>
+    <string name="clear_history_button">全部清除</string>
+    <string name="clear_history_confirm">要清除全部觀看紀錄嗎？\n（所有倉口的都會清掉，收藏不受影響）</string>
+    <string name="clear_history_done">觀看紀錄已清除</string>
+    <string name="clear_search_setting">清除搜尋紀錄</string>
+    <string name="clear_history_setting">清除觀看紀錄</string>
 </resources>
