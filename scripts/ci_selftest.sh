@@ -19,8 +19,11 @@ END=$(( $(date +%s) + MINUTES * 60 ))
 for IDX in $(seq "$FROM" $((FROM + PER - 1))); do
   [ "$(date +%s)" -ge "$END" ] && { echo "time limit"; break; }
   adb shell am force-stop "$PKG"
+  adb shell "pkill -f $PKG" >/dev/null 2>&1
+  sleep 2
+  adb logcat -c
   adb shell rm -f "$DIR/selftest.json" "$DIR/selftest.done"
-  adb shell am start -n "$PKG/.ui.activity.SelfTestActivity" --es ci_list "$LIST" --ei ci_from "$IDX" --ei ci_count 1 >/dev/null
+  adb shell am start -S -W --activity-clear-task -n "$PKG/.ui.activity.SelfTestActivity" --es ci_list "$LIST" --ei ci_from "$IDX" --ei ci_count 1 >/dev/null
   START=$(date +%s)
   while [ "$(date +%s)" -lt "$END" ]; do
     sleep 15
@@ -28,6 +31,7 @@ for IDX in $(seq "$FROM" $((FROM + PER - 1))); do
     if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then
       echo "depot $IDX: app exited after $(( $(date +%s) - START ))s"
       adb logcat -d -b crash | tail -30
+      adb logcat -d | grep -E "AndroidRuntime|FATAL|F DEBUG|SelfTest|lowmemorykiller|Process .*fongmi.* has died" | tail -40
       adb logcat -c -b crash
       break
     fi

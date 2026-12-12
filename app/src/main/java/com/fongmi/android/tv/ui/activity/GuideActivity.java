@@ -23,14 +23,14 @@ import com.fongmi.android.tv.R;
 import java.io.InputStream;
 
 /**
- * 使用說明（肥山米看電影）：assets/guide/01.jpg … 12.jpg，一頁一張。
+ * 使用說明（肥山米看電影）：assets/guide/01.jpg … 14.jpg，一頁一張。
  *
  * <p>遙控器：◀ ▲ 上一頁、▶ ▼ OK 下一頁（最後一頁按 OK 離開）、返回離開。
  * 手機：左右滑動或點畫面左右兩邊翻頁。</p>
  */
 public class GuideActivity extends Activity {
 
-    private static final int PAGES = 12;
+    private static final int PAGES = 14;
 
     private ImageView image;
     private TextView hint;
