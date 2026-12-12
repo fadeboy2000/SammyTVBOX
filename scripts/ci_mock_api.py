@@ -2,6 +2,7 @@
 
 GET /config.json           → 兩個站點：第一個（預設首頁站）首頁空白，第二個才有分類 → 測自動挑首頁站
 GET /empty                 → 空白站點（沒有分類也沒有影片）
+GET /hollow                → 有分類但分類裡都沒有影片的站點
 GET /api?filter=true       → 首頁：分類 + 篩選（年份 31 個值）+ 推薦
 GET /api?t=..&pg=..        → 分類列表
 GET /api?wd=..             → 搜尋
@@ -38,9 +39,14 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/config.json":
             return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_hollow", "name": "CI空分類站", "type": 4, "api": HOST + "/hollow", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1}]})
         if url.path == "/empty":
             return self._send({"list": []})
+        if url.path == "/hollow":  # 有分類（像「綜合配置」）但每個分類都沒有影片
+            if "filter" in q:
+                return self._send({"class": [{"type_id": "c1", "type_name": "综合配置"}, {"type_id": "c2", "type_name": "网盘配置"}], "list": []})
+            return self._send({"list": [], "page": 1, "pagecount": 1})
         if "ids" in q:
             vid = q["ids"].split(",")[0]
             return self._send({"list": [{"vod_id": vid, "vod_name": vid.replace("-", " ") + " 第一季", "vod_pic": "", "vod_remarks": "全3集",

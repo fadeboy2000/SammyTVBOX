@@ -80,21 +80,45 @@ public final class SiteStatus {
     public static Result homeContent(Site site) throws Exception {
         boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
         Result result = SiteApi.homeContent(site);
-        if (!skipped) record(site, result);
+        if (!skipped && result != null && !result.hasMsg()) record(site, isHollow(site, result));
         return result;
     }
 
-    /** 讀首頁成功後記一筆（例外 / 失敗不要呼叫）。 */
-    public static void record(Site site, Result result) {
+    /**
+     * 首頁讀得到，但實際上沒東西可看：沒分類也沒影片；或有分類（例如「綜合配置 / 網盤配置」）但首頁沒影片，
+     * 而且前兩個分類的第一頁也都讀得到、卻都是空的（畫面上就是「該分類暫無資料」）。
+     * 任何一步連不上 / 出錯都當作「不確定」，回傳 false，不隱藏。
+     */
+    static boolean isHollow(Site site, Result result) {
+        if (result == null || result.hasMsg()) return false;
+        if (!result.getList().isEmpty()) return false;
+        if (result.getTypes().isEmpty()) return true;
+        int checked = 0;
+        for (com.fongmi.android.tv.bean.Class type : new ArrayList<>(result.getTypes())) {
+            if (checked >= 2) break;
+            try {
+                Result page = SiteApi.categoryContent(site.getKey(), type.getTypeId(), "1", false, new HashMap<>());
+                if (page == null || page.hasMsg()) return false;
+                if (!page.getList().isEmpty()) return false;
+                checked++;
+            } catch (Throwable e) {
+                return false;
+            }
+        }
+        return checked > 0;
+    }
+
+    /** 記一筆檢查結果：empty = 沒東西可看。 */
+    public static void record(Site site, boolean empty) {
         try {
-            if (site == null || site.isEmpty() || result == null || result.hasMsg()) return;
+            if (site == null || site.isEmpty()) return;
             String depot = depot();
             if (TextUtils.isEmpty(depot)) return;
             synchronized (SiteStatus.class) {
                 Map<String, long[]> map = local();
                 String id = id(depot, site);
                 long[] old = map.get(id);
-                long streak = isEmpty(result) ? (old == null ? 1 : old[0] + 1) : 0;
+                long streak = empty ? (old == null ? 1 : old[0] + 1) : 0;
                 map.put(id, new long[]{streak, System.currentTimeMillis()});
                 saveLocal(map);
             }

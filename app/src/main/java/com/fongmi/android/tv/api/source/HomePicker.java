@@ -57,7 +57,7 @@ public final class HomePicker {
         } catch (Exception e) {
             error = e;
         }
-        if (types(result) >= MIN_TYPES || !canPick()) return done(result, error);
+        if ((types(result) >= MIN_TYPES && !SiteStatus.isHidden(home)) || !canPick()) return done(result, error);
         Result picked = pick(home);
         if (picked != null) return picked;
         return done(result, error);
@@ -97,7 +97,7 @@ public final class HomePicker {
                     if (left > 0) r = futures.get(i).get(left, TimeUnit.MILLISECONDS);
                 } catch (Throwable ignored) {
                 }
-                int n = types(r);
+                int n = r != null && SiteStatus.isHidden(candidates.get(i)) ? 0 : types(r);
                 if (n >= GOOD_TYPES) {
                     bestIndex = i;
                     best = r;

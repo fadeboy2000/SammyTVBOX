@@ -273,11 +273,43 @@ def site_home(site):
         if kind == 0:
             if "<rss" not in text:
                 return None
-            return len(re.findall(r"<ty[\s>]", text)), len(re.findall(r"<video[\s>]", text))
-        obj = json.loads(text)
-        if not isinstance(obj, dict):
+            ids = re.findall(r"<ty[^>]*\sid=\"([^\"]+)\"", text)
+            classes, videos = len(re.findall(r"<ty[\s>]", text)), len(re.findall(r"<video[\s>]", text))
+        else:
+            obj = json.loads(text)
+            if not isinstance(obj, dict):
+                return None
+            types = [c for c in (obj.get("class") or []) if isinstance(c, dict)]
+            ids = [str(c.get("type_id")) for c in types if c.get("type_id") is not None]
+            classes, videos = len(obj.get("class") or []), len(obj.get("list") or [])
+        if classes and not videos:
+            # 有分類但首頁沒影片：再讀前兩個分類第一頁（與 App 相同的參數），都空才算空。
+            if not ids:
+                return None
+            for tid in ids[:2]:
+                n = category_count(api, kind, tid)
+                if n is None:
+                    return None
+                if n > 0:
+                    return classes, n
+            return 0, 0
+        return classes, videos
+    except Exception:
+        return None
+
+
+def category_count(api, kind, tid):
+    ac = "videolist" if kind == 0 else "detail"
+    url = api + ("&" if "?" in api else "?") + urllib.parse.urlencode({"ac": ac, "t": tid, "pg": "1"})
+    try:
+        status, body = http_get(url, SITE_TIMEOUT, 2 * 1024 * 1024)
+        if status >= 400:
             return None
-        return len(obj.get("class") or []), len(obj.get("list") or [])
+        text = body.decode("utf-8", errors="ignore").strip()
+        if kind == 0:
+            return len(re.findall(r"<video[\s>]", text)) if "<rss" in text else None
+        obj = json.loads(text)
+        return len(obj.get("list") or []) if isinstance(obj, dict) else None
     except Exception:
         return None
 
