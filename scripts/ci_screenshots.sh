@@ -249,10 +249,11 @@ if [ "$FLAVOR" = "leanback" ]; then
     sleep 2
   fi
   # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
+  in_setting() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "\.SettingActivity"; }
   for n in 1 2 3 4 5; do
-    if ! adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "SettingActivity"; then
+    if ! in_setting; then
       ensure_front "style-$n"
-      tap_text '\(Setting\|设置\|設定\)' "style-reopen-$n" && key KEYCODE_DPAD_CENTER
+      tap_text '\(Setting\|设置\|設定\)' "style-reopen-$n" && { sleep 2; in_setting || key KEYCODE_DPAD_CENTER; }
       sleep 3
     fi
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
@@ -276,7 +277,8 @@ if [ "$FLAVOR" = "leanback" ]; then
       shot "05-style$n-edge" 2
       adb shell pidof "$PKG" >/dev/null || echo "APP NOT RUNNING after panel nav $n" | tee -a "$OUT/style-check.txt"
     fi
-    tap_text '\(Setting\|设置\|設定\)' "style-home-$n" && key KEYCODE_DPAD_CENTER
+    # 點一下有時直接打開設定（面板按鈕），有時只移焦點：已在設定頁就不要再按確定（會誤開「簡易設定」）
+    tap_text '\(Setting\|设置\|設定\)' "style-home-$n" && { sleep 2; in_setting || key KEYCODE_DPAD_CENTER; }
     sleep 3
   done
   # 回到首頁按返回離開 App（觸發換桌面圖示），再從新的「繪本森林」圖示啟動，確認能正常開啟
