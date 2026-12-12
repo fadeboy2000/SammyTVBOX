@@ -85,9 +85,9 @@
     <string name="elder_live_blocked">直播源已锁定，想换请先解锁</string>
     <string name="keep_none_selected">先点选要删除的收藏</string>
 
-    <string name="elder_setting_entry">长辈设置</string>
+    <string name="elder_setting_entry">简易设置</string>
     <string name="setting_page_title">设置</string>
-    <string name="elder_setting_title">长辈设置</string>
+    <string name="elder_setting_title">简易设置</string>
     <string name="elder_setting_lock_entry">一键锁定</string>
     <string name="elder_setting_full_entry">点播自动全屏</string>
     <string name="elder_setting_resume_entry">开机看上次影片</string>
@@ -121,7 +121,7 @@
     <string name="site_manage_all_off">全部停用</string>
     <string name="site_manage_on">启用</string>
     <string name="site_manage_off">停用</string>
-    <string name="home_empty_no_site">未配置数据源，请到「长辈设置」开启</string>
+    <string name="home_empty_no_site">未配置数据源，请到「简易设置」开启</string>
     <string name="elder_exit_count">再按两次返回键退出</string>
     <string name="site_manage_filter">只看停用</string>
     <string name="site_manage_filter_on">只看停用 · %1$d</string>
