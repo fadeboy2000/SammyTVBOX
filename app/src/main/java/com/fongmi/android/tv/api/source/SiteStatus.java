@@ -45,7 +45,7 @@ public final class SiteStatus {
 
     private static final String KEY_LOCAL = "site_status_local";
     private static final String KEY_REMOTE = "site_status_remote";
-    private static final String KEY_PROBE = "site_status_probe_";
+    private static final String KEY_PROBE = "site_status_probe2_";
     private static final int EMPTY_STREAK = 1;
     private static final long EXPIRE = TimeUnit.DAYS.toMillis(7);
     private static final long PROBE_INTERVAL = TimeUnit.HOURS.toMillis(24);
