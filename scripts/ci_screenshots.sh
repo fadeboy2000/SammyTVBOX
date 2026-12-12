@@ -105,11 +105,11 @@ if [ "$FLAVOR" = "leanback" ]; then
     [ -z "$pos" ] && break
     read -r cx cy ctext <<< "$pos"
     echo "try chip $i: $ctext" | tee -a "$OUT/filter-check.txt"
-    adb shell input tap "$cx" "$cy"; key KEYCODE_DPAD_CENTER; sleep 8
+    adb shell input tap "$cx" "$cy"; sleep 6; key KEYCODE_DPAD_CENTER; sleep 3
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/chip-$i.xml" >/dev/null 2>&1
-    if grep -q "resource-id=\"$PKG:id/filter\"" "$OUT/chip-$i.xml"; then
-      tap_id filter "filter-btn" && key KEYCODE_DPAD_CENTER
-      sleep 3
+    # 在有 ▾ 的分類上按 OK 就會打開篩選面板（已沒有獨立的篩選按鈕）
+    if grep -q "resource-id=\"$PKG:id/reset\"" "$OUT/chip-$i.xml"; then
+      sleep 1
       shot 07-filter-open 1
       for k in $(seq 1 20); do adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 0.4; done
       sleep 1

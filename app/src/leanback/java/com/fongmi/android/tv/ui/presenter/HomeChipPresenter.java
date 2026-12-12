@@ -75,7 +75,8 @@ public class HomeChipPresenter extends Presenter {
         }
 
         void bind(Object item, Object selected) {
-            String text = item instanceof Class type ? type.getTypeName() : String.valueOf(item);
+            // 有篩選條件的分類名後面加 ▾：在它上面按 OK 就能篩選
+            String text = item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
             ((TextView) view).setText(text);
             view.setTag(item);
             view.setSelected(item.equals(selected));

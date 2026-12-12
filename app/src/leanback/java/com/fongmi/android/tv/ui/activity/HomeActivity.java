@@ -2463,6 +2463,13 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     public void onItemClick(Object item) {
         bootInteracted = true;   // 老人已经在操作了 → 放弃本次自动抢屏跳转
         App.removeCallbacks(mChipRunnable);
+        // 肥山米看電影：分類「移過去就載入」，所以在分類上按 OK 就是「篩選」（分類名後面有 ▾ 的才有）。
+        // 取代原本標題列的獨立「篩選」按鈕（Mina：不直覺）。
+        if (item instanceof Class type && !type.getFilters().isEmpty()) {
+            if (!item.equals(mShownChip)) loadChip(item, false);
+            showFilterDialog(type);
+            return;
+        }
         loadChip(item, true);
     }
 
@@ -2706,8 +2713,13 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     /** 標題列「篩選」按鍵：只有目前分類帶有站點提供的篩選條件時才顯示（不用再記菜單鍵）。 */
     private void updateFilterButton() {
         if (mBinding == null) return;
-        boolean has = mShownChip instanceof Class type && !type.getFilters().isEmpty();
-        mBinding.filter.setVisibility(has ? View.VISIBLE : View.GONE);
+        // 獨立「篩選」按鈕已取消：改成在有 ▾ 的分類上按 OK
+        mBinding.filter.setVisibility(View.GONE);
+    }
+
+    private void showFilterDialog(Class type) {
+        if (getSupportFragmentManager().findFragmentByTag(HomeFilterDialog.TAG) != null) return;
+        HomeFilterDialog.create().filters(type.getFilters()).extend(mFilterExtend).category(type.getTypeName()).show(this);
     }
 
     private void showFilterDialog() {
