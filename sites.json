@@ -1,108 +1,6 @@
 {
- "updated": "2026-12-12T13:23:05+00:00",
+ "updated": "2026-12-12T13:47:18+00:00",
  "depots": {
-  "https://raw.liucn.cc/box/m.json": {
-   "checked": 7,
-   "suspect": [],
-   "empty": []
-  },
-  "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
-  "https://clun.top/box.json": {
-   "checked": 13,
-   "suspect": [],
-   "empty": []
-  },
-  "https://raw.githubusercontent.com/dxawi/0/main/0.json": {
-   "checked": 2,
-   "suspect": [],
-   "empty": []
-  },
-  "https://7337.kstore.vip/xw/测试勿传": {
-   "checked": 2,
-   "suspect": [],
-   "empty": []
-  },
-  "https://play.iptv365.org/香雅情/api.json": {
-   "checked": 1,
-   "suspect": [],
-   "empty": []
-  },
-  "https://tv.xn--yhqu5zs87a.top": {
-   "checked": 1,
-   "suspect": [],
-   "empty": []
-  },
-  "https://17264.kstore.space/哈基米.png": {
-   "checked": 21,
-   "suspect": [
-    "夸克推送",
-    "优惜",
-    "百度",
-    "天翼",
-    "xunlei"
-   ],
-   "empty": [
-    "夸克推送",
-    "优惜",
-    "百度",
-    "天翼",
-    "xunlei"
-   ]
-  },
-  "https://chigua.eu.org": {
-   "checked": 4,
-   "suspect": [],
-   "empty": []
-  },
-  "http://宝盒接口.top": {
-   "checked": 23,
-   "suspect": [],
-   "empty": []
-  },
-  "http://47.96.82.41:5188/svip/svip.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
-  "https://www.cttv.vip/ys/json/ctys.json": {
-   "checked": 30,
-   "suspect": [],
-   "empty": []
-  },
-  "http://hb.小虎斑.site:25252/仅供测试": {
-   "checked": 1,
-   "suspect": [],
-   "empty": []
-  },
-  "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json": {
-   "checked": 12,
-   "suspect": [],
-   "empty": []
-  },
-  "https://0.12yue.de5.net/5/x4.json": {
-   "checked": 40,
-   "suspect": [],
-   "empty": []
-  },
-  "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg": {
-   "checked": 4,
-   "suspect": [],
-   "empty": []
-  },
-  "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json": {
-   "checked": 3,
-   "suspect": [],
-   "empty": []
-  },
-  "https://zhangqun1818.serv00.net/zq/api.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
   "https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json": {
    "checked": 6,
    "suspect": [
@@ -120,7 +18,331 @@
     "天翼推送",
     "123推送",
     "移动推送"
-   ]
+   ],
+   "scores": {
+    "UC推送": 40,
+    "123推送": 27,
+    "移动推送": 40
+   }
+  },
+  "https://clun.top/box.json": {
+   "checked": 13,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "360": 100,
+    "索尼": 90,
+    "量子": 100,
+    "非凡": 100,
+    "无尽": 100,
+    "金鹰": 100,
+    "新浪": 100,
+    "速播": 100,
+    "优质": 100,
+    "电影天堂": 100,
+    "ikun": 100,
+    "暴風": 100,
+    "艾旦": 100
+   }
+  },
+  "https://raw.liucn.cc/box/m.json": {
+   "checked": 7,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "csp_SNzy": 90,
+    "taopian": 100,
+    "csp_非凡资源": 100,
+    "量子资源": 100,
+    "虎牙": 100,
+    "火狐": 100,
+    "暴风采集": 100
+   }
+  },
+  "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg": {
+   "checked": 4,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "3": 100,
+    "10": 90,
+    "18": 90,
+    "19": 82
+   }
+  },
+  "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json": {
+   "checked": 12,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "csp_xml_非凡资源": 100,
+    "量子资源": 100,
+    "csp_xml_红牛": 100,
+    "csp_xml_无尽": 100,
+    "csp_xml_光速": 100,
+    "csp_xml_优质": 100,
+    "csp_xml_新浪": 100,
+    "淘片资源": 100,
+    "csp_xml_闪电资源": 90,
+    "csp_xml_ckzy": 100,
+    "csp_xml_暴风": 100,
+    "csp_xml_ikun": 100
+   }
+  },
+  "https://play.iptv365.org/香雅情/api.json": {
+   "checked": 1,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "柚子资源": 100
+   }
+  },
+  "https://0.12yue.de5.net/5/x4.json": {
+   "checked": 40,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "feifan": 100,
+    "zuida": 100,
+    "baofeng": 100,
+    "tianya": 90,
+    "wujin": 100,
+    "modu": 100,
+    "sanliuling": 100,
+    "dytt": 100,
+    "ruyi": 100,
+    "hongniu": 100,
+    "guangsu": 100,
+    "huya": 100,
+    "xinlang": 100,
+    "lezi": 100,
+    "haihua": 100,
+    "jiangyu": 100,
+    "feifanapi": 100,
+    "feifancj": 100,
+    "feifancj2": 100,
+    "feifan1": 100,
+    "baofeng2": 100,
+    "wujin2": 100,
+    "tianyazy": 90,
+    "guangsu2": 100,
+    "xinlang2": 100,
+    "lezi2": 82,
+    "uku88": 100,
+    "wujincc": 100,
+    "yaya": 90,
+    "wujinnet": 100,
+    "zuidame": 100,
+    "niuniu": 90,
+    "suoni": 90,
+    "maotai": 90,
+    "subo": 100,
+    "jinying": 100,
+    "shandian": 90,
+    "modudongman": 100,
+    "hongniu3": 100,
+    "suonisd": 90
+   }
+  },
+  "https://tv.xn--yhqu5zs87a.top": {
+   "checked": 1,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "非凡": 100
+   }
+  },
+  "http://宝盒接口.top": {
+   "checked": 23,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "taiee96": 100,
+    "cms_baofeng": 100,
+    "cms_liangzi": 100,
+    "cms_maotai": 90,
+    "cms_suoni": 90,
+    "cms_niuniu": 90,
+    "cms_shandian": 90,
+    "cms_wujin": 100,
+    "cms_wujin2": 100,
+    "cms_yaya": 90,
+    "cms_jinying": 100,
+    "cms_guangsu": 100,
+    "cms_subo": 100,
+    "cms_haohua": 100,
+    "cms_feifan": 100,
+    "cms_feifan2": 100,
+    "cms_dytt": 100,
+    "cms_zy360": 100,
+    "cms_tianya": 90,
+    "cms_diyi": 90,
+    "cms_maoyan": 100,
+    "cms_bfzy2": 100,
+    "cms_okzyw": 90
+   }
+  },
+  "https://11405.kstore.space/xiaye/qk4k.json": {
+   "checked": 6,
+   "suspect": [
+    "pt",
+    "小乐"
+   ],
+   "empty": [
+    "pt",
+    "小乐"
+   ],
+   "scores": {
+    "pt": 55,
+    "kuwo": 100,
+    "mgyy": 90,
+    "acfun": 82,
+    "咪咕": 100,
+    "小乐": 55
+   }
+  },
+  "https://zhangqun1818.serv00.net/zq/api.json": {
+   "checked": 0,
+   "suspect": [],
+   "empty": [],
+   "scores": {}
+  },
+  "https://chigua.eu.org": {
+   "checked": 4,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "天堂": 100,
+    "360资源": 100,
+    "非凡": 100,
+    "量子": 100
+   }
+  },
+  "http://hb.小虎斑.site:25252/仅供测试": {
+   "checked": 1,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "pansou": 77
+   }
+  },
+  "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json": {
+   "checked": 4,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "暴風": 100,
+    "索尼": 90,
+    "量子": 100,
+    "非凡": 100
+   }
+  },
+  "http://47.96.82.41:5188/svip/svip.json": {
+   "checked": 0,
+   "suspect": [],
+   "empty": [],
+   "scores": {}
+  },
+  "https://www.cttv.vip/ys/json/ctys.json": {
+   "checked": 30,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "优质资源": 100,
+    "360资源": 100,
+    "猫眼资源": 100,
+    "牛牛资源": 90,
+    "丫丫资源": 90,
+    "茅台资源": 90,
+    "豪华资源": 100,
+    "索尼资源": 90,
+    "OK资源": 90,
+    "非凡资源": 100,
+    "量子资源": 100,
+    "暴风影视": 100,
+    "鸭鸭资源": 90,
+    "如意资源": 85,
+    "天堂资源": 100,
+    "闪电资源": 90,
+    "U酷资源": 100,
+    "光速资源": 100,
+    "天涯资源": 90,
+    "虎牙资源": 100,
+    "无尽资源": 100,
+    "速博资源": 100,
+    "魔都资源": 100,
+    "最大资源": 100,
+    "爱奇艺资源": 99,
+    "影剧资源": 90,
+    "火狐资源": 100,
+    "新浪资源": 100,
+    "建安资源": 100,
+    "听风资源": 100
+   }
+  },
+  "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json": {
+   "checked": 0,
+   "suspect": [],
+   "empty": [],
+   "scores": {}
+  },
+  "https://7337.kstore.vip/xw/测试勿传": {
+   "checked": 2,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "360zy": 100,
+    "电影天堂": 100
+   }
+  },
+  "https://17264.kstore.space/哈基米.png": {
+   "checked": 21,
+   "suspect": [
+    "夸克推送",
+    "优惜",
+    "百度",
+    "天翼",
+    "xunlei"
+   ],
+   "empty": [
+    "夸克推送",
+    "优惜",
+    "百度",
+    "天翼",
+    "xunlei"
+   ],
+   "scores": {
+    "pansoui": 85,
+    "虎牙资源": 100,
+    "wsycj": 90,
+    "360": 100,
+    "cj_采集": 90,
+    "cj_暴风资源": 100,
+    "量子资源": 100,
+    "光速资源": 100,
+    "非凡资源": 100,
+    "虎牙": 100,
+    "如意资源": 100,
+    "茅台资源": 90,
+    "魔都资源": 100,
+    "电影天堂": 100,
+    "影视工厂": 100,
+    "金鹰资源": 100,
+    "夸克推送": 40,
+    "优惜": 28,
+    "百度": 37,
+    "天翼": 30,
+    "xunlei": 33
+   }
+  },
+  "https://raw.githubusercontent.com/dxawi/0/main/0.json": {
+   "checked": 2,
+   "suspect": [],
+   "empty": [],
+   "scores": {
+    "暴风": 100,
+    "IK": 100
+   }
   }
  }
 }
