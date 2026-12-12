@@ -43,6 +43,12 @@ key() {
   for k in "$@"; do adb shell input keyevent "$k"; sleep 0.6; done
 }
 
+# 模擬器記憶體很緊：關掉用不到的 Google App，免得系統把我們的 App 一起收掉；
+# 電視版接在手機版後面跑（同一個套件名），先清掉手機版留下的資料，讓兩邊測試互不影響
+for p in com.google.android.apps.maps com.google.android.youtube com.google.android.apps.photos com.google.android.gm com.google.android.calendar com.android.chrome com.google.android.apps.messaging com.google.android.apps.docs com.google.android.apps.youtube.music com.google.android.videos; do
+  adb shell pm disable-user --user 0 "$p" >/dev/null 2>&1 || true
+done
+adb shell pm clear "$PKG" >/dev/null 2>&1 || true
 # 預先允許「所有檔案存取」，避免手機版開啟時被權限頁擋住
 adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 # 跟使用者一樣從桌面圖示（launcher alias）啟動，才能測到切換風格時換圖示的行為
@@ -87,6 +93,24 @@ ensure_running() {
   fi
 }
 ensure_running after-auto
+# App 不在畫面最上層（被系統收到背景或程序被重開）就記下來，再從桌面圖示打開
+ensure_front() {
+  if ! adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "$PKG"; then
+    {
+      echo "=== app not in front at $1"
+      adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:"
+      adb shell cat /proc/meminfo | head -3
+      adb logcat -d | grep -E "lowmemorykiller|VM exiting|Fatal signal|has died|Start proc|$PKG" | grep -v "D EventBus" | tail -60
+    } >> "$OUT/died.txt" 2>&1
+    if [ "$FLAVOR" = "leanback" ]; then
+      adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
+    else
+      adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" >/dev/null 2>&1
+    fi
+    sleep 10
+  fi
+}
+ensure_front after-auto
 
 # 首頁「換倉口」按鍵
 if [ "$FLAVOR" = "leanback" ]; then
@@ -112,6 +136,7 @@ if [ "$FLAVOR" = "leanback" ]; then
   curl -s http://127.0.0.1:8765/config.json | head -c 200; echo
   adb forward tcp:9978 tcp:9978
   # 設定 → 點播源 → 打開輸入框，用遙控推送填入網址，再按確定
+  ensure_front before-mock
   tap_text '\(Setting\|设置\|設定\)' mock-home && key KEYCODE_DPAD_CENTER
   sleep 3
   tap_id vod mock-setting && key KEYCODE_DPAD_CENTER
@@ -190,6 +215,7 @@ if [ -n "${CONFIG_URL:-}" ]; then
 fi
 
 ensure_running before-settings
+ensure_front before-settings
 if [ "$FLAVOR" = "leanback" ]; then
   tap_text '\(Setting\|设置\|設定\)' home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; }
   # 電視上點一下只會移動焦點，要再按確定鍵
@@ -208,6 +234,11 @@ if [ "$FLAVOR" = "leanback" ]; then
   fi
   # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
   for n in 1 2 3 4 5; do
+    if ! adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "SettingActivity"; then
+      ensure_front "style-$n"
+      tap_text '\(Setting\|设置\|設定\)' "style-reopen-$n" && key KEYCODE_DPAD_CENTER
+      sleep 3
+    fi
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
     shot "05-style$n-setting" 4
     # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
