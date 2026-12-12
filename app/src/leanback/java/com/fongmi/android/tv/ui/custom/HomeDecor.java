@@ -436,8 +436,8 @@ public class HomeDecor {
         tag.setText(R.string.home_fate);
         tag.setGravity(Gravity.CENTER);
         fate.addView(tag);
-        fateHearts = heroText(small * 1.7f, 0xFFE2557B, false);
-        fateHearts.setText("♡♡♡♡♡");
+        fateHearts = heroText(small * 1.3f, 0xFFE2557B, false);
+        fateHearts.setText(fate(null).replace('♥', '♡'));
         fateHearts.setGravity(Gravity.CENTER);
         fate.addView(fateHearts);
         fateName = heroText(small, 0xFF8A6A76, false);
@@ -458,7 +458,8 @@ public class HomeDecor {
     private static String fate(String name) {
         int n = 3 + (name == null ? 0 : Math.abs(name.hashCode() % 3));
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 5; i++) sb.append(i < n ? '♥' : '♡');
+        // \uFE0E：用文字樣式的愛心（不要彩色表情符號，太寬會被切掉）
+        for (int i = 0; i < 5; i++) sb.append(i < n ? '♥' : '♡').append('\uFE0E');
         return sb.toString();
     }
 

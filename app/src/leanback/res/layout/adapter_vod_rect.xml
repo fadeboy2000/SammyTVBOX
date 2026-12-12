@@ -48,7 +48,7 @@
         android:duplicateParentState="true"
         android:shadowColor="#80000000"
         android:shadowRadius="3"
-        android:text="♥"
+        android:text="♥︎"
         android:textColor="@color/love_heart_text"
         android:textSize="20sp"
         android:visibility="gone" />
