@@ -16,7 +16,7 @@ HOST = "http://10.0.2.2:%d" % PORT
 
 
 def vods(prefix, n, remark="HD"):
-    return [{"vod_id": "%s-%d" % (prefix, i), "vod_name": "%s %d" % (prefix, i), "vod_pic": "", "vod_remarks": remark} for i in range(1, n + 1)]
+    return [{"vod_id": "%s-%d" % (prefix, i), "vod_name": "%s %d" % (prefix, i), "vod_pic": HOST + "/p/%d.jpg" % i, "vod_remarks": remark} for i in range(1, n + 1)]
 
 
 CLASSES = [{"type_id": "1", "type_name": "电影"}, {"type_id": "2", "type_name": "综艺"}, {"type_id": "3", "type_name": "日剧"}, {"type_id": "4", "type_name": "日本动画"}]

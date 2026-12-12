@@ -328,24 +328,43 @@ def _q(api, params):
 
 
 def _vods(kind, text):
-    """回傳 [(id, name, 有沒有播放網址)]。"""
+    """回傳 [(id, name, 有沒有播放網址, 有沒有海報, 備註)]。"""
     if kind == 0:
         out = []
         for block in re.findall(r"<video[\s>].*?</video>", text, re.S):
             vid = re.search(r"<id>(.*?)</id>", block, re.S)
             name = re.search(r"<name>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</name>", block, re.S)
             play = re.search(r"<dd[^>]*>(?:<!\[CDATA\[)?\s*\S", block, re.S)
-            out.append(((vid.group(1).strip() if vid else ""), (name.group(1).strip() if name else ""), bool(play)))
+            pic = re.search(r"<pic>(?:<!\[CDATA\[)?\s*\S", block, re.S)
+            note = re.search(r"<note>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</note>", block, re.S)
+            out.append(((vid.group(1).strip() if vid else ""), (name.group(1).strip() if name else ""), bool(play), bool(pic), (note.group(1).strip() if note else "")))
         return out
     obj = json.loads(text)
     items = obj.get("list") if isinstance(obj, dict) else None
-    return [(str(v.get("vod_id", "")), str(v.get("vod_name", "")), bool(str(v.get("vod_play_url") or "").strip())) for v in (items or []) if isinstance(v, dict)]
+    return [(str(v.get("vod_id", "")), str(v.get("vod_name", "")), bool(str(v.get("vod_play_url") or "").strip()),
+             bool(str(v.get("vod_pic") or "").strip()), str(v.get("vod_remarks") or "")) for v in (items or []) if isinstance(v, dict)]
+
+
+# 與 App 的 SiteStatus.isJunk 同一套：明顯不是影片站（網盤設定工具、App 下載站）
+TOOL_TYPE = re.compile(r"配置|设置|設置|设定|設定|cookie|登录|登錄|线程|線程|授权|授權|扫码|掃碼", re.I)
+TOOL_ITEM = re.compile(r"配置|设置|設置|cookie|登录|登錄|线程|線程|授权|授權|扫码|掃碼|清除|\bapk\b|v8a|arm64|armeabi|v7a|安装包|安裝包|下载地址|下載地址", re.I)
+
+
+def is_junk(type_names, vods):
+    if len(type_names) >= 2 and sum(1 for n in type_names if TOOL_TYPE.search(n)) * 2 >= len(type_names):
+        return True
+    if not vods:
+        return False
+    if sum(1 for v in vods if TOOL_ITEM.search(v[1] + " " + v[4])) * 2 >= len(vods):
+        return True
+    return len(vods) <= 3 and not any(v[3] for v in vods)
 
 
 def site_score(site):
-    """伺服器評分（0~100），只給 HTTP 型站點（type 0/1/4）。連不上首頁回傳 None（不給分，App 不顯示）。
+    """伺服器評分（0~100），只給 HTTP 型站點（type 0/1/4）。連不上首頁回傳 (None, False)（不給分，App 不顯示）。
 
-    首頁讀得到 20、首頁速度 20、分類 ≥2 個 15、有影片 20、詳情有播放網址 15、搜尋有結果 10。
+    與 App 的 SiteStatus.points 同一套：首頁讀得到 15、速度 15、分類 ≥2 個 10、片數（20 部滿分）15、
+    有海報的比例 15、第一部片有播放網址 30。明顯不是影片站（is_junk）最多 20 分，並回報 junk=True（隱藏）。
     """
     api = str(site.get("api", ""))
     kind = site.get("type")
@@ -353,31 +372,35 @@ def site_score(site):
         text, ms = _get_text(_q(api, {"filter": "true"}) if kind == 4 else api)
         if kind == 0:
             if "<rss" not in text:
-                return None
+                return None, False
             tids = re.findall(r"<ty[^>]*\sid=\"([^\"]+)\"", text)
+            names = [re.sub(r"<!\[CDATA\[|\]\]>", "", n).strip() for n in re.findall(r"<ty[^>]*>(.*?)</ty>", text, re.S)]
         else:
             obj = json.loads(text)
             if not isinstance(obj, dict):
-                return None
-            tids = [str(c.get("type_id")) for c in (obj.get("class") or []) if isinstance(c, dict) and c.get("type_id") is not None]
+                return None, False
+            classes = [c for c in (obj.get("class") or []) if isinstance(c, dict)]
+            tids = [str(c.get("type_id")) for c in classes if c.get("type_id") is not None]
+            names = [str(c.get("type_name") or "") for c in classes]
         vods = _vods(kind, text)
     except Exception:
-        return None
-    score = 20
-    score += 20 if ms <= 1000 else 0 if ms >= 8000 else round(20 * (8000 - ms) / 7000)
-    score += 15 if len(tids) >= 2 else 7 if tids else 0
+        return None, False
+    score = 15
+    score += 15 if ms <= 1000 else 0 if ms >= 8000 else round(15 * (8000 - ms) / 7000)
+    score += 10 if len(tids) >= 2 else 5 if tids else 0
+    if not vods and tids:
+        try:
+            vods = _vods(kind, _get_text(_q(api, {"ac": "videolist" if kind == 0 else "detail", "t": tids[0], "pg": "1"}))[0])
+        except Exception:
+            vods = []
+    junk = is_junk(names, vods)
     if not vods:
-        for tid in tids[:2]:
-            try:
-                vods = _vods(kind, _get_text(_q(api, {"ac": "videolist" if kind == 0 else "detail", "t": tid, "pg": "1"}))[0])
-            except Exception:
-                vods = []
-            if vods:
-                break
-    if not vods:
-        return score
-    score += 20
-    vid, name, play = vods[0]
+        return score, junk
+    score += round(15 * min(len(vods), 20) / 20)
+    score += round(15 * sum(1 for v in vods if v[3]) / len(vods))
+    if junk:
+        return min(score, 20), True
+    vid, play = vods[0][0], vods[0][2]
     if not play and vid:
         try:
             detail = _vods(kind, _get_text(_q(api, {"ac": "videolist" if kind == 0 else "detail", "ids": vid}))[0])
@@ -385,15 +408,8 @@ def site_score(site):
         except Exception:
             play = False
     if play:
-        score += 15
-    word = re.sub(r"[\s\W_]+", "", name)[:2]
-    if word:
-        try:
-            if _vods(kind, _get_text(_q(api, {"wd": word}))[0]):
-                score += 10
-        except Exception:
-            pass
-    return min(score, 100)
+        score += 30
+    return min(score, 100), False
 
 
 def check_sites(depots, previous):
@@ -405,14 +421,14 @@ def check_sites(depots, previous):
             jobs.append((url, site))
     out = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        for (url, site), (res, sc) in zip(jobs, pool.map(lambda j: (site_home(j[1]), site_score(j[1])), jobs)):
+        for (url, site), (res, (sc, junk)) in zip(jobs, pool.map(lambda j: (site_home(j[1]), site_score(j[1])), jobs)):
             entry = out.setdefault(url, {"checked": 0, "suspect": [], "empty": [], "scores": {}})
             if sc is not None:
                 entry["scores"][str(site["key"])] = sc
-            if res is None:
+            if res is None and not junk:
                 continue
             entry["checked"] += 1
-            if res == (0, 0):
+            if res == (0, 0) or junk:
                 entry["suspect"].append(str(site["key"]))
     for url, entry in out.items():
         prev = previous.get(url) or {}

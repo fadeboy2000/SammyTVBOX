@@ -45,7 +45,7 @@ public final class SiteStatus {
 
     private static final String KEY_LOCAL = "site_status_local";
     private static final String KEY_REMOTE = "site_status_remote";
-    private static final String KEY_PROBE = "site_status_probe3_";
+    private static final String KEY_PROBE = "site_status_probe4_";
     private static final int EMPTY_STREAK = 1;
     private static final long EXPIRE = TimeUnit.DAYS.toMillis(7);
     private static final long PROBE_INTERVAL = TimeUnit.HOURS.toMillis(24);
@@ -82,7 +82,7 @@ public final class SiteStatus {
     public static Result homeContent(Site site) throws Exception {
         boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
         Result result = SiteApi.homeContent(site);
-        if (!skipped && result != null && !result.hasMsg()) record(site, isHollow(site, result));
+        if (!skipped && result != null && !result.hasMsg()) record(site, isUseless(site, result));
         return result;
     }
 
@@ -112,30 +112,88 @@ public final class SiteStatus {
         if (skipped) return -1;
         if (result == null || result.hasMsg()) return selfTest ? 0 : -1;
         boolean hollow = isHollow(site, result);
-        int types = result.getTypes().size();
-        int score = 20 + (ms <= 1000 ? 20 : ms >= 8000 ? 0 : Math.round(20f * (8000 - ms) / 7000)) + (types >= 2 ? 15 : types == 1 ? 7 : 0);
-        if (!hollow) {
-            com.fongmi.android.tv.bean.Vod vod = result.getList().isEmpty() ? null : result.getList().get(0);
-            if (vod == null && types > 0) {
-                try {
-                    Result page = SiteApi.categoryContent(site.getKey(), result.getTypes().get(0).getTypeId(), "1", false, new HashMap<>());
-                    if (page != null && !page.getList().isEmpty()) vod = page.getList().get(0);
-                } catch (Throwable ignored) {
+        List<com.fongmi.android.tv.bean.Vod> items = hollow ? new ArrayList<>() : sample(site, result);
+        boolean junk = !hollow && isJunk(result, items);
+        int score = points(result.getTypes().size(), ms, items, junk || hollow ? null : site);
+        record(site, hollow || junk);
+        if (hollow) return Math.min(score, 30);
+        if (junk) return Math.min(score, 20);
+        return score;
+    }
+
+    /**
+     * 分數（0~100，伺服器 sites.json 的 scores 也是同一套）：讀得到首頁 15、速度 15、分類 ≥2 個 10、
+     * 片數（20 部以上滿分）15、有海報的比例 15、第一部片詳情有播放網址 30（只有線路名稱 15）。
+     * 舊版只看「有沒有」，大家都 83 分分不出好壞；現在看片多不多、有沒有海報、能不能播。
+     * site = null 時不測詳情（空站 / 非影片站）。
+     */
+    static int points(int types, long ms, List<com.fongmi.android.tv.bean.Vod> items, Site site) {
+        int score = 15 + (ms <= 1000 ? 15 : ms >= 8000 ? 0 : Math.round(15f * (8000 - ms) / 7000)) + (types >= 2 ? 10 : types == 1 ? 5 : 0);
+        if (items.isEmpty()) return score;
+        int pics = 0;
+        for (com.fongmi.android.tv.bean.Vod vod : items) if (!TextUtils.isEmpty(vod.getPic())) pics++;
+        score += Math.round(15f * Math.min(items.size(), 20) / 20);
+        score += Math.round(15f * pics / items.size());
+        if (site == null) return score;
+        for (com.fongmi.android.tv.bean.Vod vod : items) {
+            if (TextUtils.isEmpty(vod.getId()) || vod.isFolder()) continue;
+            try {
+                Result detail = SiteApi.detailContent(site.getKey(), vod.getId());
+                if (detail != null && !detail.getList().isEmpty()) {
+                    if (!detail.getVod().getPlayUrl().isEmpty()) score += 30;
+                    else if (!detail.getVod().getFlags().isEmpty()) score += 15;
                 }
+            } catch (Throwable ignored) {
             }
-            if (vod != null) {
-                score += 20;
-                try {
-                    if (!TextUtils.isEmpty(vod.getId()) && !vod.isFolder()) {
-                        Result detail = SiteApi.detailContent(site.getKey(), vod.getId());
-                        if (detail != null && !detail.getList().isEmpty() && (!detail.getVod().getPlayUrl().isEmpty() || !detail.getVod().getFlags().isEmpty())) score += 15;
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
+            break;
         }
-        record(site, hollow);
-        return hollow ? Math.min(score, 30) : Math.min(100, Math.round(score * 100f / 90));
+        return Math.min(100, score);
+    }
+
+    /** 首頁的片；首頁沒有就拿第一個分類第一頁的片（判斷內容用）。 */
+    static List<com.fongmi.android.tv.bean.Vod> sample(Site site, Result result) {
+        if (!result.getList().isEmpty()) return new ArrayList<>(result.getList());
+        if (result.getTypes().isEmpty()) return new ArrayList<>();
+        try {
+            Result page = SiteApi.categoryContent(site.getKey(), result.getTypes().get(0).getTypeId(), "1", false, new HashMap<>());
+            if (page != null && !page.hasMsg()) return new ArrayList<>(page.getList());
+        } catch (Throwable ignored) {
+        }
+        return new ArrayList<>();
+    }
+
+    /** 首頁讀得到，但沒東西可看（空站），或明顯不是影片站（網盤設定工具、App 下載站）。 */
+    static boolean isUseless(Site site, Result result) {
+        if (isHollow(site, result)) return true;
+        if (result == null || result.hasMsg()) return false;
+        return isJunk(result, sample(site, result));
+    }
+
+    private static final java.util.regex.Pattern TOOL_TYPE = java.util.regex.Pattern.compile("(?i)配置|设置|設置|设定|設定|cookie|登录|登錄|线程|線程|授权|授權|扫码|掃碼");
+    private static final java.util.regex.Pattern TOOL_ITEM = java.util.regex.Pattern.compile("(?i)配置|设置|設置|cookie|登录|登錄|线程|線程|授权|授權|扫码|掃碼|清除|\\bapk\\b|v8a|arm64|armeabi|v7a|安装包|安裝包|下载地址|下載地址");
+
+    /**
+     * 明顯不是影片站（保守判斷，三條任一條成立才算）：
+     * ① 分類有一半以上叫「XX配置 / 設置 / Cookie / 登錄…」（網盤設定工具站）；
+     * ② 片名有一半以上是「設置登錄信息 / 清除Cookie / 手機-64 v8a…」這類設定或安裝包項目；
+     * ③ 全部只有 3 部以內、而且一張海報都沒有。
+     */
+    static boolean isJunk(Result result, List<com.fongmi.android.tv.bean.Vod> items) {
+        if (result == null || result.hasMsg()) return false;
+        int types = 0, toolTypes = 0;
+        for (com.fongmi.android.tv.bean.Class type : result.getTypes()) {
+            types++;
+            if (TOOL_TYPE.matcher(type.getTypeName()).find()) toolTypes++;
+        }
+        if (types >= 2 && toolTypes * 2 >= types) return true;
+        if (items == null || items.isEmpty()) return false;
+        int toolItems = 0, pics = 0;
+        for (com.fongmi.android.tv.bean.Vod vod : items) {
+            if (TOOL_ITEM.matcher(vod.getName() + " " + vod.getRemarks()).find()) toolItems++;
+            if (!TextUtils.isEmpty(vod.getPic())) pics++;
+        }
+        if (toolItems * 2 >= items.size()) return true;
+        return items.size() <= 3 && pics == 0;
     }
 
     /**
