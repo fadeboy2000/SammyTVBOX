@@ -25,7 +25,10 @@ public final class AutoUpdate implements UpdateState.Listener {
 
     private static final AutoUpdate INSTANCE = new AutoUpdate();
 
+    private static final long START_DELAY = 90 * 1000L;
+
     private static boolean running;
+    private static boolean scheduled;
     private static boolean prompted;
     private static Class<?> home;
 
@@ -47,10 +50,17 @@ public final class AutoUpdate implements UpdateState.Listener {
             install(activity);
             return;
         }
+        if (!isOn() || running || scheduled || UpdateState.isBusy()) return;
+        if (System.currentTimeMillis() - Prefers.getLong(KEY_LAST, 0L) < INTERVAL) return;
+        // 開 App 後先讓首頁和片庫載完，90 秒後才在背景查新版、下載（剛開啟時不搶網路）
+        scheduled = true;
+        App.post(AutoUpdate::checkNow, START_DELAY);
+    }
+
+    private static void checkNow() {
+        scheduled = false;
         if (!isOn() || running || UpdateState.isBusy()) return;
-        long now = System.currentTimeMillis();
-        if (now - Prefers.getLong(KEY_LAST, 0L) < INTERVAL) return;
-        Prefers.put(KEY_LAST, now);
+        Prefers.put(KEY_LAST, System.currentTimeMillis());
         running = true;
         UpdateState.addListener(INSTANCE);
         UpdateCenter.check();

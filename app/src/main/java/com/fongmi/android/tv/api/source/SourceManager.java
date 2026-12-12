@@ -40,9 +40,12 @@ public class SourceManager {
     public static final int FAIL_STREAK = 2;
 
     private static final String KEY_PENDING = "source_auto_pending";
-    private static final long FIRST_DELAY = TimeUnit.SECONDS.toMillis(20);
+    /** 已有可用倉口時，開 App 後至少等 3 分鐘才做背景檢測，避免剛開啟就搶網路與 CPU（盒子會卡）。 */
+    private static final long FIRST_DELAY = TimeUnit.MINUTES.toMillis(3);
+    /** 正在看片時延後檢測。 */
+    private static final long BUSY_DELAY = TimeUnit.MINUTES.toMillis(5);
     private static final long FIRST_RUN_DELAY = TimeUnit.SECONDS.toMillis(3);
-    private static final int THREADS = 4;
+    private static final int THREADS = 2;
 
     public interface Listener {
 
@@ -79,6 +82,11 @@ public class SourceManager {
     }
 
     private void onPeriodic() {
+        // 看片中（或有倉口可用時剛開 App）不檢測：背景同時下載、解析上百個倉口會讓播放和選單卡頓
+        if (isWatching() && !VodConfig.get().getConfig().isEmpty()) {
+            schedule(BUSY_DELAY);
+            return;
+        }
         if (SourceSetting.isEnabled() && SourceSetting.isCheckDue()) checkAll(true);
         schedule(SourceSetting.getIntervalMillis());
     }
@@ -111,6 +119,7 @@ public class SourceManager {
         done = 0;
         total = 0;
         Task.execute(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             try {
                 runChecks(auto);
             } catch (Throwable e) {
@@ -140,6 +149,7 @@ public class SourceManager {
         AtomicInteger counter = new AtomicInteger();
         for (SourceCatalog.Candidate item : candidates) {
             executor.execute(() -> {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 SourceHealth.Result result = SourceChecker.check(item.url());
                 SourceHealth health = SourceStore.get().obtain(item.url(), item.name(), item.origin());
                 health.apply(result);
@@ -241,6 +251,13 @@ public class SourceManager {
         if (best == null) return;
         if (isHomeForeground()) switchTo(best);
         else Prefers.put(KEY_PENDING, best.getUrl());
+    }
+
+    private boolean isWatching() {
+        Activity activity = App.activity();
+        if (activity == null) return false;
+        String name = activity.getClass().getSimpleName();
+        return name.equals("VideoActivity") || name.equals("LiveActivity") || name.equals("CastActivity");
     }
 
     private boolean isHomeForeground() {

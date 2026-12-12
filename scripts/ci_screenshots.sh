@@ -52,6 +52,22 @@ else
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.ui.activity.HomeActivity"
 fi
 shot 01-home 12
+# 開啟順暢度：冷啟動時間 + 前 30 秒的卡頓畫格（盒子比模擬器慢，只看相對變化）
+{
+  adb shell dumpsys gfxinfo "$PKG" | grep -E "Total frames|Janky frames|50th|90th|99th|Number Slow" | head -8
+  adb shell am force-stop "$PKG"; sleep 2; adb logcat -c
+  adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
+  if [ "$FLAVOR" = "leanback" ]; then
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" | grep -E "TotalTime|WaitTime"
+  else
+    adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" | grep -E "TotalTime|WaitTime"
+  fi
+  sleep 30
+  echo "--- after 30s"
+  adb shell dumpsys gfxinfo "$PKG" | grep -E "Total frames|Janky frames|50th|90th|99th|Number Slow" | head -8
+  echo "skipped-frame warnings: $(adb logcat -d | grep -c 'Choreographer.*Skipped')"
+  adb logcat -d | grep 'Choreographer.*Skipped' | head -5
+} 2>&1 | tee "$OUT/startup.txt"
 # 不給任何設定，等自動倉口自己找到並載入可用倉口
 shot 02-home-auto 90
 
