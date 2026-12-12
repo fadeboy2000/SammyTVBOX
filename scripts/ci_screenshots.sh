@@ -264,7 +264,11 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 3
     # 截圖用海報模式（按鈕寫「海報模式」代表現在是純文字列表）
-    tap_text '海報模式' "poster-$n" && key KEYCODE_DPAD_CENTER
+    if tap_text '海報模式' "poster-$n"; then
+      sleep 2
+      adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+      adb shell cat /sdcard/ui.xml | grep -q 'text="海報模式"' && key KEYCODE_DPAD_CENTER
+    fi
     shot "05-style$n-home" 3
     # 復古電視（按鈕在右）／電影院（按鈕在左）：返回→焦點到面板；往影片走→回影片；一路往面板走→進面板
     if [ "$n" = 3 ] || [ "$n" = 4 ]; then
