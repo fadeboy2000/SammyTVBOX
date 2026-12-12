@@ -79,7 +79,7 @@ if [ "$FLAVOR" = "leanback" ]; then
   curl -s http://127.0.0.1:8765/config.json | head -c 200; echo
   adb forward tcp:9978 tcp:9978
   # 設定 → 點播源 → 打開輸入框，用遙控推送填入網址，再按確定
-  tap_text '\(Setting\|设置\)' mock-home && key KEYCODE_DPAD_CENTER
+  tap_text '\(Setting\|设置\|設定\)' mock-home && key KEYCODE_DPAD_CENTER
   sleep 3
   tap_id vod mock-setting && key KEYCODE_DPAD_CENTER
   sleep 2
@@ -129,7 +129,7 @@ if [ "$FLAVOR" = "leanback" ]; then
   tap_id viewMode home-viewmode2 && key KEYCODE_DPAD_CENTER && sleep 2
   # 返回鍵：首頁 → 詳情 → 重新搜索 → 返回要回到詳情，再返回回到首頁
   resumed() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -o "ui.activity.[A-Za-z]*"; }
-  if tap_text '\(推荐影片 1\|分类[0-9]* 1\)' nav-home && key KEYCODE_DPAD_CENTER; then
+  if tap_text '\(推荐影片 1\|推薦影片 1\|分类[0-9]* 1\|分類[0-9]* 1\)' nav-home && key KEYCODE_DPAD_CENTER; then
     sleep 5
     echo "detail: $(resumed)" | tee "$OUT/nav-check.txt"
     shot 10-nav-detail 1
@@ -157,7 +157,7 @@ if [ -n "${CONFIG_URL:-}" ]; then
 fi
 
 if [ "$FLAVOR" = "leanback" ]; then
-  tap_text '\(Setting\|设置\)' home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; }
+  tap_text '\(Setting\|设置\|設定\)' home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; }
   # 電視上點一下只會移動焦點，要再按確定鍵
   key KEYCODE_DPAD_CENTER
   shot 03-setting 4
@@ -181,7 +181,7 @@ if [ "$FLAVOR" = "leanback" ]; then
     adb shell pidof "$PKG" | tee -a "$OUT/style-check.txt" || echo "APP NOT RUNNING" | tee -a "$OUT/style-check.txt"
     key KEYCODE_BACK
     shot "05-style$n-home" 5
-    tap_text '\(Setting\|设置\)' "style-home-$n" && key KEYCODE_DPAD_CENTER
+    tap_text '\(Setting\|设置\|設定\)' "style-home-$n" && key KEYCODE_DPAD_CENTER
     sleep 3
   done
   # 回到首頁按返回離開 App（觸發換桌面圖示），再從新的「大陸宮廷」圖示啟動，確認能正常開啟
@@ -193,7 +193,7 @@ if [ "$FLAVOR" = "leanback" ]; then
   shot "06-relaunch-china" 8
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
-  { tap_id setting home-ui || tap_text '\(Setting\|设置\)' home-ui2; } && shot 03-setting 4
+  { tap_id setting home-ui || tap_text '\(Setting\|设置\|設定\)' home-ui2; } && shot 03-setting 4
   tap_id source setting-ui && shot 04-auto-source 3
   adb shell input keyevent KEYCODE_BACK; sleep 2
   tap_id guide setting-guide && shot 09-guide-1 3 && adb shell input swipe 900 1200 200 1200 200 && shot 09-guide-2 2

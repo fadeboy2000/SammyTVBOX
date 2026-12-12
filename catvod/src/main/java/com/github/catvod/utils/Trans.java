@@ -13,7 +13,9 @@ public class Trans {
     private static final boolean ENABLE;
 
     static {
-        ENABLE = "TW".equals(Locale.getDefault().getCountry());
+        // 肥山米看電影：不論系統語言，站點內容（片名、分類、簡介…）一律顯示繁體；
+        // 搜尋與比對時再用 t2s 轉回簡體（大陸站點只認簡體）。
+        ENABLE = true;
         int len = UTF8T.length();
         int capacity = (int) (len / 0.75f) + 1;
         S2T = new HashMap<>(capacity);
