@@ -14,25 +14,35 @@ mkdir -p out
 APK=$(ls apk/*.apk | head -1)
 echo "install $APK, depots $FROM..$((FROM + PER - 1))"
 adb install -r -g "$APK" || exit 1
-adb shell rm -f "$DIR/selftest.json" "$DIR/selftest.done"
-launch() {
-  adb shell am start -n "$PKG/.ui.activity.SelfTestActivity" --es ci_list "$LIST" --ei ci_from "$1" --ei ci_count "$2"
-}
-launch "$FROM" "$PER"
 END=$(( $(date +%s) + MINUTES * 60 ))
-while [ "$(date +%s)" -lt "$END" ]; do
-  sleep 30
-  adb pull "$DIR/selftest.json" "out/part-$PART.json" >/dev/null 2>&1
-  if adb shell ls "$DIR/selftest.done" >/dev/null 2>&1; then echo "done"; break; fi
-  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then echo "app exited"; adb logcat -d -b crash > "out/crash-$PART.txt"; break; fi
+# 一次只測一個倉口（某個倉口讓 App 閃退時不影響其他倉口），結果逐個合併
+for IDX in $(seq "$FROM" $((FROM + PER - 1))); do
+  [ "$(date +%s)" -ge "$END" ] && { echo "time limit"; break; }
+  adb shell am force-stop "$PKG"
+  adb shell rm -f "$DIR/selftest.json" "$DIR/selftest.done"
+  adb shell am start -n "$PKG/.ui.activity.SelfTestActivity" --es ci_list "$LIST" --ei ci_from "$IDX" --ei ci_count 1 >/dev/null
+  START=$(date +%s)
+  while [ "$(date +%s)" -lt "$END" ]; do
+    sleep 15
+    if adb shell ls "$DIR/selftest.done" >/dev/null 2>&1; then echo "depot $IDX done in $(( $(date +%s) - START ))s"; break; fi
+    if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then
+      echo "depot $IDX: app exited after $(( $(date +%s) - START ))s"
+      adb logcat -d -b crash | tail -30
+      adb logcat -c -b crash
+      break
+    fi
+  done
+  adb pull "$DIR/selftest.json" "out/depot-$IDX.json" >/dev/null 2>&1
 done
-adb pull "$DIR/selftest.json" "out/part-$PART.json" >/dev/null 2>&1
 python3 - "$PART" <<'PY'
-import json, sys
-try:
-    d = json.load(open(f"out/part-{sys.argv[1]}.json"))["depots"]
-    print(len(d), "depots,", sum(len(e.get("scores", {})) for e in d.values()), "sites scored")
-except Exception as e:
-    print("no result", e)
+import glob, json, sys
+merged = {}
+for path in sorted(glob.glob("out/depot-*.json")):
+    try:
+        merged.update(json.load(open(path))["depots"])
+    except Exception as e:
+        print("skip", path, e)
+json.dump({"depots": merged}, open(f"out/part-{sys.argv[1]}.json", "w"), ensure_ascii=False)
+print(len(merged), "depots,", sum(len(e.get("scores", {})) for e in merged.values()), "sites scored")
 PY
 exit 0

@@ -7,7 +7,7 @@ name: Site self-test (emulator)
 on:
   schedule:
     - cron: "30 18 * * *"
-  # 改到測試腳本時在分支上小規模試跑（每台 1 個倉口、最多 60 分鐘）
+  # 改到測試腳本時在分支上試跑（每台 6 個倉口、最多 60 分鐘）
   push:
     branches: ["claude/**"]
     paths:
@@ -64,7 +64,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash scripts/ci_selftest.sh ${{ matrix.part }} ${{ github.event.inputs.per_part || (github.event_name == 'push' && '1') || '6' }} ${{ github.event.inputs.minutes || (github.event_name == 'push' && '60') || '300' }}
+          script: bash scripts/ci_selftest.sh ${{ matrix.part }} ${{ github.event.inputs.per_part || (github.event_name == 'push' && '6') || '6' }} ${{ github.event.inputs.minutes || (github.event_name == 'push' && '60') || '300' }}
 
       - uses: actions/upload-artifact@v4
         if: always()
