@@ -1,13 +1,105 @@
 {
- "updated": "2026-12-12T13:19:51+00:00",
+ "updated": "2026-12-12T13:23:05+00:00",
  "depots": {
+  "https://raw.liucn.cc/box/m.json": {
+   "checked": 7,
+   "suspect": [],
+   "empty": []
+  },
+  "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json": {
+   "checked": 0,
+   "suspect": [],
+   "empty": []
+  },
+  "https://clun.top/box.json": {
+   "checked": 13,
+   "suspect": [],
+   "empty": []
+  },
+  "https://raw.githubusercontent.com/dxawi/0/main/0.json": {
+   "checked": 2,
+   "suspect": [],
+   "empty": []
+  },
+  "https://7337.kstore.vip/xw/测试勿传": {
+   "checked": 2,
+   "suspect": [],
+   "empty": []
+  },
   "https://play.iptv365.org/香雅情/api.json": {
    "checked": 1,
    "suspect": [],
    "empty": []
   },
+  "https://tv.xn--yhqu5zs87a.top": {
+   "checked": 1,
+   "suspect": [],
+   "empty": []
+  },
+  "https://17264.kstore.space/哈基米.png": {
+   "checked": 21,
+   "suspect": [
+    "夸克推送",
+    "优惜",
+    "百度",
+    "天翼",
+    "xunlei"
+   ],
+   "empty": [
+    "夸克推送",
+    "优惜",
+    "百度",
+    "天翼",
+    "xunlei"
+   ]
+  },
+  "https://chigua.eu.org": {
+   "checked": 4,
+   "suspect": [],
+   "empty": []
+  },
   "http://宝盒接口.top": {
    "checked": 23,
+   "suspect": [],
+   "empty": []
+  },
+  "http://47.96.82.41:5188/svip/svip.json": {
+   "checked": 0,
+   "suspect": [],
+   "empty": []
+  },
+  "https://www.cttv.vip/ys/json/ctys.json": {
+   "checked": 30,
+   "suspect": [],
+   "empty": []
+  },
+  "http://hb.小虎斑.site:25252/仅供测试": {
+   "checked": 1,
+   "suspect": [],
+   "empty": []
+  },
+  "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json": {
+   "checked": 12,
+   "suspect": [],
+   "empty": []
+  },
+  "https://0.12yue.de5.net/5/x4.json": {
+   "checked": 40,
+   "suspect": [],
+   "empty": []
+  },
+  "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg": {
+   "checked": 4,
+   "suspect": [],
+   "empty": []
+  },
+  "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json": {
+   "checked": 3,
+   "suspect": [],
+   "empty": []
+  },
+  "https://zhangqun1818.serv00.net/zq/api.json": {
+   "checked": 0,
    "suspect": [],
    "empty": []
   },
@@ -29,98 +121,6 @@
     "123推送",
     "移动推送"
    ]
-  },
-  "https://raw.liucn.cc/box/m.json": {
-   "checked": 7,
-   "suspect": [],
-   "empty": []
-  },
-  "https://0.12yue.de5.net/5/x4.json": {
-   "checked": 40,
-   "suspect": [],
-   "empty": []
-  },
-  "https://clun.top/box.json": {
-   "checked": 13,
-   "suspect": [],
-   "empty": []
-  },
-  "https://raw.githubusercontent.com/dxawi/0/main/0.json": {
-   "checked": 2,
-   "suspect": [],
-   "empty": []
-  },
-  "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json": {
-   "checked": 12,
-   "suspect": [],
-   "empty": []
-  },
-  "https://www.cttv.vip/ys/json/ctys.json": {
-   "checked": 30,
-   "suspect": [],
-   "empty": []
-  },
-  "https://zhangqun1818.serv00.net/zq/api.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
-  "http://47.96.82.41:5188/svip/svip.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
-  "https://tv.xn--yhqu5zs87a.top": {
-   "checked": 1,
-   "suspect": [],
-   "empty": []
-  },
-  "https://7337.kstore.vip/xw/测试勿传": {
-   "checked": 2,
-   "suspect": [],
-   "empty": []
-  },
-  "https://chigua.eu.org": {
-   "checked": 4,
-   "suspect": [],
-   "empty": []
-  },
-  "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json": {
-   "checked": 0,
-   "suspect": [],
-   "empty": []
-  },
-  "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg": {
-   "checked": 4,
-   "suspect": [],
-   "empty": []
-  },
-  "http://hb.小虎斑.site:25252/仅供测试": {
-   "checked": 1,
-   "suspect": [],
-   "empty": []
-  },
-  "https://17264.kstore.space/哈基米.png": {
-   "checked": 20,
-   "suspect": [
-    "夸克推送",
-    "优惜",
-    "百度",
-    "天翼",
-    "xunlei"
-   ],
-   "empty": [
-    "夸克推送",
-    "优惜",
-    "百度",
-    "天翼",
-    "xunlei"
-   ]
-  },
-  "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json": {
-   "checked": 4,
-   "suspect": [],
-   "empty": []
   }
  }
 }
