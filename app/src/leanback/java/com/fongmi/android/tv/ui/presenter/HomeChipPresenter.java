@@ -96,10 +96,18 @@ public class HomeChipPresenter extends Presenter {
             view.setOnFocusChangeListener(this);
         }
 
-        void bind(Object item, Object selected) {
+        void bind(Object item, Object selected, int channel) {
             // 有篩選條件的分類名後面加 ▾：在它上面按 OK 就能篩選
             String text = item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
-            ((TextView) view).setText(text);
+            if (channel > 0) {
+                // 復古電視：分類變成「頻道」，上面一行小字「第N台」
+                String label = view.getContext().getString(R.string.home_channel, channel);
+                SpannableString span = new SpannableString(label + "\n" + text);
+                span.setSpan(new RelativeSizeSpan(0.62f), 0, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                ((TextView) view).setText(span);
+            } else {
+                ((TextView) view).setText(text);
+            }
             view.setTag(item);
             view.setSelected(item.equals(selected));
         }
