@@ -70,6 +70,23 @@ shot 01-home 12
 } 2>&1 | tee "$OUT/startup.txt"
 # 不給任何設定，等自動倉口自己找到並載入可用倉口
 shot 02-home-auto 90
+# App 若在自動載入時消失：記下原因（閃退／被系統收掉／站點程式自己結束），再重新打開讓後面的測試繼續
+ensure_running() {
+  if ! adb shell pidof "$PKG" >/dev/null; then
+    {
+      echo "=== app not running at $1"
+      adb logcat -d -b crash | tail -40
+      adb logcat -d | grep -E "lowmemorykiller|VM exiting|Fatal signal|has died|$PKG" | grep -v "D EventBus" | tail -80
+    } >> "$OUT/died.txt" 2>&1
+    if [ "$FLAVOR" = "leanback" ]; then
+      adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
+    else
+      adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" >/dev/null 2>&1
+    fi
+    sleep 15
+  fi
+}
+ensure_running after-auto
 
 # 首頁「換倉口」按鍵
 if [ "$FLAVOR" = "leanback" ]; then
@@ -172,6 +189,7 @@ if [ -n "${CONFIG_URL:-}" ]; then
   shot 02-home-config 25
 fi
 
+ensure_running before-settings
 if [ "$FLAVOR" = "leanback" ]; then
   tap_text '\(Setting\|设置\|設定\)' home-ui || { key KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; }
   # 電視上點一下只會移動焦點，要再按確定鍵
