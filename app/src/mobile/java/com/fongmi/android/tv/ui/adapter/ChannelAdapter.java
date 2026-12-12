@@ -6,9 +6,9 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 import com.fongmi.android.tv.bean.Channel;
 import com.fongmi.android.tv.databinding.AdapterChannelBinding;
+import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,14 +50,8 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
 
     public void setSelected(int position) {
         if (position == -1) return;
-        for (int i = 0; i < mItems.size(); i++) updateSelection(i, i == position);
-    }
-
-    private void updateSelection(int position, boolean shouldSelect) {
-        Channel item = mItems.get(position);
-        if (item.isSelected() == shouldSelect) return;
-        item.setSelected(shouldSelect);
-        notifyItemChanged(position, Boolean.TRUE);
+        for (int i = 0; i < mItems.size(); i++) mItems.get(i).setSelected(i == position);
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     public int setSelected(Channel channel) {
@@ -89,14 +83,8 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
-        if (!payloads.isEmpty() && payloads.stream().allMatch(Boolean.TRUE::equals)) holder.binding.getRoot().setSelected(mItems.get(position).isSelected());
-        else onBindViewHolder(holder, position);
-    }
-
-    @Override
     public void onViewRecycled(@NonNull ViewHolder holder) {
-        Glide.with(holder.binding.logo).clear(holder.binding.logo);
+        ImgUtil.clear(holder.binding.logo);
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {

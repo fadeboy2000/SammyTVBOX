@@ -6,11 +6,15 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Result;
+import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 
 import java.util.List;
 
 public interface VodPlaybackHost {
+
+    /** 目前畫面的實際尺寸 {寬, 高}；由 PlaybackActivity 提供。 */
+    int[] getVideoSize();
 
     String getVodKey();
 
@@ -20,23 +24,33 @@ public interface VodPlaybackHost {
 
     String getVodName();
 
+    /**
+     * 当前详情页所属的站点。
+     *
+     * <p>用于区分「index 片单源」—— 它只有数据、没有播放线路，
+     * 播放失败时必须直接跨源（不能套「源不可切换就不换」的护栏）。</p>
+     */
+    default Site getSite() {
+        return new Site();
+    }
+
     String getVodPic();
 
     String getVodMark();
 
-    String getVodPlayId();
-
-    void clearVodPlayId();
-
     String getHistoryKey();
 
-    default History takeCastHistory() {
-        return null;
+    /**
+     * 是否为「显式续播」入口（历史记录页 / 首页最近观看 / 投屏恢复）。
+     *
+     * <p><b>注意</b>：自「分两层」续播规则落地后，该标记<b>不再参与任何续播门控</b> ——
+     * 软件内（进程存活）一律续播，与入口类型无关；「退出自动续播」开关只门控冷启动的
+     * 「开机直达」（见 {@code Setting.isAutoResume()}）。保留它只是为了继续记录
+     * 「用户是从哪条入口点进来的」，默认 false。</p>
+     */
+    default boolean isExplicitResume() {
+        return false;
     }
-
-    boolean isSiteChangeable();
-
-    boolean isFromCollect();
 
     boolean isHostFinishing();
 
@@ -44,17 +58,13 @@ public interface VodPlaybackHost {
 
     boolean hasPlaybackSession();
 
+    boolean isFullscreenForPlayback();
+
     boolean isLivePlayback();
 
     boolean canTrackPlaybackProgress();
 
-    default boolean isIsoNavigationPlayback() {
-        return false;
-    }
-
     boolean canPreloadNext();
-
-    boolean isPlayerPlaying();
 
     long getPlayerPosition();
 
@@ -62,44 +72,19 @@ public interface VodPlaybackHost {
 
     void usePushId(String id);
 
-    default void openPush(String target) {
-        throw new UnsupportedOperationException();
-    }
-
     void onPlaybackRequested();
 
     void prepareSource(Vod item);
 
     void stopPlaybackForRefresh();
 
-    default void stopPlaybackForEpisodeTransition() {
-        stopPlaybackForRefresh();
-    }
-
     void resetPlaybackForError(String msg);
 
     void replay(long position);
 
-    void seekPlayback(long position);
-
-    default void setPlaybackEnding(long endingMs) {
-    }
-
-    default boolean isPlaybackEndingManaged() {
-        return false;
-    }
-
     void startPlayback(Result result, boolean useParse, long startPositionMs, MediaMetadata metadata);
 
-    boolean preloadPlayback(Result result, long startPositionMs, MediaMetadata metadata, VodPlayRequest request);
-
-    default boolean updatePreloadedStartPosition(VodPlayRequest request, long positionMs) {
-        return false;
-    }
-
-    default boolean seekToPreloaded(VodPlayRequest request) {
-        return false;
-    }
+    boolean preloadPlayback(Result result, long startPositionMs, MediaMetadata metadata);
 
     void clearPreload();
 
@@ -127,8 +112,6 @@ public interface VodPlaybackHost {
 
     void renderQualityVisible(boolean visible);
 
-    void renderSources(List<Vod> items);
-
     void renderHistory(History history);
 
     void renderUseParse(boolean useParse);
@@ -143,19 +126,15 @@ public interface VodPlaybackHost {
 
     void onDetailFallbackCancelled();
 
-    void onSearchStarted(String keyword);
-
-    void onSearchResult();
-
     void showDetailMessage(String msg);
 
     void showSwitchLine(Flag flag);
 
     void showSwitchSource(Vod item);
 
+    void showEpisodeReady(Episode item);
+
     void showNoNext(boolean reversed);
 
     void showNoPrev(boolean reversed);
-
-    void finishVod();
 }

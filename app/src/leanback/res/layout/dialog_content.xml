@@ -9,9 +9,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:letterSpacing="0.05"
-        android:lineSpacingExtra="8dp"
-        android:padding="24dp"
-        android:textColor="@color/white"
-        android:textSize="16sp" />
+        android:lineSpacingExtra="@dimen/ag_space_2"
+        android:padding="@dimen/ag_space_6"
+        android:textColor="?attr/ag_text"
+        android:textSize="@dimen/ag_text_label" />
 
 </androidx.core.widget.NestedScrollView>

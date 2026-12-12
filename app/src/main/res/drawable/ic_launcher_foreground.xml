@@ -1,46 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-10-26 桌面图标前景（adaptive icon）。
+
+     【白屏占比 = 52%（按裁切后的可见区计算）】
+     adaptive icon 是 108×108，但 launcher 只取**中心 72×72** 作为可见区（四周 18 是各厂商
+     遮罩可裁的 bleed）。所以「看起来多大」要按 72 算，不能按 108 算 —— 这是上一版失配的原因：
+     白屏在 108 上占 52%，裁切后却被放大到 78%，比设计稿大了一大圈。
+     现在按目标反推：可见区 72 的 52% = 37.44 ⇒ 108 坐标下白屏 = 35.28~72.72。
+     原始路径按 56 宽绘制，故用 <group scale="0.6686" pivot="54,54"> 等比缩到 37.44（路径本身不动）。
+     这样：真机上看到的白屏占比 = 52%，与 PNG（同一视角裁切生成）**完全一致**。
+
+     构图：圆角蓝底（由 adaptive 的 background 提供）+ 白色圆角屏 + 蓝色播放键。
+     2 个元素、左右对称；48px 下依然干净（上一版的细天线、底座在 48px 会糊成一团）。
+     内容范围 35.28~72.72 / 39.96~68.04，完全落在可见区 18~90 内。
+
+     【对齐与留白】所有元素几何中心 = 画布中心 54,54；播放键按「留白均衡」定尺寸：
+       屏幕     35.28~72.72 / 39.96~68.04  → 37.44 × 28.08（4:3），中心 54,54
+       播放键   47.19~60.81 / 46.14~61.86  → 13.62 × 15.72（等边三角，尖角 60°），中心 54,54
+       左右留白 11.91，上下留白 6.18 → 比 1 : 1.93
+     三角高 = 屏幕高 × 56%；宽 = 高 × 0.866（等边）。
+     ⚠ 不要用「宽占屏幕 45.4%」：4:3 横屏下高度会被顶到 74.8%，上下只剩 12.6% 留白。
+     ⚠ 不要用宽高比 1.15：尖角只有 47°，细长显尖，观感不和谐。
+     ⛔ 不要再用「宽占屏幕 45.4%」这种按宽度定的写法：4:3 横屏下高度会被顶到 74.8%，
+        上下只剩 12.6% 留白（左右 27%），看起来就是「上下顶满、左右空荡」。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="512"
-    android:viewportHeight="512">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 0.6686 = (72 × 0.52) / 56，把白屏从 56 宽缩到 37.44，围绕画布中心 (54,54) 缩放 -->
     <group
-        android:scaleX="0.42777777"
-        android:scaleY="0.42777777"
-        android:translateX="146.48889"
-        android:translateY="146.48889">
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.6686"
+        android:scaleY="0.6686">
         <path
-            android:fillColor="#2DD4AA"
-            android:pathData="M470.626,132.082L437.945,205.418L223.319,78.583L256,8.167Z" />
+            android:fillColor="#FFFFFF"
+            android:pathData="M33,33H75A7,7 0 0 1 82,40V68A7,7 0 0 1 75,75H33A7,7 0 0 1 26,68V40A7,7 0 0 1 33,33Z" />
         <path
-            android:fillColor="#4CF5CB"
-            android:pathData="M256,8.167L256,78.583L223.319,27.035Z" />
-        <path
-            android:fillColor="#4CF5CB"
-            android:pathData="M437.945,150.95L256,321.358L190.638,183.63L256,45.902Z" />
-        <path
-            android:fillColor="#A3FBE5"
-            android:pathData="M256,45.902L256,321.358L41.374,132.082L223.319,27.035Z" />
-        <path
-            android:fillColor="#68AEF4"
-            android:pathData="M256,255.997L310.468,373.43L256,503.827L41.374,379.912L111.054,243.51Z" />
-        <path
-            android:fillColor="#8FE1EA"
-            android:pathData="M256,255.997L41.374,379.912L41.374,132.082Z" />
-        <path
-            android:fillColor="#FFE08F"
-            android:pathData="M470.626,379.912L437.945,398.779L396.549,284.789Z" />
-        <path
-            android:fillColor="#FFEAB2"
-            android:pathData="M437.945,273.895L437.945,398.779L256,503.827L256,255.997Z" />
-        <path
-            android:fillColor="#FFD159"
-            android:pathData="M470.626,132.082L470.626,379.912L437.945,361.044L416.158,255.997L437.945,150.95Z" />
-        <path
-            android:fillColor="#FFE08F"
-            android:pathData="M437.945,150.95L437.945,361.044L256,255.997Z" />
-        <path
-            android:fillColor="#276AAD"
-            android:pathData="M474.712,125.01L260.085,1.095c-2.527,-1.46 -5.643,-1.46 -8.17,0L37.288,125.01c-2.527,1.46 -4.085,4.156 -4.085,7.075v247.83c0,2.919 1.558,5.616 4.085,7.075l214.627,123.915c1.264,0.73 2.674,1.095 4.085,1.095s2.821,-0.365 4.085,-1.095L474.712,386.99c2.527,-1.46 4.085,-4.156 4.085,-7.075v-247.83C478.797,129.166 477.24,126.469 474.712,125.01zM256,17.604l198.287,114.481L256,246.566L57.713,132.085L256,17.604zM49.543,146.236L247.83,260.717v228.962L49.543,375.198V146.236zM264.17,489.679V260.717l198.287,-114.481v228.962L264.17,489.679z" />
+            android:fillColor="@color/ic_launcher_background"
+            android:pathData="M47.19,46.14L60.81,54L47.19,61.86Z" />
     </group>
 </vector>

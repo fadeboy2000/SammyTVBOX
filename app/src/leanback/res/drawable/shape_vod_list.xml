@@ -2,8 +2,12 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <corners android:radius="8dp" />
+    <solid android:color="?attr/ag_card" />
 
-    <solid android:color="@color/black_20" />
+    <corners android:radius="?attr/ag_r_m" />
+
+    <stroke
+        android:width="@dimen/ag_stroke_hairline"
+        android:color="?attr/ag_stroke" />
 
 </shape>

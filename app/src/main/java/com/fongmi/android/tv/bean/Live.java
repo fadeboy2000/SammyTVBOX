@@ -10,15 +10,12 @@ import androidx.room.PrimaryKey;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
-import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.gson.ExtAdapter;
 import com.fongmi.android.tv.gson.HeaderAdapter;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.crawler.Spider;
-import com.github.catvod.utils.Auth;
-import com.github.catvod.utils.Task;
 import com.github.catvod.utils.Trans;
 import com.google.common.net.HttpHeaders;
 import com.google.gson.JsonElement;
@@ -120,9 +117,6 @@ public class Live {
 
     @Ignore
     private int width;
-
-    @Ignore
-    private transient Auth.Context auth;
 
     public Live() {
     }
@@ -248,14 +242,6 @@ public class Live {
         return header == null ? new HashMap<>() : header;
     }
 
-    public Auth.Context getAuth() {
-        return auth;
-    }
-
-    public void setAuth(Auth.Context auth) {
-        this.auth = auth;
-    }
-
     public Catchup getCatchup() {
         return catchup == null ? new Catchup() : catchup;
     }
@@ -325,14 +311,6 @@ public class Live {
         return item;
     }
 
-    public int getBootIcon() {
-        return isBoot() ? R.drawable.ic_live_boot : R.drawable.ic_live_block;
-    }
-
-    public int getPassIcon() {
-        return isPass() ? R.drawable.ic_live_block : R.drawable.ic_live_pass;
-    }
-
     public Live boot(boolean boot) {
         setBoot(boot);
         return this;
@@ -387,16 +365,6 @@ public class Live {
 
     public void save() {
         AppDatabase.get().getLiveDao().insertOrUpdate(this);
-    }
-
-    public void saveSettings() {
-        saveSettings(List.of(this));
-    }
-
-    public static void saveSettings(List<Live> items) {
-        List<Live> snapshots = new ArrayList<>(items.size());
-        for (Live item : items) snapshots.add(new Live(item.getName(), item.getUrl()).sync(item));
-        Task.executeSerial(() -> AppDatabase.get().getLiveDao().saveSettings(snapshots));
     }
 
     @Override

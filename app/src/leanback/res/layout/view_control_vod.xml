@@ -5,16 +5,16 @@
     android:layout_gravity="bottom"
     android:background="@drawable/shape_controller"
     android:orientation="vertical"
-    android:paddingStart="24dp"
-    android:paddingTop="24dp"
-    android:paddingEnd="24dp"
-    android:paddingBottom="16dp">
+    android:paddingStart="@dimen/ag_space_6"
+    android:paddingTop="@dimen/ag_space_6"
+    android:paddingEnd="@dimen/ag_space_6"
+    android:paddingBottom="@dimen/ag_space_4">
 
     <androidx.media3.ui.PlayerSeekView
         android:id="@+id/seek"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="@dimen/ag_space_3" />
 
     <include
         android:id="@+id/action"

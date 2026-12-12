@@ -38,8 +38,20 @@ import pl.droidsonroids.gif.GifDrawable;
 
 public class CustomWallView extends FrameLayout implements DefaultLifecycleObserver {
 
-    private static final int[] WALL_PAPERS = {0, R.drawable.wallpaper_1, R.drawable.wallpaper_2, R.drawable.wallpaper_3, R.drawable.wallpaper_4};
-    private static final int[] WALL_COLORS = {0, 0xFF40C090, 0xFF4870E0, 0xFF48B0C0, 0xFF404040};
+    // ⚠ 索引与 Setting#getWall() 一一对应（0 = 非内置：本地图片 / GIF / 视频）。新增壁纸时
+    //    必须同步改 MAX_WALL，否则 getWall() 的 clamp 会把新值压回旧上限 ⇒ 永远选不到新壁纸。
+    private static final int[] WALL_PAPERS = {
+            0,
+            R.drawable.wallpaper_1, R.drawable.wallpaper_2, R.drawable.wallpaper_3, R.drawable.wallpaper_4,
+            R.drawable.wallpaper_5, R.drawable.wallpaper_6, R.drawable.wallpaper_7, R.drawable.wallpaper_8
+    };
+    // 每张内置壁纸对应的主题色（顶部渐变/文字反色的取色基准），与 WALL_PAPERS 下标严格对应
+    private static final int[] WALL_COLORS = {
+            0,
+            // 与 wallpaper_1..8 的色相一一对应（同色系、比壁纸亮一档），用作「主题色 = 自动」时的取色基准
+            0xFF1E88E5, 0xFF43A047, 0xFF0097A7, 0xFF8E24AA,
+            0xFFE53935, 0xFFFB8C00, 0xFF546E7A, 0xFFFBC02D
+    };
     private static final int TYPE_RES = 0;
     private static final int TYPE_GIF = 1;
     private static final int TYPE_VIDEO = 2;
@@ -56,8 +68,13 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         if (isInEditMode()) return;
-        binding = ViewWallBinding.inflate(LayoutInflater.from(getContext()), this, true);
-        ((ComponentActivity) getContext()).getLifecycle().addObserver(this);
+        // inflate(..., this, true) 会把内容直接 addView 进本容器，所以只在首次挂载时建一次：
+        // 否则 View 每重新 attach 一次（宿主重建后被复用、被移除再加回）就会再叠一份背景，
+        // 表现为重影，而且旧的那份不会被回收。
+        if (binding == null) binding = ViewWallBinding.inflate(LayoutInflater.from(getContext()), this, true);
+        // 强转前先判一次类型：只有 Activity 才带 LifecycleRegistry。
+        Context context = getContext();
+        if (context instanceof ComponentActivity) ((ComponentActivity) context).getLifecycle().addObserver(this);
         refresh();
     }
 
@@ -102,7 +119,12 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         int oldColor = Setting.getWallColor();
         if (newColor == oldColor) return;
         Setting.putWallColor(newColor);
-        if (Setting.getThemeColor() == 0) RefreshEvent.theme();
+        // ⛔ 2026-11-05（R111）：这里原本在「主题色 = 自动」时发 RefreshEvent.theme()，
+        //   而 HomeActivity 收到 THEME 就 recreate —— 于是**换一张壁纸也会整页重建**，
+        //   重建又带回「首页推荐 / 分类空态」那一串问题。
+        //   壁纸本身已经在 refresh() 里热更新完毕（load() 换图 + 取色写入偏好），
+        //   唯一需要重建的是 Material 的 DynamicColors 重应用 —— 不值得为它拆掉整个页面。
+        //   ⇒ 自动主题色的色相延后到下一次自然重建 / 冷启动生效。
     }
 
     private void loadRes(int resId) {

@@ -3,7 +3,9 @@ plugins {
 }
 
 repositories {
+    maven { url = "https://maven.aliyun.com/repository/public" }
     mavenCentral()
+    google()
 }
 
 dependencies {
@@ -11,5 +13,3 @@ dependencies {
     implementation localGroovy()
     implementation libs.commons.compress
 }
-
-if (file('test.gradle').isFile()) apply from: 'test.gradle'

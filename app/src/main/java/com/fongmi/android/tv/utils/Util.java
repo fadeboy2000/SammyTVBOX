@@ -1,12 +1,12 @@
 package com.fongmi.android.tv.utils;
 
-import static com.github.catvod.utils.Util.substring;
-
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
 import android.provider.Settings;
@@ -92,13 +92,6 @@ public class Util {
         }
     }
 
-    public static CharSequence getClipText() {
-        ClipboardManager manager = (ClipboardManager) App.get().getSystemService(Context.CLIPBOARD_SERVICE);
-        ClipData clipData = manager == null ? null : manager.getPrimaryClip();
-        if (clipData == null || clipData.getItemCount() == 0) return "";
-        return clipData.getItemAt(0).getText();
-    }
-
     public static void copy(String text) {
         try {
             ClipboardManager manager = (ClipboardManager) App.get().getSystemService(Context.CLIPBOARD_SERVICE);
@@ -106,6 +99,20 @@ public class Util {
             Notify.show(R.string.copied);
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * 打开官方网站 / 外部链接：调用系统浏览器。
+     * 电视版若系统没有可用浏览器则给出提示，避免无声失败。
+     */
+    public static void openUrl(Context context, String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Notify.show(R.string.open_url_fail);
         }
     }
 
@@ -124,11 +131,11 @@ public class Util {
     }
 
     public static String clean(String text) {
-        if (!text.contains("<")) return text.trim();
-        text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY).toString().replace('\u00A0', ' ').replace('\u3000', ' ');
+        if (!text.contains("<")) return text;
         StringBuilder sb = new StringBuilder();
-        for (String line : text.split("\\r?\\n")) sb.append(line.trim()).append('\n');
-        return sb.toString().trim();
+        text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY).toString().replace("\u00A0", " ").replace("\u3000", " ");
+        for (String line : text.split("\\r?\\n")) sb.append(line.trim()).append("\n");
+        return substring(sb.toString()).trim();
     }
 
     public static String getAndroidId() {
@@ -161,6 +168,15 @@ public class Util {
         String model = Build.MODEL;
         String manufacturer = Build.MANUFACTURER;
         return model.startsWith(manufacturer) ? model : manufacturer + " " + model;
+    }
+
+    public static String substring(String text) {
+        return substring(text, 1);
+    }
+
+    public static String substring(String text, int num) {
+        if (text != null && text.length() > num) return text.substring(0, text.length() - num);
+        return text;
     }
 
     public static boolean isLeanback() {

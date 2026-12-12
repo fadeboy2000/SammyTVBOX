@@ -4,19 +4,15 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
-import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
-import androidx.media3.common.MimeTypes;
 
+import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.bean.Drm;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Sub;
-import com.fongmi.android.tv.bean.Timeshift;
-import com.fongmi.android.tv.player.subtitle.SubtitleTranslation;
 import com.fongmi.android.tv.setting.Setting;
-import com.github.catvod.utils.Auth;
-import com.github.catvod.utils.UriUtil;
+import com.fongmi.android.tv.utils.UrlUtil;
 import com.google.common.net.HttpHeaders;
 
 import java.util.ArrayList;
@@ -31,17 +27,10 @@ public class PlaySpec {
     private final List<Danmaku> danmakus;
     private MediaMetadata metadata;
     private List<Sub> subs;
-    private final List<MediaItem.SubtitleConfiguration> translatedSubtitles = new ArrayList<>();
-    private final Map<TranslationKey, MediaItem.SubtitleConfiguration> subtitleTranslations = new HashMap<>();
     private String format;
     private String key;
     private String url;
     private Drm drm;
-    private Auth.Context auth;
-    private Timeshift timeshift;
-    private long endingMs;
-    private Float initialSpeed;
-    private int isoEditionIndex = C.INDEX_UNSET;
 
     private PlaySpec(String key, String url, Map<String, String> headers, String format, Drm drm, List<Sub> subs, List<Danmaku> danmakus, MediaMetadata metadata) {
         this.key = key;
@@ -66,40 +55,28 @@ public class PlaySpec {
     }
 
     public static PlaySpec from(Result result, String key, MediaMetadata metadata) {
-        PlaySpec spec = new PlaySpec(key, result.getRealUrl(), result.getHeader(), result.getFormat(), result.getDrm(), result.getSubs(), result.getDanmaku(), metadata);
-        spec.auth = result.getAuth();
-        spec.timeshift = result.getTimeshift();
-        return spec;
+        return new PlaySpec(key, result.getRealUrl(), result.getHeader(), result.getFormat(), result.getDrm(), result.getSubs(), siteDanmakus(result, key), metadata);
     }
 
     public static PlaySpec fromParse(Result result, String key, MediaMetadata metadata) {
-        PlaySpec spec = new PlaySpec(key, null, null, result.getFormat(), result.getDrm(), result.getSubs(), result.getDanmaku(), metadata);
-        spec.auth = result.getAuth();
-        spec.timeshift = result.getTimeshift();
-        return spec;
+        return new PlaySpec(key, null, null, result.getFormat(), result.getDrm(), result.getSubs(), siteDanmakus(result, key), metadata);
+    }
+
+    /**
+     * 站点级弹幕开关：站点配置里 {@code danmaku == 0} 表示该站<b>完全不用弹幕</b>。
+     *
+     * <p><b>为什么放在这里</b>：这个判据原先只用在 {@code VodPlaybackMedia#searchDanmaku}（拦内置搜索），
+     * 而站源自己返回的远程弹幕会绕过它、照样进播放器并被自动选中 —— 「关掉站点弹幕」后画面里
+     * 仍在飘站源弹幕。{@link #from(Result, String, MediaMetadata)} 是站源弹幕进入播放器的唯一入口，
+     * 在此一并拦掉，两种来源才一致。查不到站点时 {@code getSite} 会返回空站点（默认值 1），不会误拦。</p>
+     */
+    private static List<Danmaku> siteDanmakus(Result result, String key) {
+        if (VodConfig.get().getSite(key).getDanmaku() == 0) return List.of();
+        return result.getDanmaku();
     }
 
     public String getKey() {
         return key;
-    }
-
-    public long getEnding() {
-        return endingMs;
-    }
-
-    public PlaySpec setEnding(long endingMs) {
-        this.endingMs = Math.max(0, endingMs);
-        return this;
-    }
-
-    @Nullable
-    public Float getInitialSpeed() {
-        return initialSpeed;
-    }
-
-    public PlaySpec setInitialSpeed(@Nullable Float initialSpeed) {
-        this.initialSpeed = initialSpeed;
-        return this;
     }
 
     public void setKey(String key) {
@@ -115,47 +92,18 @@ public class PlaySpec {
     }
 
     public Uri getUri() {
-        String source = auth == null ? url : auth.getUrl(url, headers == null ? Map.of() : headers);
-        return ConcatenatingUrl.matches(source) ? Uri.parse(source) : UriUtil.uri(source);
-    }
-
-    public Auth.Context getAuth() {
-        return auth;
-    }
-
-    public Timeshift getTimeshift() {
-        return timeshift;
-    }
-
-    public int getIsoEditionIndex() {
-        return isoEditionIndex;
-    }
-
-    public void setIsoEditionIndex(int isoEditionIndex) {
-        this.isoEditionIndex = isoEditionIndex;
+        return UrlUtil.uri(url);
     }
 
     public Map<String, String> getHeaders() {
-        if (auth == null) return headers;
-        Map<String, String> additions = auth.getHeaders(url, headers == null ? Map.of() : headers);
-        if (additions.isEmpty()) return headers;
-        Map<String, String> prepared = headers == null ? new HashMap<>() : new HashMap<>(headers);
-        prepared.putAll(additions);
-        return prepared;
+        return headers;
     }
 
     public void setHeaders(Map<String, String> headers) {
         this.headers = headers;
     }
 
-    public void refresh() {
-        headers = new HashMap<>(headers == null ? Map.of() : headers);
-        headers.keySet().removeIf(HttpHeaders.CACHE_CONTROL::equalsIgnoreCase);
-        headers.put(HttpHeaders.CACHE_CONTROL, "no-cache");
-    }
-
     public String getFormat() {
-        if ((format == null || format.isEmpty()) && url != null && url.contains("/proxy/mpd/")) return MimeTypes.APPLICATION_MPD;
         return format;
     }
 
@@ -169,33 +117,6 @@ public class PlaySpec {
 
     public List<Sub> getSubs() {
         return subs;
-    }
-
-    public void keepSubtitleSource(MediaItem.SubtitleConfiguration source) {
-        if (subs != null && subs.stream().anyMatch(sub -> sub != null && source.uri.equals(sub.getUri()))) return;
-        Sub subtitle = Sub.from(source.label, source.uri.toString(), source.language, source.mimeType);
-        subs = subs == null ? new ArrayList<>() : new ArrayList<>(subs);
-        subs.add(subtitle);
-    }
-
-    public List<MediaItem.SubtitleConfiguration> getTranslatedSubtitles() {
-        return Collections.unmodifiableList(translatedSubtitles);
-    }
-
-    public void addTranslatedSubtitle(MediaItem.SubtitleConfiguration subtitle) {
-        translatedSubtitles.add(subtitle);
-    }
-
-    public void rememberSubtitleTranslation(SubtitleTranslation.Source source, String language, MediaItem.SubtitleConfiguration subtitle) {
-        subtitleTranslations.put(new TranslationKey(source, language), subtitle);
-    }
-
-    @Nullable
-    public MediaItem.SubtitleConfiguration getSubtitleTranslation(SubtitleTranslation.Source source, String language) {
-        return subtitleTranslations.get(new TranslationKey(source, language));
-    }
-
-    private record TranslationKey(SubtitleTranslation.Source source, String language) {
     }
 
     public List<Danmaku> getDanmakus() {
@@ -222,10 +143,9 @@ public class PlaySpec {
     }
 
     public void setSub(Sub sub) {
-        if (sub == null || sub.isEmpty()) return;
         if (subs == null) subs = new ArrayList<>();
-        Uri uri = sub.getUri();
-        subs.removeIf(item -> item == null || item.isEmpty() || uri.equals(item.getUri()));
+        if (sub == null) return;
+        subs.remove(sub);
         clearForcedSubtitles();
         subs.add(0, sub);
     }
@@ -247,6 +167,7 @@ public class PlaySpec {
         else selectDanmaku(item);
     }
 
+    /** 取消所有弹幕的选中态：清空后 {@code getSelectedDanmaku()} 返回 null，覆盖层因此停止绘制。 */
     public void clearDanmaku() {
         danmakus.forEach(item -> item.setSelected(false));
     }

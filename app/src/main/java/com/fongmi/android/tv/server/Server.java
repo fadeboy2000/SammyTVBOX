@@ -1,8 +1,8 @@
 package com.fongmi.android.tv.server;
 
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.Proxy;
-import com.github.catvod.utils.Task;
 import com.github.catvod.utils.Util;
 
 public class Server {
@@ -30,8 +30,8 @@ public class Server {
         return getAddress(false);
     }
 
-    public String getPageAddress(String tab) {
-        return getAddress(false) + "/?tab=" + tab;
+    public String getAddress(int tab) {
+        return getAddress(false) + "?tab=" + tab;
     }
 
     public String getAddress(String path) {
@@ -42,34 +42,31 @@ public class Server {
         return "http://" + (local ? "127.0.0.1" : Util.getIp()) + ":" + Proxy.getPort();
     }
 
-    public synchronized boolean start() {
-        if (nano != null) return true;
-        for (int i = 9978; i < 9999; i++) if (start(i)) return true;
-        return false;
-    }
-
-    private boolean start(int port) {
-        try {
-            nano = new Nano(port, this);
-            nano.start(500);
-            Proxy.set(port);
-            return true;
-        } catch (Throwable e) {
-            if (nano != null) nano.stop();
-            nano = null;
-            return false;
+    public synchronized void start() {
+        if (nano != null) return;
+        for (int i = 9978; i < 9999; i++) {
+            try {
+                nano = new Nano(i);
+                nano.start(500);
+                Proxy.set(i);
+                break;
+            } catch (Throwable e) {
+                nano = null;
+            }
         }
     }
 
-    boolean isCurrent(Nano current) {
-        return nano == current;
-    }
-
-    public synchronized void stop() {
-        LogSession.get().stop();
-        Nano current = nano;
-        service = null;
-        nano = null;
-        if (current != null) Task.execute(current::stop);
+    public void stop() {
+        Task.execute(() -> {
+            // ⚠ 2026-10-16 审计修复（P2）：start() 是 synchronized 而 stop 的任务不持锁 ——
+            // 交错序列「start() 检查 nano!=null 直接 return → stop 任务把刚建的 nano 置 null」
+            // 会丢失运行中服务的引用（端口/线程泄漏，Proxy 端口也被二次改写）。
+            // stop 任务内对同一把锁同步，保证 stop/start 对 nano 的读写互斥。
+            synchronized (this) {
+                if (nano != null) nano.stop();
+                service = null;
+                nano = null;
+            }
+        });
     }
 }

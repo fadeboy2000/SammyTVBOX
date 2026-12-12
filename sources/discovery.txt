@@ -1,0 +1,5 @@
+# 自動探索來源：每天先從這些網站擷取倉口網址，再逐一檢測。
+# 可以是網頁（會擷取頁面上所有網址）、多倉 JSON 或網址清單。
+# 「同站詳情頁」會再往下抓一層（例如 tvbox.shenzjd.com/source/<id>）。
+https://tvbox.shenzjd.com/
+https://cyuan.netlify.app/

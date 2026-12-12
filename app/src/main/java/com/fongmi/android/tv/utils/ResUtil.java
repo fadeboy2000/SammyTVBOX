@@ -91,11 +91,7 @@ public class ResUtil {
     }
 
     public static int dp2px(int dp) {
-        return dp2px(App.get(), dp);
-    }
-
-    public static int dp2px(Context context, int dp) {
-        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getDisplayMetrics(context));
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getDisplayMetrics());
     }
 
     public static String getString(@StringRes int resId) {
@@ -133,6 +129,21 @@ public class ResUtil {
     public static int getTextWidth(String content, int size) {
         Paint paint = new Paint();
         paint.setTextSize(sp2px(size));
+        return (int) paint.measureText(content);
+    }
+
+    /**
+     * 按<b>已经换算好的像素字号</b>量文本宽度。
+     *
+     * <p>专用于「列宽必须与布局里 {@code android:textSize} 引用的同一批 dimens 同源」的场景：
+     * 把 {@code Resources.getDimension(R.dimen.xxx)} 的结果直接传进来，量出的宽度就与 TextView
+     * 实际渲染宽度一致，不会出现「字号放大了、列宽还按旧字号量 → 文字被 ellipsize 裁掉」。</p>
+     *
+     * @param pixelSize 文本像素高度（<b>不是</b> sp）
+     */
+    public static int getTextWidthPx(String content, float pixelSize) {
+        Paint paint = new Paint();
+        paint.setTextSize(pixelSize);
         return (int) paint.measureText(content);
     }
 }

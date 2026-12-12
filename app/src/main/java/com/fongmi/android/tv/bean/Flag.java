@@ -84,8 +84,17 @@ public class Flag implements Parcelable, Diffable<Flag> {
         return TextUtils.isEmpty(urls) ? "" : urls;
     }
 
+    /**
+     * 集数列表（绝不返回 null）。
+     *
+     * <p>原实现直接返回裸字段，而 {@code episodes} 有三种途径变成 null：
+     * ① Gson 反序列化 JSON 里显式写了 {@code "episodes": null}；
+     * ② {@link #Flag(android.os.Parcel)} 的 {@code createTypedArrayList} 在源为 null 时返回 null；
+     * ③ 推送/历史同步进来的对象。下游有七八处直接 {@code getEpisodes().isEmpty()/contains()/add()}
+     * ⇒ 一进详情页或一收到推送就 NPE（{@code VodPlaybackController} 里曾单独防过一处，治标不治本）。</p>
+     */
     public List<Episode> getEpisodes() {
-        return episodes;
+        return episodes == null ? (episodes = new ArrayList<>()) : episodes;
     }
 
     public void setEpisodes(String url) {
@@ -128,17 +137,11 @@ public class Flag implements Parcelable, Diffable<Flag> {
     public Episode find(String remarks, boolean strict) {
         if (getEpisodes().isEmpty()) return null;
         if (getEpisodes().size() == 1) return getEpisodes().get(0);
-        Episode episode = findByName(remarks);
-        if (episode != null) return episode;
-        return isPositionValid() ? getEpisodes().get(getPosition()) : strict ? null : getEpisodes().get(0);
-    }
-
-    public Episode findByName(String name) {
-        int number = Util.getNumber(name);
+        int number = Util.getNumber(remarks);
         return getEpisodes().stream()
-                .map(episode -> new Episode.Rule(episode, episode.getScore(name, number)))
+                .map(episode -> new Episode.Rule(episode, episode.getScore(remarks, number)))
                 .filter(Episode.Rule::find).max(Comparator.comparingInt(Episode.Rule::score)).map(Episode.Rule::episode)
-                .orElse(null);
+                .orElseGet(() -> isPositionValid() ? getEpisodes().get(getPosition()) : strict ? null : getEpisodes().get(0));
     }
 
     private boolean isPositionValid() {
@@ -146,13 +149,11 @@ public class Flag implements Parcelable, Diffable<Flag> {
     }
 
     public void mergeEpisodes(List<Episode> items, boolean rev) {
-        Episode current = isPositionValid() ? getEpisodes().get(getPosition()) : null;
         for (Episode item : items) {
             if (getEpisodes().contains(item)) continue;
             if (rev) getEpisodes().add(0, item);
             else getEpisodes().add(item);
         }
-        if (rev && current != null) setPosition(getEpisodes().indexOf(current));
     }
 
     public Flag trans() {

@@ -1,25 +1,22 @@
 [versions]
-agp = "9.5.3"
-python = "17.2.0"
-chaquopy = "17.2.0"
+agp = "9.3.1"
+python = "17.0.0"
 minSdk = "24"
 targetSdk = "37"
 compileSdk = "37"
-buildTools = "37.0.0"
 
-annotation = "1.11.0"
+annotation = "1.10.0"
 appcompat = "1.8.0"
-biometric = "1.4.0"
-concurrentFutures = "1.3.0"
+biometric = "1.1.0"
+core = "1.16.0"
 desugar = "2.1.5"
 leanback = "1.2.0"
-lifecycleService = "2.11.1"
+lifecycleService = "2.11.0"
 media = "1.8.0"
-palette = "1.1.0"
+palette = "1.0.0"
 preference = "1.2.1"
 recyclerview = "1.4.0"
-room = "2.8.5"
-splashscreen = "1.2.0"
+room = "2.8.4"
 startup = "1.2.0"
 swiperefreshlayout = "1.2.0"
 viewpager2 = "1.1.0"
@@ -30,24 +27,21 @@ brotli = "0.1.2"
 commonsCompress = "1.28.0"
 customactivityoncrash = "2.4.0"
 flexbox = "3.0.0"
-glide = "5.0.10"
+glide = "5.0.9"
 greenrobot = "3.3.1"
-gson = "2.15.0"
-guava = "33.8.0-android"
-jsoup = "1.24.1"
-jupnp = "3.0.6"
+gson = "2.14.0"
+guava = "33.7.1-android"
+jna = "5.19.1"
+jupnp = "3.0.5"
 juniversalchardet = "1.0.3"
-junit = "4.13.2"
 logger = "2.2.0"
-lottie = "6.7.1"
 material = "1.14.0"
 materialdesigncolors = "1.0.0"
-mlkitTextRecognition = "16.0.1"
 nanohttpd = "2.3.1"
 newpipeextractor = "v0.26.5"
-okhttp = "5.5.1"
+okhttp = "5.5.0"
 permissionx = "1.8.1"
-protobufJavalite = "4.36.2"
+quickjs = "3.2.3"
 rtmpClient = "v3.2.0.m2"
 sardine = "0.9"
 simpleXml = "2.7.1"
@@ -60,8 +54,7 @@ zxingCore = "3.5.4"
 annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
-concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "concurrentFutures" }
-chaquopy = { module = "com.chaquo.python.runtime:chaquopy_java", version.ref = "chaquopy" }
+core = { group = "androidx.core", name = "core", version.ref = "core" }
 desugar = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version.ref = "desugar" }
 leanback = { group = "androidx.leanback", name = "leanback", version.ref = "leanback" }
 lifecycle-service = { group = "androidx.lifecycle", name = "lifecycle-service", version.ref = "lifecycleService" }
@@ -71,7 +64,6 @@ preference = { group = "androidx.preference", name = "preference", version.ref =
 recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
 swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
@@ -91,16 +83,10 @@ glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", versi
 glide-okhttp3-integration = { group = "com.github.bumptech.glide", name = "okhttp3-integration", version.ref = "glide" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
-jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
 juniversalchardet = { group = "com.googlecode.juniversalchardet", name = "juniversalchardet", version.ref = "juniversalchardet" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
-mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
-mlkit-text-recognition-chinese = { group = "com.google.mlkit", name = "text-recognition-chinese", version.ref = "mlkitTextRecognition" }
-mlkit-text-recognition-japanese = { group = "com.google.mlkit", name = "text-recognition-japanese", version.ref = "mlkitTextRecognition" }
-mlkit-text-recognition-korean = { group = "com.google.mlkit", name = "text-recognition-korean", version.ref = "mlkitTextRecognition" }
 rtmp-client = { group = "com.github.mcxinyu", name = "LibRtmp-Client-for-Android", version.ref = "rtmpClient" }
 logger = { group = "com.orhanobut", name = "logger", version.ref = "logger" }
-lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 materialdesigncolors = { group = "com.github.bassaer", name = "materialdesigncolors", version.ref = "materialdesigncolors" }
 nanohttpd = { group = "org.nanohttpd", name = "nanohttpd", version.ref = "nanohttpd" }
@@ -108,14 +94,12 @@ newpipeextractor = { group = "com.github.TeamNewPipe", name = "NewPipeExtractor"
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-dnsoverhttps = { group = "com.squareup.okhttp3", name = "okhttp-dnsoverhttps", version.ref = "okhttp" }
 okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
-okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
-okhttp-tls = { group = "com.squareup.okhttp3", name = "okhttp-tls", version.ref = "okhttp" }
-onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version = "1.32.0" }
-protobuf-javalite = { group = "com.google.protobuf", name = "protobuf-javalite", version.ref = "protobufJavalite" }
 org-jupnp = { group = "org.jupnp", name = "org.jupnp", version.ref = "jupnp" }
 org-jupnp-android = { group = "org.jupnp", name = "org.jupnp.android", version.ref = "jupnp" }
 org-jupnp-support = { group = "org.jupnp", name = "org.jupnp.support", version.ref = "jupnp" }
 permissionx = { group = "com.guolindev.permissionx", name = "permissionx", version.ref = "permissionx" }
+quickjs-android = { group = "wang.harlon.quickjs", name = "wrapper-android", version.ref = "quickjs" }
+quickjs-java = { group = "wang.harlon.quickjs", name = "wrapper-java", version.ref = "quickjs" }
 sardine = { group = "com.github.thegrizzlylabs", name = "sardine-android", version.ref = "sardine" }
 simple-xml = { group = "org.simpleframework", name = "simple-xml", version.ref = "simpleXml" }
 smbj = { group = "com.hierynomus", name = "smbj", version.ref = "smbj" }

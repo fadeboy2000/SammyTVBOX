@@ -1,7 +1,5 @@
 package com.fongmi.android.tv.player.effect.video;
 
-import androidx.media3.effect.VideoAdjustment;
-
 public final class VideoEffectProfile {
 
     private static final VideoEffectProfile OFF = custom(1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
@@ -104,10 +102,19 @@ public final class VideoEffectProfile {
         return temperature;
     }
 
-    public VideoAdjustment toAdjustment() {
-        return new VideoAdjustment.Builder().setSaturation(saturation).setContrast(contrast)
-                .setBrightness(brightness).setGamma(gamma).setHue(hue).setRedGain(redGain())
-                .setBlueGain(blueGain()).setSharpness(sharpness).setThreshold(threshold)
-                .setShadowLift(shadowLift).build();
+    boolean isNoOp() {
+        return isColorNoOp() && isToneNoOp() && isDetailNoOp();
+    }
+
+    boolean isColorNoOp() {
+        return saturation == 1.0f && contrast == 1.0f && brightness == 0.0f && redGain() == 1.0f && blueGain() == 1.0f;
+    }
+
+    boolean isToneNoOp() {
+        return gamma == 1.0f && hue == 0.0f;
+    }
+
+    boolean isDetailNoOp() {
+        return sharpness == 0.0f && shadowLift == 0.0f;
     }
 }

@@ -67,6 +67,45 @@
         layout="@layout/view_progress"
         android:visibility="gone" />
 
+    <!-- 首页空态（2026-10-13）：分类列表拿不到时显示，替代原先「转圈结束 → 整页空白」。
+         注意这里刻意不用 ProgressLayout：手机端首页从来没有它（只有 include 的 view_progress），
+         而空态必须是 VodFragment 能直接控制显隐的独立视图。
+         文案 + 按钮都由 VodFragment#syncEmpty() 按「数据源是否就绪」设置：
+           · 数据源没就绪（配置没加载成功）→ 「暂时连接不上」+ 显示「重新加载」按钮；
+           · 数据源就绪但源侧返回空 → 保持默认文案 @string/error_empty，不给按钮。
+         样式跟随手机版主体风格：白色文字 + Material 3 filled 按钮（colorPrimary 实底），
+         与电视版的 ag_* 令牌体系无关。 -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/empty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/emptyText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/error_empty"
+            android:textColor="@color/white"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/emptyRetry"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/empty_retry"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/filter"
         android:layout_width="wrap_content"
@@ -78,19 +117,6 @@
         app:layout_anchorGravity="end|bottom"
         app:layout_behavior="com.fongmi.android.tv.ui.custom.CustomFabBehavior"
         app:srcCompat="@drawable/ic_fab_filter"
-        app:tint="?attr/colorOnSecondaryContainer"
-        tools:visibility="visible" />
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/link"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        app:backgroundTint="?attr/colorSecondaryContainer"
-        app:layout_anchor="@id/pager"
-        app:layout_anchorGravity="end|bottom"
-        app:layout_behavior="com.fongmi.android.tv.ui.custom.CustomFabBehavior"
-        app:srcCompat="@drawable/ic_fab_link"
         app:tint="?attr/colorOnSecondaryContainer"
         tools:visibility="visible" />
 

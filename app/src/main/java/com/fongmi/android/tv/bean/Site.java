@@ -19,13 +19,11 @@ import com.fongmi.android.tv.gson.HeaderAdapter;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.net.OkHttp;
-import com.github.catvod.utils.Task;
 import com.github.catvod.utils.Trans;
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -44,10 +42,6 @@ public class Site implements Parcelable {
     @Ignore
     @SerializedName("name")
     private String name;
-
-    @Ignore
-    @SerializedName("lang")
-    private String lang;
 
     @Ignore
     @SerializedName("api")
@@ -122,7 +116,6 @@ public class Site implements Parcelable {
     protected Site(Parcel in) {
         this.key = in.readString();
         this.name = in.readString();
-        this.lang = in.readString();
         this.api = in.readString();
         this.ext = in.readString();
         this.jar = in.readString();
@@ -169,10 +162,6 @@ public class Site implements Parcelable {
         this.key = key;
     }
 
-    public String getLang() {
-        return lang == null ? "" : lang;
-    }
-
     public String getName() {
         return TextUtils.isEmpty(name) ? "" : name;
     }
@@ -217,16 +206,21 @@ public class Site implements Parcelable {
         return type == null ? 0 : type;
     }
 
-    public Integer getHide() {
-        return hide == null ? 0 : hide;
-    }
-
     public Integer getIndexs() {
         return indexs == null ? 0 : indexs;
     }
 
+    /**
+     * 起播超时（毫秒）。
+     *
+     * <p>⛔ 2026-10-22 修：原实现 {@code Math.max(timeout, 1)} 会把配置里常见的
+     * {@code "timeout": 0}（很多源用它表示「不限制」）当成 <b>1 秒</b> ——
+     * 于是 1 秒没出画面就判「线路超时」→ 换线，老人看到的是「刚点开就跳走了」。
+     * 现在 {@code <= 0} 一律回落到项目默认 {@link Constant#TIMEOUT_PLAY}（15 秒），
+     * 与「配置里根本不写 timeout」的行为一致。</p>
+     */
     public long getTimeout() {
-        return timeout == null ? Constant.TIMEOUT_PLAY : TimeUnit.SECONDS.toMillis(Math.max(timeout, 1));
+        return timeout == null || timeout <= 0 ? Constant.TIMEOUT_PLAY : TimeUnit.SECONDS.toMillis(timeout);
     }
 
     public Integer getSearchable() {
@@ -277,10 +271,6 @@ public class Site implements Parcelable {
         this.selected = item.equals(this);
     }
 
-    public boolean isHide() {
-        return getHide() == 1;
-    }
-
     public boolean isIndex() {
         return getIndexs() == 1;
     }
@@ -296,10 +286,6 @@ public class Site implements Parcelable {
     public Site setSearchable(boolean searchable) {
         if (getSearchable() != 0) setSearchable(searchable ? 1 : 2);
         return this;
-    }
-
-    public boolean isChangeable() {
-        return getChangeable() == 1;
     }
 
     public void setChangeable(Integer changeable) {
@@ -353,24 +339,6 @@ public class Site implements Parcelable {
         AppDatabase.get().getSiteDao().insertOrUpdate(this);
     }
 
-    public void saveSettings() {
-        saveSettings(List.of(this));
-    }
-
-    public static void saveSettings(List<Site> items) {
-        List<Site> snapshots = new ArrayList<>(items.size());
-        for (Site item : items) snapshots.add(item.snapshot());
-        Task.executeSerial(() -> AppDatabase.get().getSiteDao().insertOrUpdate(snapshots));
-    }
-
-    private Site snapshot() {
-        Site item = new Site();
-        item.key = key;
-        item.searchable = searchable;
-        item.changeable = changeable;
-        return item;
-    }
-
     @Override
     public boolean equals(@Nullable Object obj) {
         if (this == obj) return true;
@@ -392,7 +360,6 @@ public class Site implements Parcelable {
     public void writeToParcel(Parcel dest, int flags) {
         dest.writeString(this.key);
         dest.writeString(this.name);
-        dest.writeString(this.lang);
         dest.writeString(this.api);
         dest.writeString(this.ext);
         dest.writeString(this.jar);

@@ -2,6 +2,7 @@ package com.fongmi.android.tv.api.config;
 
 import android.text.TextUtils;
 
+import com.fongmi.android.tv.api.Decoder;
 import com.fongmi.android.tv.api.LiveApi;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.api.parser.LiveParser;
@@ -15,14 +16,11 @@ import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.Callback;
-import com.fongmi.android.tv.setting.LiveSetting;
+import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Header;
 import com.github.catvod.bean.Proxy;
-import com.github.catvod.utils.Auth;
-import com.github.catvod.utils.Decoder;
 import com.github.catvod.utils.Json;
-import com.github.catvod.utils.UriUtil;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
@@ -38,7 +36,11 @@ public class LiveConfig extends BaseConfig {
     private static final String TAG = LiveConfig.class.getSimpleName();
 
     private Live home;
-    private List<Live> lives;
+    /** volatile：Task 线程写（load→setLives）、主线程读（hasData/isLoaded），需 happens-before（见 getLives）。
+     *  ⚠ 字段声明处直接初始化（R64 补丁）：init() 不经过 clear()，单例创建后若依赖 clear/懒赋值
+     *  兜底，首次安装（数据从未加载）时 getLives() 会返回 null ⇒ hasData() NPE ⇒ EventBus 吞掉
+     *  订阅者异常 ⇒ setFunc() 中断 ⇒ **首页功能区永久空白**（R64 真实回归，用户实测复现）。 */
+    private volatile List<Live> lives = new ArrayList<>();
     private List<Rule> rules;
     private List<String> ads;
 
@@ -74,6 +76,70 @@ public class LiveConfig extends BaseConfig {
         return !TextUtils.isEmpty(getUrl());
     }
 
+    /**
+     * 「真的有直播源数据」——{@link #hasUrl()} <b>不能</b>用来判断这件事。
+     *
+     * <p><b>为什么</b>：上游用「主配置 JSON 里带 {@code lives} 字段」来承载内嵌直播，
+     * {@code VodConfig#initLive()} 会执行 {@code Config.find(config, LIVE).save()} ——
+     * 即<b>拿主数据源的 url 建一条 type=1（直播）的 Config 行</b>。于是：
+     * <ul>
+     *   <li>{@code hasUrl()} 为 true，但 {@code getLives()} 是<b>空的</b>（还没 load / 没解析出 lives）；</li>
+     *   <li>同时 {@link #config(Config)} 算出 {@code sync = true}（url 与主数据源相同）
+     *       ⇒ {@link #load()} 开头 {@code if (sync) return;} ⇒ 直播配置<b>永不独立加载</b>。</li>
+     * </ul>
+     * 老人看到的现象就是：设置页「直播源」输入框里躺着一个点不开的地址、
+     * 首页功能行冒出「直播」入口，点进去却一条频道都没有。</p>
+     *
+     * <p>因此凡是<b>面向老人决定「要不要显示直播入口 / 有没有直播可用」</b>的判据，
+     * 一律用本方法（{@code lives} 非空 <b>且</b> home 非空），不要用 {@code hasUrl()}。
+     * {@code hasUrl()} 只保留给「配置层」用途（设置页展示当前配置 url、{@code ConfigDialog} 回填）。</p>
+     */
+    public static boolean hasData() {
+        return !get().getLives().isEmpty() && !get().getHome().isEmpty();
+    }
+
+    /**
+     * R136：直播数据是否「根本不可得」（开机直达重试循环的快速失败判据）。
+     *
+     * <p>以下两种情况无论重试多少次都不会有直播数据，继续轮询只是让老人对着首页干等
+     * （{@code LIVE_BOOT_DIRECT_MAX_RETRY} × 1 秒），随后静默落回首页：</p>
+     *
+     * <ul>
+     *   <li>直播源从未配置（{@code config} 无 url）——没有任何可加载的数据；</li>
+     *   <li>{@code sync} 模式（直播配置与主数据源同 url）：直播数据只能由主数据源 JSON
+     *       内嵌的 {@code lives} 灌入（见 {@code VodConfig#initLive}），独立重拉会被
+     *       {@link #load()} 开头的 sync 早退吞掉；主数据源已加载完成（sites 非空）仍无
+     *       lives ⇒ 这份数据源里就是没有直播，永远等不到。</li>
+     * </ul>
+     *
+     * <p>「独立直播源 + 网络慢」不在此列：那种场景重拉有意义，仍交给调用方的限频重试预算。
+     * 本方法只读内存态（不读库、不联网），可安全地在主线程的重试 tick 里逐秒调用。</p>
+     */
+    public static boolean isUnreachable() {
+        Config config = get().config;
+        if (config == null || TextUtils.isEmpty(config.getUrl())) return true;
+        return get().needSync(VodConfig.getUrl())
+                && !VodConfig.get().getSites().isEmpty()
+                && get().getLives().isEmpty();
+    }
+
+    /**
+     * 面向老人展示的「直播源」当前状态文案。
+     *
+     * <p>设置页的「直播源」输入框原先直接显示 {@link #getDesc()}，而 {@code getDesc()} 在
+     * {@code Config} 行存在时就返回它的 url/name —— 哪怕那条行其实是 {@code VodConfig#initLive()}
+     * 拿<b>主数据源 url</b>建的占位行。于是老人看到「直播源已填成点播的地址」，
+     * 切换字号（页面 recreate）或重启（重新读库）都会让它再次出现，却始终没有直播数据。</p>
+     *
+     * <p>因此这里以 {@link #hasData()} 为准：有直播数据才显示真实 desc；没有就返回空串
+     * —— 输入框为空，配合页面已有的「未导入」类文案，语义就是「还没导入直播源」，
+     * 不会误导老人去点一个用不了的地址。<b>注意这只改显示，不动数据库</b>：
+     * {@code hasUrl()} 仍保留给「配置层」用途（{@code ConfigDialog} 回填当前 url）。</p>
+     */
+    public static String getDisplayDesc() {
+        return hasData() ? getDesc() : "";
+    }
+
     public static void load(Config config, Callback callback) {
         get().clear().config(config).load(callback);
     }
@@ -92,7 +158,9 @@ public class LiveConfig extends BaseConfig {
     public LiveConfig clear() {
         ads = null;
         home = null;
-        lives = null;
+        // ⚠ 2026-10-16 审计修复：getter 不再懒赋值（见 getLives 注释），clear 时直接初始化，
+        // 保证任何线程读到的都是非 null 列表。
+        lives = new ArrayList<>();
         rules = null;
         RuleConfig.get().invalidate();
         return this;
@@ -116,10 +184,9 @@ public class LiveConfig extends BaseConfig {
 
     @Override
     protected void load(Config config) throws Throwable {
-        Decoder.Content content = Decoder.load(UrlUtil.convert(config.getUrl()), TAG, Auth.Context.NONE);
-        String json = content.text();
+        String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
         if (Json.isObj(json)) checkJson(config, Json.parse(json).getAsJsonObject());
-        else parseText(config, content);
+        else parseText(config, json);
     }
 
     @Override
@@ -144,18 +211,21 @@ public class LiveConfig extends BaseConfig {
         load(new Callback());
     }
 
-    private void parseText(Config config, Decoder.Content content) {
-        Live live = new Live(UriUtil.getName(config.getUrl()), config.getUrl()).sync();
-        live.setAuth(content.successful() ? Auth.capture(config.getUrl(), Map.of(), content.url(), content.authorization()) : null);
+    private void parseText(Config config, String text) {
+        Live live = new Live(UrlUtil.getName(config.getUrl()), config.getUrl()).sync();
         lives = new ArrayList<>(List.of(live));
-        LiveParser.text(live, content.text());
+        LiveParser.text(live, text);
         setHome(config, live, false);
     }
 
     private void checkJson(Config config, JsonObject object) throws Throwable {
-        if (object.has("msg")) throw new Exception(object.get("msg").getAsString());
-        else if (object.has("urls")) parseDepot(config, object);
-        else parseConfig(config, object);
+        if (object.has("msg")) {
+            throw new Exception(object.get("msg").getAsString());
+        } else if (object.has("urls")) {
+            parseDepot(config, object);
+        } else {
+            parseConfig(config, object);
+        }
     }
 
     private void parseDepot(Config config, JsonObject object) throws Throwable {
@@ -169,11 +239,21 @@ public class LiveConfig extends BaseConfig {
 
     private void parseConfig(Config config, JsonObject object) {
         initList(object);
-        initLive(config, object);
+        initLive(config, object, true);
     }
 
     public void parse(JsonObject object) {
-        initLive(getConfig(), object);
+        parse(object, true);
+    }
+
+    /**
+     * @param allowLoader false = 离线重建（{@code VodConfig#loadFromCache}）：
+     *                    跳过 {@code BaseLoader.parseJar} —— 它在 jar 未缓存/md5 变化时会
+     *                    <b>同步下载数十 MB 的 spider jar</b>（OkHttp 30s 超时），而这条链在主线程上。
+     *                    频道列表照常解析，需要 Spider 的能力等后台 load() 完成后再具备。
+     */
+    public void parse(JsonObject object, boolean allowLoader) {
+        initLive(getConfig(), object, allowLoader);
     }
 
     private void initList(JsonObject object) {
@@ -184,9 +264,10 @@ public class LiveConfig extends BaseConfig {
         setAds(Json.safeListString(object, "ads"));
     }
 
-    private void initLive(Config config, JsonObject object) {
+    private void initLive(Config config, JsonObject object, boolean allowLoader) {
         String spider = Json.safeString(object, "spider");
-        BaseLoader.get().parseJar(spider, false);
+        // 离线态跳过：见 parse(JsonObject, boolean) 的说明（同步下载 jar ⇒ 主线程 ANR）
+        if (allowLoader) BaseLoader.get().parseJar(spider, false);
         setLives(Json.safeListElement(object, "lives").stream().map(e -> Live.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new)));
         Map<String, Live> items = Live.findAll().stream().collect(Collectors.toMap(Live::getName, Function.identity()));
         getLives().forEach(live -> live.sync(items.get(live.getName())));
@@ -231,11 +312,14 @@ public class LiveConfig extends BaseConfig {
     }
 
     public List<Live> getLives() {
-        return lives == null ? lives = new ArrayList<>() : lives;
+        // ⚠ 2026-10-16 审计修复（P2）：getter 内懒赋值有竞态 —— 写入发生在 Task 线程，
+        // hasData()/isLoaded() 在主线程读，无 happens-before；两线程同进 getter 还会各自
+        // new 一个列表（其中一个被静默丢弃）。改为 clear() 时就初始化、getter 纯读、字段 volatile。
+        return lives;
     }
 
     private void setLives(List<Live> lives) {
-        this.lives = lives;
+        this.lives = lives == null ? new ArrayList<>() : lives;
     }
 
     public List<Rule> getRules() {
@@ -274,7 +358,10 @@ public class LiveConfig extends BaseConfig {
         config.setHome(home.getName());
         if (save) config.save();
         getLives().forEach(item -> item.setSelected(home));
-        if (!save && (home.isBoot() || LiveSetting.isBoot())) ConfigEvent.boot();
+        // R125：BOOT 事件只剩一个触发条件 —— 用户打开了「直播开机直达」。
+        //   R124 时这里还有 TVBus 的换内核标记（LiveSetting.isBoot()），已随「原地重建引擎」删除。
+        //   ⚠ 事件本身<b>不新建</b>直达目标，只推进首页已登记的目标（见 HomeActivity#onConfigEvent）。
+        if (!save && Setting.isBootLive()) ConfigEvent.boot();
     }
 
     private static class Loader {

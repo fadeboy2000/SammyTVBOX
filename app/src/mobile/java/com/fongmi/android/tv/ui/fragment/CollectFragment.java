@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -17,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.viewbinding.ViewBinding;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Result;
@@ -26,13 +26,15 @@ import com.fongmi.android.tv.databinding.FragmentCollectBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.activity.FolderActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
-import com.fongmi.android.tv.ui.activity.WebActivity;
 import com.fongmi.android.tv.ui.adapter.CollectAdapter;
 import com.fongmi.android.tv.ui.adapter.SearchAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScroller;
+import com.fongmi.android.tv.utils.ElderLock;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 
+import java.util.Collections;
 import java.util.List;
 
 public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapter.OnClickListener, SearchAdapter.OnClickListener, CustomScroller.Callback {
@@ -83,14 +85,12 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
 
     @Override
     protected void initEvent() {
-        mBinding.toolbar.setOnClickListener(this::onEdit);
-    }
-
-    private void onEdit(View view) {
-        Bundle result = new Bundle();
-        result.putBoolean("edit", true);
-        getParentFragmentManager().setFragmentResult("result", result);
-        getParentFragmentManager().popBackStack();
+        mBinding.toolbar.setOnClickListener(v -> {
+            Bundle result = new Bundle();
+            result.putBoolean("edit", true);
+            getParentFragmentManager().setFragmentResult("result", result);
+            getParentFragmentManager().popBackStack();
+        });
     }
 
     private void setRecyclerView() {
@@ -105,13 +105,27 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
 
     private void setViewModel() {
         mViewModel = new ViewModelProvider(this).get(SiteViewModel.class).init();
-        mViewModel.getSearch().observe(this, this::setCollect);
-        mViewModel.getResult().observe(this, this::setSearch);
-        mViewModel.getAction().observe(getViewLifecycleOwner(), result -> WebActivity.handleAction(requireActivity(), result));
+        // ⛔ 2026-11-06（R116）：改用 getViewLifecycleOwner()。
+        //   原来用 this（Fragment 生命周期）—— onDestroyView 之后 Fragment 还活着，
+        //   此时若搜索结果刚好回来，回调会去操作已经销毁的 mBinding（BaseFragment 不清空它，
+        //   但 View 已 detach / 被回收）⇒ 偶发 NPE。视图级观察者能自动切断这条路径。
+        mViewModel.getSearch().observe(getViewLifecycleOwner(), this::setCollect);
+        mViewModel.getResult().observe(getViewLifecycleOwner(), this::setSearch);
     }
 
     private void setSites() {
-        mSites = VodConfig.get().getSites().stream().filter(Site::isSearchable).toList();
+        // 与电视端同口径（2026-10-15 同步）：
+        // ① 搜索范围始终是「全部可搜索源」，锁定与否都不限制范围；
+        // ② 差别只在顺序 —— 数据源已锁定且搜索优先开关开启时，锁定的源被排到首位，
+        //    它的结果因「按提交顺序追加」而天然显示在最前面（见 ElderLock#searchSites）。
+        mSites = ElderLock.searchSites();
+        // 兜底：整个配置里一个「可搜索」的源都没有时（常见于只导入 index 类源的配置，
+        // 这类源通常 searchable:0），把当前首页源也纳入搜索范围 —— 搜索请求本身与
+        // searchable 无关，它只是「是否允许在搜索结果里勾选」的用户开关。
+        if (mSites.isEmpty()) {
+            Site home = VodConfig.get().getHome();
+            if (!home.isEmpty()) mSites = Collections.singletonList(home);
+        }
     }
 
     private void setWidth() {
@@ -128,7 +142,13 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
     }
 
     private void search() {
-        if (mSites.isEmpty()) return;
+        // 连首页源都取不到（配置还没装载完）时给一句明确提示并退回上一页 ——
+        // 原实现直接 return，搜索结果页会停在只剩一个空壳的状态。
+        if (mSites.isEmpty()) {
+            Notify.show(R.string.elder_search_no_source);
+            getParentFragmentManager().popBackStack();
+            return;
+        }
         mCollectAdapter.setItems(List.of(Collect.all()), () -> mViewModel.searchContent(mSites, getKeyword(), false));
     }
 
@@ -162,9 +182,8 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
 
     @Override
     public void onItemClick(Vod item) {
-        if (item.isAction()) mViewModel.action(item.getSiteKey(), item.getAction());
-        else if (item.isFolder()) FolderActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item));
-        else VideoActivity.collect(requireActivity(), item.getSiteKey(), item);
+        if (item.isFolder()) FolderActivity.start(requireActivity(), item.getSiteKey(), Result.folder(item));
+        else VideoActivity.start(requireActivity(), item.getSiteKey(), item.getId(), item.getName(), item.getPic());
     }
 
     @Override
@@ -174,6 +193,12 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         mViewModel.searchContent(activated.getSite(), getKeyword(), false, page);
         activated.setPage(Integer.parseInt(page));
         return true;
+    }
+
+    /** 累计条目已达分页上限：只提示一次。 */
+    @Override
+    public void onLimitReached() {
+        Notify.show(R.string.list_no_more);
     }
 
     @Override

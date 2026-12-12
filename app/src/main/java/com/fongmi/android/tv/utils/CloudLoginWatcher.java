@@ -1,0 +1,169 @@
+package com.fongmi.android.tv.utils;
+
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.api.source.CloudAccount;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * 站點程式跳出「XX雲盤登錄」「登录导入／我的关注」這類視窗時自動處理（這些是站點自己畫的，不是 App 的畫面）：
+ * <ul>
+ *   <li>雲盤登入框、有存帳號 → 自動填好登入（優先）；</li>
+ *   <li>那個雲盤設成「略過」→ 自動按「取消」；</li>
+ *   <li>有存帳號 → 填好帳號密碼、勾「記住密碼」、按「賬號登錄」（同一個框只試一次，密碼錯就留給使用者）；</li>
+ *   <li>都沒有 → 不動。</li>
+ * </ul>
+ * App 在前景時每 0.8 秒看一下目前有沒有這種框；任何一步失敗都安靜放棄，不影響其他功能。
+ */
+public class CloudLoginWatcher {
+
+    private static final long INTERVAL = 800;
+    public static final String KEY_AUTO_CLOSE = "spider_popup_auto_close";
+    /** 站點程式自己跳出、跟看片無關的視窗（都是簡體字，App 自己的畫面全是繁體，不會誤關）。 */
+    private static final String[] POPUP = {"云盘登录", "网盘登录", "登录导入", "我的关注", "关注列表", "扫码登录", "清除配置", "设置Cookie", "设置登录", "输入Cookie", "输入cookie", "手动输入"};
+
+    /** 設定 → 雲盤帳號 → 「自動關掉站點跳出的視窗」，預設開。 */
+    public static boolean isAutoClose() {
+        return com.github.catvod.utils.Prefers.getBoolean(KEY_AUTO_CLOSE, true);
+    }
+    private static final Map<View, Boolean> handled = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Runnable tick = CloudLoginWatcher::tick;
+    private static boolean running;
+    private static boolean broken;
+
+    public static void start() {
+        if (running || broken) return;
+        running = true;
+        App.post(tick, INTERVAL);
+    }
+
+    private static void tick() {
+        if (App.activity() == null || broken) {
+            running = false;
+            return;
+        }
+        try {
+            for (View root : windowRoots()) {
+                if (root == null || !root.isShown() || handled.containsKey(root)) continue;
+                if (root == App.activity().getWindow().getDecorView()) continue;
+                handle(root);
+            }
+        } catch (Throwable e) {
+            broken = true;
+            running = false;
+            return;
+        }
+        App.post(tick, INTERVAL);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<View> windowRoots() throws Exception {
+        Class<?> global = Class.forName("android.view.WindowManagerGlobal");
+        Object instance = global.getMethod("getInstance").invoke(null);
+        Field field = global.getDeclaredField("mViews");
+        field.setAccessible(true);
+        Object views = field.get(instance);
+        return views instanceof List ? new ArrayList<>((List<View>) views) : Collections.emptyList();
+    }
+
+    private static void handle(View root) {
+        List<TextView> texts = new ArrayList<>();
+        collect(root, texts);
+        if (App.activity() instanceof com.fongmi.android.tv.ui.activity.CloudAccountActivity) return;
+        CloudAccount account = null;
+        boolean popup = false;
+        boolean cookie = false;
+        for (TextView t : texts) {
+            if (t instanceof EditText) continue;
+            String s = String.valueOf(t.getText());
+            for (String word : POPUP) if (s.contains(word)) popup = true;
+            if (s.toLowerCase(java.util.Locale.ROOT).contains("cookie")) cookie = true;
+            if (account == null && (s.contains("登录") || s.contains("登錄")) && (s.contains("盘") || s.contains("盤"))) account = CloudAccount.forTitle(s);
+        }
+        // Cookie 視窗（例如「123社区 手动输入Cookie」）標題不一定有「登录」：只要任何一行提到雲盤名字就算
+        if (cookie && account == null) {
+            for (TextView t : texts) {
+                if (t instanceof EditText) continue;
+                account = CloudAccount.forTitle(String.valueOf(t.getText()));
+                if (account != null) break;
+            }
+        }
+        if (account == null && !popup) return;
+        handled.put(root, true);
+        if (cookie && account != null && !account.isSkipped() && account.hasCookie()) {
+            fillCookie(account, texts);
+            return;
+        }
+        if (!cookie && account != null && !account.isSkipped() && account.hasAccount()) {
+            fill(account, texts);
+            return;
+        }
+        if ((account != null && account.isSkipped()) || isAutoClose()) close(texts);
+    }
+
+    private static void close(List<TextView> texts) {
+        for (String label : new String[]{"取消", "关闭", "關閉", "关 闭", "Cancel", "Close"}) {
+            View button = find(texts, label);
+            if (button != null) {
+                button.performClick();
+                return;
+            }
+        }
+    }
+
+    private static void fill(CloudAccount account, List<TextView> texts) {
+        List<EditText> edits = new ArrayList<>();
+        for (TextView t : texts) if (t instanceof EditText && t.isShown()) edits.add((EditText) t);
+        if (edits.size() < 2) return;
+        edits.get(0).setText(account.getUser());
+        edits.get(1).setText(account.getPassword());
+        for (TextView t : texts) if (t instanceof CheckBox && String.valueOf(t.getText()).contains("记住") || t instanceof CheckBox && String.valueOf(t.getText()).contains("記住")) ((CheckBox) t).setChecked(true);
+        View login = find(texts, "账号登录");
+        if (login == null) login = find(texts, "賬號登錄");
+        if (login == null) login = find(texts, "帳號登錄");
+        if (login == null) login = find(texts, "登录");
+        if (login == null) login = find(texts, "确定");
+        if (login != null) login.performClick();
+    }
+
+    private static void fillCookie(CloudAccount account, List<TextView> texts) {
+        EditText edit = null;
+        for (TextView t : texts) if (t instanceof EditText && t.isShown()) { edit = (EditText) t; break; }
+        if (edit == null) return;
+        edit.setText(account.getCookie());
+        for (String label : new String[]{"确定", "確定", "保存", "确认", "確認", "OK", "提交"}) {
+            View button = find(texts, label);
+            if (button != null) {
+                button.performClick();
+                return;
+            }
+        }
+    }
+
+    private static View find(List<TextView> texts, String label) {
+        for (TextView t : texts) {
+            if (t instanceof EditText || !t.isShown()) continue;
+            String s = String.valueOf(t.getText()).trim();
+            if (!s.equals(label)) continue;
+            if (t.isClickable() || t.hasOnClickListeners()) return t;
+            if (t.getParent() instanceof View parent && parent.isClickable()) return parent;
+        }
+        return null;
+    }
+
+    private static void collect(View view, List<TextView> out) {
+        if (view instanceof TextView) out.add((TextView) view);
+        if (view instanceof ViewGroup group) for (int i = 0; i < group.getChildCount(); i++) collect(group.getChildAt(i), out);
+    }
+}

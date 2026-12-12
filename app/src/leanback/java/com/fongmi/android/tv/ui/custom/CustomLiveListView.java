@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.leanback.widget.VerticalGridView;
 
 import com.fongmi.android.tv.utils.KeyUtil;
+import com.fongmi.android.tv.utils.TouchGridAlign;
 
 public class CustomLiveListView extends VerticalGridView {
 
@@ -17,14 +18,17 @@ public class CustomLiveListView extends VerticalGridView {
 
     public CustomLiveListView(@NonNull Context context) {
         super(context);
+        TouchGridAlign.attach(this);
     }
 
     public CustomLiveListView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        TouchGridAlign.attach(this);
     }
 
     public CustomLiveListView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+        TouchGridAlign.attach(this);
     }
 
     public void setListener(Callback listener) {

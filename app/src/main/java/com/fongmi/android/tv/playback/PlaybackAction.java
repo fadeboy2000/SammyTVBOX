@@ -13,36 +13,31 @@ import com.fongmi.android.tv.utils.ResUtil;
 
 public final class PlaybackAction {
 
-    private static final float SPEED_ADJUSTMENT = 0.25f;
-
-    public static void setPlaybackMode(PlayerManager player, TextView engine) {
-        if (engine != null) engine.setText(getEngineText(player));
+    public static void setPlaybackMode(PlayerManager player, TextView engine, TextView decode) {
+        setText(engine, getEngineText(player));
+        setText(decode, getDecodeText(player));
     }
 
-    public static void toggleSpeed(PlayerManager player, TextView view) {
-        showSpeedHint(view, player.toggleSpeed());
+    public static float toggleSpeed(PlayerManager player, TextView view) {
+        float speed = player.toggleSpeed();
+        showSpeedHint(view, speed);
+        return speed;
     }
 
-    public static void adjustSpeed(PlayerManager player, TextView view, boolean increase) {
-        float adjustment = increase ? SPEED_ADJUSTMENT : -SPEED_ADJUSTMENT;
-        showSpeedHint(view, player.setSpeed(player.getSpeed() + adjustment));
-    }
-
-    public static boolean startSpeedPress(PlayerManager player, TextView view) {
-        if (!player.startSpeedPress(SpeedSetting.getLongPress())) return false;
-        if (view != null) setSpeedHint(view, player.getSpeed());
-        return true;
-    }
-
-    public static void endSpeedPress(PlayerManager player, TextView view) {
-        player.endSpeedPress();
-        hideSpeedHint(view);
+    public static void startSpeedPress(PlayerManager player, TextView view) {
+        float speed = player.setSpeed(SpeedSetting.getLongPress());
+        showSpeedPress(view, speed);
     }
 
     public static void showSpeedHint(TextView view, float speed) {
         if (view == null) return;
         setSpeedHint(view, speed);
         view.animate().alpha(0.0f).setStartDelay(900).setDuration(180).withEndAction(() -> clearSpeedHint(view)).start();
+    }
+
+    public static void showSpeedPress(TextView view, float speed) {
+        if (view == null) return;
+        setSpeedHint(view, speed);
     }
 
     public static void hideSpeedHint(TextView view) {
@@ -57,8 +52,8 @@ public final class PlaybackAction {
     }
 
     private static void setSpeedHint(TextView view, float speed) {
-        view.animate().cancel();
         view.setAlpha(1.0f);
+        view.animate().cancel();
         view.setVisibility(View.VISIBLE);
         view.setText(ResUtil.getString(R.string.play_speed_hint, SpeedSetting.format(speed)));
     }
@@ -79,8 +74,8 @@ public final class PlaybackAction {
         setVisible(chapter, hasChapter(player));
     }
 
-    public static void setWebPlaybackMode(boolean active, View... nativeOnlyViews) {
-        for (View view : nativeOnlyViews) setVisible(view, !active);
+    public static String getEngineText(PlayerManager player) {
+        return ResUtil.getStringArray(R.array.select_engine)[getEngine(player)];
     }
 
     public static int getEngine(PlayerManager player) {
@@ -88,8 +83,8 @@ public final class PlaybackAction {
         return player.getEngine();
     }
 
-    public static String getEngineText(PlayerManager player) {
-        return ResUtil.getStringArray(R.array.select_engine)[getEngine(player)];
+    private static String getDecodeText(PlayerManager player) {
+        return player == null ? "" : player.getDecodeText();
     }
 
     private static boolean hasTextTrack(PlayerManager player) {
@@ -97,11 +92,11 @@ public final class PlaybackAction {
     }
 
     private static boolean hasAudioTrack(PlayerManager player) {
-        return player != null && (player.haveTrack(C.TRACK_TYPE_AUDIO) || player.isAudioSubtitleTranslationEnabled() || player.getDecoderMode(C.TRACK_TYPE_AUDIO) != null);
+        return player != null && player.haveTrack(C.TRACK_TYPE_AUDIO);
     }
 
     private static boolean hasVideoTrack(PlayerManager player) {
-        return player != null && (player.haveTrack(C.TRACK_TYPE_VIDEO) || player.getDecoderMode(C.TRACK_TYPE_VIDEO) != null);
+        return player != null && player.haveTrack(C.TRACK_TYPE_VIDEO);
     }
 
     private static boolean hasSpeed(PlayerManager player) {
@@ -114,6 +109,10 @@ public final class PlaybackAction {
 
     private static boolean hasChapter(PlayerManager player) {
         return player != null && player.haveChapter();
+    }
+
+    private static void setText(TextView view, CharSequence text) {
+        if (view != null) view.setText(text);
     }
 
     private static void setVisible(View view, boolean visible) {

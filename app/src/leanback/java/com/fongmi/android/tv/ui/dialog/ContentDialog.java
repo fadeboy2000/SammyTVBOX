@@ -12,6 +12,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class ContentDialog extends BaseAlertDialog {
 
+    private static final String KEY_CONTENT = "content";
+
     private DialogContentBinding binding;
     private CharSequence content;
 
@@ -21,7 +23,14 @@ public class ContentDialog extends BaseAlertDialog {
 
     public ContentDialog content(CharSequence content) {
         this.content = content;
+        persist(KEY_CONTENT, content);
         return this;
+    }
+
+    /** 重建后把正文读回来，否则弹窗会变成空白卡片。 */
+    @Override
+    protected void restoreArguments() {
+        content = persistedText(KEY_CONTENT, content);
     }
 
     public void show(FragmentActivity activity) {

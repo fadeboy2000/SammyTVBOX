@@ -48,8 +48,24 @@ public class Style implements Parcelable {
         return TextUtils.isEmpty(type) ? "rect" : type;
     }
 
+    /**
+     * 封面比例归一化：无论源站声明什么值，一律吸附到三种规范比例之一，
+     * 避免不同源的封面在同一列表里高低不齐 ——
+     * <ul>
+     *   <li>圆形 → 1:1；</li>
+     *   <li>声明 &lt; 0.875（竖版海报及更瘦）→ 0.75，即 3:4；</li>
+     *   <li>声明 0.875 ~ 1.125（近似方形）→ 1.0；</li>
+     *   <li>声明 &gt; 1.125（横版剧照及更宽）→ 1.78，即 16:9。</li>
+     * </ul>
+     * 只影响「绘制高度」，{@link #isLand()}（&gt;1.0 判横版）与
+     * {@code Product.getColumn()}（四档封面大小 = 列数）均不受影响。
+     */
     public float getRatio() {
-        return ratio <= 0 ? (isOval() ? 1.0f : 0.75f) : Math.min(4, ratio);
+        if (isOval()) return 1.0f;
+        if (ratio <= 0) return 0.75f;
+        if (ratio < 0.875f) return 0.75f;
+        if (ratio <= 1.125f) return 1.0f;
+        return Math.min(1.78f, ratio);
     }
 
     public boolean isRect() {

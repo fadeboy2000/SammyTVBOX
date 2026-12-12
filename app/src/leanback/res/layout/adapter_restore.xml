@@ -1,34 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 备份文件列表项（电视版）：「双动作行」（恢复 + 删除）⇒ 双焦点目标结构（同 adapter_config.xml）。
+     ⛔ 行根不能 focusable（否则行内删除按钮永远不可达）；text 与 delete 各自承接焦点、
+     各带 selector_item 焦点框。删除图标保留（功能件）。 -->
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Ag.ListItem"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal">
+    android:layout_marginBottom="@dimen/ag_space_2"
+    android:orientation="horizontal"
+    android:focusable="false"
+    android:focusableInTouchMode="false">
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/text"
+        style="@style/Ag.Text.Body"
         android:layout_width="0dp"
-        android:layout_height="40dp"
+        android:layout_height="match_parent"
         android:layout_weight="1"
-        android:background="@drawable/selector_chip_round"
+        android:background="@drawable/selector_item"
         android:ellipsize="middle"
         android:focusable="true"
         android:focusableInTouchMode="true"
-        android:gravity="center"
+        android:gravity="center_vertical"
         android:singleLine="true"
-        android:textColor="@color/white"
-        android:textSize="18sp"
         tools:text="2024-12-26.tv" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/delete"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="12dp"
-        android:background="@drawable/selector_chip_round"
+        app:tint="?attr/ag_text"
+        android:layout_width="@dimen/ag_icon_40"
+        android:layout_height="@dimen/ag_icon_40"
+        android:layout_marginStart="@dimen/ag_space_3"
+        android:background="@drawable/selector_item"
         android:focusable="true"
         android:focusableInTouchMode="true"
-        android:padding="8dp"
+        android:padding="@dimen/ag_space_2"
         android:src="@drawable/ic_setting_delete" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

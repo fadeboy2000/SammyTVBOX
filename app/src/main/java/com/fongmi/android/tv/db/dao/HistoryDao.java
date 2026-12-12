@@ -16,6 +16,13 @@ public abstract class HistoryDao extends BaseDao<History> {
     @Query("SELECT * FROM History WHERE cid = :cid AND createTime >= :createTime ORDER BY createTime DESC LIMIT 60")
     public abstract List<History> find(int cid, long createTime);
 
+    /** 所有倉口的觀看紀錄（新到舊），給「觀看紀錄」列表用。 */
+    @Query("SELECT * FROM History WHERE createTime >= :createTime ORDER BY createTime DESC LIMIT 300")
+    public abstract List<History> findAll(long createTime);
+
+    @Query("DELETE FROM History WHERE vodName = :vodName")
+    public abstract void deleteByName(String vodName);
+
     @Query("SELECT * FROM History WHERE cid = :cid AND `key` = :key")
     public abstract History find(int cid, String key);
 

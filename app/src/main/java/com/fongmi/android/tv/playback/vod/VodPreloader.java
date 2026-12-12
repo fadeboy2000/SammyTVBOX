@@ -1,116 +1,62 @@
 package com.fongmi.android.tv.playback.vod;
 
-import android.os.SystemClock;
-
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaMetadata;
 
 import com.fongmi.android.tv.bean.Episode;
-import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.playback.PlaybackResult;
-import com.fongmi.android.tv.player.extractor.Source;
-import com.fongmi.android.tv.utils.SourceUrl;
-
-import java.util.function.LongSupplier;
 
 final class VodPreloader {
-
-    private static final long PRELOAD_DELAY_MS = 15_000;
 
     private final VodPlaybackHost host;
     private final VodDataSource dataSource;
     private final VodPlaybackState state;
-    private final LongSupplier clock;
-    private long playedMs;
-    private long playingSinceMs = C.TIME_UNSET;
-    private boolean waiting;
 
     VodPreloader(VodPlaybackHost host, VodDataSource dataSource, VodPlaybackState state) {
-        this(host, dataSource, state, SystemClock::elapsedRealtime);
-    }
-
-    VodPreloader(VodPlaybackHost host, VodDataSource dataSource, VodPlaybackState state, LongSupplier clock) {
         this.host = host;
         this.dataSource = dataSource;
         this.state = state;
-        this.clock = clock;
+    }
+
+    boolean isRequestPending() {
+        return state.getPreloadRequest() != null && state.getPreloadResult() == null;
     }
 
     void update(Result result) {
-        clear();
-        if (result.needParse() || state.isUseParse() || findNextEpisode() == null) return;
-        waiting = true;
-        onPlayingChanged(host.isPlayerPlaying());
+        if (result.needParse() || state.isUseParse()) clear();
+        else preloadNext();
     }
 
-    void onPlayingChanged(boolean playing) {
-        if (!waiting) return;
-        long now = clock.getAsLong();
-        if (playingSinceMs != C.TIME_UNSET) playedMs += now - playingSinceMs;
-        playingSinceMs = playing ? now : C.TIME_UNSET;
-    }
-
-    void onTimeChanged() {
-        if (!waiting) return;
-        onPlayingChanged(host.isPlayerPlaying());
-        if (playingSinceMs != C.TIME_UNSET && playedMs >= PRELOAD_DELAY_MS) preloadNext();
-    }
-
-    private void preloadNext() {
+    void preloadNext() {
         Episode episode = findNextEpisode();
-        clear();
-        if (episode == null) return;
-        VodPlayRequest request = VodPlayRequest.create(host.getVodKey(), state.getFlag(), episode, state.isBuiltin(), state.getQualityPosition(), C.TIME_UNSET);
-        state.beginPreload(request);
-        dataSource.preloadContent(request);
+        if (episode == null) clear();
+        else request(episode);
     }
 
     @Nullable
-    VodPlaybackState.PreloadEntry consume(Episode episode) {
-        VodPlaybackState.PreloadEntry preload = state.consumePreload(host.getVodKey(), state.getFlag(), episode);
-        if (preload == null) clear();
-        return preload;
-    }
-
-    boolean seek(Episode episode) {
-        VodPlaybackState.PreloadEntry preload = state.getPreload();
-        return preload != null && !preload.isPending() && preload.request().matches(host.getVodKey(), state.getFlag(), episode) && host.seekToPreloaded(preload.request());
+    Result consume(Episode episode) {
+        Result result = state.consumePreload(host.getVodKey(), state.getFlag(), episode);
+        if (result == null) clear();
+        return result;
     }
 
     void onResult(PlaybackResult<VodPlayRequest> preload) {
-        VodPlaybackState.PreloadEntry pending = state.getPreload();
-        if (preload == null || pending == null || !pending.isPending() || pending.request() != preload.request()) return;
-        VodPlayRequest request = preload.request();
-        Result result = preload.result();
-        if (result != null && !result.getUrl().getValues().isEmpty()) result.getUrl().set(request.getQualityPosition());
-        prepare(request, result, C.TIME_UNSET);
-    }
-
-    void onOpeningChanged() {
-        VodPlaybackState.PreloadEntry preload = state.getPreload();
-        if (preload == null || preload.isPending()) return;
-        Result result = preload.result();
-        long positionMs = startPositionMs(result);
-        if (preload.startPositionMs() == positionMs) return;
-        if (host.updatePreloadedStartPosition(preload.request(), positionMs)) state.completePreload(result, positionMs);
-        else prepare(preload.request(), result, positionMs);
-    }
-
-    void onError(VodPlayRequest request) {
-        VodPlaybackState.PreloadEntry preload = state.getPreload();
-        if (preload != null && preload.request() == request) clear();
+        if (!isPending(preload)) return;
+        apply(preload.request(), preload.result());
     }
 
     void clear() {
-        waiting = false;
-        playedMs = 0;
-        playingSinceMs = C.TIME_UNSET;
-        dataSource.cancelPreloadContent();
         state.clearPreload();
         host.clearPreload();
+    }
+
+    private void request(Episode episode) {
+        VodPlayRequest request = VodPlayRequest.create(host.getVodKey(), state.getFlag(), episode);
+        state.beginPreload(request);
+        dataSource.preloadContent(request);
     }
 
     @Nullable
@@ -119,28 +65,35 @@ final class VodPreloader {
         History history = state.getHistory();
         int offset = history != null && history.isRevPlay() ? -1 : 1;
         Episode episode = state.getRelativeEpisode(offset);
-        return episode.isSelected() || SourceUrl.isResolved(episode.getUrl()) ? null : episode;
+        return episode.isSelected() ? null : episode;
     }
 
-    private void prepare(VodPlayRequest request, Result result, long positionMs) {
+    private boolean isPending(PlaybackResult<VodPlayRequest> preload) {
+        VodPlayRequest pending = state.getPreloadRequest();
+        return preload != null && pending != null && pending.matches(preload.request()) && state.getPreloadResult() == null;
+    }
+
+    private void apply(VodPlayRequest request, Result result) {
         Episode episode = state.findEpisode(host.getVodKey(), request);
-        if (isPreloadable(request, result, episode)) start(request, result, episode, positionMs);
+        if (isPreloadable(request, result, episode)) start(result, episode);
         else clear();
     }
 
     private boolean isPreloadable(VodPlayRequest request, Result result, Episode episode) {
-        return episode != null && host.canPreloadNext() && request.accepts(result) && !result.hasMsg() && !result.needParse() && !result.isUseParse() && !result.getRealUrl().isEmpty() && Source.get().canPreload(result.getUrl().uri());
+        return episode != null && host.canPreloadNext() && request.accepts(result) && !result.hasMsg() && !result.needParse() && !result.isUseParse() && result.getDrm() == null && !result.getRealUrl().isEmpty();
     }
 
-    private long startPositionMs(Result result) {
-        return Math.max(0, VodSkipPolicy.startPositionMs(state.getHistory(), result, C.TIME_UNSET));
-    }
-
-    private void start(VodPlayRequest request, Result result, Episode episode, long positionMs) {
-        if (positionMs == C.TIME_UNSET) positionMs = startPositionMs(result);
-        Flag flag = state.findFlag(host.getVodKey(), request);
-        MediaMetadata metadata = VodPlaybackMedia.metadata(state.getHistory(), flag, episode, result);
-        if (host.preloadPlayback(result, positionMs, metadata, request)) state.completePreload(result, positionMs);
+    private void start(Result result, Episode episode) {
+        result.getUrl().set(state.getQualityPosition());
+        MediaMetadata metadata = VodPlaybackMedia.metadata(state.getHistory(), episode);
+        if (host.preloadPlayback(result, getStartPositionMs(result), metadata)) state.completePreload(result);
         else clear();
+    }
+
+    private long getStartPositionMs(Result result) {
+        History history = state.getHistory();
+        long opening = history == null ? C.TIME_UNSET : history.getOpening();
+        long position = result.hasPosition() ? result.getPosition() : C.TIME_UNSET;
+        return Math.max(0, Math.max(opening, position));
     }
 }

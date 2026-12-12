@@ -1,80 +1,148 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_keep">Keep</string>
-    <string name="app_history">History</string>
+    <string name="app_keep">我的收藏</string>
+    <string name="app_history">最近觀看</string>
 
     <!-- Nav -->
-    <string name="nav_vod">Vod</string>
-    <string name="nav_live">Live</string>
-    <string name="nav_setting">Setting</string>
+    <string name="nav_vod">點播</string>
+    <string name="nav_live">直播</string>
+    <string name="nav_setting">設定</string>
 
     <!-- Menu -->
-    <string name="home_push">Connect</string>
-    <string name="menu_sync">Sync</string>
-    <string name="menu_delete">Delete</string>
-    <string name="menu_search">Search</string>
-    <string name="menu_site">Site</string>
-    <string name="menu_reset">Reset</string>
+    <string name="menu_sync">同步</string>
+    <string name="menu_delete">刪除</string>
+    <string name="menu_search">搜尋</string>
+    <string name="menu_reset">重置</string>
 
     <!-- Vod -->
-    <string name="vod_home">Home</string>
+    <string name="vod_home">推薦</string>
 
     <!-- Detail -->
-    <string name="detail_flag">Flag</string>
-    <string name="detail_episode">Episode</string>
-    <string name="detail_quality">Quality</string>
-    <string name="detail_content">Summary</string>
-    <string name="detail_search">Searching <xliff:g name="name">%s</xliff:g></string>
+    <string name="detail_flag">線路</string>
+    <string name="detail_episode">選集</string>
+    <string name="detail_quality">畫質</string>
+    <string name="detail_content">簡介</string>
+    <string name="detail_search">快搜“<xliff:g name="name">%s</xliff:g>”</string>
 
     <!-- Device -->
-    <string name="device_select">Select devices</string>
-    <string name="device_offline">Device is offline</string>
-    <string name="device_scan">Please scan QR Code to bind</string>
+    <string name="device_select">選擇裝置</string>
+    <string name="device_offline">裝置已離線</string>
+    <string name="device_scan">掃描影視二維碼繫結</string>
 
     <!-- Control -->
-    <string name="seek_seconds">%+d s</string>
-    <string name="control_speed">Speed</string>
-    <string name="pinch_zoom">Zoom %1$d%%</string>
-    <string name="pinch_size">W %1$d%% · H %2$d%%</string>
-    <string name="control_track">Track</string>
-    <string name="control_other">Other</string>
+    <string name="control_speed">倍速</string>
+    <string name="control_scale">縮放</string>
+    <string name="control_track">軌道</string>
+    <string name="control_other">其它</string>
 
     <!-- Dialog -->
-    <string name="dialog_delete_record">Delete all records?</string>
-    <string name="dialog_delete_keep">All keep records will be removed.</string>
-    <string name="dialog_delete_history">All history records will be removed.</string>
+    <string name="dialog_delete_record">刪除全部記錄？</string>
 
     <!-- Timer -->
-    <string name="timer_5">5 minutes</string>
-    <string name="timer_15">15 minutes</string>
-    <string name="timer_30">30 minutes</string>
-    <string name="timer_60">1 hour</string>
-    <string name="timer_delay">Add 5 minutes</string>
-    <string name="timer_cancel">Cancel timer</string>
+    <string name="timer_5">5 分鐘</string>
+    <string name="timer_15">15 分鐘</string>
+    <string name="timer_30">30 分鐘</string>
+    <string name="timer_60">1 小時</string>
+    <string name="timer_delay">延長 5 分鐘</string>
+    <string name="timer_cancel">取消定時器</string>
 
     <!-- Hint -->
-    <string name="shortcut">Shortcut has been added.</string>
+    <string name="shortcut">已新增桌面快捷方式</string>
 
     <string-array name="select_background">
-        <item>Off</item>
-        <item>On</item>
-        <item>PiP</item>
+        <item>關</item>
+        <item>開</item>
+        <item>畫中畫</item>
     </string-array>
 
-    <string name="dialog_action_choose_file">Choose file</string>
-    <string name="dialog_action_delete_config">Delete configuration record</string>
-    <string name="dialog_action_delete_backup">Delete backup</string>
-    <string name="dialog_action_site_search">Search</string>
-    <string name="dialog_action_site_change">Source switching</string>
-    <string name="dialog_action_live_password">Password protection</string>
-    <string name="dialog_action_live_boot">Start on boot</string>
-    <string name="dialog_action_toggle_hint">%1$s: %2$s. Long press to apply to all.</string>
-    <string name="dialog_action_bulk_result">Bulk setting applied — %1$s: %2$s</string>
-    <string name="dialog_action_scan">Scan QR code</string>
-    <string name="dialog_action_sync_two">Sync mode: two-way</string>
-    <string name="dialog_action_sync_upload">Sync mode: upload</string>
-    <string name="dialog_action_sync_download">Sync mode: download</string>
 
+    <string name="menu_select_all">全選</string>
+    <string name="menu_select_none">取消全選</string>
+    <string name="dialog_delete_selected_history">確定要刪除所選的 %1$d 條觀看記錄嗎？</string>
+    <string name="dialog_delete_selected_keep">確定要刪除所選的 %1$d 條收藏嗎？</string>
+    <!-- R141：設定頁「清快取」二次確認（與電視端 SettingActivity 同 key 同文案） -->
+    <string name="setting_cache_confirm">確定清空快取嗎？看片和圖片要重新載入</string>
 
+    <!-- 長輩鎖：直播源 -->
+    <string name="elder_lock_live">直播源</string>
+    <string name="elder_lock_desc">鎖定後僅用此源，播放失敗自動換源</string>
+    <string name="elder_lock_live_none">未匯入</string>
+    <string name="elder_live_need_config">請先在 設定 › 直播 新增直播源</string>
+    <string name="elder_live_blocked">直播源已鎖定，想換請先解鎖</string>
+    <string name="elder_site_blocked">資料來源已鎖定，想換請先解鎖</string>
+
+    <!-- 長輩鎖：一鍵鎖定 -->
+    <string name="elder_lock_title">一鍵鎖定</string>
+    <string name="elder_lock_source">資料來源</string>
+    <string name="elder_lock_route">自動換源</string>
+    <string name="elder_lock_route_auto">開啟</string>
+    <string name="elder_lock_route_manual">未開啟</string>
+    <string name="elder_lock_search">搜尋優先源</string>
+    <string name="elder_lock_search_on">已開啟</string>
+    <string name="elder_lock_search_off">未開啟</string>
+    <string name="elder_lock_search_need_lock">請先鎖定資料來源</string>
+    <string name="elder_detail_empty_search">本源無內容，正搜尋「%1$s」</string>
+    <string name="elder_search_no_source">未配置資料來源，請先在設定裡新增</string>
+    <string name="elder_lock_apply">一鍵鎖定</string>
+    <string name="elder_lock_unlock_entry">解鎖</string>
+    <string name="elder_lock_none">未選擇</string>
+    <string name="elder_lock_hint_off">選定後按「一鍵鎖定」，開機直達</string>
+    <string name="elder_lock_hint_on">已鎖定，想換先解鎖，下面兩項隨時可改</string>
+    <string name="elder_lock_need_unlock_first">已鎖定，想換請先解鎖</string>
+    <string name="elder_lock_need_source">請先選擇資料來源</string>
+    <string name="elder_lock_on">已鎖定：%1$s</string>
+    <string name="elder_lock_off">已解鎖</string>
+
+    <!-- 長輩：退出提示 -->
+    <string name="elder_exit_hint">再按一次返回鍵退出</string>
+
+    <string name="elder_setting_entry">簡易設定</string>
+    <string name="elder_setting_title">簡易設定</string>
+    <string name="elder_setting_lock_entry">一鍵鎖定</string>
+    <string name="elder_setting_full_entry">點播自動全屏</string>
+    <string name="elder_setting_resume_entry">開機看上次影片</string>
+    <string name="elder_setting_boot_live_entry">開機進直播</string>
+    <string name="elder_setting_index_search_entry">首頁快速搜尋</string>
+    <string name="elder_setting_block_third_entry">遮蔽內容提示</string>
+    <string name="elder_setting_size_entry">海報尺寸</string>
+    <string name="elder_setting_restore_entry">恢復預設</string>
+    <string name="elder_setting_restore_confirm">恢復本頁預設設定？資料來源、收藏、歷史保留</string>
+    <string name="elder_setting_restore_done">已恢復預設設定</string>
+    <string name="elder_setting_nav_live_entry">底部導航直播入口</string>
+
+    <!-- 首頁空態（手機版）：分類列表拿不到時的提示 + 一鍵重新載入。
+         文案與電視版（home_empty_source / home_empty_retry）保持完全一致。 -->
+    <string name="empty_source">連線失敗</string>
+    <string name="empty_retry">重新載入</string>
+    <string name="elder_confirm_restore_backup">恢復會覆蓋收藏、歷史和資料來源，繼續？</string>
+    <string name="elder_confirm_delete_backup">刪除這個備份檔案？</string>
+    <string name="site_manage_title">站源管理</string>
+    <string name="site_manage_desc">停用後不在首頁與搜尋顯示</string>
+    <string name="site_manage_count">已啟用 %1$d / 共 %2$d</string>
+    <string name="site_manage_all_on">全部啟用</string>
+    <string name="site_manage_all_off">全部停用</string>
+    <string name="site_manage_on">啟用</string>
+    <string name="site_manage_off">停用</string>
+    <string name="home_empty_no_site">未配置資料來源，請到「簡易設定」開啟</string>
+    <string name="site_manage_filter">只看停用</string>
+    <string name="site_manage_filter_on">只看停用 · %1$d</string>
+    <string name="site_manage_empty_no_config">暫無站源，請先匯入配置</string>
+    <string name="site_manage_empty_all_on">沒有已停用的站源</string>
+    <string name="site_pick_title">選擇資料來源</string>
+    <string name="site_pick_empty">沒有可用的站源</string>
+    <string name="site_pick_in_use">使用中</string>
+    <!-- R121 歷史配置彈窗「啟用/停用」：停用項不可選用、使用中項不可停用 -->
+    <string name="config_disabled_tip">該配置已停用，使用前請先啟用</string>
+    <string name="config_in_use_cannot_off">使用中的配置不能停用</string>
+    <string name="error_no_matching_source">未找到同片的其他站源</string>
+    <string name="error_no_playable_line">該站源無可播放線路</string>
+    <string name="site_manage_disable_confirm">停用全部站源？停用後無法播放</string>
+    <string name="elder_site_locked_hint">已鎖定 · 想換請先解鎖</string>
+    <string name="elder_live_locked_hint">已鎖定 · 想換請先解鎖</string>
+    <string name="site_manage_count_short">%1$d / %2$d</string>
+    <string name="detail_change">換站點</string>
+    <string name="detail_switch_searching">正在查詢其他站源…</string>
+    <string name="list_no_more">沒有更多了</string>
+    <string name="error_retry_hint">點選重試</string>
 </resources>

@@ -11,61 +11,49 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="16dp">
+        android:paddingHorizontal="@dimen/ag_space_6"
+        android:paddingTop="@dimen/ag_space_6"
+        android:paddingBottom="@dimen/ag_space_4">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/danmaku_select"
-            android:textColor="@color/white"
-            android:textSize="16sp" />
+            style="@style/Ag.Text.Body"
+            android:text="@string/danmaku_select" />
 
-        <com.fongmi.android.tv.ui.custom.DialogActionView
-            android:id="@+id/content"
-            android:layout_width="40dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/selector_chip_round"
-            android:contentDescription="@string/content_title"
-            android:focusable="true"
-            android:padding="8dp"
-            android:src="@drawable/ic_action_content" />
-
-        <com.fongmi.android.tv.ui.custom.DialogActionView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/search"
-            android:contentDescription="@string/dialog_action_search_danmaku"
-            android:layout_width="40dp"
+            app:tint="?attr/ag_primary"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/selector_chip_round"
+            android:layout_marginEnd="@dimen/ag_space_4"
+            style="@style/Ag.IconButton"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:focusable="true"
-            android:padding="8dp"
             android:src="@drawable/ic_action_search"
             android:visibility="gone" />
 
-        <com.fongmi.android.tv.ui.custom.DialogActionView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/choose"
-            android:contentDescription="@string/dialog_action_load_danmaku"
-            android:layout_width="40dp"
+            app:tint="?attr/ag_primary"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/selector_chip_round"
+            style="@style/Ag.IconButton"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:focusable="true"
-            android:padding="8dp"
             android:src="@drawable/ic_action_choose" />
 
-        <com.fongmi.android.tv.ui.custom.DialogActionView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/setting"
-            android:contentDescription="@string/danmaku_setting"
-            android:layout_width="40dp"
+            app:tint="?attr/ag_primary"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/selector_chip_round"
+            android:layout_marginStart="@dimen/ag_space_4"
+            style="@style/Ag.IconButton"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:focusable="true"
-            android:padding="8dp"
             android:src="@drawable/ic_danmaku_setting" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -77,11 +65,11 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="24dp"
+        android:paddingStart="@dimen/ag_space_6"
+        android:paddingEnd="@dimen/ag_space_6"
+        android:paddingBottom="@dimen/ag_space_6"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:maxHeight="204dp"
+        app:maxHeight="@dimen/ag_dialog_list_max"
         tools:listitem="@layout/adapter_danmaku" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

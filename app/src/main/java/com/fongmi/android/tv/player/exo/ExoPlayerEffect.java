@@ -1,32 +1,31 @@
 package com.fongmi.android.tv.player.exo;
 
 import androidx.media3.common.Format;
-import androidx.media3.common.audio.AudioEffectParameters;
 import androidx.media3.common.audio.AudioProcessor;
-import androidx.media3.effect.VideoAdjustmentController;
 import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.audio.ExoAudioEffectController;
 
-import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.player.effect.PlayerEffect;
 import com.fongmi.android.tv.player.effect.audio.AudioEffectBands;
 import com.fongmi.android.tv.player.effect.audio.AudioEffectConfig;
+import com.fongmi.android.tv.player.effect.audio.ExoAudioEffectController;
+import com.fongmi.android.tv.player.effect.video.ExoVideoEffectController;
 import com.fongmi.android.tv.player.effect.video.VideoEffectProfile;
 import com.fongmi.android.tv.setting.VideoSetting;
 
 public final class ExoPlayerEffect implements PlayerEffect {
 
     private final ExoAudioEffectController audioEffectController;
+    private final ExoVideoEffectController videoEffectController;
 
     private boolean previewVideoEffect;
     private boolean previewAudioEffect;
     private boolean audioEffectFailed;
     private ExoPlayer player;
-    private VideoAdjustmentController videoAdjustmentController;
 
     public ExoPlayerEffect() {
-        this.audioEffectController = new ExoAudioEffectController(App.get());
+        this.audioEffectController = new ExoAudioEffectController();
+        this.videoEffectController = new ExoVideoEffectController();
     }
 
     public AudioProcessor getAudioProcessor() {
@@ -35,7 +34,6 @@ public final class ExoPlayerEffect implements PlayerEffect {
 
     public void setPlayer(ExoPlayer player) {
         this.player = player;
-        this.videoAdjustmentController = new VideoAdjustmentController(player::setVideoEffects);
     }
 
     public void release() {
@@ -52,6 +50,7 @@ public final class ExoPlayerEffect implements PlayerEffect {
         return switch (player.getVideoEffectsSupport()) {
             case ExoPlayer.VIDEO_EFFECTS_SUPPORTED -> 0;
             case ExoPlayer.VIDEO_EFFECTS_UNSUPPORTED_DRM -> R.string.error_video_effect_drm;
+            case ExoPlayer.VIDEO_EFFECTS_UNSUPPORTED_RENDERER -> R.string.error_video_effect_decode;
             case ExoPlayer.VIDEO_EFFECTS_UNSUPPORTED_TUNNELING -> R.string.error_video_effect_tunnel;
             default -> R.string.error_video_effect_unsupported;
         };
@@ -59,8 +58,8 @@ public final class ExoPlayerEffect implements PlayerEffect {
 
     @Override
     public void applyVideoEffect() {
-        if (supportsVideoEffect()) videoAdjustmentController.setAdjustment(getVideoProfile().toAdjustment(), player.getPlayWhenReady());
-        else videoAdjustmentController.clear();
+        if (supportsVideoEffect() && (previewVideoEffect || VideoSetting.isEnabled())) videoEffectController.apply(player, getVideoProfile());
+        else videoEffectController.clear(player);
     }
 
     @Override
@@ -83,7 +82,6 @@ public final class ExoPlayerEffect implements PlayerEffect {
     @Override
     public int getAudioEffectError() {
         return switch (player.getAudioProcessingSupport()) {
-            case ExoPlayer.AUDIO_PROCESSING_UNAVAILABLE -> 0;
             case ExoPlayer.AUDIO_PROCESSING_SUPPORTED -> audioEffectFailed ? R.string.error_audio_effect_apply : 0;
             case ExoPlayer.AUDIO_PROCESSING_UNSUPPORTED_PASSTHROUGH -> R.string.error_audio_effect_passthrough;
             default -> R.string.error_audio_effect_unsupported;
@@ -123,8 +121,8 @@ public final class ExoPlayerEffect implements PlayerEffect {
         return previewVideoEffect ? VideoEffectProfile.off() : VideoSetting.getAppliedProfile();
     }
 
-    private AudioEffectParameters getAudioConfig(int channelCount) {
-        return previewAudioEffect ? AudioEffectParameters.DEFAULT : AudioEffectConfig.from(getAudioEffectBands(), channelCount);
+    private AudioEffectConfig getAudioConfig(int channelCount) {
+        return previewAudioEffect ? AudioEffectConfig.disabled() : AudioEffectConfig.from(getAudioEffectBands(), channelCount);
     }
 
     private int getAudioChannelCount() {
@@ -134,7 +132,7 @@ public final class ExoPlayerEffect implements PlayerEffect {
 
     private void applyAudioConfig(int channelCount) {
         if (channelCount == Format.NO_VALUE) return;
-        AudioEffectParameters config = getAudioConfig(channelCount);
+        AudioEffectConfig config = getAudioConfig(channelCount);
         audioEffectFailed = !audioEffectController.apply(player, config);
     }
 }

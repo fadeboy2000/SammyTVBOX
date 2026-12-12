@@ -13,7 +13,9 @@ public class Trans {
     private static final boolean ENABLE;
 
     static {
-        ENABLE = "TW".equals(Locale.getDefault().getCountry());
+        // 肥山米看電影：不論系統語言，站點內容（片名、分類、簡介…）一律顯示繁體；
+        // 搜尋與比對時再用 t2s 轉回簡體（大陸站點只認簡體）。
+        ENABLE = true;
         int len = UTF8T.length();
         int capacity = (int) (len / 0.75f) + 1;
         S2T = new HashMap<>(capacity);
@@ -44,17 +46,6 @@ public class Trans {
 
     public static String t2s(boolean pass, String text) {
         return pass || text.isEmpty() ? text : convert(text, T2S);
-    }
-
-    public static String convert(String text, String lang) {
-        if (text == null) return null;
-        String language = lang == null ? "" : lang.trim().toLowerCase(Locale.ROOT);
-        if (language.isEmpty()) return t2s(text);
-        return switch (language) {
-            case "zh-tw", "zh-hk", "zh-mo", "zh-hant" -> s2t(false, text);
-            case "zh-cn", "zh-sg", "zh-hans" -> t2s(false, text);
-            default -> text;
-        };
     }
 
     private static String convert(String text, Map<Character, Character> map) {

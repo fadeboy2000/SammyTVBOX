@@ -61,6 +61,7 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
         mBinding.recycler.setAdapter(mAdapter = new KeepAdapter(this));
         mAdapter.setSize(Product.getSpec(this));
+        mAdapter.setSelectionCallback(this::invalidateOptionsMenu);
     }
 
     private void getKeep() {
@@ -71,12 +72,31 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
         SyncDialog.create().keep().show(this);
     }
 
+    /** 工具栏「删除」：普通态进入选择模式；选择态删除所选（带数量确认）。 */
     private void onDelete() {
-        if (mAdapter.isDelete()) {
-            new MaterialAlertDialogBuilder(this).setTitle(R.string.dialog_delete_record).setMessage(R.string.dialog_delete_keep).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> mAdapter.clear()).show();
-        } else if (mAdapter.getItemCount() > 0) {
-            mAdapter.setDelete(true);
+        if (!mAdapter.isDelete()) {
+            if (mAdapter.getItemCount() > 0) {
+                mAdapter.setDelete(true);
+                invalidateOptionsMenu();
+            }
+            return;
         }
+        int count = mAdapter.getSelectedCount();
+        if (count == 0) return;
+        new MaterialAlertDialogBuilder(this).setTitle(R.string.dialog_delete_record).setMessage(getString(R.string.dialog_delete_selected_keep, count)).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+            mAdapter.removeSelected();
+            // 广播刷新：详情页收藏状态等需要同步
+            RefreshEvent.keep();
+            if (mAdapter.getItemCount() == 0) {
+                mAdapter.setDelete(false);
+            }
+            invalidateOptionsMenu();
+        }).show();
+    }
+
+    private void onSelectAll() {
+        if (mAdapter.getSelectedCount() < mAdapter.getItemCount()) mAdapter.selectAll();
+        else mAdapter.selectNone();
     }
 
     private void loadConfig(Config config, Keep item) {
@@ -107,15 +127,9 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
     }
 
     @Override
-    public void onItemDelete(Keep item) {
-        mAdapter.remove(item.delete(), () -> {
-            if (mAdapter.getItemCount() == 0) mAdapter.setDelete(false);
-        });
-    }
-
-    @Override
     public boolean onLongClick() {
         mAdapter.setDelete(!mAdapter.isDelete());
+        invalidateOptionsMenu();
         return true;
     }
 
@@ -126,16 +140,30 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
     }
 
     @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        boolean select = mAdapter.isDelete();
+        MenuItem all = menu.findItem(R.id.all);
+        all.setVisible(select);
+        all.setTitle(mAdapter.getSelectedCount() < mAdapter.getItemCount() ? R.string.menu_select_all : R.string.menu_select_none);
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) onBackInvoked();
         else if (item.getItemId() == R.id.delete) onDelete();
+        else if (item.getItemId() == R.id.all) onSelectAll();
         else if (item.getItemId() == R.id.sync) onSync();
         return super.onOptionsItemSelected(item);
     }
 
     @Override
     protected void onBackInvoked() {
-        if (mAdapter.isDelete()) mAdapter.setDelete(false);
-        else super.onBackInvoked();
+        if (mAdapter.isDelete()) {
+            mAdapter.setDelete(false);
+            invalidateOptionsMenu();
+        } else {
+            super.onBackInvoked();
+        }
     }
 }

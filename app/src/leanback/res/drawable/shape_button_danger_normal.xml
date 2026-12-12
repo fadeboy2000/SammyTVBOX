@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 危险按钮 · 普通态：淡红面 + 红描边 + 红字（对底 5.55:1） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <solid android:color="?attr/ag_danger_bg" />
+
+    <corners android:radius="?attr/ag_r_l" />
+
+    <stroke
+        android:width="@dimen/ag_stroke_normal"
+        android:color="?attr/ag_danger_stroke" />
+
+    <padding
+        android:bottom="@dimen/ag_space_2"
+        android:left="@dimen/ag_space_3"
+        android:right="@dimen/ag_space_3"
+        android:top="@dimen/ag_space_2" />
+
+</shape>

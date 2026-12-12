@@ -9,5 +9,5 @@
     android:focusableInTouchMode="true"
     android:gravity="center"
     android:textColor="@color/text"
-    android:textSize="14sp"
+    android:textSize="@dimen/ag_text_caption"
     tools:text="解析" />

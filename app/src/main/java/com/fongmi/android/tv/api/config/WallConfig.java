@@ -11,9 +11,10 @@ import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.utils.Download;
+import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
-import com.github.catvod.net.Download;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
@@ -86,7 +87,7 @@ public class WallConfig extends BaseConfig {
     }
 
     private void checkUrl(String url, File file) throws Throwable {
-        if (url.startsWith("file")) Path.writeAtomically(file, Path.local(url));
+        if (url.startsWith("file")) FileUtil.copyAtomically(Path.local(url), file);
         else Download.create(UrlUtil.convert(url), file).tag(TAG).get();
         if (!Path.exists(file)) throw new FileNotFoundException();
     }
@@ -107,11 +108,21 @@ public class WallConfig extends BaseConfig {
     }
 
     private boolean isVideo(File file) {
-        try (MediaMetadataRetriever retriever = new MediaMetadataRetriever()) {
+        // ⚠ 2026-10-16 审计修复（P2）：MediaMetadataRetriever 直到 API 29 才实现 AutoCloseable，
+        // try-with-resources 的隐式 close() 在 minSdk 24~28 的盒子上抛 NoSuchMethodError
+        // （Error 不被 catch Exception 捕获）⇒ Android 9 及以下视频壁纸永远加载失败。
+        // 改回经典 release()（自 API 10 就存在）。
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
             retriever.setDataSource(file.getAbsolutePath());
             return "yes".equalsIgnoreCase(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO));
         } catch (Exception e) {
             return false;
+        } finally {
+            try {
+                retriever.release();
+            } catch (Exception ignored) {
+            }
         }
     }
 

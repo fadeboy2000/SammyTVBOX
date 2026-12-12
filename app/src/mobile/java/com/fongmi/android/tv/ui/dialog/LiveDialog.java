@@ -7,24 +7,23 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
-import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.databinding.DialogLiveBinding;
 import com.fongmi.android.tv.impl.LiveListener;
 import com.fongmi.android.tv.ui.adapter.LiveAdapter;
-import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
-import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
-import java.util.List;
 
 public class LiveDialog extends BaseAlertDialog implements LiveAdapter.OnClickListener {
 
     private DialogLiveBinding binding;
     private LiveListener listener;
     private LiveAdapter adapter;
+
+    public static LiveDialog create() {
+        return new LiveDialog();
+    }
 
     public static void show(FragmentActivity activity) {
         new LiveDialog().show(activity.getSupportFragmentManager(), null);
@@ -41,7 +40,10 @@ public class LiveDialog extends BaseAlertDialog implements LiveAdapter.OnClickLi
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
-        listener = isFull() ? (LiveListener) context : (LiveListener) getParentFragment();
+        // 守卫：宿主没实现 LiveListener 时不强转（与 SiteDialog 同口径），
+        // 否则直接 (LiveListener) context 会抛 ClassCastException 闪退。
+        Object host = isFull() ? context : getParentFragment();
+        listener = host instanceof LiveListener ? (LiveListener) host : null;
     }
 
     @Override
@@ -57,53 +59,19 @@ public class LiveDialog extends BaseAlertDialog implements LiveAdapter.OnClickLi
     @Override
     protected void initView() {
         adapter = new LiveAdapter(this);
-        adapter.setAction(!isFull());
         binding.recycler.setAdapter(adapter);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(true);
         if (isFull()) binding.recycler.setMaxHeight(ResUtil.dp2px(264));
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(1, 8));
         binding.recycler.post(() -> binding.recycler.scrollToPosition(LiveConfig.getHomeIndex()));
     }
 
     @Override
     public void onItemClick(Live item) {
-        listener.setLive(item);
+        // 宿主未实现 LiveListener 时不再强转（见 onAttach 的守卫）—— 退化为「只是看看列表」，
+        // 绝不因为少一个回调就把进程崩掉。
+        if (listener != null) listener.setLive(item);
         dismiss();
-    }
-
-    @Override
-    public void onBootClick(int position, Live item) {
-        item.boot(!item.isBoot()).saveSettings();
-        adapter.notifyItemChanged(position);
-    }
-
-    @Override
-    public void onPassClick(int position, Live item) {
-        item.pass(!item.isPass()).saveSettings();
-        adapter.notifyItemChanged(position);
-    }
-
-    @Override
-    public boolean onBootLongClick(Live item) {
-        boolean result = !item.isBoot();
-        List<Live> lives = LiveConfig.get().getLives();
-        lives.forEach(live -> live.boot(result));
-        Live.saveSettings(lives);
-        adapter.notifyItemRangeChanged(0, adapter.getItemCount());
-        Notify.show(getString(R.string.dialog_action_bulk_result, getString(R.string.dialog_action_live_boot), getString(result ? R.string.setting_on : R.string.setting_off)));
-        return true;
-    }
-
-    @Override
-    public boolean onPassLongClick(Live item) {
-        boolean result = !item.isPass();
-        List<Live> lives = LiveConfig.get().getLives();
-        lives.forEach(live -> live.pass(result));
-        Live.saveSettings(lives);
-        adapter.notifyItemRangeChanged(0, adapter.getItemCount());
-        Notify.show(getString(R.string.dialog_action_bulk_result, getString(R.string.dialog_action_live_password), getString(result ? R.string.setting_off : R.string.setting_on)));
-        return true;
     }
 
     @Override

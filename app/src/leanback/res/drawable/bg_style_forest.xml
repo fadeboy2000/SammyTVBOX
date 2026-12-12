@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 介面風格底圖：鋪滿整個視窗（不要直接用 jpg，否則按原尺寸畫、不會拉滿） -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="fill"
+    android:src="@drawable/bg_style_forest_img" />

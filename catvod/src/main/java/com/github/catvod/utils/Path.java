@@ -1,23 +1,19 @@
 package com.github.catvod.utils;
 
-import android.net.Uri;
 import android.os.Environment;
+import android.os.StatFs;
 import android.system.ErrnoException;
 import android.system.Os;
-import android.system.OsConstants;
 
-import com.github.catvod.Runtime;
+import com.github.catvod.Init;
 import com.orhanobut.logger.Logger;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InterruptedIOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,7 +22,6 @@ import java.util.List;
 public class Path {
 
     private static final String TAG = Path.class.getSimpleName();
-    private static final int BUFFER_SIZE = 16 * 1024;
 
     private static File mkdir(File file) {
         if (file == null || file.exists()) return file;
@@ -47,11 +42,11 @@ public class Path {
     }
 
     public static File cache() {
-        return Runtime.context().getCacheDir();
+        return Init.context().getCacheDir();
     }
 
     public static File files() {
-        return Runtime.context().getFilesDir();
+        return Init.context().getFilesDir();
     }
 
     public static String rootPath() {
@@ -62,8 +57,21 @@ public class Path {
         return mkdir(new File(root(), "TV"));
     }
 
+    /**
+     * 备份目录。旧版直接写公共外部存储根目录（root()/TV/backup），
+     * 在 Android 10+ 的 TV 盒子上拿不到「所有文件访问」授权时目录创建与写入都会失败，
+     * 导致备份必然报错；这里改用<b>应用专属外部目录</b>（Android/data/&lt;pkg&gt;/files/backup），
+     * 任何版本、任何机型都无需存储权限即可写入。
+     */
     public static File backup() {
-        return mkdir(new File(tv(), "backup"));
+        File external = Init.context().getExternalFilesDir(null);
+        File base = external != null ? external : Init.context().getFilesDir();
+        return mkdir(new File(base, "backup"));
+    }
+
+    /** 旧版备份目录（公共外部存储），仅供迁移读取，不再写入。 */
+    public static File backupLegacy() {
+        return new File(root(), "TV/backup");
     }
 
     public static File font() {
@@ -108,6 +116,10 @@ public class Path {
 
     public static File epg() {
         return mkdir(new File(cache(), "epg"));
+    }
+
+    public static File jpa() {
+        return mkdir(new File(cache(), "jpa"));
     }
 
     public static File thunder() {
@@ -170,20 +182,10 @@ public class Path {
 
     public static String read(InputStream is) {
         try {
-            return readOrThrow(is);
+            return new String(readToByte(is), StandardCharsets.UTF_8);
         } catch (IOException e) {
             return "";
         }
-    }
-
-    public static String readOrThrow(InputStream is) throws IOException {
-        return new String(readToByte(is), StandardCharsets.UTF_8);
-    }
-
-    public static InputStream open(Uri uri, String error) throws IOException {
-        InputStream input = Runtime.context().getContentResolver().openInputStream(uri);
-        if (input == null) throw new IOException(error);
-        return input;
     }
 
     public static byte[] readToByte(File file) {
@@ -194,55 +196,24 @@ public class Path {
         }
     }
 
-    public static byte[] readToByte(InputStream is) throws IOException {
+    private static byte[] readToByte(InputStream is) throws IOException {
         try (InputStream input = is; ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            transfer(input, bos);
+            int read;
+            byte[] buffer = new byte[16384];
+            while ((read = input.read(buffer)) != -1) bos.write(buffer, 0, read);
             return bos.toByteArray();
         }
     }
 
     public static File write(File file, InputStream is) {
         try (InputStream input = is; FileOutputStream output = new FileOutputStream(create(file))) {
-            transfer(input, output);
+            int read;
+            byte[] buffer = new byte[16384];
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
             return file;
         } catch (IOException e) {
             return file;
         }
-    }
-
-    public static void writeAtomically(File file, InputStream is) throws IOException {
-        try (InputStream input = is) {
-            File parent = file.getAbsoluteFile().getParentFile();
-            if (parent == null || (!parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory())) throw new IOException("Unable to create " + parent);
-            File temp = File.createTempFile("write-", ".tmp", parent);
-            try {
-                writeSynced(temp, input);
-                move(temp, file);
-            } finally {
-                clear(temp);
-            }
-        }
-    }
-
-    private static void writeSynced(File file, InputStream input) throws IOException {
-        try (FileOutputStream output = new FileOutputStream(file)) {
-            transfer(input, output);
-            output.flush();
-            output.getFD().sync();
-        }
-    }
-
-    public static void writeAtomically(File file, File source) throws IOException {
-        if (source.getCanonicalFile().equals(file.getCanonicalFile())) return;
-        writeAtomically(file, new FileInputStream(source));
-    }
-
-    public static void writeAtomically(File file, Uri source) throws IOException {
-        writeAtomically(file, open(source, "Unable to open " + source));
-    }
-
-    public static void writeAtomically(File file, byte[] data) throws IOException {
-        writeAtomically(file, new ByteArrayInputStream(data));
     }
 
     public static File write(File file, byte[] data) {
@@ -269,14 +240,6 @@ public class Path {
         }
     }
 
-    public static void deleteIfExists(File file) throws IOException {
-        try {
-            Os.remove(file.getAbsolutePath());
-        } catch (ErrnoException e) {
-            if (e.errno != OsConstants.ENOENT) throw new IOException("Unable to delete " + file, e);
-        }
-    }
-
     public static void move(File source, File target) throws IOException {
         try {
             Os.rename(source.getAbsolutePath(), target.getAbsolutePath());
@@ -294,13 +257,12 @@ public class Path {
     }
 
     public static long available(File file) {
-        File directory = file == null ? null : file.getAbsoluteFile();
-        while (directory != null && !directory.isDirectory()) directory = directory.getParentFile();
-        return directory == null ? 0 : directory.getUsableSpace();
-    }
-
-    public static void requireSpace(File file, long bytes) throws IOException {
-        if (bytes > 0 && available(file) < bytes) throw new IOException("Insufficient storage space");
+        try {
+            StatFs stat = new StatFs(file.getAbsolutePath());
+            return stat.getAvailableBlocksLong() * stat.getBlockSizeLong();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     private static void copyOrThrow(File in, File out) throws IOException {
@@ -309,16 +271,9 @@ public class Path {
 
     private static void copyOrThrow(InputStream in, File out) throws IOException {
         try (InputStream input = in; FileOutputStream output = new FileOutputStream(create(out))) {
-            transfer(input, output);
-        }
-    }
-
-    private static void transfer(InputStream input, OutputStream output) throws IOException {
-        int read;
-        byte[] buffer = new byte[BUFFER_SIZE];
-        while ((read = input.read(buffer)) != -1) {
-            if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Canceled");
-            output.write(buffer, 0, read);
+            int read;
+            byte[] buffer = new byte[16384];
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
         }
     }
 
@@ -348,18 +303,13 @@ public class Path {
             if (parent != null) mkdir(parent);
             if (file.exists()) clear(file);
             if (file.createNewFile()) Logger.t(TAG).d("Create:" + file);
-            return chmod(file);
+            file.setReadable(true);
+            file.setWritable(true);
+            file.setExecutable(true);
+            Shell.exec("chmod 777 " + file);
+            return file;
         } catch (IOException e) {
             return file;
         }
-    }
-
-    public static File chmod(File file) {
-        try {
-            Os.chmod(file.getAbsolutePath(), 0777);
-        } catch (ErrnoException e) {
-            e.printStackTrace();
-        }
-        return file;
     }
 }

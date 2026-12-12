@@ -50,12 +50,11 @@ public class Migrations {
         }
     };
 
+    /** Config 加启停标记：历史配置弹窗「删除→启停」改造，存量配置默认全部启用，升级不清库。 */
     public static final Migration MIGRATION_35_36 = new Migration(35, 36) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
-            database.execSQL("DROP TABLE Track");
-            database.execSQL("CREATE TABLE Track (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` INTEGER NOT NULL, `role` INTEGER NOT NULL, `ordinal` INTEGER NOT NULL, `key` TEXT, `name` TEXT, `format` TEXT, `label` TEXT, `language` TEXT, `mimeType` TEXT, `selected` INTEGER NOT NULL)");
-            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_Track_key_type_role` ON `Track` (`key`, `type`, `role`)");
+            database.execSQL("ALTER TABLE Config ADD COLUMN checked INTEGER NOT NULL DEFAULT 1");
         }
     };
 }

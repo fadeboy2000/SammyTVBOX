@@ -17,7 +17,6 @@ import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.content.pm.SharedLibraryInfo;
-import android.content.pm.Signature;
 import android.content.pm.VersionedPackage;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
@@ -33,11 +32,9 @@ import java.util.List;
 
 public class Hook extends PackageManager {
 
-    private final String sign;
     private final String pkgn;
 
-    public Hook(String sign, String pkgn) {
-        this.sign = sign;
+    public Hook(String pkgn) {
         this.pkgn = pkgn;
     }
 
@@ -47,9 +44,8 @@ public class Hook extends PackageManager {
 
     @Override
     public PackageInfo getPackageInfo(@NonNull String packageName, int flags) {
-        PackageInfo info = new PackageInfo();
-        info.signatures = new Signature[]{new Signature(sign)};
-        return info;
+        // 签名伪装已移除：此类仅作桩基类，实际调用方（DelegateHook）覆写为纯转发
+        return new PackageInfo();
     }
 
     @Override

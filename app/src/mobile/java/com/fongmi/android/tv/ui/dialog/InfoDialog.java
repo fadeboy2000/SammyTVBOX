@@ -1,7 +1,5 @@
 package com.fongmi.android.tv.ui.dialog;
 
-import static com.github.catvod.utils.Util.substring;
-
 import android.text.TextUtils;
 import android.view.View;
 
@@ -18,6 +16,10 @@ import java.util.Map;
 
 public class InfoDialog extends BaseAlertDialog {
 
+    private static final String KEY_TITLE = "title";
+    private static final String KEY_URL = "url";
+    private static final String KEY_HEADERS = "headers";
+
     private final Map<String, String> headers = new LinkedHashMap<>();
     private DialogInfoBinding binding;
     private String title = "";
@@ -29,7 +31,31 @@ public class InfoDialog extends BaseAlertDialog {
         dialog.title = player.getMediaTitle();
         dialog.headers.putAll(player.getHeaders());
         dialog.url = TextUtils.isEmpty(url) ? "" : url;
+        dialog.persistInfo();
         return dialog;
+    }
+
+    /** 把分享用的标题 / 地址 / 请求头写进 arguments，供重建后还原（否则弹窗会变成空白）。 */
+    private void persistInfo() {
+        persist(KEY_TITLE, title);
+        persist(KEY_URL, url);
+        String[] pairs = new String[headers.size() * 2];
+        int i = 0;
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            pairs[i++] = entry.getKey();
+            pairs[i++] = entry.getValue();
+        }
+        persist(KEY_HEADERS, pairs);
+    }
+
+    @Override
+    protected void restoreArguments() {
+        title = persistedString(KEY_TITLE, title);
+        url = persistedString(KEY_URL, url);
+        String[] pairs = persistedArray(KEY_HEADERS);
+        if (pairs == null) return;
+        headers.clear();
+        for (int i = 0; i + 1 < pairs.length; i += 2) headers.put(pairs[i], pairs[i + 1]);
     }
 
     public void show(FragmentActivity activity) {
@@ -52,7 +78,7 @@ public class InfoDialog extends BaseAlertDialog {
         binding.title.setText(title);
         binding.url.setText(url = buildUrl());
         binding.header.setText(header = buildHeader());
-        binding.title.setSingleLine(!TextUtils.isEmpty(url) && title.contains(url));
+        binding.title.setSingleLine(title.contains(url));
         binding.url.setVisibility(TextUtils.isEmpty(url) ? View.GONE : View.VISIBLE);
         binding.header.setVisibility(TextUtils.isEmpty(header) ? View.GONE : View.VISIBLE);
     }
@@ -82,7 +108,7 @@ public class InfoDialog extends BaseAlertDialog {
         if (headers.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
         for (String key : headers.keySet()) sb.append(key).append(" : ").append(headers.get(key)).append("\n");
-        return substring(sb.toString());
+        return Util.substring(sb.toString());
     }
 
     public interface Listener {

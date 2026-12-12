@@ -9,20 +9,18 @@ import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.bean.Header;
 import com.github.catvod.bean.Proxy;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Json;
-import com.github.catvod.utils.Task;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.io.InterruptedIOException;
-import java.net.SocketTimeoutException;
 import java.util.List;
-import java.util.concurrent.CancellationException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -33,7 +31,6 @@ abstract class BaseConfig {
     public static final int WALL = 2;
 
     private final AtomicInteger taskId = new AtomicInteger(0);
-    private final Object loadLock = new Object();
 
     protected boolean sync;
     protected volatile Config config;
@@ -46,9 +43,6 @@ abstract class BaseConfig {
     protected abstract void load(Config config) throws Throwable;
 
     protected abstract boolean isLoaded();
-
-    protected void cancelLoad() {
-    }
 
     public synchronized void ensureLoaded() {
         try {
@@ -66,8 +60,7 @@ abstract class BaseConfig {
     }
 
     public boolean needSync(String url) {
-        Config selected = getConfig();
-        return sync || selected.isEmpty() || url.equals(selected.getUrl());
+        return sync || config == null || TextUtils.isEmpty(config.getUrl()) || url.equals(config.getUrl());
     }
 
     public Config getConfig() {
@@ -87,24 +80,10 @@ abstract class BaseConfig {
     }
 
     public void load(Callback callback) {
-        synchronized (loadLock) {
-            int id = taskId.incrementAndGet();
-            if (future != null && !future.isDone()) {
-                cancelLoad();
-                future.cancel(true);
-            }
-            future = Task.submit(() -> loadConfig(id, config, callback));
-        }
+        int id = taskId.incrementAndGet();
+        if (future != null && !future.isDone()) future.cancel(true);
+        future = Task.submit(() -> loadConfig(id, config, callback));
         callback.start();
-    }
-
-    public void cancel() {
-        synchronized (loadLock) {
-            taskId.incrementAndGet();
-            cancelLoad();
-            OkHttp.cancel(getTag());
-            if (future != null && !future.isDone()) future.cancel(true);
-        }
     }
 
     protected void loadConfig(int id, Config config, Callback callback) {
@@ -113,49 +92,59 @@ abstract class BaseConfig {
             OkHttp.cancel(getTag());
             load(config);
             if (taskId.get() != id) return;
-            completeLoad(id, config, callback);
+            if (config.equals(this.config)) config.update();
+            App.post(() -> Notify.showThird(config.getNotice()));
+            App.post(callback::success);
         } catch (Throwable e) {
-            if (isCanceled(e)) return;
             e.printStackTrace();
+            if (isCanceled(e)) return;
             if (taskId.get() != id) return;
-            App.post(() -> {
-                if (taskId.get() == id) callback.error(TextUtils.isEmpty(config.getUrl()) ? "" : Notify.getError(R.string.error_config_get, e));
-            });
+            if (TextUtils.isEmpty(config.getUrl())) App.post(() -> callback.error(""));
+            else App.post(() -> callback.error(Notify.getError(R.string.error_config_get, e)));
+        } finally {
+            if (taskId.get() == id) postEvent();
         }
-        if (taskId.get() == id) postEvent();
-    }
-
-    private void completeLoad(int id, Config config, Callback callback) {
-        if (config.equals(this.config)) config.update();
-        String notice = config.getNotice();
-        App.post(() -> {
-            if (taskId.get() != id) return;
-            Notify.show(notice);
-            callback.success();
-        });
     }
 
     protected boolean isCanceled(Throwable e) {
-        if (Thread.currentThread().isInterrupted()) return true;
-        boolean canceled = false;
-        boolean timedOut = false;
-        for (Throwable current = e; current != null; current = current.getCause()) {
-            if (current instanceof InterruptedException || current instanceof CancellationException) return true;
-            canceled |= current instanceof InterruptedIOException || "Canceled".equals(current.getMessage());
-            timedOut |= current instanceof SocketTimeoutException;
-        }
-        return canceled && !timedOut;
+        if ("Canceled".equals(e.getMessage())) return true;
+        if (e instanceof InterruptedException) return true;
+        if (e instanceof InterruptedIOException) return true;
+        return e.getCause() instanceof InterruptedIOException;
     }
 
     protected JsonArray fetchArray(JsonObject object, String key) {
+        return fetchArray(object, key, true);
+    }
+
+    /**
+     * 解析 {@code headers / proxy / rules / doh} 这类「可以写成内联数组、也可以写成一个 URL」的字段。
+     *
+     * @param allowNetwork <b>false = 离线重建</b>（{@code VodConfig#loadFromCache}）：
+     *                     只取内联数组，URL 形式的项直接跳过 —— 否则 {@link #fetch} 会在
+     *                     <b>调用线程上同步下载</b>，而 loadFromCache 的调用链顶端是 Activity 主线程，
+     *                     四项串行最坏 4×30s，表现就是「开机后画面一直不动」。
+     *                     跳过不会丢规则：后台 {@code load()} 完成时会用 allowNetwork=true 重建一次，
+     *                     URL 形式的规则那时补齐。
+     */
+    protected JsonArray fetchArray(JsonObject object, String key, boolean allowNetwork) {
         if (!object.has(key)) return new JsonArray();
         JsonElement element = object.get(key);
         if (element.isJsonObject()) return new JsonArray();
-        if (element.isJsonPrimitive()) element = fetch(element.getAsString());
+        if (element.isJsonPrimitive()) {
+            // 整个字段就是一个 URL —— 离线态直接放弃
+            if (!allowNetwork) return new JsonArray();
+            element = fetch(element.getAsString());
+        }
         JsonArray result = new JsonArray();
         for (JsonElement item : element.getAsJsonArray()) {
-            if (item.isJsonPrimitive()) result.addAll(fetch(item.getAsString()));
-            else if (item.isJsonObject()) result.add(item);
+            if (item.isJsonPrimitive()) {
+                // 数组里的每一项也是 URL
+                if (!allowNetwork) continue;
+                result.addAll(fetch(item.getAsString()));
+            } else if (item.isJsonObject()) {
+                result.add(item);
+            }
         }
         return result;
     }
