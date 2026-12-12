@@ -33,8 +33,8 @@ import java.util.concurrent.TimeUnit;
  *   <li>只影響「換站點」清單與自動挑首頁站；搜尋、換線路、自動換倉口、站點管理都照舊看得到全部站點
  *       （有些站點首頁空白但搜尋很好用，例如網盤搜尋類）。</li>
  *   <li>「空」= 連線成功、資料讀得出來，但<b>沒有任何分類、也沒有任何影片</b>。連不上、逾時、格式錯誤都不算空，不隱藏。</li>
- *   <li>要連續兩次看到空才隱藏；只要看到一次有內容就立刻恢復。7 天沒再確認的紀錄自動失效。</li>
- *   <li>伺服器每日檢查（sites.json，獨立檔案，舊版 App 不讀）也只標「連續兩天都空」的站點；
+ *   <li>看到空就隱藏（Mina 2026-12-12：寧可先藏起來）；只要看到一次有內容就立刻恢復。7 天沒再確認的紀錄自動失效。</li>
+ *   <li>伺服器每日檢查（sites.json，獨立檔案，舊版 App 不讀）只能檢查 HTTP 站點，爬蟲站點靠本機檢查；
  *       本機只要看過有內容就以本機為準。</li>
  *   <li>目前使用中的站點永遠不隱藏；隱藏後若一個都不剩就全部顯示。</li>
  * </ul>
@@ -46,14 +46,15 @@ public final class SiteStatus {
     private static final String KEY_LOCAL = "site_status_local";
     private static final String KEY_REMOTE = "site_status_remote";
     private static final String KEY_PROBE = "site_status_probe_";
-    private static final int EMPTY_STREAK = 2;
+    private static final int EMPTY_STREAK = 1;
     private static final long EXPIRE = TimeUnit.DAYS.toMillis(7);
     private static final long PROBE_INTERVAL = TimeUnit.HOURS.toMillis(24);
     private static final int MAX_ENTRIES = 3000;
-    private static final int MAX_PROBE = 80;
+    private static final int MAX_PROBE = 120;
 
     /** key = 倉口網址 + "\n" + 站點 key；value = {連續空次數（0 = 上次有內容）, 時間}。 */
     private static Map<String, long[]> local;
+    private static final java.util.concurrent.atomic.AtomicBoolean probing = new java.util.concurrent.atomic.AtomicBoolean();
     /** 倉口網址 → 伺服器判定為空的站點 key。 */
     private static Map<String, Set<String>> remote;
 
@@ -71,6 +72,16 @@ public final class SiteStatus {
 
     public static boolean isEmpty(Result result) {
         return result != null && !result.hasMsg() && result.getTypes().isEmpty() && result.getList().isEmpty();
+    }
+
+    /**
+     * 讀首頁並記錄結果。上次閃退後的第一次爬蟲首頁會被 SiteApi 故意跳過（回傳空），那次不記錄，免得誤判成空站。
+     */
+    public static Result homeContent(Site site) throws Exception {
+        boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
+        Result result = SiteApi.homeContent(site);
+        if (!skipped) record(site, result);
+        return result;
     }
 
     /** 讀首頁成功後記一筆（例外 / 失敗不要呼叫）。 */
@@ -140,18 +151,25 @@ public final class SiteStatus {
     }
 
     /**
-     * 只檢查 HTTP 型站點（type 0/1/4），不在背景啟動爬蟲（type 3），避免背景載入 jar / JS 影響穩定性。
-     * 爬蟲站點只靠實際讀首頁（使用者換站點、自動挑首頁站）時順便記錄。
+     * 檢查目前倉口所有站點的首頁（含爬蟲站點，和全站搜尋一樣的讀法），每個倉口每 24 小時一次，
+     * 2 條低優先背景執行緒、每站最多等 20 秒。
      */
-    private static void probeCurrent() {
+    public static void probeCurrent() {
         String depot = depot();
         if (TextUtils.isEmpty(depot)) return;
         String key = KEY_PROBE + depot.hashCode();
         if (System.currentTimeMillis() - Prefers.getLong(key, 0) < PROBE_INTERVAL) return;
+        if (!probing.compareAndSet(false, true)) return;
+        try {
+            probe(depot, key);
+        } finally {
+            probing.set(false);
+        }
+    }
+
+    private static void probe(String depot, String key) {
         List<Site> sites = new ArrayList<>();
         for (Site site : VodConfig.get().getSites()) {
-            Integer type = site.getType();
-            if (type == null || type == 3) continue;
             sites.add(site);
             if (sites.size() >= MAX_PROBE) break;
         }
@@ -161,12 +179,12 @@ public final class SiteStatus {
             List<Future<Result>> futures = new ArrayList<>();
             for (Site site : sites) futures.add(pool.submit(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-                return SiteApi.homeContent(site);
+                if (!depot.equals(depot())) return null;
+                return homeContent(site);
             }));
             for (int i = 0; i < futures.size(); i++) {
                 try {
-                    Result result = futures.get(i).get(20, TimeUnit.SECONDS);
-                    if (depot.equals(depot())) record(sites.get(i), result);
+                    futures.get(i).get(20, TimeUnit.SECONDS);
                 } catch (Throwable ignored) {
                 }
             }

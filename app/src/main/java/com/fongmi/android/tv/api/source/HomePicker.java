@@ -2,7 +2,6 @@ package com.fongmi.android.tv.api.source;
 
 import android.os.SystemClock;
 
-import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
@@ -54,8 +53,7 @@ public final class HomePicker {
         Result result = null;
         Exception error = null;
         try {
-            result = SiteApi.homeContent(home);
-            SiteStatus.record(home, result);
+            result = SiteStatus.homeContent(home);
         } catch (Exception e) {
             error = e;
         }
@@ -88,7 +86,7 @@ public final class HomePicker {
         ExecutorService pool = Executors.newFixedThreadPool(Math.min(4, candidates.size()));
         try {
             List<Future<Result>> futures = new ArrayList<>();
-            for (Site site : candidates) futures.add(pool.submit(() -> SiteApi.homeContent(site)));
+            for (Site site : candidates) futures.add(pool.submit(() -> SiteStatus.homeContent(site)));
             long deadline = SystemClock.elapsedRealtime() + PROBE_BUDGET;
             int bestIndex = -1;
             Result best = null;
@@ -97,7 +95,6 @@ public final class HomePicker {
                 Result r = null;
                 try {
                     if (left > 0) r = futures.get(i).get(left, TimeUnit.MILLISECONDS);
-                    SiteStatus.record(candidates.get(i), r);
                 } catch (Throwable ignored) {
                 }
                 int n = types(r);

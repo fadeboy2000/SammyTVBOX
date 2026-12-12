@@ -14,7 +14,7 @@
 評分規則與 App 內 SourceHealth.computeScore() 一致。
 
 另外輸出 sites.json：每個健康倉口裡「首頁是空的」HTTP 型站點（type 0/1/4）。
-只有連線成功、格式正確、卻沒有任何分類也沒有任何影片，而且連續兩天都這樣，才列入 empty。
+只有連線成功、格式正確、卻沒有任何分類也沒有任何影片，才列入 empty（爬蟲站點伺服器跑不了，由 App 本機檢查）。
 App（b41 起）只用它在「換站點」清單隱藏站點；healthy.json 格式完全不變，舊版不受影響。
 """
 
@@ -301,7 +301,7 @@ def check_sites(depots, previous):
     for url, entry in out.items():
         prev = previous.get(url) or {}
         before = set(prev.get("suspect") or []) | set(prev.get("empty") or [])
-        entry["empty"] = [k for k in entry["suspect"] if k in before]
+        entry["empty"] = list(entry["suspect"])  # Mina 2026-12-12：看到空就藏，不必等第二天
     return out
 
 

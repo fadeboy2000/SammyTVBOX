@@ -57,6 +57,9 @@ public class SourceManager {
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final Runnable periodic = this::onPeriodic;
+    /** 站點首頁檢查（SiteStatus）：開 App 3 分鐘後跑一次，之後每 6 小時看一下（同一倉口 24 小時內只檢查一次）。 */
+    private final Runnable sitePeriodic = this::onSitePeriodic;
+    private static final long SITE_INTERVAL = TimeUnit.HOURS.toMillis(6);
     private volatile ExecutorService pool;
     private volatile int done;
     private volatile int total;
@@ -70,6 +73,30 @@ public class SourceManager {
         // 第一次安裝（從未檢測過）時盡快開始，讓空白的 App 自己找到可用倉口。
         boolean firstRun = SourceSetting.getLastCheck() == 0;
         schedule(firstRun ? FIRST_RUN_DELAY : Math.max(FIRST_DELAY, remain));
+        App.removeCallbacks(sitePeriodic);
+        App.post(sitePeriodic, FIRST_DELAY);
+    }
+
+    private void onSitePeriodic() {
+        App.removeCallbacks(sitePeriodic);
+        if (isWatching() || running.get()) {
+            App.post(sitePeriodic, BUSY_DELAY);
+            return;
+        }
+        refreshSites();
+        App.post(sitePeriodic, SITE_INTERVAL);
+    }
+
+    /** 背景低優先更新站點首頁紀錄（伺服器 sites.json + 本機檢查目前倉口）。 */
+    public static void refreshSites() {
+        Task.execute(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            try {
+                SiteStatus.refresh();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     public void reschedule() {
@@ -129,14 +156,7 @@ public class SourceManager {
                 running.set(false);
                 App.post(this::notifyFinish);
                 // 順便更新「首頁空白站點」紀錄（獨立背景工作，不拖住倉口檢測的完成狀態）。
-                Task.execute(() -> {
-                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-                    try {
-                        SiteStatus.refresh();
-                    } catch (Throwable e) {
-                        e.printStackTrace();
-                    }
-                });
+                refreshSites();
                 if (auto && SourceSetting.isEnabled()) App.post(this::evaluateCurrent);
             }
         });
