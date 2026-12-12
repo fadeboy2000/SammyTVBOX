@@ -15,7 +15,8 @@
 
 另外輸出 sites.json：每個健康倉口裡「首頁是空的」HTTP 型站點（type 0/1/4）。
 只有連線成功、格式正確、卻沒有任何分類也沒有任何影片，才列入 empty（爬蟲站點伺服器跑不了，由 App 本機檢查）。
-App（b41 起）只用它在「換站點」清單隱藏站點；healthy.json 格式完全不變，舊版不受影響。
+App（b44 起）用它在「換站點」清單隱藏站點；b48 起也顯示 scores（伺服器評分，與實際觀看的 ★ 分數分開）。
+healthy.json 格式完全不變，舊版不受影響。
 """
 
 import argparse
@@ -314,6 +315,87 @@ def category_count(api, kind, tid):
         return None
 
 
+def _get_text(url):
+    start = time.monotonic()
+    status, body = http_get(url, SITE_TIMEOUT, 2 * 1024 * 1024)
+    if status >= 400:
+        raise ValueError(f"HTTP {status}")
+    return body.decode("utf-8", errors="ignore").strip(), int((time.monotonic() - start) * 1000)
+
+
+def _q(api, params):
+    return api + ("&" if "?" in api else "?") + urllib.parse.urlencode(params)
+
+
+def _vods(kind, text):
+    """回傳 [(id, name, 有沒有播放網址)]。"""
+    if kind == 0:
+        out = []
+        for block in re.findall(r"<video[\s>].*?</video>", text, re.S):
+            vid = re.search(r"<id>(.*?)</id>", block, re.S)
+            name = re.search(r"<name>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</name>", block, re.S)
+            play = re.search(r"<dd[^>]*>(?:<!\[CDATA\[)?\s*\S", block, re.S)
+            out.append(((vid.group(1).strip() if vid else ""), (name.group(1).strip() if name else ""), bool(play)))
+        return out
+    obj = json.loads(text)
+    items = obj.get("list") if isinstance(obj, dict) else None
+    return [(str(v.get("vod_id", "")), str(v.get("vod_name", "")), bool(str(v.get("vod_play_url") or "").strip())) for v in (items or []) if isinstance(v, dict)]
+
+
+def site_score(site):
+    """伺服器評分（0~100），只給 HTTP 型站點（type 0/1/4）。連不上首頁回傳 None（不給分，App 不顯示）。
+
+    首頁讀得到 20、首頁速度 20、分類 ≥2 個 15、有影片 20、詳情有播放網址 15、搜尋有結果 10。
+    """
+    api = str(site.get("api", ""))
+    kind = site.get("type")
+    try:
+        text, ms = _get_text(_q(api, {"filter": "true"}) if kind == 4 else api)
+        if kind == 0:
+            if "<rss" not in text:
+                return None
+            tids = re.findall(r"<ty[^>]*\sid=\"([^\"]+)\"", text)
+        else:
+            obj = json.loads(text)
+            if not isinstance(obj, dict):
+                return None
+            tids = [str(c.get("type_id")) for c in (obj.get("class") or []) if isinstance(c, dict) and c.get("type_id") is not None]
+        vods = _vods(kind, text)
+    except Exception:
+        return None
+    score = 20
+    score += 20 if ms <= 1000 else 0 if ms >= 8000 else round(20 * (8000 - ms) / 7000)
+    score += 15 if len(tids) >= 2 else 7 if tids else 0
+    if not vods:
+        for tid in tids[:2]:
+            try:
+                vods = _vods(kind, _get_text(_q(api, {"ac": "videolist" if kind == 0 else "detail", "t": tid, "pg": "1"}))[0])
+            except Exception:
+                vods = []
+            if vods:
+                break
+    if not vods:
+        return score
+    score += 20
+    vid, name, play = vods[0]
+    if not play and vid:
+        try:
+            detail = _vods(kind, _get_text(_q(api, {"ac": "videolist" if kind == 0 else "detail", "ids": vid}))[0])
+            play = bool(detail and detail[0][2])
+        except Exception:
+            play = False
+    if play:
+        score += 15
+    word = re.sub(r"[\s\W_]+", "", name)[:2]
+    if word:
+        try:
+            if _vods(kind, _get_text(_q(api, {"wd": word}))[0]):
+                score += 10
+        except Exception:
+            pass
+    return min(score, 100)
+
+
 def check_sites(depots, previous):
     """depots: {倉口網址: [站點...]}；previous: 上一次的 sites.json depots。"""
     jobs = []
@@ -323,8 +405,10 @@ def check_sites(depots, previous):
             jobs.append((url, site))
     out = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        for (url, site), res in zip(jobs, pool.map(lambda j: site_home(j[1]), jobs)):
-            entry = out.setdefault(url, {"checked": 0, "suspect": [], "empty": []})
+        for (url, site), (res, sc) in zip(jobs, pool.map(lambda j: (site_home(j[1]), site_score(j[1])), jobs)):
+            entry = out.setdefault(url, {"checked": 0, "suspect": [], "empty": [], "scores": {}})
+            if sc is not None:
+                entry["scores"][str(site["key"])] = sc
             if res is None:
                 continue
             entry["checked"] += 1

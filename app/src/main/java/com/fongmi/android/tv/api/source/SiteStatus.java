@@ -45,7 +45,7 @@ public final class SiteStatus {
 
     private static final String KEY_LOCAL = "site_status_local";
     private static final String KEY_REMOTE = "site_status_remote";
-    private static final String KEY_PROBE = "site_status_probe2_";
+    private static final String KEY_PROBE = "site_status_probe3_";
     private static final int EMPTY_STREAK = 1;
     private static final long EXPIRE = TimeUnit.DAYS.toMillis(7);
     private static final long PROBE_INTERVAL = TimeUnit.HOURS.toMillis(24);
@@ -57,6 +57,8 @@ public final class SiteStatus {
     private static final java.util.concurrent.atomic.AtomicBoolean probing = new java.util.concurrent.atomic.AtomicBoolean();
     /** 倉口網址 → 伺服器判定為空的站點 key。 */
     private static Map<String, Set<String>> remote;
+    /** 倉口網址 → (站點 key → 伺服器評分)。 */
+    private static Map<String, Map<String, Integer>> remoteScores;
 
     private SiteStatus() {
     }
@@ -85,6 +87,47 @@ public final class SiteStatus {
     }
 
     /**
+     * 電視盒背景測試一個站點：記錄空不空，並給測試分數（與伺服器同一套標準，只是不測搜尋，按比例換算到 100）。
+     * 首頁讀得到 20、首頁速度 20、分類 ≥2 個 15、有影片 20、詳情有播放網址 15。
+     */
+    static void evaluate(Site site) {
+        boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
+        long start = android.os.SystemClock.elapsedRealtime();
+        Result result;
+        try {
+            result = SiteApi.homeContent(site);
+        } catch (Throwable e) {
+            return;
+        }
+        long ms = android.os.SystemClock.elapsedRealtime() - start;
+        if (skipped || result == null || result.hasMsg()) return;
+        boolean hollow = isHollow(site, result);
+        int types = result.getTypes().size();
+        int score = 20 + (ms <= 1000 ? 20 : ms >= 8000 ? 0 : Math.round(20f * (8000 - ms) / 7000)) + (types >= 2 ? 15 : types == 1 ? 7 : 0);
+        if (!hollow) {
+            com.fongmi.android.tv.bean.Vod vod = result.getList().isEmpty() ? null : result.getList().get(0);
+            if (vod == null && types > 0) {
+                try {
+                    Result page = SiteApi.categoryContent(site.getKey(), result.getTypes().get(0).getTypeId(), "1", false, new HashMap<>());
+                    if (page != null && !page.getList().isEmpty()) vod = page.getList().get(0);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (vod != null) {
+                score += 20;
+                try {
+                    if (!TextUtils.isEmpty(vod.getId()) && !vod.isFolder()) {
+                        Result detail = SiteApi.detailContent(site.getKey(), vod.getId());
+                        if (detail != null && !detail.getList().isEmpty() && (!detail.getVod().getPlayUrl().isEmpty() || !detail.getVod().getFlags().isEmpty())) score += 15;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        record(site, hollow, Math.min(100, Math.round(score * 100f / 90)));
+    }
+
+    /**
      * 首頁讀得到，但實際上沒東西可看：沒分類也沒影片；或有分類（例如「綜合配置 / 網盤配置」）但首頁沒影片，
      * 而且前兩個分類的第一頁也都讀得到、卻都是空的（畫面上就是「該分類暫無資料」）。
      * 任何一步連不上 / 出錯都當作「不確定」，回傳 false，不隱藏。
@@ -110,6 +153,11 @@ public final class SiteStatus {
 
     /** 記一筆檢查結果：empty = 沒東西可看。 */
     public static void record(Site site, boolean empty) {
+        record(site, empty, -1);
+    }
+
+    /** score = 電視盒自測分數（0~100），-1 = 這次沒測分數（保留上次的）。 */
+    public static void record(Site site, boolean empty, int score) {
         try {
             if (site == null || site.isEmpty()) return;
             String depot = depot();
@@ -119,7 +167,8 @@ public final class SiteStatus {
                 String id = id(depot, site);
                 long[] old = map.get(id);
                 long streak = empty ? (old == null ? 1 : old[0] + 1) : 0;
-                map.put(id, new long[]{streak, System.currentTimeMillis()});
+                long keep = score >= 0 ? score : old == null ? -1 : old[2];
+                map.put(id, new long[]{streak, System.currentTimeMillis(), keep});
                 saveLocal(map);
             }
         } catch (Throwable e) {
@@ -168,6 +217,7 @@ public final class SiteStatus {
             Prefers.put(KEY_REMOTE, text);
             synchronized (SiteStatus.class) {
                 remote = parseRemote(text);
+                remoteScores = parseScores(text);
             }
         } catch (Throwable e) {
             e.printStackTrace();
@@ -204,11 +254,12 @@ public final class SiteStatus {
             for (Site site : sites) futures.add(pool.submit(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 if (!depot.equals(depot())) return null;
-                return homeContent(site);
+                evaluate(site);
+                return null;
             }));
             for (int i = 0; i < futures.size(); i++) {
                 try {
-                    futures.get(i).get(20, TimeUnit.SECONDS);
+                    futures.get(i).get(45, TimeUnit.SECONDS);
                 } catch (Throwable ignored) {
                 }
             }
@@ -227,7 +278,8 @@ public final class SiteStatus {
                 JsonObject object = JsonParser.parseString(text).getAsJsonObject();
                 for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
                     JsonArray array = entry.getValue().getAsJsonArray();
-                    local.put(entry.getKey(), new long[]{array.get(0).getAsLong(), array.get(1).getAsLong()});
+                    long score = array.size() > 2 ? array.get(2).getAsLong() : -1;
+                    local.put(entry.getKey(), new long[]{array.get(0).getAsLong(), array.get(1).getAsLong(), score});
                 }
             }
         } catch (Throwable e) {
@@ -254,6 +306,7 @@ public final class SiteStatus {
             JsonArray array = new JsonArray();
             array.add(entry.getValue()[0]);
             array.add(entry.getValue()[1]);
+            array.add(entry.getValue()[2]);
             object.add(entry.getKey(), array);
         }
         Prefers.put(KEY_LOCAL, object.toString());
@@ -264,6 +317,65 @@ public final class SiteStatus {
         Map<String, Set<String>> map = parseRemote(Prefers.getString(KEY_REMOTE, ""));
         remote = map == null ? new HashMap<>() : map;
         return remote;
+    }
+
+    private static Map<String, Map<String, Integer>> remoteScores() {
+        if (remoteScores != null) return remoteScores;
+        remoteScores = parseScores(Prefers.getString(KEY_REMOTE, ""));
+        return remoteScores;
+    }
+
+    /** sites.json 的 depots.*.scores：{"站點key": 0~100}；沒有或格式不對就是空的。 */
+    static Map<String, Map<String, Integer>> parseScores(String text) {
+        Map<String, Map<String, Integer>> map = new HashMap<>();
+        try {
+            if (TextUtils.isEmpty(text)) return map;
+            JsonObject depots = JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("depots");
+            if (depots == null) return map;
+            for (Map.Entry<String, JsonElement> entry : depots.entrySet()) {
+                if (!entry.getValue().isJsonObject()) continue;
+                JsonElement scores = entry.getValue().getAsJsonObject().get("scores");
+                if (scores == null || !scores.isJsonObject()) continue;
+                Map<String, Integer> items = new HashMap<>();
+                for (Map.Entry<String, JsonElement> item : scores.getAsJsonObject().entrySet()) {
+                    try {
+                        items.put(item.getKey(), item.getValue().getAsInt());
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (!items.isEmpty()) map.put(entry.getKey(), items);
+            }
+        } catch (Throwable ignored) {
+        }
+        return map;
+    }
+
+    /**
+     * 測試分數（和實際觀看產生的 ★ 分數完全分開存、分開算）：
+     * 伺服器每晚測得到的站點用伺服器分數；伺服器測不到的（爬蟲站點）用電視盒自己背景測的分數；都沒有回傳 -1。
+     */
+    public static int testScore(Site site) {
+        try {
+            if (site == null || site.isEmpty()) return -1;
+            String depot = depot();
+            if (TextUtils.isEmpty(depot)) return -1;
+            synchronized (SiteStatus.class) {
+                Map<String, Integer> scores = remoteScores().get(depot);
+                Integer server = scores == null ? null : scores.get(site.getKey());
+                if (server != null) return Math.max(0, Math.min(100, server));
+                long[] item = local().get(id(depot, site));
+                if (item != null && item[2] >= 0 && System.currentTimeMillis() - item[1] < EXPIRE) return (int) item[2];
+                return -1;
+            }
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    /** 顯示在換站點清單 ★ 分數後面，例如「 測試72」；沒有分數回傳空字串。 */
+    public static String testLabel(Site site) {
+        int score = testScore(site);
+        return score < 0 ? "" : "　測試" + score;
     }
 
     /** sites.json：{"depots": {"倉口網址": {"empty": ["站點key", ...]}}}；格式不對回傳 null。 */
