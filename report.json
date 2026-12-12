@@ -1,43 +1,25 @@
 {
-  "updated": "2026-12-11T17:59:45+00:00",
+  "updated": "2026-12-12T11:52:57+00:00",
   "total": 185,
-  "healthy": 57,
+  "healthy": 56,
   "items": [
     {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
-      "name": "gh-proxy.com/XC.json",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "name": "raw.githubusercontent.com/js.json",
       "ok": true,
-      "latency": 73,
-      "sites": 100,
-      "lives": 1,
+      "latency": 30,
+      "sites": 298,
+      "lives": 2,
       "spider": 1,
       "samplePass": 0,
       "sampleTotal": 0,
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json",
-      "name": "raw.githubusercontent.com/bh.json",
-      "ok": true,
-      "latency": 99,
-      "sites": 77,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
@@ -45,7 +27,7 @@
       "url": "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg",
       "name": "raw.githubusercontent.com/Jsnzkpg",
       "ok": true,
-      "latency": 114,
+      "latency": 53,
       "sites": 28,
       "lives": 12,
       "spider": -1,
@@ -54,28 +36,10 @@
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
-      "name": "raw.githubusercontent.com/js.json",
-      "ok": true,
-      "latency": 126,
-      "sites": 298,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
@@ -83,7 +47,7 @@
       "url": "https://0.12yue.de5.net/5/tv少儿.json",
       "name": "0.12yue.de5.net/tv少儿.json",
       "ok": true,
-      "latency": 166,
+      "latency": 67,
       "sites": 25,
       "lives": 0,
       "spider": 1,
@@ -92,313 +56,10 @@
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/gaotianliuyun/gao/master/XYQ.json",
-      "name": "gh-proxy.com/XYQ.json",
-      "ok": true,
-      "latency": 177,
-      "sites": 49,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
-      "name": "gh-proxy.com/js.json",
-      "ok": true,
-      "latency": 189,
-      "sites": 298,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/box",
-      "name": "gh-proxy.com/box",
-      "ok": true,
-      "latency": 190,
-      "sites": 26,
-      "lives": 4,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://play.iptv365.org/香雅情/api.json",
-      "name": "play.iptv365.org/api.json",
-      "ok": true,
-      "latency": 216,
-      "sites": 55,
-      "lives": 3,
-      "spider": 1,
-      "samplePass": 1,
-      "sampleTotal": 1,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://gh-proxy.org/raw.githubusercontent.com/ggrrttyyiii/CatVodSpider/refs/heads/main/json/demo.json",
-      "name": "gh-proxy.org/demo.json",
-      "ok": true,
-      "latency": 240,
-      "sites": 47,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://tv.xn--yhqu5zs87a.top",
-      "name": "tv.xn--yhqu5zs87a.top",
-      "ok": true,
-      "latency": 255,
-      "sites": 37,
-      "lives": 0,
-      "spider": 1,
-      "samplePass": 1,
-      "sampleTotal": 1,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://chigua.eu.org",
-      "name": "chigua.eu.org",
-      "ok": true,
-      "latency": 256,
-      "sites": 93,
-      "lives": 12,
-      "spider": 1,
-      "samplePass": 3,
-      "sampleTotal": 3,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/IY-CPU/IY/main/天神IY.png",
-      "name": "gh-proxy.com/天神IY.png",
-      "ok": true,
-      "latency": 273,
-      "sites": 104,
-      "lives": 0,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://0.wudaozhe.net/5/tv少儿.json",
-      "name": "0.wudaozhe.net/tv少儿.json",
-      "ok": true,
-      "latency": 295,
-      "sites": 25,
-      "lives": 0,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://9280.kstore.vip/newwex.json",
-      "name": "9280.kstore.vip/newwex.json",
-      "ok": true,
-      "latency": 313,
-      "sites": 97,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "http://fty.888484.xyz/tv",
-      "name": "fty.888484.xyz/tv",
-      "ok": true,
-      "latency": 340,
-      "sites": 50,
-      "lives": 5,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "http://www.饭太硬.cc/tv",
-      "name": "www.饭太硬.cc/tv",
-      "ok": true,
-      "latency": 362,
-      "sites": 50,
-      "lives": 5,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://9280.kstore.vip/wex.json",
-      "name": "9280.kstore.vip/wex.json",
-      "ok": true,
-      "latency": 389,
-      "sites": 97,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://9280.kstore.vip/aiwex.json",
-      "name": "9280.kstore.vip/aiwex.json",
-      "ok": true,
-      "latency": 390,
-      "sites": 97,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://9877.kstore.space/sun.json",
-      "name": "9877.kstore.space/sun.json",
-      "ok": true,
-      "latency": 410,
-      "sites": 111,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "http://xhztv.top/xhz",
-      "name": "xhztv.top/xhz",
-      "ok": true,
-      "latency": 439,
-      "sites": 54,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
@@ -406,7 +67,7 @@
       "url": "https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json",
       "name": "gitlab.com/tvbox1.json",
       "ok": true,
-      "latency": 490,
+      "latency": 68,
       "sites": 64,
       "lives": 1,
       "spider": 1,
@@ -415,56 +76,99 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "http://fty.333232.xyz/tv",
-      "name": "fty.333232.xyz/tv",
+      "url": "https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json",
+      "name": "raw.githubusercontent.com/bh.json",
       "ok": true,
-      "latency": 510,
-      "sites": 50,
-      "lives": 5,
+      "latency": 76,
+      "sites": 77,
+      "lives": 1,
       "spider": 1,
       "samplePass": 0,
       "sampleTotal": 0,
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "https://11405.kstore.space/xiaye/qk4k.json",
-      "name": "11405.kstore.space/qk4k.json",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "name": "gh-proxy.com/XC.json",
       "ok": true,
-      "latency": 515,
-      "sites": 43,
+      "latency": 120,
+      "sites": 100,
       "lives": 1,
       "spider": 1,
-      "samplePass": 3,
-      "sampleTotal": 3,
+      "samplePass": 0,
+      "sampleTotal": 0,
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "https://9280.kstore.space/aiwex.json",
-      "name": "9280.kstore.space/aiwex.json",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/IY-CPU/IY/main/天神IY.png",
+      "name": "gh-proxy.com/天神IY.png",
       "ok": true,
-      "latency": 549,
-      "sites": 97,
+      "latency": 126,
+      "sites": 104,
+      "lives": 0,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/box",
+      "name": "gh-proxy.com/box",
+      "ok": true,
+      "latency": 144,
+      "sites": 26,
+      "lives": 4,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/gaotianliuyun/gao/master/XYQ.json",
+      "name": "gh-proxy.com/XYQ.json",
+      "ok": true,
+      "latency": 150,
+      "sites": 49,
       "lives": 2,
       "spider": 1,
       "samplePass": 0,
@@ -472,36 +176,138 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "https://9763.kstore.vip/aowu.json",
-      "name": "9763.kstore.vip/aowu.json",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
+      "name": "gh-proxy.com/yw.json",
       "ok": true,
-      "latency": 570,
-      "sites": 86,
-      "lives": 7,
+      "latency": 183,
+      "sites": 151,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 3,
+      "sampleTotal": 3,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "name": "gh-proxy.com/js.json",
+      "ok": true,
+      "latency": 196,
+      "sites": 298,
+      "lives": 2,
       "spider": 1,
       "samplePass": 0,
       "sampleTotal": 0,
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "http://www.饭太硬.net/tv",
-      "name": "www.饭太硬.net/tv",
+      "url": "https://0.wudaozhe.net/5/tv少儿.json",
+      "name": "0.wudaozhe.net/tv少儿.json",
       "ok": true,
-      "latency": 585,
+      "latency": 246,
+      "sites": 25,
+      "lives": 0,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://chigua.eu.org",
+      "name": "chigua.eu.org",
+      "ok": true,
+      "latency": 252,
+      "sites": 93,
+      "lives": 12,
+      "spider": 1,
+      "samplePass": 3,
+      "sampleTotal": 3,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://play.iptv365.org/香雅情/api.json",
+      "name": "play.iptv365.org/api.json",
+      "ok": true,
+      "latency": 266,
+      "sites": 55,
+      "lives": 3,
+      "spider": 1,
+      "samplePass": 1,
+      "sampleTotal": 1,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://gh-proxy.org/raw.githubusercontent.com/ggrrttyyiii/CatVodSpider/refs/heads/main/json/demo.json",
+      "name": "gh-proxy.org/demo.json",
+      "ok": true,
+      "latency": 268,
+      "sites": 47,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "http://fty.888484.xyz/tv",
+      "name": "fty.888484.xyz/tv",
+      "ok": true,
+      "latency": 369,
       "sites": 50,
       "lives": 5,
       "spider": 1,
@@ -510,28 +316,50 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "https://cccimg.com/down.php/7d1f30263b3f2bf3deda2d7faeef4844.zhen6",
-      "name": "cccimg.com/7d1f30263b3f2bf3deda2d7faeef4844.zhen6",
+      "url": "http://fty.333232.xyz/tv",
+      "name": "fty.333232.xyz/tv",
       "ok": true,
-      "latency": 589,
-      "sites": 47,
-      "lives": 9,
+      "latency": 383,
+      "sites": 50,
+      "lives": 5,
       "spider": 1,
       "samplePass": 0,
       "sampleTotal": 0,
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://tv.xn--yhqu5zs87a.top",
+      "name": "tv.xn--yhqu5zs87a.top",
+      "ok": true,
+      "latency": 390,
+      "sites": 37,
+      "lives": 0,
+      "spider": 1,
+      "samplePass": 1,
+      "sampleTotal": 1,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
@@ -539,7 +367,7 @@
       "url": "http://tv.nxog.top/m/111.php?ou=%E6%AC%A7%E6%AD%8C&mz=index2&xl=&jar=index2",
       "name": "tv.nxog.top/111.php",
       "ok": true,
-      "latency": 590,
+      "latency": 516,
       "sites": 12,
       "lives": 1,
       "spider": 1,
@@ -548,74 +376,38 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json",
-      "name": "jihulab.com/kai.json",
+      "url": "http://www.饭太硬.cc/tv",
+      "name": "www.饭太硬.cc/tv",
       "ok": true,
-      "latency": 788,
-      "sites": 28,
-      "lives": 1,
+      "latency": 539,
+      "sites": 50,
+      "lives": 5,
       "spider": 1,
       "samplePass": 0,
       "sampleTotal": 0,
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "https://7337.kstore.vip/xw/测试勿传",
-      "name": "7337.kstore.vip/测试勿传",
+      "url": "https://9280.kstore.vip/aiwex.json",
+      "name": "9280.kstore.vip/aiwex.json",
       "ok": true,
-      "latency": 790,
-      "sites": 80,
-      "lives": 6,
-      "spider": 1,
-      "samplePass": 2,
-      "sampleTotal": 2,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "https://www.yingm.cc/dm/dm.json",
-      "name": "www.yingm.cc/dm.json",
-      "ok": true,
-      "latency": 849,
-      "sites": 27,
-      "lives": 0,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 100
-    },
-    {
-      "url": "http://tvbox.王二小放牛娃.top",
-      "name": "tvbox.王二小放牛娃.top",
-      "ok": true,
-      "latency": 983,
+      "latency": 555,
       "sites": 97,
       "lives": 2,
       "spider": 1,
@@ -624,112 +416,78 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 100
     },
     {
-      "url": "http://fish.y456y.com",
-      "name": "fish.y456y.com",
+      "url": "https://9280.kstore.vip/wex.json",
+      "name": "9280.kstore.vip/wex.json",
       "ok": true,
-      "latency": 1190,
-      "sites": 104,
-      "lives": 1,
+      "latency": 559,
+      "sites": 97,
+      "lives": 2,
       "spider": 1,
       "samplePass": 0,
       "sampleTotal": 0,
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 99
-    },
-    {
-      "url": "https://ztha.top/TVBox/thdjk.json",
-      "name": "ztha.top/thdjk.json",
-      "ok": true,
-      "latency": 1238,
-      "sites": 48,
-      "lives": 7,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 99
+      "score": 100
     },
     {
-      "url": "http://www.y456y.com",
-      "name": "www.y456y.com",
+      "url": "http://www.饭太硬.net/tv",
+      "name": "www.饭太硬.net/tv",
       "ok": true,
-      "latency": 1279,
-      "sites": 104,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 99
-    },
-    {
-      "url": "http://我不是.摸鱼儿.top",
-      "name": "我不是.摸鱼儿.top",
-      "ok": true,
-      "latency": 1377,
-      "sites": 104,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 99
-    },
-    {
-      "url": "http://宝盒接口.top",
-      "name": "宝盒接口.top",
-      "ok": true,
-      "latency": 1658,
-      "sites": 77,
+      "latency": 613,
+      "sites": 50,
       "lives": 5,
       "spider": 1,
-      "samplePass": 3,
-      "sampleTotal": 3,
+      "samplePass": 0,
+      "sampleTotal": 0,
       "history": [
+        true,
         true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 99
+      "score": 100
     },
     {
-      "url": "http://www.英格里希嗷呜.top/tv",
-      "name": "www.英格里希嗷呜.top/tv",
+      "url": "https://9280.kstore.vip/newwex.json",
+      "name": "9280.kstore.vip/newwex.json",
       "ok": true,
-      "latency": 1646,
+      "latency": 636,
+      "sites": 97,
+      "lives": 2,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://9763.kstore.vip/aowu.json",
+      "name": "9763.kstore.vip/aowu.json",
+      "ok": true,
+      "latency": 641,
       "sites": 86,
       "lives": 7,
       "spider": 1,
@@ -738,18 +496,19 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 98
+      "score": 100
     },
     {
-      "url": "http://hb.小虎斑.site:25252/仅供测试",
-      "name": "hb.小虎斑.site/仅供测试",
+      "url": "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json",
+      "name": "jihulab.com/kai.json",
       "ok": true,
-      "latency": 2050,
-      "sites": 144,
+      "latency": 703,
+      "sites": 28,
       "lives": 1,
       "spider": 1,
       "samplePass": 0,
@@ -757,17 +516,218 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 97
+      "score": 100
+    },
+    {
+      "url": "http://xhztv.top/xhz",
+      "name": "xhztv.top/xhz",
+      "ok": true,
+      "latency": 763,
+      "sites": 54,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://11405.kstore.space/xiaye/qk4k.json",
+      "name": "11405.kstore.space/qk4k.json",
+      "ok": true,
+      "latency": 769,
+      "sites": 43,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 3,
+      "sampleTotal": 3,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://cccimg.com/down.php/7d1f30263b3f2bf3deda2d7faeef4844.zhen6",
+      "name": "cccimg.com/7d1f30263b3f2bf3deda2d7faeef4844.zhen6",
+      "ok": true,
+      "latency": 797,
+      "sites": 47,
+      "lives": 9,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://7337.kstore.vip/xw/测试勿传",
+      "name": "7337.kstore.vip/测试勿传",
+      "ok": true,
+      "latency": 811,
+      "sites": 80,
+      "lives": 6,
+      "spider": 1,
+      "samplePass": 2,
+      "sampleTotal": 2,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://9877.kstore.space/sun.json",
+      "name": "9877.kstore.space/sun.json",
+      "ok": true,
+      "latency": 812,
+      "sites": 111,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "http://tvbox.王二小放牛娃.top",
+      "name": "tvbox.王二小放牛娃.top",
+      "ok": true,
+      "latency": 933,
+      "sites": 97,
+      "lives": 2,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "https://9280.kstore.space/aiwex.json",
+      "name": "9280.kstore.space/aiwex.json",
+      "ok": true,
+      "latency": 1088,
+      "sites": 97,
+      "lives": 2,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 100
+    },
+    {
+      "url": "http://www.y456y.com",
+      "name": "www.y456y.com",
+      "ok": true,
+      "latency": 1177,
+      "sites": 104,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 99
+    },
+    {
+      "url": "http://fish.y456y.com",
+      "name": "fish.y456y.com",
+      "ok": true,
+      "latency": 1182,
+      "sites": 104,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 99
+    },
+    {
+      "url": "http://我不是.摸鱼儿.top",
+      "name": "我不是.摸鱼儿.top",
+      "ok": true,
+      "latency": 1360,
+      "sites": 104,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 99
     },
     {
       "url": "https://www.cttv.vip/ys/json/ctys.json",
       "name": "www.cttv.vip/ctys.json",
       "ok": true,
-      "latency": 2378,
+      "latency": 1786,
       "sites": 126,
       "lives": 1,
       "spider": 1,
@@ -776,17 +736,58 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 98
+    },
+    {
+      "url": "http://宝盒接口.top",
+      "name": "宝盒接口.top",
+      "ok": true,
+      "latency": 1795,
+      "sites": 77,
+      "lives": 5,
+      "spider": 1,
+      "samplePass": 3,
+      "sampleTotal": 3,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 98
+    },
+    {
+      "url": "https://www.yingm.cc/dm/dm.json",
+      "name": "www.yingm.cc/dm.json",
+      "ok": true,
+      "latency": 1818,
+      "sites": 27,
+      "lives": 0,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 97
     },
     {
-      "url": "http://itv666.cc/aowu/config.webp",
-      "name": "itv666.cc/config.webp",
+      "url": "http://www.英格里希嗷呜.top/tv",
+      "name": "www.英格里希嗷呜.top/tv",
       "ok": true,
-      "latency": 3626,
+      "latency": 1871,
       "sites": 86,
       "lives": 7,
       "spider": 1,
@@ -795,9 +796,50 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 97
+    },
+    {
+      "url": "https://ztha.top/TVBox/thdjk.json",
+      "name": "ztha.top/thdjk.json",
+      "ok": true,
+      "latency": 2785,
+      "sites": 48,
+      "lives": 7,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 94
+    },
+    {
+      "url": "https://ghproxy.monkeyray.net/raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "name": "ghproxy.monkeyray.net/XC.json",
+      "ok": true,
+      "latency": 3472,
+      "sites": 100,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 92
     },
@@ -805,7 +847,7 @@
       "url": "https://gh-proxy.com/raw.githubusercontent.com//gaotianliuyun/gao/master/0827.json",
       "name": "gh-proxy.com/0827.json",
       "ok": true,
-      "latency": 114,
+      "latency": 116,
       "sites": 33,
       "lives": 0,
       "spider": 1,
@@ -814,28 +856,10 @@
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 90
-    },
-    {
-      "url": "https://raw.githubusercontent.com/dxawi/0/main/0.json",
-      "name": "raw.githubusercontent.com/0.json",
-      "ok": true,
-      "latency": 143,
-      "sites": 48,
-      "lives": 4,
-      "spider": 1,
-      "samplePass": 2,
-      "sampleTotal": 3,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 90
     },
@@ -843,7 +867,7 @@
       "url": "https://0.12yue.de5.net/5/x4.json",
       "name": "0.12yue.de5.net/x4.json",
       "ok": true,
-      "latency": 246,
+      "latency": 197,
       "sites": 52,
       "lives": 1,
       "spider": 1,
@@ -852,9 +876,10 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 90
     },
@@ -862,7 +887,7 @@
       "url": "https://17264.kstore.space/哈基米.png",
       "name": "17264.kstore.space/哈基米.png",
       "ok": true,
-      "latency": 684,
+      "latency": 624,
       "sites": 159,
       "lives": 5,
       "spider": 1,
@@ -871,55 +896,18 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 90
-    },
-    {
-      "url": "https://ghproxy.monkeyray.net/raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
-      "name": "ghproxy.monkeyray.net/XC.json",
-      "ok": true,
-      "latency": 4697,
-      "sites": 100,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 88
-    },
-    {
-      "url": "http://150.158.52.248/tgyg/bbm.json",
-      "name": "150.158.52.248/bbm.json",
-      "ok": true,
-      "latency": 4942,
-      "sites": 123,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 0,
-      "history": [
-        true,
-        true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 87
     },
     {
       "url": "http://www.饭太硬.art/tv",
       "name": "www.饭太硬.art/tv",
       "ok": true,
-      "latency": 796,
+      "latency": 1145,
       "sites": 50,
       "lives": 5,
       "spider": 1,
@@ -928,55 +916,38 @@
       "history": [
         false,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 86
+      "score": 89
     },
     {
-      "url": "https://clun.top/box.json",
-      "name": "clun.top/box.json",
+      "url": "http://itv666.cc/aowu/config.webp",
+      "name": "itv666.cc/config.webp",
       "ok": true,
-      "latency": 196,
-      "sites": 100,
-      "lives": 17,
+      "latency": 4377,
+      "sites": 86,
+      "lives": 7,
       "spider": 1,
-      "samplePass": 1,
-      "sampleTotal": 3,
+      "samplePass": 0,
+      "sampleTotal": 0,
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 80
-    },
-    {
-      "url": "https://raw.liucn.cc/box/m.json",
-      "name": "raw.liucn.cc/m.json",
-      "ok": true,
-      "latency": 399,
-      "sites": 234,
-      "lives": 3,
-      "spider": 1,
-      "samplePass": 1,
-      "sampleTotal": 3,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 80
+      "score": 89
     },
     {
       "url": "http://肥猫.net",
       "name": "肥猫.net",
       "ok": true,
-      "latency": 8880,
+      "latency": 4471,
       "sites": 41,
       "lives": 1,
       "spider": 1,
@@ -985,17 +956,78 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
-      "score": 75
+      "score": 89
+    },
+    {
+      "url": "http://150.158.52.248/tgyg/bbm.json",
+      "name": "150.158.52.248/bbm.json",
+      "ok": true,
+      "latency": 5067,
+      "sites": 123,
+      "lives": 1,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 0,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 87
+    },
+    {
+      "url": "https://clun.top/box.json",
+      "name": "clun.top/box.json",
+      "ok": true,
+      "latency": 288,
+      "sites": 100,
+      "lives": 17,
+      "spider": 1,
+      "samplePass": 1,
+      "sampleTotal": 3,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 80
+    },
+    {
+      "url": "https://raw.liucn.cc/box/m.json",
+      "name": "raw.liucn.cc/m.json",
+      "ok": true,
+      "latency": 331,
+      "sites": 234,
+      "lives": 3,
+      "spider": 1,
+      "samplePass": 1,
+      "sampleTotal": 3,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 80
     },
     {
       "url": "http://home.jundie.top:81/top98.json",
       "name": "home.jundie.top/top98.json",
       "ok": true,
-      "latency": 1283,
+      "latency": 1257,
       "sites": 24,
       "lives": 2,
       "spider": 0,
@@ -1004,47 +1036,30 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 71
     },
     {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
-      "name": "gh-proxy.com/yw.json",
+      "url": "https://raw.githubusercontent.com/dxawi/0/main/0.json",
+      "name": "raw.githubusercontent.com/0.json",
       "ok": true,
-      "latency": 218,
-      "sites": 151,
-      "lives": 1,
-      "spider": 1,
-      "samplePass": 0,
+      "latency": 82,
+      "sites": 48,
+      "lives": 4,
+      "spider": 0,
+      "samplePass": 2,
       "sampleTotal": 3,
       "history": [
         true,
         true,
-        true
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 70
-    },
-    {
-      "url": "http://47.96.82.41:5188/svip/svip.json",
-      "name": "47.96.82.41/svip.json",
-      "ok": true,
-      "latency": 616,
-      "sites": 18,
-      "lives": 2,
-      "spider": 1,
-      "samplePass": 0,
-      "sampleTotal": 1,
-      "history": [
-        true,
         true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 70
     },
@@ -1052,7 +1067,7 @@
       "url": "https://zhangqun1818.serv00.net/zq/api.json",
       "name": "zhangqun1818.serv00.net/api.json",
       "ok": true,
-      "latency": 840,
+      "latency": 582,
       "sites": 19,
       "lives": 3,
       "spider": 1,
@@ -1061,9 +1076,10 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 70
     },
@@ -1071,7 +1087,7 @@
       "url": "https://jihulab.com/jyqhkd1/kai/-/raw/main/机缘巧盒凯弟.json",
       "name": "jihulab.com/机缘巧盒凯弟.json",
       "ok": true,
-      "latency": 1163,
+      "latency": 644,
       "sites": 63,
       "lives": 1,
       "spider": 1,
@@ -1080,519 +1096,62 @@
       "history": [
         true,
         true,
+        true,
         true
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 70
+    },
+    {
+      "url": "http://47.96.82.41:5188/svip/svip.json",
+      "name": "47.96.82.41/svip.json",
+      "ok": true,
+      "latency": 743,
+      "sites": 18,
+      "lives": 2,
+      "spider": 1,
+      "samplePass": 0,
+      "sampleTotal": 1,
+      "history": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 70
+    },
+    {
+      "url": "http://饭太硬.ml/tv",
+      "name": "饭太硬.ml/tv",
+      "ok": false,
+      "latency": 13,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
     },
     {
       "url": "http://我不是.肥猫.love:63/接口禁止贩卖",
       "name": "我不是.肥猫.love/接口禁止贩卖",
       "ok": false,
-      "latency": 49,
+      "latency": 25,
       "error": "<urlopen error [Errno -2] Name or service not known>",
       "history": [
         false,
         false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/ext/移动",
-      "name": "gh-proxy.com/移动",
-      "ok": false,
-      "latency": 65,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://iptv.ruyitv.cc/m3u/tv.txt",
-      "name": "iptv.ruyitv.cc/tv.txt",
-      "ok": false,
-      "latency": 68,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
-      "name": "gh-proxy.com/interface.txt",
-      "ok": false,
-      "latency": 71,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
-      "name": "gh-proxy.org/interface.txt",
-      "ok": false,
-      "latency": 77,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ju.binghe.ga/4.txt",
-      "name": "ju.binghe.ga/4.txt",
-      "ok": false,
-      "latency": 80,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
-      "name": "gh-proxy.com/live.txt",
-      "ok": false,
-      "latency": 88,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/ext/联通",
-      "name": "gh-proxy.com/联通",
-      "ok": false,
-      "latency": 98,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://pastebin.com/raw/5NHaxyGR",
-      "name": "pastebin.com/5NHaxyGR",
-      "ok": false,
-      "latency": 106,
-      "error": "HTTP Error 404: Not Found",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/kebedd69/TVbox-interface/main/%E7%94%9C%E8%9C%9C.json",
-      "name": "ghproxy.com/甜蜜.json",
-      "ok": false,
-      "latency": 106,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://play.iptv365.org/香雅情/lives/Tianmu.txt",
-      "name": "play.iptv365.org/Tianmu.txt",
-      "ok": false,
-      "latency": 107,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/xianyuyimu/TVBOX-/main/TVBox/%E4%B8%80%E6%9C%A8%E8%87%AA%E7%94%A8.json",
-      "name": "ghproxy.com/一木自用.json",
-      "ok": false,
-      "latency": 108,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/lm317379829/PyramidStore/main/py.json",
-      "name": "ghproxy.com/py.json",
-      "ok": false,
-      "latency": 109,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt",
-      "name": "raw.githubusercontent.com/list.txt",
-      "ok": false,
-      "latency": 116,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://agit.ai/cyl518/yl/raw/branch/master/ml.json",
-      "name": "agit.ai/ml.json",
-      "ok": false,
-      "latency": 122,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/https:/raw.githubusercontent.com/zhoujck/config/main/ext/live.txt",
-      "name": "gh-proxy.com/live.txt",
-      "ok": false,
-      "latency": 125,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://cf.weixine.net/api.json",
-      "name": "cf.weixine.net/api.json",
-      "ok": false,
-      "latency": 126,
-      "error": "<urlopen error [Errno -5] No address associated with hostname>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/chengxueli818913/maoTV/main/44.txt",
-      "name": "ghproxy.com/44.txt",
-      "ok": false,
-      "latency": 132,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://cyuan.netlify.app/",
-      "name": "cyuan.netlify.app",
-      "ok": false,
-      "latency": 137,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/XiaoYiChaHang/tvbox/main/ysj.json",
-      "name": "ghproxy.com/ysj.json",
-      "ok": false,
-      "latency": 139,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://agit.ai/mmmgit/tvbox/raw/branch/main/zzz1.json",
-      "name": "agit.ai/zzz1.json",
-      "ok": false,
-      "latency": 146,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://yydsys.top/duo/ali",
-      "name": "yydsys.top/ali",
-      "ok": false,
-      "latency": 148,
-      "error": "HTTP Error 404: Not Found",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/fafa002/yf2025/refs/heads/main/yiyifafa.txt",
-      "name": "gh-proxy.org/yiyifafa.txt",
-      "ok": false,
-      "latency": 149,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://mpimg.cn/down.php/fa04b02ffac54ac877f5250d3d70e494.txt",
-      "name": "mpimg.cn/fa04b02ffac54ac877f5250d3d70e494.txt",
-      "ok": false,
-      "latency": 152,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://agit.ai/guot54/ygbh/raw/branch/master/zy.json",
-      "name": "agit.ai/zy.json",
-      "ok": false,
-      "latency": 152,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://yydsys.top/x.json",
-      "name": "yydsys.top/x.json",
-      "ok": false,
-      "latency": 153,
-      "error": "HTTP Error 404: Not Found",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://8.210.232.168/xc.json",
-      "name": "8.210.232.168/xc.json",
-      "ok": false,
-      "latency": 155,
-      "error": "<urlopen error [Errno 111] Connection refused>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.org/raw.githubusercontent.com/vinkerq/iptv-api/refs/heads/master/iptv.txt",
-      "name": "gh-proxy.org/iptv.txt",
-      "ok": false,
-      "latency": 157,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
-      "name": "gh-proxy.org/live.txt",
-      "ok": false,
-      "latency": 161,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://agit.ai/n/b/raw/branch/a/b/c.json",
-      "name": "agit.ai/c.json",
-      "ok": false,
-      "latency": 163,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://agit.ai/kvymin/TV/raw/branch/master/Box.json",
-      "name": "agit.ai/Box.json",
-      "ok": false,
-      "latency": 167,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://0.12yue.de5.net/0/666",
-      "name": "0.12yue.de5.net/666",
-      "ok": false,
-      "latency": 171,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://源享家.ml/23424",
-      "name": "源享家.ml/23424",
-      "ok": false,
-      "latency": 172,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://mpimg.cn/down.php/caac7a6dae8f835257a11e7a11291bf2.txt",
-      "name": "mpimg.cn/caac7a6dae8f835257a11e7a11291bf2.txt",
-      "ok": false,
-      "latency": 175,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -1600,14 +1159,623 @@
       "url": "https://bitbucket.org/xduo/duoapi/raw/master/xpg.json",
       "name": "bitbucket.org/xpg.json",
       "ok": false,
-      "latency": 179,
+      "latency": 29,
       "error": "HTTP Error 404: Not Found",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
+      "name": "gh-proxy.org/interface.txt",
+      "ok": false,
+      "latency": 42,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/ext/移动",
+      "name": "gh-proxy.com/移动",
+      "ok": false,
+      "latency": 44,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://agit.ai/n/b/raw/branch/a/b/c.json",
+      "name": "agit.ai/c.json",
+      "ok": false,
+      "latency": 50,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/ext/联通",
+      "name": "gh-proxy.com/联通",
+      "ok": false,
+      "latency": 51,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://agit.ai/guot54/ygbh/raw/branch/master/zy.json",
+      "name": "agit.ai/zy.json",
+      "ok": false,
+      "latency": 52,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://play.iptv365.org/香雅情/lives/Tianmu.txt",
+      "name": "play.iptv365.org/Tianmu.txt",
+      "ok": false,
+      "latency": 54,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://cyuan.netlify.app/",
+      "name": "cyuan.netlify.app",
+      "ok": false,
+      "latency": 57,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://cf.weixine.net/api.json",
+      "name": "cf.weixine.net/api.json",
+      "ok": false,
+      "latency": 60,
+      "error": "<urlopen error [Errno -5] No address associated with hostname>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://agit.ai/cyl518/yl/raw/branch/master/ml.json",
+      "name": "agit.ai/ml.json",
+      "ok": false,
+      "latency": 63,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
+      "name": "gh-proxy.com/interface.txt",
+      "ok": false,
+      "latency": 66,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://agit.ai/mmmgit/tvbox/raw/branch/main/zzz1.json",
+      "name": "agit.ai/zzz1.json",
+      "ok": false,
+      "latency": 66,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://agit.ai/Yoursmile7/TVBox/raw/branch/master/XC.json",
+      "name": "agit.ai/XC.json",
+      "ok": false,
+      "latency": 67,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt",
+      "name": "raw.githubusercontent.com/list.txt",
+      "ok": false,
+      "latency": 71,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://raw.githubusercontent.com/fleung49/star/refs/heads/main/mit",
+      "name": "raw.githubusercontent.com/mit",
+      "ok": false,
+      "latency": 78,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
+      "name": "gh-proxy.com/live.txt",
+      "ok": false,
+      "latency": 81,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://mpimg.cn/down.php/caac7a6dae8f835257a11e7a11291bf2.txt",
+      "name": "mpimg.cn/caac7a6dae8f835257a11e7a11291bf2.txt",
+      "ok": false,
+      "latency": 88,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://www.dmtv.ml/mao/single.json",
+      "name": "www.dmtv.ml/single.json",
+      "ok": false,
+      "latency": 92,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://mpimg.cn/text.php?hash=7265d70b6834cefbddb61bcc2d9c99db",
+      "name": "mpimg.cn/text.php",
+      "ok": false,
+      "latency": 95,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://0.12yue.de5.net/0/666",
+      "name": "0.12yue.de5.net/666",
+      "ok": false,
+      "latency": 97,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://play.iptv365.org/香雅情/lives/BMCH.txt",
+      "name": "play.iptv365.org/BMCH.txt",
+      "ok": false,
+      "latency": 99,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://pastebin.com/raw/5NHaxyGR",
+      "name": "pastebin.com/5NHaxyGR",
+      "ok": false,
+      "latency": 100,
+      "error": "HTTP Error 404: Not Found",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://0.12yue.de5.net/5/x4pro.json",
+      "name": "0.12yue.de5.net/x4pro.json",
+      "ok": false,
+      "latency": 102,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt",
+      "name": "gh-proxy.com/list.txt",
+      "ok": false,
+      "latency": 104,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://develop202.github.io/migu_video/interface.txt",
+      "name": "develop202.github.io/interface.txt",
+      "ok": false,
+      "latency": 106,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://445569.pages.dev/https://raw.githubusercontent.com/fafa002/yf2025/refs/heads/main/yiyifafa.txt",
+      "name": "445569.pages.dev/yiyifafa.txt",
+      "ok": false,
+      "latency": 116,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://tvbox.cainisi.cf",
+      "name": "tvbox.cainisi.cf",
+      "ok": false,
+      "latency": 117,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/https:/raw.githubusercontent.com/zhoujck/config/main/ext/live.txt",
+      "name": "gh-proxy.com/live.txt",
+      "ok": false,
+      "latency": 118,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ju.binghe.ga/4.txt",
+      "name": "ju.binghe.ga/4.txt",
+      "ok": false,
+      "latency": 125,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://mpimg.cn/down.php/fa04b02ffac54ac877f5250d3d70e494.txt",
+      "name": "mpimg.cn/fa04b02ffac54ac877f5250d3d70e494.txt",
+      "ok": false,
+      "latency": 128,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://yydsys.top/x.json",
+      "name": "yydsys.top/x.json",
+      "ok": false,
+      "latency": 133,
+      "error": "HTTP Error 404: Not Found",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://445569.pages.dev/https://raw.githubusercontent.com/swhtv/111/refs/heads/main/华视box华视大全swtv",
+      "name": "445569.pages.dev/华视box华视大全swtv",
+      "ok": false,
+      "latency": 154,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://agit.ai/kvymin/TV/raw/branch/master/Box.json",
+      "name": "agit.ai/Box.json",
+      "ok": false,
+      "latency": 157,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/807080747/zv/refs/heads/main/suale.txt",
+      "name": "gh-proxy.org/suale.txt",
+      "ok": false,
+      "latency": 159,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/lubin776/tvbox/refs/heads/main/xuexiji/lib/live.txt",
+      "name": "gh-proxy.com/live.txt",
+      "ok": false,
+      "latency": 161,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://yydsys.top/duo/ali",
+      "name": "yydsys.top/ali",
+      "ok": false,
+      "latency": 161,
+      "error": "HTTP Error 404: Not Found",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/https:/raw.githubusercontent.com/zhoujck/config/main/ext/联通",
+      "name": "gh-proxy.com/联通",
+      "ok": false,
+      "latency": 164,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/ext/live.txt",
+      "name": "gh-proxy.com/live.txt",
+      "ok": false,
+      "latency": 168,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/fafa002/yf2025/refs/heads/main/yiyifafa.txt",
+      "name": "gh-proxy.org/yiyifafa.txt",
+      "ok": false,
+      "latency": 170,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -1620,294 +1788,42 @@
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://mpimg.cn/text.php?hash=7265d70b6834cefbddb61bcc2d9c99db",
-      "name": "mpimg.cn/text.php",
-      "ok": false,
-      "latency": 189,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/807080747/zv/refs/heads/main/suale.txt",
-      "name": "gh-proxy.org/suale.txt",
-      "ok": false,
-      "latency": 191,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt",
-      "name": "gh-proxy.com/list.txt",
-      "ok": false,
-      "latency": 193,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://agit.ai/Yoursmile7/TVBox/raw/branch/master/XC.json",
-      "name": "agit.ai/XC.json",
-      "ok": false,
-      "latency": 194,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://445569.pages.dev/https://raw.githubusercontent.com/swhtv/111/refs/heads/main/华视box华视大全swtv",
-      "name": "445569.pages.dev/华视box华视大全swtv",
-      "ok": false,
-      "latency": 202,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/https:/raw.githubusercontent.com/zhoujck/config/main/ext/联通",
-      "name": "gh-proxy.com/联通",
-      "ok": false,
-      "latency": 203,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://www.dmtv.ml/mao/single.json",
-      "name": "www.dmtv.ml/single.json",
-      "ok": false,
-      "latency": 209,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/zhoujck/config/main/ext/live.txt",
-      "name": "gh-proxy.com/live.txt",
-      "ok": false,
-      "latency": 223,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://tvbox.cainisi.cf",
-      "name": "tvbox.cainisi.cf",
-      "ok": false,
-      "latency": 231,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/807080747/zv/refs/heads/main/sese.txt",
-      "name": "gh-proxy.org/sese.txt",
-      "ok": false,
-      "latency": 232,
-      "error": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh-proxy.com/raw.githubusercontent.com/lubin776/tvbox/refs/heads/main/xuexiji/lib/live.txt",
-      "name": "gh-proxy.com/live.txt",
-      "ok": false,
-      "latency": 236,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://miaotvs.cn/meow",
-      "name": "miaotvs.cn/meow",
-      "ok": false,
-      "latency": 239,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
-      "name": "ghproxy.com/js.json",
-      "ok": false,
-      "latency": 239,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://0.12yue.de5.net/5/x4pro.json",
-      "name": "0.12yue.de5.net/x4pro.json",
-      "ok": false,
-      "latency": 254,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
       "name": "gh-proxy.org/live.txt",
       "ok": false,
-      "latency": 263,
+      "latency": 186,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://饭太硬.ml/tv",
-      "name": "饭太硬.ml/tv",
+      "url": "http://iptv.ruyitv.cc/m3u/tv.txt",
+      "name": "iptv.ruyitv.cc/tv.txt",
       "ok": false,
-      "latency": 265,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://445569.pages.dev/https://raw.githubusercontent.com/fafa002/yf2025/refs/heads/main/yiyifafa.txt",
-      "name": "445569.pages.dev/yiyifafa.txt",
-      "ok": false,
-      "latency": 266,
+      "latency": 186,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://la.kstore.space/download/2883/0110.txt",
-      "name": "la.kstore.space/0110.txt",
-      "ok": false,
-      "latency": 268,
-      "error": "HTTP Error 401: ",
-      "history": [
-        false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://develop202.github.io/migu_video/interface.txt",
-      "name": "develop202.github.io/interface.txt",
-      "ok": false,
-      "latency": 270,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -1915,179 +1831,63 @@
       "url": "https://m3u.ibert.me/txt/fmml_ipv6.txt",
       "name": "m3u.ibert.me/fmml_ipv6.txt",
       "ok": false,
-      "latency": 273,
+      "latency": 188,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://la.kstore.space/download/2863/01.txt",
-      "name": "la.kstore.space/01.txt",
-      "ok": false,
-      "latency": 283,
-      "error": "HTTP Error 401: ",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://xhztv.top/xhz/live.txt",
-      "name": "xhztv.top/live.txt",
-      "ok": false,
-      "latency": 289,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://download.kstore.space/download/3313/mao/ymz",
-      "name": "download.kstore.space/ymz",
-      "ok": false,
-      "latency": 297,
-      "error": "HTTP Error 401: ",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/FongMi/CatVodSpider/main/json/config.json",
-      "name": "ghproxy.com/config.json",
-      "ok": false,
-      "latency": 307,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://6800.kstore.vip/fish.json",
-      "name": "6800.kstore.vip/fish.json",
-      "ok": false,
-      "latency": 309,
-      "error": "HTTP Error 401: ",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://gh-proxy.org/https://raw.githubusercontent.com/Wirili/IPTV/main/live.txt",
+      "url": "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
       "name": "gh-proxy.org/live.txt",
       "ok": false,
-      "latency": 315,
+      "latency": 197,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://ghproxy.com/https://raw.githubusercontent.com/tv-player/tvbox-line/main/tv/fj.json",
-      "name": "ghproxy.com/fj.json",
+      "url": "http://8.210.232.168/xc.json",
+      "name": "8.210.232.168/xc.json",
       "ok": false,
-      "latency": 319,
-      "error": "Expecting value: line 1 column 1 (char 0)",
+      "latency": 205,
+      "error": "<urlopen error [Errno 111] Connection refused>",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://ghfast.top/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
-      "name": "ghfast.top/interface.txt",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/807080747/zv/refs/heads/main/sese.txt",
+      "name": "gh-proxy.org/sese.txt",
       "ok": false,
-      "latency": 328,
-      "error": "Expecting value: line 1 column 1 (char 0)",
+      "latency": 218,
+      "error": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://cdn.yydsys.top/duo",
-      "name": "cdn.yydsys.top/duo",
-      "ok": false,
-      "latency": 328,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://play.iptv365.org/香雅情/lives/BMCH.txt",
-      "name": "play.iptv365.org/BMCH.txt",
-      "ok": false,
-      "latency": 340,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://jsnzkpg4.pages.dev/https://www.korice.eu.org/ppv_m3u.php",
-      "name": "jsnzkpg4.pages.dev/ppv_m3u.php",
-      "ok": false,
-      "latency": 345,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2095,14 +1895,31 @@
       "url": "https://xhdwc.tk/0",
       "name": "xhdwc.tk/0",
       "ok": false,
-      "latency": 348,
+      "latency": 218,
       "error": "<urlopen error [Errno -2] Name or service not known>",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://cdn.yydsys.top/duo",
+      "name": "cdn.yydsys.top/duo",
+      "ok": false,
+      "latency": 253,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2110,89 +1927,31 @@
       "url": "http://xzam.cn/tv",
       "name": "xzam.cn/tv",
       "ok": false,
-      "latency": 355,
+      "latency": 264,
       "error": "<urlopen error [Errno -2] Name or service not known>",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://7337.kstore.vip/xw/lib/综合直播.txt",
-      "name": "7337.kstore.vip/综合直播.txt",
+      "url": "http://miaotvs.cn/meow",
+      "name": "miaotvs.cn/meow",
       "ok": false,
-      "latency": 362,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://raw.githubusercontent.com/fleung49/star/refs/heads/main/mit",
-      "name": "raw.githubusercontent.com/mit",
-      "ok": false,
-      "latency": 368,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://freed.yuanhsing.cf/TVBox/meowcf.json",
-      "name": "freed.yuanhsing.cf/meowcf.json",
-      "ok": false,
-      "latency": 369,
+      "latency": 274,
       "error": "<urlopen error [Errno -2] Name or service not known>",
       "history": [
         false,
         false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://7337.kstore.vip/xw/lib/平台直播.txt",
-      "name": "7337.kstore.vip/平台直播.txt",
-      "ok": false,
-      "latency": 385,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://7337.kstore.vip/xw/lib/Yoursmile.txt",
-      "name": "7337.kstore.vip/Yoursmile.txt",
-      "ok": false,
-      "latency": 398,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2200,29 +1959,31 @@
       "url": "https://www.korice.eu.org/ppv_m3u.php",
       "name": "www.korice.eu.org/ppv_m3u.php",
       "ok": false,
-      "latency": 408,
+      "latency": 279,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://files.catbox.moe/h3mb5a.txt",
-      "name": "files.catbox.moe/h3mb5a.txt",
+      "url": "https://freed.yuanhsing.cf/TVBox/meowcf.json",
+      "name": "freed.yuanhsing.cf/meowcf.json",
       "ok": false,
-      "latency": 408,
-      "error": "Expecting value: line 1 column 1 (char 0)",
+      "latency": 279,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2230,29 +1991,127 @@
       "url": "https://gh-proxy.org/https://github.com/bang359/dsj/raw/main/dsjcs.txt",
       "name": "gh-proxy.org/dsjcs.txt",
       "ok": false,
-      "latency": 413,
+      "latency": 315,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://xtvantsc.xyz/4gtv.txt",
-      "name": "xtvantsc.xyz/4gtv.txt",
+      "url": "https://gh-proxy.org/raw.githubusercontent.com/vinkerq/iptv-api/refs/heads/master/iptv.txt",
+      "name": "gh-proxy.org/iptv.txt",
       "ok": false,
-      "latency": 430,
-      "error": "Extra data: line 1 column 2 (char 1)",
+      "latency": 317,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://jsnzkpg4.pages.dev/https://www.korice.eu.org/ppv_m3u.php",
+      "name": "jsnzkpg4.pages.dev/ppv_m3u.php",
+      "ok": false,
+      "latency": 350,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://la.kstore.space/download/2863/01.txt",
+      "name": "la.kstore.space/01.txt",
+      "ok": false,
+      "latency": 440,
+      "error": "HTTP Error 401: ",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://la.kstore.space/download/2883/0110.txt",
+      "name": "la.kstore.space/0110.txt",
+      "ok": false,
+      "latency": 476,
+      "error": "HTTP Error 401: ",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://xhztv.top/xhz/live.txt",
+      "name": "xhztv.top/live.txt",
+      "ok": false,
+      "latency": 477,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://6800.kstore.vip/fish.json",
+      "name": "6800.kstore.vip/fish.json",
+      "ok": false,
+      "latency": 507,
+      "error": "HTTP Error 401: ",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://download.kstore.space/download/3313/mao/ymz",
+      "name": "download.kstore.space/ymz",
+      "ok": false,
+      "latency": 513,
+      "error": "HTTP Error 401: ",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2260,74 +2119,63 @@
       "url": "https://jihulab.com/duomv/apps/-/raw/main/fast.json",
       "name": "jihulab.com/fast.json",
       "ok": false,
-      "latency": 462,
+      "latency": 536,
       "error": "沒有任何站點",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://jsnzkpg4.pages.dev/https://ilook.epg.one/5CM5SY98BF24PL/2",
-      "name": "jsnzkpg4.pages.dev/2",
+      "url": "https://源享家.ml/23424",
+      "name": "源享家.ml/23424",
       "ok": false,
-      "latency": 468,
+      "latency": 538,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://gh-proxy.org/https://raw.githubusercontent.com/Wirili/IPTV/main/live.txt",
+      "name": "gh-proxy.org/live.txt",
+      "ok": false,
+      "latency": 540,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://live.zbds.top/tv/iptv4.txt",
-      "name": "live.zbds.top/iptv4.txt",
+      "url": "http://xtvantsc.xyz/4gtv.txt",
+      "name": "xtvantsc.xyz/4gtv.txt",
       "ok": false,
-      "latency": 497,
-      "error": "Expecting value: line 1 column 1 (char 0)",
+      "latency": 549,
+      "error": "Extra data: line 1 column 2 (char 1)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://jihulab.com/ygbh1/box/-/raw/main/%E6%9C%88%E5%85%89%E5%AE%9D%E7%9B%92",
-      "name": "jihulab.com/月光宝盒",
-      "ok": false,
-      "latency": 509,
-      "error": "Expecting value: line 789 column 8 (char 28693)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ds65.tv1288.xyz",
-      "name": "ds65.tv1288.xyz",
-      "ok": false,
-      "latency": 620,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2335,14 +2183,15 @@
       "url": "http://tv.nxog.top/api.php?mz=xb&id=1&b=欧歌",
       "name": "tv.nxog.top/api.php",
       "ok": false,
-      "latency": 644,
+      "latency": 569,
       "error": "HTTP Error 404: Not Found",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2350,104 +2199,15 @@
       "url": "https://github.tbap.top/https://raw.githubusercontent.com/yoursmile66/TVBox/main/live.txt",
       "name": "github.tbap.top/live.txt",
       "ok": false,
-      "latency": 665,
+      "latency": 591,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://193.123.86.190:14888/TV/iptv.php",
-      "name": "193.123.86.190/iptv.php",
-      "ok": false,
-      "latency": 795,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://pan.29o.cn/down.php/aa846bceb7a1b4adb0385b1f61b192e8.txt",
-      "name": "pan.29o.cn/aa846bceb7a1b4adb0385b1f61b192e8.txt",
-      "ok": false,
-      "latency": 939,
-      "error": "HTTP Error 404: Not Found",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://139.224.44.53:1234",
-      "name": "139.224.44.53",
-      "ok": false,
-      "latency": 942,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://xingioe.top/down.php/82d0754d79de3be03e9b63e4d2d96818.jpg",
-      "name": "xingioe.top/82d0754d79de3be03e9b63e4d2d96818.jpg",
-      "ok": false,
-      "latency": 1016,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ztha.top/TVBox/tv/thtv.txt",
-      "name": "ztha.top/thtv.txt",
-      "ok": false,
-      "latency": 1020,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gh.t4tv.hz.cz/newtang.bmp",
-      "name": "gh.t4tv.hz.cz/newtang.bmp",
-      "ok": false,
-      "latency": 1080,
-      "error": "<urlopen error [Errno -2] Name or service not known>",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2455,74 +2215,191 @@
       "url": "http://ge.html-5.me//ii/黄蚂蚁先锋推流源.txt",
       "name": "ge.html-5.me/黄蚂蚁先锋推流源.txt",
       "ok": false,
-      "latency": 1085,
+      "latency": 593,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://szyyds.cn/tv/x.json",
-      "name": "szyyds.cn/x.json",
+      "url": "http://193.123.86.190:14888/TV/iptv.php",
+      "name": "193.123.86.190/iptv.php",
       "ok": false,
-      "latency": 1110,
-      "error": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://m.szyyds.cn/api.php?token=8664f352657e8b13585bcf0f84fc3512",
-      "name": "m.szyyds.cn/api.php",
-      "ok": false,
-      "latency": 1152,
+      "latency": 622,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://yydsys.top/duo",
-      "name": "yydsys.top/duo",
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/xianyuyimu/TVBOX-/main/TVBox/%E4%B8%80%E6%9C%A8%E8%87%AA%E7%94%A8.json",
+      "name": "ghproxy.com/一木自用.json",
       "ok": false,
-      "latency": 1206,
+      "latency": 623,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://ztha.top/TVBox/lib/interface.txt",
-      "name": "ztha.top/interface.txt",
+      "url": "https://7337.kstore.vip/xw/lib/平台直播.txt",
+      "name": "7337.kstore.vip/平台直播.txt",
       "ok": false,
-      "latency": 1313,
+      "latency": 631,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://files.catbox.moe/h3mb5a.txt",
+      "name": "files.catbox.moe/h3mb5a.txt",
+      "ok": false,
+      "latency": 650,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://jihulab.com/ygbh1/box/-/raw/main/%E6%9C%88%E5%85%89%E5%AE%9D%E7%9B%92",
+      "name": "jihulab.com/月光宝盒",
+      "ok": false,
+      "latency": 651,
+      "error": "Expecting value: line 789 column 8 (char 28693)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://live.zbds.top/tv/iptv4.txt",
+      "name": "live.zbds.top/iptv4.txt",
+      "ok": false,
+      "latency": 682,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://7337.kstore.vip/xw/lib/综合直播.txt",
+      "name": "7337.kstore.vip/综合直播.txt",
+      "ok": false,
+      "latency": 701,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ds65.tv1288.xyz",
+      "name": "ds65.tv1288.xyz",
+      "ok": false,
+      "latency": 776,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/lm317379829/PyramidStore/main/py.json",
+      "name": "ghproxy.com/py.json",
+      "ok": false,
+      "latency": 787,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://7337.kstore.vip/xw/lib/Yoursmile.txt",
+      "name": "7337.kstore.vip/Yoursmile.txt",
+      "ok": false,
+      "latency": 813,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gh.t4tv.hz.cz/newtang.bmp",
+      "name": "gh.t4tv.hz.cz/newtang.bmp",
+      "ok": false,
+      "latency": 825,
+      "error": "<urlopen error [Errno -2] Name or service not known>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2530,14 +2407,63 @@
       "url": "https://ilook.epg.one/EDTZN7ANS84N86",
       "name": "ilook.epg.one/EDTZN7ANS84N86",
       "ok": false,
-      "latency": 1493,
+      "latency": 877,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/kebedd69/TVbox-interface/main/%E7%94%9C%E8%9C%9C.json",
+      "name": "ghproxy.com/甜蜜.json",
+      "ok": false,
+      "latency": 936,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://m.szyyds.cn/api.php?token=8664f352657e8b13585bcf0f84fc3512",
+      "name": "m.szyyds.cn/api.php",
+      "ok": false,
+      "latency": 1022,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://jsnzkpg4.pages.dev/https://ilook.epg.one/5CM5SY98BF24PL/2",
+      "name": "jsnzkpg4.pages.dev/2",
+      "ok": false,
+      "latency": 1028,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2545,299 +2471,111 @@
       "url": "https://ilook.epg.one/5CM5SY98BF24PL/2",
       "name": "ilook.epg.one/2",
       "ok": false,
-      "latency": 1500,
+      "latency": 1050,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://sd.shandong.bbroot.com/xk/zb.txt",
-      "name": "sd.shandong.bbroot.com/zb.txt",
+      "url": "http://xingioe.top/down.php/82d0754d79de3be03e9b63e4d2d96818.jpg",
+      "name": "xingioe.top/82d0754d79de3be03e9b63e4d2d96818.jpg",
       "ok": false,
-      "latency": 1718,
+      "latency": 1074,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://jsd.cdn.zzko.cn/gh/ls125781003/dmtg@master/zy.json",
-      "name": "jsd.cdn.zzko.cn/zy.json",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
+      "name": "ghfast.top/interface.txt",
       "ok": false,
-      "latency": 1853,
-      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://8.137.121.66:20241",
-      "name": "8.137.121.66",
-      "ok": false,
-      "latency": 1907,
+      "latency": 1116,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://wp.kayyw.com/f/XOpgIZ/%E7%BB%8F%E5%85%B8%E7%94%B5%E8%A7%86%E5%89%A7.txt",
-      "name": "wp.kayyw.com/经典电视剧.txt",
+      "url": "https://pan.29o.cn/down.php/aa846bceb7a1b4adb0385b1f61b192e8.txt",
+      "name": "pan.29o.cn/aa846bceb7a1b4adb0385b1f61b192e8.txt",
       "ok": false,
-      "latency": 2031,
-      "error": "Expecting value: line 1 column 1 (char 0)",
+      "latency": 1174,
+      "error": "HTTP Error 404: Not Found",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://pan.quark.cn/s/52fcb7cfef25",
-      "name": "pan.quark.cn/52fcb7cfef25",
+      "url": "http://139.224.44.53:1234",
+      "name": "139.224.44.53",
       "ok": false,
-      "latency": 2090,
+      "latency": 1186,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://zoto.3d.tc/i/i/hulanlu.txt",
-      "name": "zoto.3d.tc/hulanlu.txt",
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "name": "ghproxy.com/js.json",
       "ok": false,
-      "latency": 2138,
+      "latency": 1198,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://wwc.lanzoub.com/b0es81t8j#54jb",
-      "name": "wwc.lanzoub.com/b0es81t8j",
+      "url": "https://ztha.top/TVBox/tv/thtv.txt",
+      "name": "ztha.top/thtv.txt",
       "ok": false,
-      "latency": 2249,
+      "latency": 1220,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://weixine.net/ysc.json",
-      "name": "weixine.net/ysc.json",
-      "ok": false,
-      "latency": 2334,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://www.xn--rgv465a.top/live/Daily.txt",
-      "name": "www.xn--rgv465a.top/Daily.txt",
-      "ok": false,
-      "latency": 2624,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "http://117.72.81.53:3000",
-      "name": "117.72.81.53",
-      "ok": false,
-      "latency": 2913,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://wwjn.lanzout.com/b03jpibob#1234",
-      "name": "wwjn.lanzout.com/b03jpibob",
-      "ok": false,
-      "latency": 2919,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://www.cttv.vip/ys/json/ctzb.txt",
-      "name": "www.cttv.vip/ctzb.txt",
-      "ok": false,
-      "latency": 3143,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://www.xn--rgv465a.top/live/tvlogo.txt",
-      "name": "www.xn--rgv465a.top/tvlogo.txt",
-      "ok": false,
-      "latency": 3435,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://szyyds.cn/tv/live/x.txt",
-      "name": "szyyds.cn/x.txt",
-      "ok": false,
-      "latency": 3823,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://wget.la/https://raw.githubusercontent.com/vinkerq/iptv-api/refs/heads/master/iptv.txt",
-      "name": "wget.la/iptv.txt",
-      "ok": false,
-      "latency": 3837,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://weixine.net/api.json",
-      "name": "weixine.net/api.json",
-      "ok": false,
-      "latency": 4514,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://eastscreen.tv/iptvlist.php?token=N1pcBwAGHwkCAx8OTFhABgEFAA",
-      "name": "eastscreen.tv/iptvlist.php",
-      "ok": false,
-      "latency": 4518,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://gitee.com/OscarWilde/itv/raw/master/tv.txt",
-      "name": "gitee.com/tv.txt",
-      "ok": false,
-      "latency": 5286,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
-      "discovered": true,
-      "score": 0
-    },
-    {
-      "url": "https://ztha.top/TVBox/tv/MV.txt",
-      "name": "ztha.top/MV.txt",
-      "ok": false,
-      "latency": 5380,
-      "error": "Expecting value: line 1 column 1 (char 0)",
-      "history": [
-        false,
-        false,
-        false
-      ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2845,119 +2583,143 @@
       "url": "https://pan.vron.cn/down.php/aa846bceb7a1b4adb0385b1f61b192e8.txt",
       "name": "pan.vron.cn/aa846bceb7a1b4adb0385b1f61b192e8.txt",
       "ok": false,
-      "latency": 5719,
+      "latency": 1229,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://www.iyouhun.com/tv/zb",
-      "name": "www.iyouhun.com/zb",
+      "url": "http://yydsys.top/duo",
+      "name": "yydsys.top/duo",
       "ok": false,
-      "latency": 6670,
+      "latency": 1252,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://52bsj.vip:98/wuai",
-      "name": "52bsj.vip/wuai",
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/XiaoYiChaHang/tvbox/main/ysj.json",
+      "name": "ghproxy.com/ysj.json",
       "ok": false,
-      "latency": 10030,
-      "error": "<urlopen error timed out>",
+      "latency": 1341,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://52bsj.vip:98/wuaihouse",
-      "name": "52bsj.vip/wuaihouse",
+      "url": "http://zoto.3d.tc/i/i/hulanlu.txt",
+      "name": "zoto.3d.tc/hulanlu.txt",
       "ok": false,
-      "latency": 10055,
-      "error": "<urlopen error timed out>",
+      "latency": 1386,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://jk.itvbox.cc:66/可视TV/云星日记/仓库/api.json",
-      "name": "jk.itvbox.cc/api.json",
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/FongMi/CatVodSpider/main/json/config.json",
+      "name": "ghproxy.com/config.json",
       "ok": false,
-      "latency": 10180,
-      "error": "<urlopen error timed out>",
+      "latency": 1608,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://xhww.fun:63/小米/DEMO.json",
-      "name": "xhww.fun/DEMO.json",
+      "url": "http://117.72.81.53:3000",
+      "name": "117.72.81.53",
       "ok": false,
-      "latency": 10511,
-      "error": "<urlopen error [Errno 101] Network is unreachable>",
+      "latency": 1634,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "http://www.52top.com.cn:678/downloads/migu.txt",
-      "name": "www.52top.com.cn/migu.txt",
+      "url": "https://szyyds.cn/tv/x.json",
+      "name": "szyyds.cn/x.json",
       "ok": false,
-      "latency": 10637,
-      "error": "<urlopen error [Errno 101] Network is unreachable>",
+      "latency": 1658,
+      "error": "Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
     {
-      "url": "https://52xiaobai.cn/ceshi/zb.php",
-      "name": "52xiaobai.cn/zb.php",
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/chengxueli818913/maoTV/main/44.txt",
+      "name": "ghproxy.com/44.txt",
       "ok": false,
-      "latency": 10931,
-      "error": "The read operation timed out",
+      "latency": 1714,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ghproxy.com/https://raw.githubusercontent.com/tv-player/tvbox-line/main/tv/fj.json",
+      "name": "ghproxy.com/fj.json",
+      "ok": false,
+      "latency": 1977,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2965,14 +2727,431 @@
       "url": "http://wangziduoqing.com/yuan/zb.txt",
       "name": "wangziduoqing.com/zb.txt",
       "ok": false,
-      "latency": 20561,
-      "error": "timed out",
+      "latency": 2043,
+      "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
+        false,
         false,
         false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://pan.quark.cn/s/52fcb7cfef25",
+      "name": "pan.quark.cn/52fcb7cfef25",
+      "ok": false,
+      "latency": 2052,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://jsd.cdn.zzko.cn/gh/ls125781003/dmtg@master/zy.json",
+      "name": "jsd.cdn.zzko.cn/zy.json",
+      "ok": false,
+      "latency": 2099,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://sd.shandong.bbroot.com/xk/zb.txt",
+      "name": "sd.shandong.bbroot.com/zb.txt",
+      "ok": false,
+      "latency": 2315,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://8.137.121.66:20241",
+      "name": "8.137.121.66",
+      "ok": false,
+      "latency": 2490,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://weixine.net/api.json",
+      "name": "weixine.net/api.json",
+      "ok": false,
+      "latency": 2797,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://wwjn.lanzout.com/b03jpibob#1234",
+      "name": "wwjn.lanzout.com/b03jpibob",
+      "ok": false,
+      "latency": 3044,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://www.xn--rgv465a.top/live/tvlogo.txt",
+      "name": "www.xn--rgv465a.top/tvlogo.txt",
+      "ok": false,
+      "latency": 3208,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://wwc.lanzoub.com/b0es81t8j#54jb",
+      "name": "wwc.lanzoub.com/b0es81t8j",
+      "ok": false,
+      "latency": 3664,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://www.cttv.vip/ys/json/ctzb.txt",
+      "name": "www.cttv.vip/ctzb.txt",
+      "ok": false,
+      "latency": 3812,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://weixine.net/ysc.json",
+      "name": "weixine.net/ysc.json",
+      "ok": false,
+      "latency": 3827,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://www.xn--rgv465a.top/live/Daily.txt",
+      "name": "www.xn--rgv465a.top/Daily.txt",
+      "ok": false,
+      "latency": 4115,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://wp.kayyw.com/f/XOpgIZ/%E7%BB%8F%E5%85%B8%E7%94%B5%E8%A7%86%E5%89%A7.txt",
+      "name": "wp.kayyw.com/经典电视剧.txt",
+      "ok": false,
+      "latency": 4415,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://eastscreen.tv/iptvlist.php?token=N1pcBwAGHwkCAx8OTFhABgEFAA",
+      "name": "eastscreen.tv/iptvlist.php",
+      "ok": false,
+      "latency": 4445,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://gitee.com/OscarWilde/itv/raw/master/tv.txt",
+      "name": "gitee.com/tv.txt",
+      "ok": false,
+      "latency": 7431,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://www.iyouhun.com/tv/zb",
+      "name": "www.iyouhun.com/zb",
+      "ok": false,
+      "latency": 7869,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://wget.la/https://raw.githubusercontent.com/vinkerq/iptv-api/refs/heads/master/iptv.txt",
+      "name": "wget.la/iptv.txt",
+      "ok": false,
+      "latency": 9884,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ztha.top/TVBox/lib/interface.txt",
+      "name": "ztha.top/interface.txt",
+      "ok": false,
+      "latency": 10010,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://52bsj.vip:98/wuaihouse",
+      "name": "52bsj.vip/wuaihouse",
+      "ok": false,
+      "latency": 10022,
+      "error": "<urlopen error timed out>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://52bsj.vip:98/wuai",
+      "name": "52bsj.vip/wuai",
+      "ok": false,
+      "latency": 10038,
+      "error": "<urlopen error timed out>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://hb.小虎斑.site:25252/仅供测试",
+      "name": "hb.小虎斑.site/仅供测试",
+      "ok": false,
+      "latency": 10052,
+      "error": "<urlopen error timed out>",
+      "history": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://jk.itvbox.cc:66/可视TV/云星日记/仓库/api.json",
+      "name": "jk.itvbox.cc/api.json",
+      "ok": false,
+      "latency": 10098,
+      "error": "<urlopen error timed out>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://xhww.fun:63/小米/DEMO.json",
+      "name": "xhww.fun/DEMO.json",
+      "ok": false,
+      "latency": 10343,
+      "error": "<urlopen error [Errno 101] Network is unreachable>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "http://www.52top.com.cn:678/downloads/migu.txt",
+      "name": "www.52top.com.cn/migu.txt",
+      "ok": false,
+      "latency": 10538,
+      "error": "<urlopen error [Errno 101] Network is unreachable>",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://52xiaobai.cn/ceshi/zb.php",
+      "name": "52xiaobai.cn/zb.php",
+      "ok": false,
+      "latency": 11068,
+      "error": "The read operation timed out",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://szyyds.cn/tv/live/x.txt",
+      "name": "szyyds.cn/x.txt",
+      "ok": false,
+      "latency": 14127,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
+      "discovered": true,
+      "score": 0
+    },
+    {
+      "url": "https://ztha.top/TVBox/tv/MV.txt",
+      "name": "ztha.top/MV.txt",
+      "ok": false,
+      "latency": 113059,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "history": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2980,14 +3159,15 @@
       "url": "https://szyyds.cn/tv/live/yy.txt",
       "name": "szyyds.cn/yy.txt",
       "ok": false,
-      "latency": 96099,
+      "latency": 193631,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     },
@@ -2995,14 +3175,15 @@
       "url": "https://d.kstore.dev/download/9565/小新TV.txt",
       "name": "d.kstore.dev/小新TV.txt",
       "ok": false,
-      "latency": 118542,
+      "latency": 220716,
       "error": "Expecting value: line 1 column 1 (char 0)",
       "history": [
         false,
         false,
+        false,
         false
       ],
-      "time": "2026-12-11T17:59:45+00:00",
+      "time": "2026-12-12T11:52:57+00:00",
       "discovered": true,
       "score": 0
     }
