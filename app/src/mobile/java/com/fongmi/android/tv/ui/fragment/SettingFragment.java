@@ -146,6 +146,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
     protected void initEvent() {
         mBinding.vod.setOnClickListener(this::onVod);
         mBinding.source.setOnClickListener(this::onSource);
+        mBinding.guide.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.GuideActivity.start(requireActivity()));
         mBinding.autoUpdate.setOnClickListener(view -> {
             com.fongmi.android.tv.update.AutoUpdate.toggle();
             mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));

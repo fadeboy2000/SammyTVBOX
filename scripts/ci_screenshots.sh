@@ -139,6 +139,14 @@ if [ "$FLAVOR" = "leanback" ]; then
   tap_id source setting-ui && key KEYCODE_DPAD_CENTER && shot 04-auto-source 3
   key KEYCODE_BACK
   sleep 2
+  # 使用說明：打開後按右鍵翻兩頁
+  if tap_id guide setting-guide && key KEYCODE_DPAD_CENTER; then
+    shot 09-guide-1 3
+    key KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
+    shot 09-guide-5 2
+    key KEYCODE_BACK
+    sleep 2
+  fi
   # 介面風格：依序切到「台灣夜市」「大陸宮廷」，各拍設定頁與首頁
   for n in 1 2; do
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
@@ -162,6 +170,8 @@ else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
   { tap_id setting home-ui || tap_text Setting home-ui2; } && shot 03-setting 4
   tap_id source setting-ui && shot 04-auto-source 3
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  tap_id guide setting-guide && shot 09-guide-1 3 && adb shell input swipe 900 1200 200 1200 200 && shot 09-guide-2 2
 fi
 
 adb logcat -d -t 400 > "$OUT/logcat.txt" 2>/dev/null || true

@@ -512,6 +512,8 @@
     <string name="live_fallback">No working live source here, switched to the last working one</string>
     <string name="search_view_text">Text list</string>
     <string name="search_view_poster">Posters</string>
+    <string name="guide">User guide</string>
+    <string name="guide_hint">%1$d / %2$d · ◀ ▶ page · Back to exit</string>
     <string name="auto_update">Auto update</string>
     <string name="min_quality">Minimum resolution</string>
     <string name="min_quality_any">Any</string>
