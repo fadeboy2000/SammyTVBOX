@@ -84,6 +84,8 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
             if (actionId == EditorInfo.IME_ACTION_DONE) onSearch();
             return true;
         });
+        // 注音／繁體輸入自動轉成簡體（大陸站點片名都是簡體）
+        com.fongmi.android.tv.utils.SimplifiedInput.attach(mBinding.keyword);
         mBinding.keyword.addTextChangedListener(new CustomTextListener() {
             @Override
             public void afterTextChanged(Editable s) {
