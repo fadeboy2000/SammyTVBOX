@@ -20,6 +20,8 @@ MAX_JARS = 15
 MIN_SITE_SCORE = 40
 MAX_PARSES = 30
 MAX_LIVES = 15
+# 不是影片的站（聽書、音樂、兒歌、課堂…）佔掉名額，總倉口不收
+NOT_VIDEO = ("音乐", "音樂", "听书", "聽書", "有声", "有聲", "小说", "小說", "儿歌", "兒歌", "课堂", "課堂", "教育", "小学", "初中", "高中", "相声", "相聲", "广播", "廣播", "电台", "電台", "漫画", "漫畫", "阅读", "閱讀", "评书", "評書", "戏曲", "戲曲", "配置", "设置", "設置", "工具")
 
 
 def _abs(base, value):
@@ -73,6 +75,8 @@ def build(depots, metas, order, site_checks, previous_sites):
         seen_here = set()
         for raw in depots.get(url) or []:
             if not isinstance(raw, dict) or not raw.get("key") or not raw.get("api"):
+                continue
+            if any(w in str(raw.get("name") or "") for w in NOT_VIDEO):
                 continue
             site = dict(raw)
             for k in ("api", "ext", "jar"):
