@@ -183,7 +183,16 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) return super.onKeyDown(keyCode, event);
         // 測試中只認遙控器上真的會按到的鍵；電視或系統自己送來的鍵（喚醒、HDMI 控制等）不算，免得沒人按也停掉
         if (state == State.RUNNING && !isRemoteKey(keyCode)) return true;
+        // 站點程式或 App 自己（關彈窗時）送出的「返回」是程式做出來的假按鍵，不是遙控器：測試中不理它
+        if (state == State.RUNNING && !isRealKey(event)) return true;
         return onAnyKey(keyCode);
+    }
+
+    /** 真的從遙控器／鍵盤來的按鍵：有實體輸入裝置。程式自己 new 出來的按鍵沒有裝置（虛擬鍵盤 -1）。 */
+    private static boolean isRealKey(KeyEvent event) {
+        if (event.getDeviceId() == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) return false;
+        android.view.InputDevice device = event.getDevice();
+        return device == null || !device.isVirtual();
     }
 
     private static boolean isRemoteKey(int keyCode) {
@@ -218,6 +227,8 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
 
     @Override
     public void onBackPressed() {
+        // 遙控器的返回鍵已經在 onKeyDown 處理；會跑到這裡的是程式直接呼叫（例如站點程式），測試中不理它
+        if (state == State.RUNNING) return;
         onAnyKey(KeyEvent.KEYCODE_BACK);
     }
 
