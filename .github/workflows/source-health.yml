@@ -12,6 +12,7 @@ on:
     paths:
       - "sources/**"
       - "scripts/source_health.py"
+      - "scripts/merge_depots.py"
       - ".github/workflows/source-health.yml"
 
 permissions:
