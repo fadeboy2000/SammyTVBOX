@@ -1912,6 +1912,12 @@
     <string name="self_test_loading">自主測試中…\n\n倉口 %1$d／%2$d：%3$s\n正在載入倉口…\n\n按遙控器任何鍵停止</string>
     <string name="self_test_stopping">正在停止，回到原本的倉口…</string>
     <string name="self_test_done">自主測試結束：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
+    <string name="self_test_reason">停止原因：%s</string>
+    <string name="self_test_reason_unknown">不明</string>
+    <string name="self_test_reason_key">收到遙控器按鍵（%s）</string>
+    <string name="self_test_reason_touch">畫面被點了一下</string>
+    <string name="self_test_reason_leave">App 被切到背景（按了主畫面鍵，或站點開了別的 App）</string>
+    <string name="self_test_reason_closed">測試畫面被關掉了</string>
     <string name="self_test_stopped">已停止：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
     <string name="self_test_none">目前沒有可以測試的倉口。\n\n按任何鍵離開</string>
     <string name="cloud_account">雲盤帳號</string>

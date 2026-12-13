@@ -87,7 +87,11 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         if (SelfTest.start(depots, null, false, this)) showRunning();
     }
 
-    private void stopTest() {
+    /** 這次停止的原因，顯示在「已停止」畫面上，方便拍照看出是什麼打斷了測試。 */
+    private static String reason = "";
+
+    private void stopTest(String why) {
+        reason = why;
         state = State.STOPPING;
         text.setText(R.string.self_test_stopping);
         SelfTest.stop();
@@ -149,7 +153,10 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     @Override
     public void onFinish(int tested, int hidden, boolean stopped) {
         state = State.DONE;
-        text.setText(getString(stopped ? R.string.self_test_stopped : R.string.self_test_done, tested, hidden));
+        String message = getString(stopped ? R.string.self_test_stopped : R.string.self_test_done, tested, hidden);
+        if (stopped) message += "\n\n" + getString(R.string.self_test_reason, TextUtils.isEmpty(reason) ? getString(R.string.self_test_reason_unknown) : reason);
+        text.setText(message);
+        reason = "";
     }
 
     private boolean onAnyKey(int keyCode) {
@@ -160,7 +167,7 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
                 return true;
             case RUNNING:
                 if (ci) return true;
-                stopTest();
+                stopTest(keyCode == 0 ? getString(R.string.self_test_reason_touch) : getString(R.string.self_test_reason_key, KeyEvent.keyCodeToString(keyCode).replace("KEYCODE_", "")));
                 return true;
             case STOPPING:
                 return true;
@@ -174,7 +181,33 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (event.getRepeatCount() > 0) return true;
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) return super.onKeyDown(keyCode, event);
+        // 測試中只認遙控器上真的會按到的鍵；電視或系統自己送來的鍵（喚醒、HDMI 控制等）不算，免得沒人按也停掉
+        if (state == State.RUNNING && !isRemoteKey(keyCode)) return true;
         return onAnyKey(keyCode);
+    }
+
+    private static boolean isRemoteKey(int keyCode) {
+        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) return true;
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_MENU:
+            case KeyEvent.KEYCODE_ESCAPE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_STOP:
+            case KeyEvent.KEYCODE_SPACE:
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override
@@ -198,8 +231,12 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         if (ci || state != State.RUNNING) return;
+        // 站點有時會開一下別的 App 或系統畫面又自己關掉：1.5 秒、5 秒各看一次，兩次都不在前景才算使用者真的離開
         text.postDelayed(() -> {
-            if (state == State.RUNNING && !isFinishing() && !appInForeground()) stopTest();
+            if (state != State.RUNNING || isFinishing() || appInForeground()) return;
+            text.postDelayed(() -> {
+                if (state == State.RUNNING && !isFinishing() && !appInForeground()) stopTest(getString(R.string.self_test_reason_leave));
+            }, 3500);
         }, 1500);
     }
 
@@ -217,6 +254,9 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     protected void onDestroy() {
         super.onDestroy();
         // 畫面被關掉（例如按了主畫面鍵後被系統回收）也要停，避免背景一直跑、一直換倉口。
-        if (!ci && SelfTest.isRunning() && isFinishing()) SelfTest.stop();
+        if (!ci && SelfTest.isRunning() && isFinishing()) {
+            if (TextUtils.isEmpty(reason)) reason = getString(R.string.self_test_reason_closed);
+            SelfTest.stop();
+        }
     }
 }
