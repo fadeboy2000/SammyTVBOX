@@ -1841,6 +1841,10 @@
     <string name="home_fate">今日緣分指數</string>
     <string name="home_fate_hint">選一部片，看看你們的緣分</string>
     <string name="home_heart">心動！</string>
+    <string name="ui_style_minimal">極簡</string>
+    <string name="home_group_find">找片</string>
+    <string name="home_group_fix">播不出來時</string>
+    <string name="home_crumb">目前：%s</string>
     <string name="home_channel">第%d台</string>
     <string name="home_now_showing">★ 今日上映</string>
     <string name="home_hero_hint">選一部片，這裡就會放大介紹</string>

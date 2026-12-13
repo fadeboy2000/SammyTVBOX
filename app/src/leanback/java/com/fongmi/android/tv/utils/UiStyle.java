@@ -9,7 +9,7 @@ import com.github.catvod.utils.Prefers;
 
 /**
  * 電視版介面風格：日式「和紙」（預設）、台灣「夜市」、大陸「宮廷」、昭和「復古電視」、「電影院之夜」、「繪本森林」、
- * 「學習・教室」、「魔法・學院」、「愛情・信箱」。
+ * 「學習・教室」、「魔法・學院」、「愛情・信箱」、「極簡」。
  *
  * <p>後三種除了配色還會改首頁擺法（{@link com.fongmi.android.tv.ui.custom.HomeDecor}）：
  * 復古電視＝按鈕在右邊控制面板；電影院＝按鈕在左邊售票口＋今日上映大圖；繪本森林＝只換按鈕/分類/海報外觀。
@@ -34,8 +34,9 @@ public class UiStyle {
     public static final int STUDY = 6;
     public static final int MAGIC = 7;
     public static final int LOVE = 8;
-    private static final int COUNT = 9;
-    private static final String[] LAUNCHERS = {"LauncherJapan", "LauncherTaiwan", "LauncherChina", "LauncherRetro", "LauncherCinema", "LauncherForest", "LauncherStudy", "LauncherMagic", "LauncherLove"};
+    public static final int MINIMAL = 9;
+    private static final int COUNT = 10;
+    private static final String[] LAUNCHERS = {"LauncherJapan", "LauncherTaiwan", "LauncherChina", "LauncherRetro", "LauncherCinema", "LauncherForest", "LauncherStudy", "LauncherMagic", "LauncherLove", "LauncherMinimal"};
 
     public static int get() {
         int value = Prefers.getInt(KEY, JAPAN);
@@ -62,6 +63,7 @@ public class UiStyle {
             case STUDY -> R.style.Theme_App_Study;
             case MAGIC -> R.style.Theme_App_Magic;
             case LOVE -> R.style.Theme_App_Love;
+            case MINIMAL -> R.style.Theme_App_Minimal;
             default -> R.style.Theme_App;
         };
     }
@@ -76,6 +78,7 @@ public class UiStyle {
             case STUDY -> R.string.ui_style_study;
             case MAGIC -> R.string.ui_style_magic;
             case LOVE -> R.string.ui_style_love;
+            case MINIMAL -> R.string.ui_style_minimal;
             default -> R.string.ui_style_japan;
         });
     }
@@ -84,7 +87,7 @@ public class UiStyle {
         return get() == style;
     }
 
-    /** 桌面圖示／橫幅跟著風格換：九個 activity-alias 只啟用目前風格那一個。只在離開 App 時呼叫。 */
+    /** 桌面圖示／橫幅跟著風格換：十個 activity-alias 只啟用目前風格那一個。只在離開 App 時呼叫。 */
     public static void applyLauncher() {
         try {
             PackageManager pm = App.get().getPackageManager();

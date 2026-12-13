@@ -350,6 +350,36 @@
         <item name="ag_title_font">serif</item>
     </style>
 
+    <style name="Theme.App.Minimal" parent="Theme.App">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="ag_bg">#14161A</item>
+        <item name="ag_card">#1E2228</item>
+        <item name="ag_group_bg">#1E2228</item>
+        <item name="ag_stroke">#2A2E35</item>
+        <item name="ag_btn_bg">#23272E</item>
+        <item name="ag_btn_stroke">#3A3F48</item>
+        <item name="ag_text">#F2F3F5</item>
+        <item name="ag_text_sub">#C4C9D2</item>
+        <item name="ag_text_hint">#8C93A0</item>
+        <item name="ag_primary">#2E6BFF</item>
+        <item name="ag_primary_bg">#1A2A4D</item>
+        <item name="ag_primary_text">#8FB0FF</item>
+        <item name="ag_focus_ring">#FFFFFF</item>
+        <item name="ag_focus_overlay">#33FFFFFF</item>
+        <item name="ag_danger">#FF7A7A</item>
+        <item name="ag_danger_bg">#3A1E22</item>
+        <item name="ag_danger_stroke">#6B2B33</item>
+        <item name="ag_warn_text">#FFD166</item>
+        <item name="ag_on_primary">#FFFFFF</item>
+        <item name="ag_logo">@mipmap/ic_launcher_minimal</item>
+        <item name="ag_r_s">6dp</item>
+        <item name="ag_r_m">10dp</item>
+        <item name="ag_r_l">14dp</item>
+        <item name="ag_r_full">100dp</item>
+        <item name="ag_window_bg">@drawable/bg_style_minimal</item>
+        <item name="ag_title_font">sans-serif</item>
+    </style>
+
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowBackground">?attr/ag_bg</item>
         <item name="android:windowDisablePreview">true</item>

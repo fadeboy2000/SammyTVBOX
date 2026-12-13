@@ -1959,6 +1959,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private void selectChip(Object category) {
         mChipSelected = category;
         mChipPresenter.setSelected(category);
+        // 極簡風格標題旁的「目前：倉口 › 站點 › 分類」
+        if (mDecor != null) mDecor.updateCrumb(category instanceof com.fongmi.android.tv.bean.Class type ? type.getTypeName() : (category == null || "".equals(category) ? getString(R.string.home_recommend) : String.valueOf(category)));
         if (mChipAdapter.size() > 0) mChipAdapter.notifyArrayItemRangeChanged(0, mChipAdapter.size());
     }
 

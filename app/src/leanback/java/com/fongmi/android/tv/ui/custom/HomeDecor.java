@@ -97,6 +97,7 @@ public class HomeDecor {
             case UiStyle.CINEMA -> Product.gap(context, 218);
             case UiStyle.MAGIC -> Product.gap(context, 206);
             case UiStyle.LOVE -> Product.gap(context, 240);
+            case UiStyle.MINIMAL -> Product.gap(context, 252);
             default -> 0;
         };
     }
@@ -127,6 +128,7 @@ public class HomeDecor {
             case UiStyle.STUDY -> stylePills(R.drawable.selector_study_pill, R.color.study_pill_text);
             case UiStyle.MAGIC -> buildMagic();
             case UiStyle.LOVE -> buildLove();
+            case UiStyle.MINIMAL -> buildMinimal();
             default -> {
             }
         }
@@ -494,6 +496,131 @@ public class HomeDecor {
 
     private static final int[] POTIONS = {0xFF3C8DD9, 0xFFD94C7A, 0xFF3DA86B, 0xFFD99A3C, 0xFF7A5BC8, 0xFF2BA7A0};
 
+    // ---------------------------------------------------------------- 極簡
+
+    private LinearLayout settingBox;
+    private TextView crumb;
+
+    /**
+     * 極簡：所有按鈕集中在左邊一排、照用途分組（找片／播不出來時／顯示與設定），
+     * 標題旁邊寫「目前：倉口 › 站點 › 分類」。不加任何裝飾。
+     */
+    private void buildMinimal() {
+        // 標題旁的「目前位置」
+        LinearLayoutCompat.LayoutParams titleLp = (LinearLayoutCompat.LayoutParams) binding.title.getLayoutParams();
+        titleLp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        titleLp.weight = 0;
+        binding.title.setLayoutParams(titleLp);
+        crumb = new TextView(activity);
+        crumb.setSingleLine(true);
+        crumb.setEllipsize(TextUtils.TruncateAt.END);
+        crumb.setTextColor(0xFFA9AFBA);
+        crumb.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body) * 0.9f);
+        LinearLayoutCompat.LayoutParams clp = new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        clp.setMarginStart(dp(20));
+        clp.setMarginEnd(dp(12));
+        binding.toolbar.setLayoutTransition(null);
+        binding.toolbar.addView(crumb, binding.toolbar.indexOfChild(binding.title) + 1, clp);
+
+        LinearLayout body = replaceContentWithBody();
+        body.setPadding(dp(20), dp(4), dp(20), dp(12));
+        // 按鈕多，小螢幕／大字時可能放不下：外面包一層會跟著焦點捲動的 ScrollView
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFillViewport(true);
+        panel = new LinearLayout(activity);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(panel, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(196), ViewGroup.LayoutParams.MATCH_PARENT);
+        plp.setMarginEnd(dp(16));
+        body.addView(scroll, plp);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        body.addView(binding.contentArea, alp);
+
+        panel.addView(section(R.string.home_group_find));
+        funcBox = new LinearLayout(activity);
+        funcBox.setOrientation(LinearLayout.VERTICAL);
+        panel.addView(funcBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        panel.addView(divider());
+        panel.addView(section(R.string.home_group_fix));
+        minimalPill(binding.switchSite, R.drawable.ic_site_grid);
+        minimalPill(binding.switchSource, R.drawable.ic_detail_change);
+        minimalPill(binding.refresh, R.drawable.ic_setting_refresh);
+        panel.addView(divider());
+        minimalPill(binding.viewMode, R.drawable.ic_action_choose);
+        settingBox = new LinearLayout(activity);
+        settingBox.setOrientation(LinearLayout.VERTICAL);
+        panel.addView(settingBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        updateCrumb(null);
+    }
+
+    private TextView section(int text) {
+        TextView view = new TextView(activity);
+        view.setText(text);
+        view.setTextColor(0xFF7D8490);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body) * 0.68f);
+        view.setPadding(dp(14), dp(6), 0, dp(2));
+        return view;
+    }
+
+    private View divider() {
+        View line = new View(activity);
+        line.setBackgroundColor(0xFF2A2E35);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
+        lp.setMargins(dp(8), dp(6), dp(8), dp(4));
+        line.setLayoutParams(lp);
+        return line;
+    }
+
+    private void minimalItem(TextView view, int icon) {
+        view.setBackgroundResource(R.drawable.selector_minimal_item);
+        view.setTextColor(ContextCompat.getColorStateList(activity, R.color.minimal_item_text));
+        view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        view.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        view.setSingleLine(true);
+        view.setMinWidth(0);
+        view.setPadding(dp(14), 0, dp(10), 0);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body));
+        if (icon != 0) {
+            android.graphics.drawable.Drawable d = ContextCompat.getDrawable(activity, icon);
+            if (d != null) {
+                d = d.mutate();
+                d.setBounds(0, 0, dp(22), dp(22));
+                view.setCompoundDrawables(d, null, null, null);
+                view.setCompoundDrawablePadding(dp(12));
+                view.setCompoundDrawableTintList(ContextCompat.getColorStateList(activity, R.color.minimal_item_text));
+            }
+        }
+    }
+
+    private void minimalPill(TextView pill, int icon) {
+        detach(pill);
+        minimalItem(pill, icon);
+        pill.setNextFocusDownId(View.NO_ID);
+        pill.setNextFocusUpId(View.NO_ID);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+        lp.setMargins(0, dp(2), 0, dp(2));
+        panel.addView(pill, lp);
+    }
+
+    /** 極簡標題旁「目前：倉口 › 站點 › 分類」。category 為 null 時只更新倉口與站點。 */
+    private String crumbCategory = "";
+
+    public void updateCrumb(String category) {
+        if (crumb == null) return;
+        try {
+            if (category != null) crumbCategory = category;
+            java.util.List<String> parts = new ArrayList<>();
+            String depot = com.fongmi.android.tv.api.config.VodConfig.get().getConfig().getName();
+            String site = com.fongmi.android.tv.api.config.VodConfig.get().getHome().getName();
+            if (!TextUtils.isEmpty(depot)) parts.add(depot);
+            if (!TextUtils.isEmpty(site)) parts.add(site);
+            if (!TextUtils.isEmpty(crumbCategory)) parts.add(crumbCategory);
+            crumb.setText(parts.isEmpty() ? "" : activity.getString(R.string.home_crumb, TextUtils.join(" › ", parts)));
+        } catch (Throwable ignored) {
+        }
+    }
+
     // ---------------------------------------------------------------- 共用
 
     /** 把 contentArea 從原本的直排拿出來，換成一條橫排（面板＋內容），回傳那條橫排。 */
@@ -518,6 +645,7 @@ public class HomeDecor {
         View focused = activity.getCurrentFocus();
         int focusIndex = focused == null ? -1 : funcViews.indexOf(focused);
         funcBox.removeAllViews();
+        if (settingBox != null) settingBox.removeAllViews();
         funcViews.clear();
         for (Func item : items) {
             TextView button = new TextView(activity);
@@ -537,6 +665,8 @@ public class HomeDecor {
                 button.setShadowLayer(dp(2), 0, dp(1), 0x99000000);
                 button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
                 button.setPadding(0, dp(6), 0, 0);
+            } else if (style == UiStyle.MINIMAL) {
+                minimalItem(button, item.getDrawable());
             } else if (style == UiStyle.LOVE) {
                 button.setBackgroundResource(R.drawable.selector_love_env);
                 button.setTextColor(ContextCompat.getColorStateList(activity, R.color.love_env_text));
@@ -548,9 +678,16 @@ public class HomeDecor {
                 button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             }
             button.setOnClickListener(v -> listener.onItemClick(item));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-            lp.setMargins(dp(2), dp(4), dp(2), dp(4));
-            funcBox.addView(button, lp);
+            if (style == UiStyle.MINIMAL) {
+                // 極簡：固定高度的清單列；「設定」放在最下面那組
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+                lp.setMargins(0, dp(2), 0, dp(2));
+                (item.getResId() == R.string.home_setting && settingBox != null ? settingBox : funcBox).addView(button, lp);
+            } else {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+                lp.setMargins(dp(2), dp(4), dp(2), dp(4));
+                funcBox.addView(button, lp);
+            }
             funcViews.add(button);
         }
         if (focusIndex >= 0 && !funcViews.isEmpty()) funcViews.get(Math.min(focusIndex, funcViews.size() - 1)).requestFocus();

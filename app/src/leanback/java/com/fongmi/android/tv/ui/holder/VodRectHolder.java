@@ -73,6 +73,10 @@ public class VodRectHolder extends BaseVodHolder {
             binding.clip.setLayoutParams(lp);
             binding.clip.setVisibility(android.view.View.VISIBLE);
             binding.stamp.setVisibility(android.view.View.VISIBLE);
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.MINIMAL)) {
+            // 極簡：片名寫在圖片下面、不加底色，不擋圖
+            binding.name.setBackground(null);
+            binding.name.setTextColor(0xFFF2F3F5);
         } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.MAGIC)) {
             // 魔法・學院：金框魔法卡
             int side = Math.round(4 * density);

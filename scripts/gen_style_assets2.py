@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""產生電視版第三批風格（學習・教室 / 魔法・學院 / 愛情・信箱）的桌面圖示、電視橫幅、底圖與裝飾小圖。
+"""產生電視版第三批風格（學習・教室 / 魔法・學院 / 愛情・信箱）與「極簡」的桌面圖示、電視橫幅、底圖與裝飾小圖。
 
 用法：python3 scripts/gen_style_assets2.py <字型資料夾>（同 gen_style_assets.py）
 """
@@ -202,6 +202,18 @@ def bg_love(W=1280, H=720):
     return noise(img, 20, 8)
 
 
+def icon_minimal(S):
+    body = Image.new("RGBA", (S, S), hexc("#14161A"))
+    d = ImageDraw.Draw(body)
+    center_text(d, (0, -S * 0.04, S, S * 0.92), "肥", font(SANS, S * 0.48), hexc("#F2F3F5"))
+    d.rounded_rectangle([S * 0.32, S * 0.78, S * 0.68, S * 0.83], radius=S * 0.025, fill=hexc("#2E6BFF"))
+    return rounded(S, body)
+
+
+def bg_minimal(W=1280, H=720):
+    return Image.new("RGBA", (W, H), hexc("#14161A"))
+
+
 # ---------------- 裝飾小圖 ----------------
 
 def save_decor():
@@ -234,6 +246,7 @@ def save_all():
         "study": (icon_study, bg_study, hexc("#2B4A3A"), hexc("#C8553D")),
         "magic": (icon_magic, bg_magic, hexc("#FFF3C4"), hexc("#B9A3FF")),
         "love": (icon_love, bg_love, hexc("#B83B5E"), hexc("#E2557B")),
+        "minimal": (icon_minimal, bg_minimal, hexc("#F2F3F5"), hexc("#8FB0FF")),
     }
     for key, (icon, bgf, c1, c2) in styles.items():
         big = icon(768)
@@ -242,7 +255,8 @@ def save_all():
             big.resize((size, size), Image.LANCZOS).save(os.path.join(folder, f"ic_launcher_{key}.png"))
             round_mask(big).resize((size, size), Image.LANCZOS).save(os.path.join(folder, f"ic_launcher_{key}_round.png"))
         bg = bgf()
-        bg.convert("RGB").save(os.path.join(LEAN, "drawable-nodpi", f"bg_style_{key}_img.jpg"), quality=86)
+        if key != "minimal":  # 極簡的底是純色（bg_style_minimal.xml），不用圖
+            bg.convert("RGB").save(os.path.join(LEAN, "drawable-nodpi", f"bg_style_{key}_img.jpg"), quality=86)
         for dens, w in BANNER_SIZES.items():
             banner(w, bg, icon, c1, c2).save(os.path.join(LEAN, "mipmap-" + dens, f"ic_banner_{key}.png"))
         print("ok", key)
