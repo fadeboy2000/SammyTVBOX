@@ -1913,6 +1913,7 @@
     <string name="self_test_stopping">正在停止，回到原本的倉口…</string>
     <string name="self_test_done">自主測試結束：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
     <string name="self_test_reason">停止原因：%s</string>
+    <string name="self_test_skipped">已跳過 %d 個會讓 App 被關掉的站點（上次測到它們時 App 被關掉，測試已自動接著跑）</string>
     <string name="self_test_reason_unknown">不明</string>
     <string name="self_test_reason_key">收到遙控器按鍵（%s）</string>
     <string name="self_test_reason_touch">畫面被點了一下</string>

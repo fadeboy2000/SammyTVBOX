@@ -84,25 +84,191 @@ public final class SelfTest {
      * @param output ciMode 時把結果寫成這個 JSON 檔（{"depots":{網址:{"scores":{key:分數}}}}），一般使用傳 null
      */
     public static boolean start(List<String[]> depots, File output, boolean ciMode, Listener listener) {
+        Config original = VodConfig.get().getConfig();
+        return run(depots, output, ciMode, listener, 0, new java.util.HashSet<>(), new java.util.HashSet<>(), original.getUrl(), original.getName(), original.getType(), 0, 0, 0);
+    }
+
+    // ───── 中途被打斷後接著測 ─────
+    // 有些站點程式會直接把整個 App 關掉（System.exit）或把測試畫面關掉，使用者看到的就是「突然跳回首頁」。
+    // 所以測試進度隨時寫到檔案：App 重新打開時，如果剛剛還在測，就自動從停下來的地方接著測，
+    // 並且把當時正在測的站點（嫌疑犯）跳過。
+
+    private static volatile Listener current;
+    private static final AtomicInteger skippedCount = new AtomicInteger();
+    private static final int MAX_RESUMES = 30;
+    private static final long RESUME_WINDOW = 3 * 60 * 1000L;
+    private static JsonObject state;
+    private static final java.util.Set<String> inflight = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
+    private static final java.util.Set<String> doneKeys = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
+
+    public static void setListener(Listener listener) {
+        current = listener;
+    }
+
+    /** 被跳過的站點數（會讓 App 關掉的嫌疑站點）。 */
+    public static int skipped() {
+        return skippedCount.get();
+    }
+
+    private static File stateFile() {
+        return new File(App.get().getFilesDir(), "selftest_state.json");
+    }
+
+    /** 上次測試沒正常結束、而且是剛剛（3 分鐘內）才中斷的，就回傳 true：應該自動接著測。 */
+    public static boolean shouldResume() {
+        if (running.get()) return false;
+        JsonObject saved = readState();
+        if (saved == null) return false;
+        long age = System.currentTimeMillis() - saved.get("time").getAsLong();
+        if (age < RESUME_WINDOW && saved.get("resumes").getAsInt() < MAX_RESUMES) return true;
+        clearState();
+        return false;
+    }
+
+    /** 從檔案接著測；沒有可接的就回傳 false。 */
+    public static boolean resume(Listener listener) {
+        JsonObject saved = readState();
+        if (saved == null || running.get()) return false;
+        try {
+            List<String[]> depots = new ArrayList<>();
+            for (com.google.gson.JsonElement e : saved.getAsJsonArray("depots")) {
+                com.google.gson.JsonArray pair = e.getAsJsonArray();
+                depots.add(new String[]{pair.get(0).getAsString(), pair.get(1).getAsString()});
+            }
+            java.util.Set<String> skip = new java.util.HashSet<>();
+            for (com.google.gson.JsonElement e : saved.getAsJsonArray("skip")) skip.add(e.getAsString());
+            for (com.google.gson.JsonElement e : saved.getAsJsonArray("inflight")) skip.add(e.getAsString());
+            java.util.Set<String> done = new java.util.HashSet<>();
+            for (com.google.gson.JsonElement e : saved.getAsJsonArray("done")) done.add(e.getAsString());
+            JsonObject orig = saved.getAsJsonObject("orig");
+            int from = saved.get("d").getAsInt();
+            // 倉口載入到一半 App 就被關掉：這個倉口整個跳過
+            if (saved.has("loading") && saved.get("loading").getAsBoolean()) {
+                from++;
+                done.clear();
+            }
+            return run(depots, null, false, listener, from, skip, done, orig.get("url").getAsString(), orig.get("name").getAsString(), orig.get("type").getAsInt(), saved.get("tested").getAsInt(), saved.get("hidden").getAsInt(), saved.get("resumes").getAsInt() + 1);
+        } catch (Throwable e) {
+            clearState();
+            return false;
+        }
+    }
+
+    private static synchronized void setLoading(boolean loading) {
+        if (state != null) state.addProperty("loading", loading);
+    }
+
+    private static JsonObject readState() {
+        try {
+            File file = stateFile();
+            if (!file.exists()) return null;
+            return com.google.gson.JsonParser.parseString(new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (Throwable e) {
+            clearState();
+            return null;
+        }
+    }
+
+    private static void clearState() {
+        state = null;
+        stateFile().delete();
+    }
+
+    /** 同步寫檔（不能用 SharedPreferences.apply：App 被站點直接關掉時還沒寫進去）。 */
+    private static synchronized void saveState(int d, int tested, int hidden) {
+        if (state == null) return;
+        try {
+            state.addProperty("d", d);
+            state.addProperty("tested", tested);
+            state.addProperty("hidden", hidden);
+            state.addProperty("time", System.currentTimeMillis());
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            synchronized (inflight) {
+                for (String k : inflight) a.add(k);
+            }
+            state.add("inflight", a);
+            com.google.gson.JsonArray b = new com.google.gson.JsonArray();
+            synchronized (doneKeys) {
+                for (String k : doneKeys) b.add(k);
+            }
+            state.add("done", b);
+            File file = stateFile();
+            File tmp = new File(file.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(state.toString().getBytes(StandardCharsets.UTF_8));
+                out.getFD().sync();
+            }
+            tmp.renameTo(file);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean run(List<String[]> depots, File output, boolean ciMode, Listener listener, int fromDepot, java.util.Set<String> skip, java.util.Set<String> done, String origUrl, String origName, int origType, int tested0, int hidden0, int resumes) {
         if (!running.compareAndSet(false, true)) return false;
         stop.set(false);
-        Config original = VodConfig.get().getConfig();
+        current = listener;
+        skippedCount.set(0);
+        for (String k : skip) if (!done.contains(k)) skippedCount.incrementAndGet();
+        Config original = TextUtils.isEmpty(origUrl) ? Config.vod() : Config.find(origUrl, origName, origType);
+        inflight.clear();
+        doneKeys.clear();
+        doneKeys.addAll(done);
+        if (!ciMode) {
+            state = new JsonObject();
+            com.google.gson.JsonArray list = new com.google.gson.JsonArray();
+            for (String[] item : depots) {
+                com.google.gson.JsonArray pair = new com.google.gson.JsonArray();
+                pair.add(item[0]);
+                pair.add(item[1] == null ? "" : item[1]);
+                list.add(pair);
+            }
+            state.add("depots", list);
+            com.google.gson.JsonArray skipArray = new com.google.gson.JsonArray();
+            for (String k : skip) skipArray.add(k);
+            state.add("skip", skipArray);
+            JsonObject orig = new JsonObject();
+            orig.addProperty("url", origUrl == null ? "" : origUrl);
+            orig.addProperty("name", origName == null ? "" : origName);
+            orig.addProperty("type", origType);
+            state.add("orig", orig);
+            state.addProperty("resumes", resumes);
+            saveState(fromDepot, tested0, hidden0);
+        }
         new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-            AtomicInteger tested = new AtomicInteger();
-            AtomicInteger hidden = new AtomicInteger();
+            AtomicInteger tested = new AtomicInteger(tested0);
+            AtomicInteger hidden = new AtomicInteger(hidden0);
             JsonObject result = new JsonObject();
             try {
-                for (int d = 0; d < depots.size() && !stop.get(); d++) {
+                for (int d = fromDepot; d < depots.size() && !stop.get(); d++) {
                     String url = depots.get(d)[0];
                     String name = depots.get(d)[1] == null ? "" : depots.get(d)[1];
                     int index = d + 1;
-                    App.post(() -> listener.onProgress(index, depots.size(), name, 0, 0, ""));
-                    if (!load(Config.find(url, name, 0))) continue;
+                    int depotIndex = d;
+                    if (d != fromDepot) doneKeys.clear();
+                    if (!ciMode) {
+                        setLoading(true);
+                        saveState(d, tested.get(), hidden.get());
+                    }
+                    App.post(() -> {
+                        if (current != null) current.onProgress(index, depots.size(), name, 0, 0, "");
+                    });
+                    boolean loaded = load(Config.find(url, name, 0));
+                    if (!ciMode) {
+                        setLoading(false);
+                        saveState(d, tested.get(), hidden.get());
+                    }
+                    if (!loaded) continue;
                     String depot = VodConfig.getUrl();
-                    List<Site> sites = new ArrayList<>(VodConfig.get().getSites());
+                    List<Site> sites = new ArrayList<>();
+                    for (Site site : VodConfig.get().getSites()) {
+                        String key = d + ":" + site.getKey();
+                        if (!skip.contains(key) && !doneKeys.contains(key)) sites.add(site);
+                    }
                     JsonObject scores = new JsonObject();
-                    testSites(depot, sites, scores, tested, hidden, (done, site) -> App.post(() -> listener.onProgress(index, depots.size(), name, done, sites.size(), site)));
+                    testSites(depot, sites, scores, tested, hidden, (done1, site) -> App.post(() -> {
+                        if (current != null) current.onProgress(index, depots.size(), name, done1, sites.size(), site);
+                    }), ciMode ? null : site -> depotIndex + ":" + site.getKey(), () -> saveState(depotIndex, tested.get(), hidden.get()));
                     JsonObject entry = new JsonObject();
                     entry.add("scores", scores);
                     result.add(url, entry);
@@ -114,8 +280,11 @@ public final class SelfTest {
                 boolean stopped = stop.get();
                 if (output != null) write(output, result);
                 if (!ciMode && !original.isEmpty() && !original.equals(VodConfig.get().getConfig())) load(original);
+                if (!ciMode) clearState();
                 running.set(false);
-                App.post(() -> listener.onFinish(tested.get(), hidden.get(), stopped));
+                App.post(() -> {
+                    if (current != null) current.onFinish(tested.get(), hidden.get(), stopped);
+                });
             }
         }, "SelfTest").start();
         return true;
@@ -125,7 +294,11 @@ public final class SelfTest {
         void onSite(int done, String site);
     }
 
-    private static void testSites(String depot, List<Site> sites, JsonObject scores, AtomicInteger tested, AtomicInteger hidden, Step step) {
+    private interface KeyOf {
+        String key(Site site);
+    }
+
+    private static void testSites(String depot, List<Site> sites, JsonObject scores, AtomicInteger tested, AtomicInteger hidden, Step step, KeyOf keyOf, Runnable save) {
         ExecutorService pool = Executors.newFixedThreadPool(THREADS, runnable -> {
             Thread thread = new Thread(runnable, "SelfTestSite");
             thread.setPriority(Thread.MIN_PRIORITY);
@@ -133,7 +306,22 @@ public final class SelfTest {
         });
         try {
             List<Future<Integer>> futures = new ArrayList<>();
-            for (Site site : sites) futures.add(pool.submit(() -> stop.get() ? -1 : SiteStatus.score(site, true)));
+            for (Site site : sites) futures.add(pool.submit(() -> {
+                if (stop.get()) return -1;
+                String key = keyOf == null ? null : keyOf.key(site);
+                if (key != null) {
+                    inflight.add(key);
+                    save.run();
+                }
+                try {
+                    return SiteStatus.score(site, true);
+                } finally {
+                    if (key != null) {
+                        inflight.remove(key);
+                        doneKeys.add(key);
+                    }
+                }
+            }));
             for (int i = 0; i < futures.size(); i++) {
                 if (stop.get()) break;
                 Site site = sites.get(i);
@@ -152,6 +340,7 @@ public final class SelfTest {
                     tested.incrementAndGet();
                     if (score < SiteStatus.SELF_MIN) hidden.incrementAndGet();
                 }
+                if (save != null && keyOf != null) save.run();
                 step.onSite(i + 1, site.getName());
             }
         } finally {

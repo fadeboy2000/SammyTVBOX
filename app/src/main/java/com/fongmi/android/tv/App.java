@@ -207,6 +207,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
         BootSession.onSelfVisible();
         // 站點程式跳出的雲盤登入／關注視窗：自動填帳號或關掉（設定 → 雲盤帳號）
         com.fongmi.android.tv.utils.CloudLoginWatcher.start();
+        // 自主測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測
+        if (!(activity instanceof com.fongmi.android.tv.ui.activity.SelfTestActivity) && com.fongmi.android.tv.api.source.SelfTest.shouldResume()) {
+            com.fongmi.android.tv.ui.activity.SelfTestActivity.startResume(activity);
+        }
     }
 
     @Override

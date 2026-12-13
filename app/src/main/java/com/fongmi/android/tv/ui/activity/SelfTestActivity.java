@@ -51,6 +51,16 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         context.startActivity(intent);
     }
 
+    /** 上次測試被站點中斷（App 被關掉）：重新打開 App 時自動接著測。 */
+    public static void startResume(Context context) {
+        Intent intent = new Intent(context, SelfTestActivity.class);
+        intent.putExtra("resume", true);
+        if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(intent);
+    }
+
+    private static int relaunches;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,8 +78,13 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         String list = getIntent().getStringExtra("ci_list");
         ci = !TextUtils.isEmpty(list);
         if (ci) startCi(list, getIntent().getIntExtra("ci_from", 0), getIntent().getIntExtra("ci_count", 1000));
-        else if (SelfTest.isRunning()) showRunning();
-        else showIntro();
+        else if (SelfTest.isRunning()) {
+            SelfTest.setListener(this);
+            showRunning();
+        } else if (getIntent().getBooleanExtra("resume", false) && SelfTest.resume(this)) {
+            relaunches = 0;
+            showRunning();
+        } else showIntro();
     }
 
     private void showIntro() {
@@ -84,6 +99,7 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     }
 
     private void begin() {
+        relaunches = 0;
         if (SelfTest.start(depots, null, false, this)) showRunning();
     }
 
@@ -146,14 +162,16 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     public void onProgress(int depot, int depots, String depotName, int site, int sites, String siteName) {
         if (state == State.STOPPING || isFinishing()) return;
         state = State.RUNNING;
-        if (sites == 0) text.setText(getString(R.string.self_test_loading, depot, depots, depotName));
-        else text.setText(getString(R.string.self_test_running, depot, depots, depotName, site, sites, siteName));
+        String message = sites == 0 ? getString(R.string.self_test_loading, depot, depots, depotName) : getString(R.string.self_test_running, depot, depots, depotName, site, sites, siteName);
+        if (SelfTest.skipped() > 0) message += "\n\n" + getString(R.string.self_test_skipped, SelfTest.skipped());
+        text.setText(message);
     }
 
     @Override
     public void onFinish(int tested, int hidden, boolean stopped) {
         state = State.DONE;
         String message = getString(stopped ? R.string.self_test_stopped : R.string.self_test_done, tested, hidden);
+        if (SelfTest.skipped() > 0) message += "\n\n" + getString(R.string.self_test_skipped, SelfTest.skipped());
         if (stopped) message += "\n\n" + getString(R.string.self_test_reason, TextUtils.isEmpty(reason) ? getString(R.string.self_test_reason_unknown) : reason);
         text.setText(message);
         reason = "";
@@ -266,6 +284,12 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         super.onDestroy();
         // 畫面被關掉（例如按了主畫面鍵後被系統回收）也要停，避免背景一直跑、一直換倉口。
         if (!ci && SelfTest.isRunning() && isFinishing()) {
+            // 不是使用者按鍵停止、畫面卻被關掉 → 是站點程式關的：把測試畫面重新打開，測試繼續
+            if (state == State.RUNNING && relaunches++ < 20) {
+                SelfTest.setListener(null);
+                start(getApplicationContext());
+                return;
+            }
             if (TextUtils.isEmpty(reason)) reason = getString(R.string.self_test_reason_closed);
             SelfTest.stop();
         }
