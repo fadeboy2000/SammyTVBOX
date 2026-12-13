@@ -82,8 +82,8 @@ public class CloudLoginWatcher {
     private static final Map<View, Long> seen = Collections.synchronizedMap(new WeakHashMap<>());
     /** 站點跳出的小視窗：看到 1.6 秒後關掉（留時間給上面的自動登入先處理）。 */
     private static final long TEST_DIALOG_GRACE = 1600;
-    /** 站點自己開的整個畫面（例如「正在读取扩展配置」）：給它 12 秒載入，之後關掉回到測試畫面。 */
-    private static final long TEST_SCREEN_GRACE = 12000;
+    /** 站點自己開、要人輸入的整個畫面：20 秒沒動就關掉回到測試畫面（載入中的畫面不算，見 isLoading）。 */
+    private static final long TEST_SCREEN_GRACE = 20000;
 
     /**
      * 自主測試「測試優先」：測試進行中，除了 App 自己的畫面，站點跳出的任何視窗／畫面（不管寫什麼字）都自動關掉，
@@ -96,6 +96,14 @@ public class CloudLoginWatcher {
         if (screen && owner.getClass().getName().startsWith("com.fongmi.android.tv.")) return;
         if (owner == null && root.getContext().getClass().getName().startsWith("com.fongmi.android.tv.")) return;
         long now = android.os.SystemClock.uptimeMillis();
+        List<TextView> texts = new ArrayList<>();
+        collect(root, texts);
+        // ⚠ 站點正在載入（「正在读取扩展配置」進度條等）絕對不能關：一關站點就中止、甚至整個 App 被站點結束，測試就停了。
+        // 載入中就重新計時，等它變成真正要人操作的視窗才處理。
+        if (isLoading(root, texts)) {
+            seen.put(root, now);
+            return;
+        }
         Long first = seen.get(root);
         if (first == null) {
             seen.put(root, now);
@@ -104,12 +112,41 @@ public class CloudLoginWatcher {
         if (now - first < (screen ? TEST_SCREEN_GRACE : TEST_DIALOG_GRACE)) return;
         handled.put(root, true);
         if (screen) {
+            // 整個畫面：只關「要人輸入／設定」的那種（有輸入框或已知的彈窗字），其他的留著不動
+            if (!hasInput(root, texts)) return;
             if (!owner.isFinishing()) owner.finish();
             return;
         }
-        List<TextView> texts = new ArrayList<>();
-        collect(root, texts);
         close(root, texts);
+    }
+
+    private static final String[] LOADING = {"正在", "读取", "讀取", "加载", "加載", "載入", "载入", "请稍", "請稍", "稍候", "loading", "Loading", "%"};
+
+    private static boolean isLoading(View root, List<TextView> texts) {
+        if (hasVisible(root, android.widget.ProgressBar.class)) return true;
+        for (TextView t : texts) {
+            if (t instanceof EditText || !t.isShown()) continue;
+            String s = String.valueOf(t.getText());
+            for (String word : LOADING) if (s.contains(word)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasInput(View root, List<TextView> texts) {
+        for (TextView t : texts) {
+            if (!t.isShown()) continue;
+            if (t instanceof EditText) return true;
+            String s = String.valueOf(t.getText());
+            for (String word : POPUP) if (s.contains(word)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasVisible(View view, Class<?> type) {
+        if (!view.isShown()) return false;
+        if (type.isInstance(view)) return true;
+        if (view instanceof ViewGroup group) for (int i = 0; i < group.getChildCount(); i++) if (hasVisible(group.getChildAt(i), type)) return true;
+        return false;
     }
 
     private static android.app.Activity activityOf(View root) {
