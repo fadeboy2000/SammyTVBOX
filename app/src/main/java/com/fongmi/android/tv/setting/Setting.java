@@ -211,7 +211,13 @@ public class Setting {
      * <p>「跳过片头」的 opening 是独立配置，与开关和续播位置都无关。</p>
      */
     public static boolean isAutoResume() {
-        return Prefers.getBoolean("auto_resume", true);
+        // 2026-12-13 Mina：「開機自動播上次影片」預設關。已經裝好的也關一次（只動這一個設定、只做一次），之後使用者自己再打開就照他的
+        if (!Prefers.getBoolean("auto_resume_default_off_v1", false)) {
+            Prefers.put("auto_resume", false);
+            Prefers.put("auto_resume_default_off_v1", true);
+            return false;
+        }
+        return Prefers.getBoolean("auto_resume", false);
     }
 
     /** R138「屏蔽内容提示」：站源公告、解析来源、手机推送同步、弹幕/字幕搜索提示等内容侧提示不再弹出（默认开启）。 */

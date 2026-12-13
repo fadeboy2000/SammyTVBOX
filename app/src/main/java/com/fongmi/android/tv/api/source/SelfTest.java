@@ -154,7 +154,18 @@ public final class SelfTest {
         if (saved == null) return false;
         long age = System.currentTimeMillis() - saved.get("time").getAsLong();
         if (age < RESUME_WINDOW && saved.get("resumes").getAsInt() < MAX_RESUMES) return true;
+        // 太久以前中斷的就不接著測了；但測試時換過倉口，要換回原本的倉口（不然首頁、站點看起來像設定被洗掉）
         clearState();
+        try {
+            JsonObject orig = saved.getAsJsonObject("orig");
+            String url = orig.get("url").getAsString();
+            if (!TextUtils.isEmpty(url) && !url.equals(VodConfig.getUrl())) {
+                Config config = Config.find(url, orig.get("name").getAsString(), orig.get("type").getAsInt());
+                App.post(() -> VodConfig.load(config, new Callback() {
+                }));
+            }
+        } catch (Throwable ignored) {
+        }
         return false;
     }
 
