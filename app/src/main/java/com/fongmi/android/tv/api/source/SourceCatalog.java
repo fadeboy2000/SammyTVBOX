@@ -38,6 +38,8 @@ public class SourceCatalog {
 
     public static List<Candidate> collect() {
         Map<String, Candidate> map = new LinkedHashMap<>();
+        // 總倉口（伺服器每天把所有倉口的站點去重複合成一份）永遠是候選之一
+        add(map, new Candidate(SourceManager.MERGED_URL, SourceManager.MERGED_NAME, ORIGIN_HISTORY));
         for (Config config : Config.getAll(0)) add(map, new Candidate(config.getUrl(), config.getName(), ORIGIN_HISTORY));
         for (String catalog : SourceSetting.getCatalogs()) {
             try {
