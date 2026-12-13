@@ -1850,7 +1850,7 @@
     <string name="home_hero_hint">選一部片，這裡就會放大介紹</string>
     <string name="home_hero_ok">按 OK 看介紹</string>
     <string name="home_ticket_booth">售票口</string>
-    <string name="ui_style_icon_hint">桌面圖示會在離開 App 後更換</string>
+    <string name="ui_style_icon_hint">已換好</string>
     <string name="source_title">自動倉口</string>
     <string name="source_setting">自動倉口</string>
     <string name="source_on">開</string>

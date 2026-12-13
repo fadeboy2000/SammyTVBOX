@@ -99,10 +99,15 @@ public class UiStyle {
     }
 
     /** 桌面圖示／橫幅跟著風格換：十個 activity-alias 只啟用目前風格那一個。只在離開 App 時呼叫。 */
+    /** true＝桌面圖示固定不變（首頁捷徑永遠按得開）；false＝跟著風格換。 */
+    private static final boolean FIXED_ICON = true;
+
     public static void applyLauncher() {
         try {
             PackageManager pm = App.get().getPackageManager();
-            int current = get();
+            // 2026-12-13 Mina 的小米盒子：首頁那一排的捷徑綁在某一個圖示（activity-alias）上，
+            // 換風格時把那個圖示停用，捷徑就變成按不下去的舊圖示。所以桌面圖示固定用第一個（紅色「肥」），不再跟風格換。
+            int current = FIXED_ICON ? JAPAN : get();
             // 先啟用新的，再停用舊的，避免中間出現「沒有任何桌面入口」
             setLauncher(pm, current, true);
             for (int i = 0; i < LAUNCHERS.length; i++) if (i != current) setLauncher(pm, i, false);

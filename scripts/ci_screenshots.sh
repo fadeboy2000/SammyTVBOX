@@ -307,8 +307,8 @@ if [ "$FLAVOR" = "leanback" ]; then
   sleep 3
   adb shell pidof "$PKG" >/dev/null && echo "still running after back" | tee -a "$OUT/style-check.txt"
   adb shell pm dump "$PKG" 2>/dev/null | grep -A2 -E "enabledComponents|disabledComponents" | tee -a "$OUT/style-check.txt"
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherMinimal" | tee -a "$OUT/style-check.txt"
-  shot "06-relaunch-minimal" 8
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" | tee -a "$OUT/style-check.txt"
+  shot "06-relaunch-fixed-icon" 8
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
   { tap_id setting home-ui || tap_text '\(Setting\|设置\|設定\)' home-ui2; } && shot 03-setting 4
