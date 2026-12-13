@@ -206,6 +206,7 @@ public class CloudLoginWatcher {
     }
 
     private static void close(View root, List<TextView> texts) {
+        hideKeyboard(root);
         // 「选择域名」這種沒有取消鍵的：按「当前」= 維持現在的域名
         for (String label : new String[]{"不再提醒", "不再提示", "以后再说", "以後再說", "暂不登录", "暫不登錄", "我知道了", "知道了", "取消", "关闭", "關閉", "关 闭", "Cancel", "Close", "当前", "當前"}) {
             View button = find(texts, label);
@@ -215,10 +216,53 @@ public class CloudLoginWatcher {
                 App.post(() -> {
                     if (root.isAttachedToWindow() && root.isShown()) back(root);
                 }, 600);
+                App.post(() -> forceDismiss(root), 1500);
                 return;
             }
         }
         back(root);
+        // 有些視窗（例如「百度网盘登录」RefreshToken 框）不能按返回關、也沒有取消鍵：1.5 秒後還在就直接把它收掉
+        App.post(() -> forceDismiss(root), 1500);
+    }
+
+    /** 收起螢幕鍵盤（站點的登入框一跳出來，電視的輸入法就蓋住整個畫面）。 */
+    private static void hideKeyboard(View root) {
+        try {
+            View focus = root.findFocus();
+            if (focus != null) focus.clearFocus();
+            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) App.get().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(root.getWindowToken(), 0);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 視窗還在：找出它背後的對話框直接 dismiss；不是對話框（站點自己加的浮動視窗）就把它從畫面移除。整頁畫面不動。 */
+    private static void forceDismiss(View root) {
+        if (!root.isAttachedToWindow() || !root.isShown()) return;
+        hideKeyboard(root);
+        try {
+            Object callback = null;
+            Class<?> type = root.getClass();
+            while (type != null && callback == null) {
+                try {
+                    Field field = type.getDeclaredField("mWindow");
+                    field.setAccessible(true);
+                    Object window = field.get(root);
+                    if (window instanceof android.view.Window) callback = ((android.view.Window) window).getCallback();
+                    break;
+                } catch (NoSuchFieldException e) {
+                    type = type.getSuperclass();
+                }
+            }
+            if (callback instanceof android.app.Activity) return;
+            if (callback instanceof android.app.Dialog) {
+                ((android.app.Dialog) callback).dismiss();
+                return;
+            }
+            android.view.WindowManager wm = (android.view.WindowManager) root.getContext().getSystemService(android.content.Context.WINDOW_SERVICE);
+            if (wm != null) wm.removeViewImmediate(root);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void back(View root) {
