@@ -69,7 +69,18 @@ public class UiStyle {
     }
 
     public static String getName() {
-        return ResUtil.getString(switch (get()) {
+        return getName(get());
+    }
+
+    /** 全部風格的名字（設定 → 介面風格 清單用）。 */
+    public static String[] getNames() {
+        String[] names = new String[COUNT];
+        for (int i = 0; i < COUNT; i++) names[i] = getName(i);
+        return names;
+    }
+
+    public static String getName(int style) {
+        return ResUtil.getString(switch (style) {
             case TAIWAN -> R.string.ui_style_taiwan;
             case CHINA -> R.string.ui_style_china;
             case RETRO -> R.string.ui_style_retro;

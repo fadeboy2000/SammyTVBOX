@@ -170,9 +170,14 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
     @Override
     public void onFinish(int tested, int hidden, boolean stopped) {
         state = State.DONE;
-        String message = getString(stopped ? R.string.self_test_stopped : R.string.self_test_done, tested, hidden);
-        if (SelfTest.skipped() > 0) message += "\n\n" + getString(R.string.self_test_skipped, SelfTest.skipped());
+        long minutes = Math.max(1, Math.round(SelfTest.elapsed() / 60000.0));
+        String time = minutes >= 60 ? getString(R.string.self_test_time_h, minutes / 60, minutes % 60) : getString(R.string.self_test_time_m, minutes);
+        String message = getString(stopped ? R.string.self_test_stopped_title : R.string.self_test_done_title)
+                + "\n\n" + getString(R.string.self_test_stat_depot, SelfTest.depotsOk() + SelfTest.depotsFail(), SelfTest.depotsTotal(), SelfTest.depotsFail())
+                + "\n" + getString(R.string.self_test_stat_site, tested, tested - hidden, hidden, SelfTest.skipped())
+                + "\n" + getString(R.string.self_test_stat_time, time);
         if (stopped) message += "\n\n" + getString(R.string.self_test_reason, TextUtils.isEmpty(reason) ? getString(R.string.self_test_reason_unknown) : reason);
+        message += "\n\n" + getString(R.string.self_test_any_key);
         text.setText(message);
         reason = "";
     }

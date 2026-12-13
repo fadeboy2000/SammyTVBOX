@@ -265,7 +265,14 @@ if [ "$FLAVOR" = "leanback" ]; then
       tap_text '\(Setting\|设置\|設定\)' "style-reopen-$n" && { sleep 2; in_setting || key KEYCODE_DPAD_CENTER; }
       sleep 3
     fi
+    # 介面風格是清單：打開後焦點在目前的風格上，往下一格就是下一種
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q 'text="取消"' || { key KEYCODE_DPAD_CENTER; sleep 2; }
+    [ "$n" = 1 ] && shot "05-style-list" 1
+    [ "$n" = 9 ] && shot "05-style-list-end" 1
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
     shot "05-style$n-setting" 4
     # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
     adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity:" | head -2 | tee -a "$OUT/style-check.txt"

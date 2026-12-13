@@ -197,10 +197,19 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
             mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());
         });
         mBinding.uiStyle.setOnClickListener(view -> {
-            // 依序切換三種風格，立刻重建本頁看效果；其他頁回到前台時會自動跟著換
-            com.fongmi.android.tv.utils.UiStyle.next();
-            Notify.show(com.fongmi.android.tv.utils.UiStyle.getName() + " · " + getString(R.string.ui_style_icon_hint));
-            recreate();
+            // 跳出清單，十種風格一次看到、直接選（不用一直按來輪流切換）；選了立刻重建本頁看效果
+            int current = com.fongmi.android.tv.utils.UiStyle.get();
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.ui_style)
+                    .setSingleChoiceItems(com.fongmi.android.tv.utils.UiStyle.getNames(), current, (dialog, which) -> {
+                        dialog.dismiss();
+                        if (which == current) return;
+                        com.fongmi.android.tv.utils.UiStyle.put(which);
+                        Notify.show(com.fongmi.android.tv.utils.UiStyle.getName() + " · " + getString(R.string.ui_style_icon_hint));
+                        recreate();
+                    })
+                    .setNegativeButton(R.string.dialog_negative, null)
+                    .show();
         });
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);

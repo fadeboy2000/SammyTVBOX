@@ -92,6 +92,9 @@ public final class SelfTest {
      */
     public static boolean start(List<String[]> depots, File output, boolean ciMode, Listener listener) {
         Config original = VodConfig.get().getConfig();
+        depotsOk.set(0);
+        depotsFail.set(0);
+        startedAt = System.currentTimeMillis();
         return run(depots, output, ciMode, listener, 0, new java.util.HashSet<>(), new java.util.HashSet<>(), original.getUrl(), original.getName(), original.getType(), 0, 0, 0);
     }
 
@@ -107,6 +110,29 @@ public final class SelfTest {
     private static JsonObject state;
     private static final java.util.Set<String> inflight = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
     private static final java.util.Set<String> doneKeys = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
+
+    // 結束畫面的完整統計（接著測時從存檔延續）
+    private static final AtomicInteger depotsOk = new AtomicInteger();
+    private static final AtomicInteger depotsFail = new AtomicInteger();
+    private static volatile int depotsTotal;
+    private static volatile long startedAt;
+
+    public static int depotsOk() {
+        return depotsOk.get();
+    }
+
+    public static int depotsFail() {
+        return depotsFail.get();
+    }
+
+    public static int depotsTotal() {
+        return depotsTotal;
+    }
+
+    /** 測試總共花的時間（毫秒，含中途被打斷後接著測）。 */
+    public static long elapsed() {
+        return startedAt == 0 ? 0 : System.currentTimeMillis() - startedAt;
+    }
 
     public static void setListener(Listener listener) {
         current = listener;
@@ -154,6 +180,9 @@ public final class SelfTest {
                 from++;
                 done.clear();
             }
+            depotsOk.set(saved.has("depotOk") ? saved.get("depotOk").getAsInt() : 0);
+            depotsFail.set(saved.has("depotFail") ? saved.get("depotFail").getAsInt() : 0);
+            startedAt = saved.has("started") ? saved.get("started").getAsLong() : System.currentTimeMillis();
             return run(depots, null, false, listener, from, skip, done, orig.get("url").getAsString(), orig.get("name").getAsString(), orig.get("type").getAsInt(), saved.get("tested").getAsInt(), saved.get("hidden").getAsInt(), saved.get("resumes").getAsInt() + 1);
         } catch (Throwable e) {
             clearState();
@@ -189,6 +218,9 @@ public final class SelfTest {
             state.addProperty("tested", tested);
             state.addProperty("hidden", hidden);
             state.addProperty("time", System.currentTimeMillis());
+            state.addProperty("depotOk", depotsOk.get());
+            state.addProperty("depotFail", depotsFail.get());
+            state.addProperty("started", startedAt);
             com.google.gson.JsonArray a = new com.google.gson.JsonArray();
             synchronized (inflight) {
                 for (String k : inflight) a.add(k);
@@ -214,6 +246,7 @@ public final class SelfTest {
         if (!running.compareAndSet(false, true)) return false;
         stop.set(false);
         current = listener;
+        depotsTotal = depots.size();
         skippedCount.set(0);
         for (String k : skip) if (!done.contains(k)) skippedCount.incrementAndGet();
         Config original = TextUtils.isEmpty(origUrl) ? Config.vod() : Config.find(origUrl, origName, origType);
@@ -265,7 +298,11 @@ public final class SelfTest {
                         setLoading(false);
                         saveState(d, tested.get(), hidden.get());
                     }
-                    if (!loaded) continue;
+                    if (!loaded) {
+                        depotsFail.incrementAndGet();
+                        continue;
+                    }
+                    depotsOk.incrementAndGet();
                     String depot = VodConfig.getUrl();
                     List<Site> sites = new ArrayList<>();
                     for (Site site : VodConfig.get().getSites()) {
