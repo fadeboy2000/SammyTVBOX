@@ -58,17 +58,67 @@ public class CloudLoginWatcher {
             return;
         }
         try {
+            boolean testing = com.fongmi.android.tv.api.source.SelfTest.isRunning();
+            View top = App.activity().getWindow().getDecorView();
             for (View root : windowRoots()) {
                 if (root == null || !root.isShown() || handled.containsKey(root)) continue;
-                if (root == App.activity().getWindow().getDecorView()) continue;
+                if (root == top) {
+                    if (testing) testFirst(root);
+                    continue;
+                }
                 handle(root);
+                if (testing && !handled.containsKey(root)) testFirst(root);
             }
+            if (!testing) seen.clear();
         } catch (Throwable e) {
             broken = true;
             running = false;
             return;
         }
         App.post(tick, INTERVAL);
+    }
+
+    /** 每個視窗第一次看到的時間（自主測試「測試優先」用）。 */
+    private static final Map<View, Long> seen = Collections.synchronizedMap(new WeakHashMap<>());
+    /** 站點跳出的小視窗：看到 1.6 秒後關掉（留時間給上面的自動登入先處理）。 */
+    private static final long TEST_DIALOG_GRACE = 1600;
+    /** 站點自己開的整個畫面（例如「正在读取扩展配置」）：給它 12 秒載入，之後關掉回到測試畫面。 */
+    private static final long TEST_SCREEN_GRACE = 12000;
+
+    /**
+     * 自主測試「測試優先」：測試進行中，除了 App 自己的畫面，站點跳出的任何視窗／畫面（不管寫什麼字）都自動關掉，
+     * 讓測試一路跑完。使用者自己按遙控器還是一樣會停止測試（那是測試畫面處理的）。
+     */
+    private static void testFirst(View root) {
+        android.app.Activity owner = activityOf(root);
+        boolean screen = owner != null && owner.getWindow() != null && owner.getWindow().getDecorView() == root;
+        // App 自己的整個畫面（測試畫面、首頁…）不動；站點的畫面類別不在 App 的套件裡
+        if (screen && owner.getClass().getName().startsWith("com.fongmi.android.tv.")) return;
+        if (owner == null && root.getContext().getClass().getName().startsWith("com.fongmi.android.tv.")) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        Long first = seen.get(root);
+        if (first == null) {
+            seen.put(root, now);
+            return;
+        }
+        if (now - first < (screen ? TEST_SCREEN_GRACE : TEST_DIALOG_GRACE)) return;
+        handled.put(root, true);
+        if (screen) {
+            if (!owner.isFinishing()) owner.finish();
+            return;
+        }
+        List<TextView> texts = new ArrayList<>();
+        collect(root, texts);
+        close(root, texts);
+    }
+
+    private static android.app.Activity activityOf(View root) {
+        android.content.Context context = root.getContext();
+        while (context instanceof android.content.ContextWrapper) {
+            if (context instanceof android.app.Activity) return (android.app.Activity) context;
+            context = ((android.content.ContextWrapper) context).getBaseContext();
+        }
+        return null;
     }
 
     @SuppressWarnings("unchecked")
