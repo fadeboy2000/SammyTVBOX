@@ -61,6 +61,13 @@ public final class SelfTest {
         return running.get();
     }
 
+    private static volatile long endedAt;
+
+    /** 測試中，或剛結束 2 分鐘內（載回原倉口時站點還可能跳視窗）：「測試優先」照樣自動關視窗。 */
+    public static boolean isActive() {
+        return running.get() || android.os.SystemClock.uptimeMillis() - endedAt < 120_000L && endedAt > 0;
+    }
+
     public static void stop() {
         stop.set(true);
     }
@@ -281,6 +288,7 @@ public final class SelfTest {
                 if (output != null) write(output, result);
                 if (!ciMode && !original.isEmpty() && !original.equals(VodConfig.get().getConfig())) load(original);
                 if (!ciMode) clearState();
+                endedAt = android.os.SystemClock.uptimeMillis();
                 running.set(false);
                 App.post(() -> {
                     if (current != null) current.onFinish(tested.get(), hidden.get(), stopped);

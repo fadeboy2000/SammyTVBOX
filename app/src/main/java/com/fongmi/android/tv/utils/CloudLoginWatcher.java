@@ -35,7 +35,9 @@ public class CloudLoginWatcher {
             // 站點內容會被轉成繁體顯示，所以同一句也要認繁體
             "雲盤登錄", "網盤登錄", "登錄導入", "我的關注", "關注列表", "掃碼登錄", "清除配置", "設置Cookie", "設置登錄", "輸入Cookie", "輸入cookie", "手動輸入", "選擇域名", "切換域名", "選擇線路域名",
             // 要你貼 Clash / Sing-Box 訂閱連結的視窗（自主測試會卡在這裡）
-            "订阅链接", "訂閱鏈接", "訂閱連結", "Sing-Box", "远程输入", "遠程輸入", "遠端輸入", "扫码或进入网址", "掃碼或進入網址", "点这里直接输入", "點這裏直接輸入", "點這裡直接輸入", "do=input"};
+            "订阅链接", "訂閱鏈接", "訂閱連結", "Sing-Box", "远程输入", "遠程輸入", "遠端輸入", "扫码或进入网址", "掃碼或進入網址", "点这里直接输入", "點這裏直接輸入", "點這裡直接輸入", "do=input",
+            // 「B站未登录 / 去登录 / 不再提醒」這類叫你登入的提示
+            "未登录", "未登錄", "不再提醒", "不再提示", "去登录", "去登錄"};
 
     /** 設定 → 雲盤帳號 → 「自動關掉站點跳出的視窗」，預設開。 */
     public static boolean isAutoClose() {
@@ -58,7 +60,7 @@ public class CloudLoginWatcher {
             return;
         }
         try {
-            boolean testing = com.fongmi.android.tv.api.source.SelfTest.isRunning();
+            boolean testing = com.fongmi.android.tv.api.source.SelfTest.isActive();
             View top = App.activity().getWindow().getDecorView();
             for (View root : windowRoots()) {
                 if (root == null || !root.isShown() || handled.containsKey(root)) continue;
@@ -205,7 +207,7 @@ public class CloudLoginWatcher {
 
     private static void close(View root, List<TextView> texts) {
         // 「选择域名」這種沒有取消鍵的：按「当前」= 維持現在的域名
-        for (String label : new String[]{"取消", "关闭", "關閉", "关 闭", "Cancel", "Close", "当前", "當前"}) {
+        for (String label : new String[]{"不再提醒", "不再提示", "以后再说", "以後再說", "暂不登录", "暫不登錄", "我知道了", "知道了", "取消", "关闭", "關閉", "关 闭", "Cancel", "Close", "当前", "當前"}) {
             View button = find(texts, label);
             if (button != null) {
                 button.performClick();
@@ -264,7 +266,9 @@ public class CloudLoginWatcher {
             String s = String.valueOf(t.getText()).trim();
             if (!s.equals(label)) continue;
             if (t.isClickable() || t.hasOnClickListeners()) return t;
-            if (t.getParent() instanceof View parent && parent.isClickable()) return parent;
+            // 按鈕的字常包在可以按的外框裡（往上找 3 層）
+            android.view.ViewParent p = t.getParent();
+            for (int i = 0; i < 3 && p instanceof View parent; i++, p = parent.getParent()) if (parent.isClickable() || parent.hasOnClickListeners()) return parent;
         }
         return null;
     }
