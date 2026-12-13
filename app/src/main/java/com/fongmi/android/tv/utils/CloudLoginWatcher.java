@@ -31,7 +31,11 @@ public class CloudLoginWatcher {
     private static final long INTERVAL = 800;
     public static final String KEY_AUTO_CLOSE = "spider_popup_auto_close";
     /** 站點程式自己跳出、跟看片無關的視窗（都是簡體字，App 自己的畫面全是繁體，不會誤關）。 */
-    private static final String[] POPUP = {"云盘登录", "网盘登录", "登录导入", "我的关注", "关注列表", "扫码登录", "清除配置", "设置Cookie", "设置登录", "输入Cookie", "输入cookie", "手动输入", "选择域名", "切换域名", "选择线路域名"};
+    private static final String[] POPUP = {"云盘登录", "网盘登录", "登录导入", "我的关注", "关注列表", "扫码登录", "清除配置", "设置Cookie", "设置登录", "输入Cookie", "输入cookie", "手动输入", "选择域名", "切换域名", "选择线路域名",
+            // 站點內容會被轉成繁體顯示，所以同一句也要認繁體
+            "雲盤登錄", "網盤登錄", "登錄導入", "我的關注", "關注列表", "掃碼登錄", "清除配置", "設置Cookie", "設置登錄", "輸入Cookie", "輸入cookie", "手動輸入", "選擇域名", "切換域名", "選擇線路域名",
+            // 要你貼 Clash / Sing-Box 訂閱連結的視窗（自主測試會卡在這裡）
+            "订阅链接", "訂閱鏈接", "訂閱連結", "Sing-Box", "远程输入", "遠程輸入", "遠端輸入", "扫码或进入网址", "掃碼或進入網址", "点这里直接输入", "點這裏直接輸入", "點這裡直接輸入", "do=input"};
 
     /** 設定 → 雲盤帳號 → 「自動關掉站點跳出的視窗」，預設開。 */
     public static boolean isAutoClose() {
