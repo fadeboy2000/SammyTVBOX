@@ -97,7 +97,7 @@ public class HomeDecor {
             case UiStyle.CINEMA -> Product.gap(context, 218);
             case UiStyle.MAGIC -> Product.gap(context, 206);
             case UiStyle.LOVE -> Product.gap(context, 240);
-            case UiStyle.MINIMAL -> Product.gap(context, 252);
+            case UiStyle.MINIMAL -> Product.gap(context, 292);
             default -> 0;
         };
     }
@@ -531,7 +531,7 @@ public class HomeDecor {
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(panel, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(196), ViewGroup.LayoutParams.MATCH_PARENT);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(236), ViewGroup.LayoutParams.MATCH_PARENT);
         plp.setMarginEnd(dp(16));
         body.addView(scroll, plp);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
@@ -558,7 +558,7 @@ public class HomeDecor {
         TextView view = new TextView(activity);
         view.setText(text);
         view.setTextColor(0xFF7D8490);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body) * 0.68f);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body) * 0.85f);
         view.setPadding(dp(14), dp(6), 0, dp(2));
         return view;
     }
@@ -580,12 +580,12 @@ public class HomeDecor {
         view.setSingleLine(true);
         view.setMinWidth(0);
         view.setPadding(dp(14), 0, dp(10), 0);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body));
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.getResources().getDimension(R.dimen.ag_text_body) * 1.1f);
         if (icon != 0) {
             android.graphics.drawable.Drawable d = ContextCompat.getDrawable(activity, icon);
             if (d != null) {
                 d = d.mutate();
-                d.setBounds(0, 0, dp(22), dp(22));
+                d.setBounds(0, 0, dp(26), dp(26));
                 view.setCompoundDrawables(d, null, null, null);
                 view.setCompoundDrawablePadding(dp(12));
                 view.setCompoundDrawableTintList(ContextCompat.getColorStateList(activity, R.color.minimal_item_text));
@@ -598,7 +598,7 @@ public class HomeDecor {
         minimalItem(pill, icon);
         pill.setNextFocusDownId(View.NO_ID);
         pill.setNextFocusUpId(View.NO_ID);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
         lp.setMargins(0, dp(2), 0, dp(2));
         panel.addView(pill, lp);
     }
@@ -680,7 +680,7 @@ public class HomeDecor {
             button.setOnClickListener(v -> listener.onItemClick(item));
             if (style == UiStyle.MINIMAL) {
                 // 極簡：固定高度的清單列；「設定」放在最下面那組
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
                 lp.setMargins(0, dp(2), 0, dp(2));
                 (item.getResId() == R.string.home_setting && settingBox != null ? settingBox : funcBox).addView(button, lp);
             } else {
