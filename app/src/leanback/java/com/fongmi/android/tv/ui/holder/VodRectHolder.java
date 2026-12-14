@@ -44,7 +44,7 @@ public class VodRectHolder extends BaseVodHolder {
         return this;
     }
 
-    /** 電影院＝底片外框（上下片孔）；繪本森林＝拍立得（白框、木夾、微微歪一點）。 */
+    /** 電影院＝底片外框（上下片孔）；繪本森林＝拍立得（白框、木夾、微微歪一點）；學習＝作業紙＋印章；魔法＝金框卡；愛情＝愛心框。 */
     private void decorate() {
         float density = binding.getRoot().getResources().getDisplayMetrics().density;
         if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.CINEMA)) {
@@ -59,6 +59,36 @@ public class VodRectHolder extends BaseVodHolder {
             binding.name.setBackground(null);
             binding.name.setTextColor(0xFF3B2A1A);
             binding.clip.setVisibility(android.view.View.VISIBLE);
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.STUDY)) {
+            // 學習・教室：作業紙（白框）＋上緣膠帶，選到蓋「100分」
+            int side = Math.round(5 * density);
+            binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.study_paper);
+            binding.getRoot().setPadding(side, side, side, Math.round(2 * density));
+            binding.name.setBackground(null);
+            binding.name.setTextColor(0xFF333333);
+            binding.clip.setImageResource(com.fongmi.android.tv.R.drawable.study_tape);
+            android.view.ViewGroup.LayoutParams lp = binding.clip.getLayoutParams();
+            lp.width = Math.round(36 * density);
+            lp.height = Math.round(13 * density);
+            binding.clip.setLayoutParams(lp);
+            binding.clip.setVisibility(android.view.View.VISIBLE);
+            binding.stamp.setVisibility(android.view.View.VISIBLE);
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.MINIMAL)) {
+            // 極簡：片名寫在圖片下面、不加底色，不擋圖
+            binding.name.setBackground(null);
+            binding.name.setTextColor(0xFFF2F3F5);
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.MAGIC)) {
+            // 魔法・學院：金框魔法卡
+            int side = Math.round(4 * density);
+            binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.magic_card);
+            binding.getRoot().setPadding(side, side, side, side);
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.LOVE)) {
+            // 愛情・信箱：粉色圓角框，右上愛心，選到冒出「心動！」
+            int side = Math.round(3 * density);
+            binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.love_card);
+            binding.getRoot().setPadding(side, side, side, side);
+            binding.heart.setVisibility(android.view.View.VISIBLE);
+            binding.badge.setVisibility(android.view.View.VISIBLE);
         }
     }
 

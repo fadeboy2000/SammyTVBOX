@@ -19,4 +19,9 @@
         android:title="@string/menu_delete"
         app:showAsAction="always" />
 
+    <item
+        android:id="@+id/clearAll"
+        android:title="@string/clear_history_button"
+        app:showAsAction="never" />
+
 </menu>

@@ -49,6 +49,10 @@ public class FuncPresenter extends Presenter {
             holder.binding.getRoot().setBackgroundResource(com.fongmi.android.tv.R.drawable.selector_forest_hole);
             holder.binding.text.setTextColor(0xFFFFF3DC);
             holder.binding.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFF3DC));
+        } else if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.STUDY)) {
+            // 學習・教室：功能按鈕是一本本課本（顏色在 bind 時依按鈕決定），白字白圖示
+            holder.binding.text.setTextColor(0xFFFFFFFF);
+            holder.binding.icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
         }
         return holder;
     }
@@ -59,7 +63,47 @@ public class FuncPresenter extends Presenter {
         ViewHolder holder = (ViewHolder) viewHolder;
         holder.binding.text.setText(item.getText());
         holder.binding.icon.setImageResource(item.getDrawable());
+        if (com.fongmi.android.tv.utils.UiStyle.is(com.fongmi.android.tv.utils.UiStyle.STUDY)) holder.binding.getRoot().setBackground(book(holder.binding.getRoot().getContext(), bookColor(item.getResId())));
         setOnClickListener(holder, view -> listener.onItemClick(item));
+    }
+
+    private static int bookColor(int resId) {
+        if (resId == com.fongmi.android.tv.R.string.home_live) return 0xFFD9822B;
+        if (resId == com.fongmi.android.tv.R.string.home_search) return 0xFFC8553D;
+        if (resId == com.fongmi.android.tv.R.string.home_keep) return 0xFF3D7CC8;
+        if (resId == com.fongmi.android.tv.R.string.home_history_entry) return 0xFF4E9A5B;
+        if (resId == com.fongmi.android.tv.R.string.home_push) return 0xFFC89A3D;
+        return 0xFF8A5BC8;
+    }
+
+    /** 課本：書背（左邊深色）＋書頁線（右邊淡白），選到時外圈黃框。 */
+    private static android.graphics.drawable.Drawable book(android.content.Context context, int color) {
+        float d = context.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_focused}, bookLayer(d, color, true));
+        states.addState(new int[]{}, bookLayer(d, color, false));
+        return states;
+    }
+
+    private static android.graphics.drawable.Drawable bookLayer(float d, int color, boolean focused) {
+        android.graphics.drawable.GradientDrawable cover = new android.graphics.drawable.GradientDrawable();
+        cover.setColor(color);
+        cover.setCornerRadii(new float[]{4 * d, 4 * d, 12 * d, 12 * d, 12 * d, 12 * d, 4 * d, 4 * d});
+        if (focused) cover.setStroke(Math.round(4 * d), 0xFFF2C14E);
+        android.graphics.drawable.GradientDrawable spine = new android.graphics.drawable.GradientDrawable();
+        spine.setColor(0x40000000);
+        spine.setCornerRadii(new float[]{4 * d, 4 * d, 0, 0, 0, 0, 4 * d, 4 * d});
+        android.graphics.drawable.GradientDrawable pages = new android.graphics.drawable.GradientDrawable();
+        pages.setColor(0x66FFFFFF);
+        android.graphics.drawable.LayerDrawable layer = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{cover, spine, pages});
+        int inset = focused ? Math.round(4 * d) : 0;
+        layer.setLayerGravity(1, android.view.Gravity.START | android.view.Gravity.FILL_VERTICAL);
+        layer.setLayerWidth(1, Math.round(12 * d));
+        layer.setLayerInset(1, inset, inset, 0, inset);
+        layer.setLayerGravity(2, android.view.Gravity.END | android.view.Gravity.FILL_VERTICAL);
+        layer.setLayerWidth(2, Math.round(3 * d));
+        layer.setLayerInset(2, 0, Math.round(10 * d), Math.round(10 * d), Math.round(10 * d));
+        return layer;
     }
 
     @Override

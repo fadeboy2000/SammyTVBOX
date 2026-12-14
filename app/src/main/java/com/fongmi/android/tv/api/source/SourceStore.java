@@ -78,7 +78,8 @@ public class SourceStore {
      */
     public synchronized List<SourceHealth> getRanked() {
         List<SourceHealth> list = getAll();
-        list.sort(Comparator.comparing(SourceHealth::isChecked).reversed().thenComparing(SourceHealth::getScore, Comparator.reverseOrder()).thenComparingLong(SourceHealth::getLatency));
+        // 總倉口能用就排第一（站點最完整，不用一直換倉口）
+        list.sort(Comparator.comparing((SourceHealth h) -> SourceManager.MERGED_URL.equals(h.getUrl()) && h.isOk() && h.getScore() >= SourceManager.MIN_SCORE).reversed().thenComparing(SourceHealth::isChecked, Comparator.reverseOrder()).thenComparing(SourceHealth::getScore, Comparator.reverseOrder()).thenComparingLong(SourceHealth::getLatency));
         return list;
     }
 

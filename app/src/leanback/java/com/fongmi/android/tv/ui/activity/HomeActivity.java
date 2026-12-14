@@ -636,6 +636,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 讓以前停用的桌面入口全部恢復（小米首頁釘住的捷徑才按得開）；只啟用、不停用，隨時呼叫都安全
+        com.fongmi.android.tv.utils.UiStyle.applyLauncher();
     }
 
     @Override
@@ -1959,6 +1961,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private void selectChip(Object category) {
         mChipSelected = category;
         mChipPresenter.setSelected(category);
+        // 極簡風格標題旁的「目前：倉口 › 站點 › 分類」
+        if (mDecor != null) mDecor.updateCrumb(category instanceof com.fongmi.android.tv.bean.Class type ? type.getTypeName() : (category == null || "".equals(category) ? getString(R.string.home_recommend) : String.valueOf(category)));
         if (mChipAdapter.size() > 0) mChipAdapter.notifyArrayItemRangeChanged(0, mChipAdapter.size());
     }
 

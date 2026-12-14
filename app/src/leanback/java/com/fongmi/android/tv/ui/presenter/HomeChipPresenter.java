@@ -51,7 +51,7 @@ public class HomeChipPresenter extends Presenter {
         this.focusListener = focusListener;
     }
 
-    /** 分類順序（復古電視風格顯示「第N台」用）。 */
+    /** 分類順序（復古電視「第N台」、學習教室「第N節」用）。 */
     public void setOrder(List<Object> order) {
         this.order = order == null ? Collections.emptyList() : order;
     }
@@ -70,13 +70,22 @@ public class HomeChipPresenter extends Presenter {
             int extra = Math.round(12 * view.getResources().getDisplayMetrics().density);
             view.setPadding(view.getPaddingLeft(), view.getPaddingTop() + extra, view.getPaddingRight(), view.getPaddingBottom());
             view.setMinimumHeight(view.getMinimumHeight() + extra);
+        } else if (UiStyle.is(UiStyle.MINIMAL)) {
+            // 極簡：分類像分頁標籤，選中的藍底、遙控器停在上面的白底
+            view.setBackgroundResource(R.drawable.selector_minimal_chip);
+            ((TextView) view).setTextColor(androidx.core.content.ContextCompat.getColorStateList(parent.getContext(), R.color.minimal_chip_text));
+        } else if (UiStyle.is(UiStyle.STUDY)) {
+            // 學習・教室：分類是黑板上的粉筆虛線框（課表「第N節」）
+            view.setBackgroundResource(R.drawable.selector_study_chip);
+            ((TextView) view).setTextColor(androidx.core.content.ContextCompat.getColorStateList(parent.getContext(), R.color.study_chip_text));
         }
         return new ViewHolder(view, listener, focusListener);
     }
 
     @Override
     public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item) {
-        ((ViewHolder) viewHolder).bind(item, selected, UiStyle.is(UiStyle.RETRO) ? order.indexOf(item) + 1 : 0);
+        int label = UiStyle.is(UiStyle.RETRO) ? R.string.home_channel : UiStyle.is(UiStyle.STUDY) ? R.string.home_period : 0;
+        ((ViewHolder) viewHolder).bind(item, selected, label == 0 ? 0 : order.indexOf(item) + 1, label);
     }
 
     @Override
@@ -96,12 +105,12 @@ public class HomeChipPresenter extends Presenter {
             view.setOnFocusChangeListener(this);
         }
 
-        void bind(Object item, Object selected, int channel) {
+        void bind(Object item, Object selected, int channel, int labelRes) {
             // 有篩選條件的分類名後面加 ▾：在它上面按 OK 就能篩選
             String text = item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
             if (channel > 0) {
                 // 復古電視：分類變成「頻道」，上面一行小字「第N台」
-                String label = view.getContext().getString(R.string.home_channel, channel);
+                String label = view.getContext().getString(labelRes, channel);
                 SpannableString span = new SpannableString(label + "\n" + text);
                 span.setSpan(new RelativeSizeSpan(0.62f), 0, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 ((TextView) view).setText(span);

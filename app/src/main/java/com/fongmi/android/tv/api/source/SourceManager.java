@@ -37,6 +37,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class SourceManager {
 
     public static final int MIN_SCORE = 40;
+    /** 總倉口：伺服器每天把所有健康倉口的站點去重複、評分後合成的一份（scripts/merge_depots.py）。 */
+    public static final String MERGED_URL = "https://raw.githubusercontent.com/fadeboy2000/SammyTVBOX/sources/merged.json";
+    public static final String MERGED_NAME = "總倉口（全部站點）";
+    private static final String KEY_MERGED_ADOPTED = "source_merged_adopted_v1";
     public static final int FAIL_STREAK = 2;
 
     private static final String KEY_PENDING = "source_auto_pending";
@@ -279,6 +283,7 @@ public class SourceManager {
 
     private void evaluateCurrent() {
         if (SelfTest.isRunning()) return;
+        if (adoptMerged()) return;
         Config current = VodConfig.get().getConfig();
         if (current.isEmpty()) {
             SourceHealth best = pickBest(null);
@@ -293,6 +298,18 @@ public class SourceManager {
         if (best == null) return;
         if (isHomeForeground()) switchTo(best);
         else Prefers.put(KEY_PENDING, best.getUrl());
+    }
+
+    /** 第一次檢測到總倉口可用時，自動換過去一次（之後使用者自己換倉口就照他的）。 */
+    private boolean adoptMerged() {
+        if (Prefers.getBoolean(KEY_MERGED_ADOPTED, false)) return false;
+        SourceHealth merged = SourceStore.get().find(MERGED_URL);
+        if (merged == null || !merged.isOk() || merged.getScore() < MIN_SCORE) return false;
+        Prefers.put(KEY_MERGED_ADOPTED, true);
+        if (MERGED_URL.equals(VodConfig.get().getConfig().getUrl())) return false;
+        if (isHomeForeground() || VodConfig.get().getConfig().isEmpty()) switchTo(merged);
+        else Prefers.put(KEY_PENDING, merged.getUrl());
+        return true;
     }
 
     private boolean isWatching() {

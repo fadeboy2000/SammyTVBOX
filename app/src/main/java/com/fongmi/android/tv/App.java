@@ -113,6 +113,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 开机自启被 BootLauncher 拉起）都靠它，替代了 R123 那条在待机唤醒时必然判错的
         // 「elapsedRealtime < 90 秒」绝对时间窗（elapsedRealtime 包含深睡）。
         BootSession.onProcessStart();
+        com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
         registerScreenOff();
         registerScreenOn();
         // 后台预热数据库：首次安装 / 版本升级后的首启要建库并跑 5 个 Migration
@@ -207,6 +208,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
         BootSession.onSelfVisible();
         // 站點程式跳出的雲盤登入／關注視窗：自動填帳號或關掉（設定 → 雲盤帳號）
         com.fongmi.android.tv.utils.CloudLoginWatcher.start();
+        // 自主測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測
+        if (!(activity instanceof com.fongmi.android.tv.ui.activity.SelfTestActivity) && com.fongmi.android.tv.api.source.SelfTest.shouldResume()) {
+            com.fongmi.android.tv.ui.activity.SelfTestActivity.startResume(activity);
+        }
     }
 
     @Override

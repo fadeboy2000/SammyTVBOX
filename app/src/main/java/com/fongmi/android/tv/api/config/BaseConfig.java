@@ -79,6 +79,11 @@ abstract class BaseConfig {
         OkHttp.dns().addAll(hosts);
     }
 
+    /** 是否有一輪配置下載正在進行。 */
+    public boolean isLoading() {
+        return future != null && !future.isDone();
+    }
+
     public void load(Callback callback) {
         int id = taskId.incrementAndGet();
         if (future != null && !future.isDone()) future.cancel(true);

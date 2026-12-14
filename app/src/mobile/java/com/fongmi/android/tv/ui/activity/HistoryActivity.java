@@ -139,6 +139,10 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
         else if (item.getItemId() == R.id.delete) onDelete();
         else if (item.getItemId() == R.id.all) onSelectAll();
         else if (item.getItemId() == R.id.sync) onSync();
+        else if (item.getItemId() == R.id.clearAll) com.fongmi.android.tv.utils.ClearRecords.history(this, () -> {
+            mAdapter.setDelete(false);
+            invalidateOptionsMenu();
+        });
         return super.onOptionsItemSelected(item);
     }
 

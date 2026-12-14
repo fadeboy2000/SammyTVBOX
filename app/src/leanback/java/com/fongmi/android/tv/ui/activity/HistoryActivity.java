@@ -53,6 +53,7 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
         mBinding.batch.setOnClickListener(this::onBatch);
         mBinding.all.setOnClickListener(this::onSelectAll);
         mBinding.delete.setOnClickListener(this::onDeleteSelected);
+        mBinding.clearAll.setOnClickListener(view -> com.fongmi.android.tv.utils.ClearRecords.history(this, () -> mBinding.batch.requestFocus()));
     }
 
     private void setRecyclerView() {
@@ -119,6 +120,7 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
         int count = mAdapter.getSelectedCount();
         mBinding.batch.setText(selectMode ? R.string.history_batch_on : R.string.history_batch);
         mBinding.all.setVisibility(selectMode ? View.VISIBLE : View.GONE);
+        mBinding.clearAll.setVisibility(selectMode ? View.GONE : View.VISIBLE);
         mBinding.all.setText(selectAllText());
         mBinding.delete.setVisibility(selectMode ? View.VISIBLE : View.GONE);
         mBinding.delete.setText(getString(R.string.history_delete_selected_n, count));

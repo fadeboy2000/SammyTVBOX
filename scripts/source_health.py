@@ -20,6 +20,7 @@ healthy.json 格式完全不變，舊版不受影響。
 """
 
 import argparse
+import merge_depots
 import base64
 import concurrent.futures
 import json
@@ -251,6 +252,7 @@ def check(item):
     result = inspect(obj, latency)
     if isinstance(obj, dict) and isinstance(obj.get("sites"), list):
         result["_sites"] = [x for x in obj["sites"] if isinstance(x, dict)]
+        result["_meta"] = {k: obj.get(k) for k in ("spider", "parses", "lives", "flags", "rules", "ads")}
     return item, result, []
 
 
@@ -499,8 +501,11 @@ def main():
                 results[item["url"]] = (item, result)
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    depot_sites = {}
+    depot_sites, depot_meta = {}, {}
     for url, (item, result) in results.items():
+        meta = result.pop("_meta", None)
+        if meta:
+            depot_meta[url] = meta
         sites = result.pop("_sites", None)
         if sites:
             depot_sites[url] = sites
@@ -514,11 +519,6 @@ def main():
     items.sort(key=lambda e: (-e["score"], e.get("latency", 0)))
 
     healthy = [{"name": e["name"], "url": e["url"]} for e in items if e.get("ok") and e["score"] >= MIN_SCORE]
-    with open(f"{args.out}/healthy.json", "w", encoding="utf-8") as f:
-        json.dump({"urls": healthy}, f, ensure_ascii=False, indent=2)
-    with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
-        json.dump({"updated": now, "total": len(items), "healthy": len(healthy), "items": items}, f, ensure_ascii=False, indent=2)
-    print(f"checked {len(items)} sources, {len(healthy)} healthy")
 
     previous_sites = {}
     try:
@@ -528,6 +528,25 @@ def main():
         pass
     ok_urls = {e["url"] for e in items if e.get("ok") and e["score"] >= MIN_SCORE}
     depots = check_sites({u: depot_sites[u] for u in ok_urls if u in depot_sites}, previous_sites)
+
+    # 總倉口：所有健康倉口的站點去重複合成一份（merge_depots.py），放在 healthy.json 第一個
+    order = [e["url"] for e in items if e["url"] in ok_urls and e["url"] != merge_depots.MERGED_URL]
+    merged, merged_scores, stats = merge_depots.build(depot_sites, depot_meta, order, depots, previous_sites)
+    if merged.get("sites"):
+        with open(f"{args.out}/merged.json", "w", encoding="utf-8") as f:
+            json.dump(merged, f, ensure_ascii=False, indent=1)
+        healthy.insert(0, {"name": merge_depots.MERGED_NAME, "url": merge_depots.MERGED_URL})
+        entry = depots.setdefault(merge_depots.MERGED_URL, {"checked": 0, "suspect": [], "empty": [], "scores": {}})
+        entry["scores"] = merged_scores
+        entry["checked"] = len(merged_scores)
+        entry["stats"] = stats
+        print(f"merged depot: {stats}")
+
+    with open(f"{args.out}/healthy.json", "w", encoding="utf-8") as f:
+        json.dump({"urls": healthy}, f, ensure_ascii=False, indent=2)
+    with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
+        json.dump({"updated": now, "total": len(items), "healthy": len(healthy), "items": items}, f, ensure_ascii=False, indent=2)
+    print(f"checked {len(items)} sources, {len(healthy)} healthy")
     # 模擬器自主測試的分數（site-selftest.yml 寫的 emu）原樣保留
     for url, prev in previous_sites.items():
         if isinstance(prev, dict) and prev.get("emu"):

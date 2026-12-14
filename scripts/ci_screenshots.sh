@@ -197,6 +197,12 @@ if [ "$FLAVOR" = "leanback" ]; then
     sleep 5
     echo "detail: $(resumed)" | tee "$OUT/nav-check.txt"
     shot 10-nav-detail 1
+    # 上鍵要能一列一列回到線路與換站點（Mina 2026-12-14）
+    focus_now() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'focused="true"' | grep -o 'text="[^"]*"\|resource-id="[^"]*"' | tr '\n' ' '; }
+    for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN; sleep 1; echo "down$i: $(focus_now)" | tee -a "$OUT/nav-check.txt"; done
+    shot 10-nav-down 1
+    for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_UP; sleep 1; echo "up$i: $(focus_now)" | tee -a "$OUT/nav-check.txt"; done
+    shot 10-nav-up 1
     if tap_id research nav-detail && key KEYCODE_DPAD_CENTER; then
       sleep 5
       echo "research: $(resumed)" | tee -a "$OUT/nav-check.txt"
@@ -248,15 +254,40 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 2
   fi
-  # 介面風格：依序切到「台灣夜市」「大陸宮廷」「昭和復古電視」「電影院之夜」「繪本森林」，各拍設定頁與首頁
+  # 一鍵清除觀看紀錄：只拍確認視窗，按返回取消
+  if tap_id clearHistory setting-clear; then
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q '要清除全部觀看紀錄' || key KEYCODE_DPAD_CENTER
+    shot 10-clear-history 2
+    key KEYCODE_BACK
+    sleep 1
+  fi
+  # 自主測試報告：拍報告視窗，按返回關掉
+  if tap_id selfTestReport setting-report; then
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q '自主測試' | grep -q '確定' ; adb shell cat /sdcard/ui.xml | grep -q 'text="確定"' || key KEYCODE_DPAD_CENTER
+    shot 10-selftest-report 2
+    key KEYCODE_BACK
+    sleep 1
+  fi
+  # 介面風格：依序切到台灣夜市、大陸宮廷、復古電視、電影院、繪本森林、學習教室、魔法學院、愛情信箱、極簡，各拍設定頁與首頁
   in_setting() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "\.SettingActivity"; }
-  for n in 1 2 3 4 5; do
+  for n in 1 2 3 4 5 6 7 8 9; do
     if ! in_setting; then
       ensure_front "style-$n"
       tap_text '\(Setting\|设置\|設定\)' "style-reopen-$n" && { sleep 2; in_setting || key KEYCODE_DPAD_CENTER; }
       sleep 3
     fi
+    # 介面風格是清單：打開後焦點在目前的風格上，往下一格就是下一種
     tap_id uiStyle "style-$n" && key KEYCODE_DPAD_CENTER
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q 'text="取消"' || { key KEYCODE_DPAD_CENTER; sleep 2; }
+    [ "$n" = 1 ] && shot "05-style-list" 1
+    [ "$n" = 9 ] && shot "05-style-list-end" 1
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
     shot "05-style$n-setting" 4
     # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
     adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity:" | head -2 | tee -a "$OUT/style-check.txt"
@@ -271,8 +302,9 @@ if [ "$FLAVOR" = "leanback" ]; then
     fi
     shot "05-style$n-home" 3
     # 復古電視（按鈕在右）／電影院（按鈕在左）：返回→焦點到面板；往影片走→回影片；一路往面板走→進面板
-    if [ "$n" = 3 ] || [ "$n" = 4 ]; then
-      if [ "$n" = 3 ]; then AWAY=KEYCODE_DPAD_LEFT; TOWARD=KEYCODE_DPAD_RIGHT; else AWAY=KEYCODE_DPAD_RIGHT; TOWARD=KEYCODE_DPAD_LEFT; fi
+    # 3=復古電視(右) 4=電影院(左) 7=魔法學院(左) 8=愛情信箱(右) 9=極簡(左)
+    if [ "$n" = 3 ] || [ "$n" = 4 ] || [ "$n" = 7 ] || [ "$n" = 8 ] || [ "$n" = 9 ]; then
+      if [ "$n" = 3 ] || [ "$n" = 8 ]; then AWAY=KEYCODE_DPAD_LEFT; TOWARD=KEYCODE_DPAD_RIGHT; else AWAY=KEYCODE_DPAD_RIGHT; TOWARD=KEYCODE_DPAD_LEFT; fi
       key KEYCODE_BACK; sleep 1
       shot "05-style$n-panel" 2
       key $AWAY KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN; sleep 1
@@ -290,8 +322,8 @@ if [ "$FLAVOR" = "leanback" ]; then
   sleep 3
   adb shell pidof "$PKG" >/dev/null && echo "still running after back" | tee -a "$OUT/style-check.txt"
   adb shell pm dump "$PKG" 2>/dev/null | grep -A2 -E "enabledComponents|disabledComponents" | tee -a "$OUT/style-check.txt"
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherForest" | tee -a "$OUT/style-check.txt"
-  shot "06-relaunch-forest" 8
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" | tee -a "$OUT/style-check.txt"
+  shot "06-relaunch-fixed-icon" 8
 else
   # 手機版：點底部導覽列的「設定」，再點「自動倉口」
   { tap_id setting home-ui || tap_text '\(Setting\|设置\|設定\)' home-ui2; } && shot 03-setting 4

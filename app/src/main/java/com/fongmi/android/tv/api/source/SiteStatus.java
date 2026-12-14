@@ -327,7 +327,13 @@ public final class SiteStatus {
             for (Site site : sites) futures.add(pool.submit(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 if (!depot.equals(depot())) return null;
-                evaluate(site);
+                if (SpiderGuard.isBlocked(site)) return null;
+                SpiderGuard.begin(site);
+                try {
+                    evaluate(site);
+                } finally {
+                    SpiderGuard.end(site);
+                }
                 return null;
             }));
             for (int i = 0; i < futures.size(); i++) {
