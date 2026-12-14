@@ -1,35 +1,61 @@
 package com.fongmi.android.tv.update;
 
 import android.app.Activity;
+import android.content.pm.PackageInfo;
+
+import androidx.core.content.pm.PackageInfoCompat;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.BuildConfig;
+import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.source.SelfTest;
+import com.fongmi.android.tv.ui.dialog.UpdateProgressDialog;
+import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.Task;
+import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Prefers;
 
 import java.io.File;
 
 /**
- * 自动更新（肥山米看電影）：打开首页时在后台检查本专案 GitHub Releases，
- * 有新版就用「自动」下载源在后台下载，下完回到首页时直接跳出系统安装画面。
+ * 自動更新（肥山米看電影）。
  *
- * <p>CI 每次编译都会发布 {@code b<versionCode>-leanback}（电视 armv7）与
- * {@code b<versionCode>-mobile}（手机 arm64）两个 Release，签名固定，安装即覆盖升级，设定与纪录都保留。</p>
+ * <ul>
+ *   <li>每次開 App（以及之後每 3 小時）回到首頁時，在背景查本專案 GitHub Releases；</li>
+ *   <li>有新版：在首頁跳出「正在下載 bNN」視窗（可按「轉到後臺」），背景下載；</li>
+ *   <li>下載好：在首頁跳出「下載完成 · 立即安裝 / 關閉」視窗。看片時不打斷，回到首頁才問；</li>
+ *   <li>按了「關閉」：這次開 App 不再問，下次開 App 再問（已下載的安裝包會保留，不重下）。</li>
+ * </ul>
  *
- * <p>只在首页触发安装：看片中途不会跳出安装画面打断播放。</p>
+ * <p>設定頁手動下載、按「轉到後臺」的情況也一樣：下載好回到首頁就會問要不要安裝。</p>
+ *
+ * <p>舊版（b95 以前）的問題：只在下載完成「剛好停在首頁」時才直接叫系統安裝程式，
+ * 其他時候都不提示；App 被系統收掉後已下載的安裝包也被忘記；檢查失敗也算檢查過，3 小時內不再查。</p>
  */
 public final class AutoUpdate implements UpdateState.Listener {
 
     private static final String KEY = "auto_update";
     private static final String KEY_LAST = "auto_update_last";
-    /** 两次自动检查的最短间隔。 */
+    private static final String TAG = "auto_update";
+    /** 兩次自動檢查的最短間隔（每次開 App 第一次回首頁不受限）。 */
     private static final long INTERVAL = 3 * 60 * 60 * 1000L;
+    /** 開 App 後先讓首頁和片庫載完再查（JSON 很小，不搶網路）。 */
+    private static final long START_DELAY = 15 * 1000L;
 
     private static final AutoUpdate INSTANCE = new AutoUpdate();
 
-    private static final long START_DELAY = 90 * 1000L;
-
-    private static boolean running;
+    private static boolean listening;
+    private static boolean auto;
     private static boolean scheduled;
-    private static boolean prompted;
+    private static boolean checkedThisLaunch;
+    private static boolean restored;
+    /** 這次開 App 已經問過「要不要安裝」（按了關閉就不再問，下次開 App 再問）。 */
+    private static boolean asked;
+    /** 自動檢查發現新版、下載剛開始：回到首頁時跳一次下載視窗。 */
+    private static boolean announce;
     private static Class<?> home;
 
     private AutoUpdate() {
@@ -43,57 +69,116 @@ public final class AutoUpdate implements UpdateState.Listener {
         Prefers.put(KEY, !isOn());
     }
 
-    /** 首页 onResume 调用：已下载好的新版先装；否则到时间就检查一次。 */
+    /** 首頁 onResume 呼叫。 */
     public static void onHome(Activity activity) {
         home = activity.getClass();
+        if (!listening) {
+            listening = true;
+            UpdateState.addListener(INSTANCE);
+        }
         if (UpdateState.isDownloaded()) {
-            install(activity);
+            ask(activity);
             return;
         }
-        if (!isOn() || running || scheduled || UpdateState.isBusy()) return;
-        if (System.currentTimeMillis() - Prefers.getLong(KEY_LAST, 0L) < INTERVAL) return;
-        // 開 App 後先讓首頁和片庫載完，90 秒後才在背景查新版、下載（剛開啟時不搶網路）
+        if (UpdateState.isDownloading()) {
+            if (announce) showDialog(activity);
+            return;
+        }
+        if (!restored) {
+            restored = true;
+            Task.execute(AutoUpdate::restore);
+        }
+        if (!isOn() || scheduled || UpdateState.isBusy()) return;
+        if (checkedThisLaunch && System.currentTimeMillis() - Prefers.getLong(KEY_LAST, 0L) < INTERVAL) return;
         scheduled = true;
         App.post(AutoUpdate::checkNow, START_DELAY);
     }
 
+    /** 上次開 App 已下載好、但還沒安裝的新版：不用重下，直接問要不要安裝。 */
+    private static void restore() {
+        try {
+            File file = new File(Path.cache(), "update.apk");
+            if (!file.exists()) return;
+            PackageInfo info = App.get().getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
+            boolean newer = info != null && App.get().getPackageName().equals(info.packageName) && PackageInfoCompat.getLongVersionCode(info) > BuildConfig.VERSION_CODE;
+            if (!newer) {
+                Path.clear(file);
+                return;
+            }
+            App.post(() -> {
+                if (UpdateState.isBusy() || UpdateState.isDownloaded()) return;
+                UpdateState.downloaded(file);
+            });
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
     private static void checkNow() {
         scheduled = false;
-        if (!isOn() || running || UpdateState.isBusy()) return;
-        Prefers.put(KEY_LAST, System.currentTimeMillis());
-        running = true;
-        UpdateState.addListener(INSTANCE);
+        if (!isOn() || UpdateState.isBusy() || UpdateState.isDownloaded()) return;
+        if (SelfTest.isActive()) return;
+        checkedThisLaunch = true;
+        auto = true;
         UpdateCenter.check();
     }
 
-    private static void install(Activity activity) {
-        if (prompted) return;
-        File file = UpdateState.getFile();
-        if (file == null || !file.exists()) return;
-        prompted = true;
-        UpdateService.install(activity, file);
+    private static boolean onHomeNow(Activity activity) {
+        return activity != null && home != null && home.isInstance(activity) && !activity.isFinishing();
     }
 
-    private static void finish() {
-        running = false;
-        UpdateState.removeListener(INSTANCE);
+    private static void ask(Activity activity) {
+        if (asked) return;
+        File file = UpdateState.getFile();
+        if (file == null || !file.exists()) return;
+        if (showDialog(activity)) asked = true;
+    }
+
+    /** 跳出下載／安裝視窗（下載中顯示進度，下載完顯示「立即安裝」）。 */
+    private static boolean showDialog(Activity activity) {
+        if (!(activity instanceof FragmentActivity)) return false;
+        try {
+            FragmentManager fm = ((FragmentActivity) activity).getSupportFragmentManager();
+            if (fm.isStateSaved()) return false;
+            announce = false;
+            if (fm.findFragmentByTag(TAG) != null) return true;
+            UpdateProgressDialog.create().show(fm, TAG);
+            return true;
+        } catch (Throwable e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
     public void onUpdateStateChanged() {
+        Activity activity = App.activity();
         switch (UpdateState.getPhase()) {
             case UpdateState.PHASE_AVAILABLE:
+                if (!auto) break;
+                auto = false;
+                Prefers.put(KEY_LAST, System.currentTimeMillis());
+                announce = true;
                 UpdateCenter.download(Mirror.byKey(Mirror.shared(), ""));
                 break;
+            case UpdateState.PHASE_DOWNLOADING:
+                if (announce && onHomeNow(activity)) showDialog(activity);
+                break;
             case UpdateState.PHASE_DOWNLOADED:
-                finish();
-                Activity activity = App.activity();
-                if (activity != null && home != null && home.isInstance(activity)) install(activity);
+                // 新下載好的一包：這次開 App 還沒問過，回到首頁就問
+                announce = false;
+                asked = false;
+                if (onHomeNow(activity)) ask(activity);
                 break;
             case UpdateState.PHASE_LATEST:
+                if (auto) Prefers.put(KEY_LAST, System.currentTimeMillis());
+                auto = false;
+                break;
             case UpdateState.PHASE_FAILED:
-            case UpdateState.PHASE_IDLE:
-                finish();
+                // 檢查失敗不算查過：下次回首頁（間隔到了）再試
+                if (announce) Notify.show(ResUtil.getString(R.string.update_download_failed));
+                auto = false;
+                announce = false;
                 break;
             default:
                 break;
