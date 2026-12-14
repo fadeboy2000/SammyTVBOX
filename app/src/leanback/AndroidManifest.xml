@@ -92,11 +92,11 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- 桌面入口：依「界面风格」三选一启用（UiStyle#applyLauncher，离开 App 时才切换），图示与横幅跟着风格变 -->
+        <!-- 舊的桌面入口：2026-12-14 起一律啟用但不再出現在桌面（沒有 LAUNCHER），讓以前釘在小米首頁的捷徑還按得開；桌面只顯示 LauncherJapan -->
         <activity-alias
             android:name=".LauncherTaiwan"
             android:banner="@mipmap/ic_banner_taiwan"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_taiwan"
             android:label="@string/app_name"
@@ -104,17 +104,15 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
-        <!-- 桌面入口：依「界面风格」三选一启用（UiStyle#applyLauncher，离开 App 时才切换），图示与横幅跟着风格变 -->
+        <!-- 舊的桌面入口：2026-12-14 起一律啟用但不再出現在桌面（沒有 LAUNCHER），讓以前釘在小米首頁的捷徑還按得開；桌面只顯示 LauncherJapan -->
         <activity-alias
             android:name=".LauncherChina"
             android:banner="@mipmap/ic_banner_china"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_china"
             android:label="@string/app_name"
@@ -122,17 +120,15 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
-        <!-- 桌面入口：依「界面风格」三选一启用（UiStyle#applyLauncher，离开 App 时才切换），图示与横幅跟着风格变 -->
+        <!-- 舊的桌面入口：2026-12-14 起一律啟用但不再出現在桌面（沒有 LAUNCHER），讓以前釘在小米首頁的捷徑還按得開；桌面只顯示 LauncherJapan -->
         <activity-alias
             android:name=".LauncherRetro"
             android:banner="@mipmap/ic_banner_retro"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_retro"
             android:label="@string/app_name"
@@ -140,17 +136,15 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
-        <!-- 桌面入口：依「界面风格」三选一启用（UiStyle#applyLauncher，离开 App 时才切换），图示与横幅跟着风格变 -->
+        <!-- 舊的桌面入口：2026-12-14 起一律啟用但不再出現在桌面（沒有 LAUNCHER），讓以前釘在小米首頁的捷徑還按得開；桌面只顯示 LauncherJapan -->
         <activity-alias
             android:name=".LauncherCinema"
             android:banner="@mipmap/ic_banner_cinema"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_cinema"
             android:label="@string/app_name"
@@ -158,17 +152,15 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
-        <!-- 桌面入口：依「界面风格」三选一启用（UiStyle#applyLauncher，离开 App 时才切换），图示与横幅跟着风格变 -->
+        <!-- 舊的桌面入口：2026-12-14 起一律啟用但不再出現在桌面（沒有 LAUNCHER），讓以前釘在小米首頁的捷徑還按得開；桌面只顯示 LauncherJapan -->
         <activity-alias
             android:name=".LauncherForest"
             android:banner="@mipmap/ic_banner_forest"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_forest"
             android:label="@string/app_name"
@@ -176,16 +168,14 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
         <activity-alias
             android:name=".LauncherStudy"
             android:banner="@mipmap/ic_banner_study"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_study"
             android:label="@string/app_name"
@@ -193,16 +183,14 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
         <activity-alias
             android:name=".LauncherMagic"
             android:banner="@mipmap/ic_banner_magic"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_magic"
             android:label="@string/app_name"
@@ -210,16 +198,14 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
         <activity-alias
             android:name=".LauncherLove"
             android:banner="@mipmap/ic_banner_love"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_love"
             android:label="@string/app_name"
@@ -227,16 +213,14 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
         <activity-alias
             android:name=".LauncherMinimal"
             android:banner="@mipmap/ic_banner_minimal"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_minimal"
             android:label="@string/app_name"
@@ -244,9 +228,7 @@
             android:targetActivity=".ui.activity.HomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 

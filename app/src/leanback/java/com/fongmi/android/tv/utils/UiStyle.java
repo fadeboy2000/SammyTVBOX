@@ -99,28 +99,20 @@ public class UiStyle {
     }
 
     /** 桌面圖示／橫幅跟著風格換：十個 activity-alias 只啟用目前風格那一個。只在離開 App 時呼叫。 */
-    /** true＝桌面圖示固定不變（首頁捷徑永遠按得開）；false＝跟著風格換。 */
-    private static final boolean FIXED_ICON = true;
-
+    /**
+     * 桌面入口：2026-12-14 起全部入口都「啟用」（回到 manifest 預設），只有 LauncherJapan 會出現在桌面。
+     * 以前換風格時會停用其他入口，釘在小米首頁的捷徑剛好指到被停用的那個就按不開；現在每個舊入口都能打開 App。
+     * 只會「啟用」不會停用，所以任何時候呼叫都安全（不會把正在開的 App 關掉）。
+     */
     public static void applyLauncher() {
         try {
             PackageManager pm = App.get().getPackageManager();
-            // 2026-12-13 Mina 的小米盒子：首頁那一排的捷徑綁在某一個圖示（activity-alias）上，
-            // 換風格時把那個圖示停用，捷徑就變成按不下去的舊圖示。所以桌面圖示固定用第一個（紅色「肥」），不再跟風格換。
-            int current = FIXED_ICON ? JAPAN : get();
-            // 先啟用新的，再停用舊的，避免中間出現「沒有任何桌面入口」
-            setLauncher(pm, current, true);
-            for (int i = 0; i < LAUNCHERS.length; i++) if (i != current) setLauncher(pm, i, false);
+            for (int i = 0; i < LAUNCHERS.length; i++) {
+                ComponentName name = new ComponentName(App.get().getPackageName(), "com.fongmi.android.tv." + LAUNCHERS[i]);
+                if (pm.getComponentEnabledSetting(name) != PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) pm.setComponentEnabledSetting(name, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
+            }
         } catch (Throwable ignored) {
         }
     }
 
-    private static void setLauncher(PackageManager pm, int index, boolean enabled) {
-        ComponentName name = new ComponentName(App.get().getPackageName(), "com.fongmi.android.tv." + LAUNCHERS[index]);
-        int state = enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-        int current = pm.getComponentEnabledSetting(name);
-        boolean on = current == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (current == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && index == JAPAN);
-        if (on == enabled) return;
-        pm.setComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP);
-    }
 }

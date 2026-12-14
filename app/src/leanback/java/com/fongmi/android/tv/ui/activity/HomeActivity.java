@@ -636,6 +636,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 讓以前停用的桌面入口全部恢復（小米首頁釘住的捷徑才按得開）；只啟用、不停用，隨時呼叫都安全
+        com.fongmi.android.tv.utils.UiStyle.applyLauncher();
     }
 
     @Override
