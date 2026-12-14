@@ -62,10 +62,87 @@ def _identity(site, jar):
     return "\u0001".join(parts)
 
 
-def build(depots, metas, order, site_checks, previous_sites):
+def ident_id(ident):
+    return hashlib.md5(ident.encode()).hexdigest()
+
+
+def site_ident(site):
+    """已發布的總倉口站點（api/ext/jar 都已是絕對網址）→ 身分，和 build() 裡的算法一致。"""
+    return _identity(site, site.get("jar") or "")
+
+
+def load_key_map(out_dir):
+    """站點 key 對照表：一個站點一旦發過某個 key，之後永遠用同一個（觀看紀錄、收藏、續播都靠 key 找站點）。
+
+    merged_keys.json 不存在時（第一次升級到這版）從目前已發布的 merged.json 建立，
+    讓今天以前的紀錄繼續對得上。"""
+    try:
+        with open(f"{out_dir}/merged_keys.json", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("keys"), dict):
+            return {str(k): str(v) for k, v in data["keys"].items()}
+    except (OSError, ValueError):
+        pass
+    key_map = {}
+    try:
+        with open(f"{out_dir}/merged.json", encoding="utf-8") as f:
+            sites = json.load(f).get("sites") or []
+        taken = set()
+        for site in sites:
+            if not isinstance(site, dict) or not site.get("key"):
+                continue
+            key = str(site["key"])
+            iid = ident_id(site_ident(site))
+            if iid in key_map or key in taken:
+                continue
+            key_map[iid] = key
+            taken.add(key)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return key_map
+
+
+def save_key_map(out_dir, key_map):
+    with open(f"{out_dir}/merged_keys.json", "w", encoding="utf-8") as f:
+        json.dump({"keys": dict(sorted(key_map.items()))}, f, ensure_ascii=False, indent=0)
+
+
+def assign_keys(groups, key_map=None):
+    """每個站點的 key 只看它自己的身分，不看當天倉口排序。
+
+    * 發過 key 的站點（key_map 裡有）沿用原 key。
+    * 新站點：原 key 沒被任何站點用過才用原 key，否則加上身分的短雜湊。
+      新站點依身分排序處理，同一批候選不管倉口分數怎麼排，結果都一樣。"""
+    if key_map is None:
+        key_map = {}
+    taken = set(key_map.values())
+    keys = {}
+    fresh = []
+    for ident in groups:
+        iid = ident_id(ident)
+        if iid in key_map:
+            keys[ident] = key_map[iid]
+        else:
+            fresh.append(ident)
+    for ident in sorted(fresh):
+        iid = ident_id(ident)
+        raw = str(groups[ident]["site"]["key"])
+        key = raw if raw not in taken else f"{raw}_{iid[:6]}"
+        n = 6
+        while key in taken:  # 極少見：短雜湊也撞到
+            n += 2
+            key = f"{raw}_{iid[:n]}"
+        taken.add(key)
+        key_map[iid] = key
+        keys[ident] = key
+    return keys
+
+
+def build(depots, metas, order, site_checks, previous_sites, key_map=None):
     """depots: {倉口網址: [站點...]}；metas: {倉口網址: {spider, parses, lives, ...}}；
     order: 依倉口分數排好的網址；site_checks: 今天伺服器檢查結果（sites.json 的 depots）；
-    previous_sites: 昨天的 sites.json depots（含 emu）。回傳 (merged 設定, 總倉口的分數表)。"""
+    previous_sites: 昨天的 sites.json depots（含 emu）；
+    key_map: 站點身分 → 已發過的 key（merged_keys.json，會就地更新）。回傳 (merged 設定, 總倉口的分數表)。"""
     groups = {}
     popularity = Counter()
     for url in order:
@@ -100,9 +177,6 @@ def build(depots, metas, order, site_checks, previous_sites):
             g["refs"].append((url, str(raw.get("key"))))
 
     prev_merged = (previous_sites or {}).get(MERGED_URL) or {}
-    old_key_of = {}
-    for ident, g in groups.items():
-        old_key_of[ident] = None
 
     def score_of(ident, key):
         if key in (prev_merged.get("emu") or {}):
@@ -118,13 +192,10 @@ def build(depots, metas, order, site_checks, previous_sites):
     def is_empty(ident):
         return any(k in ((site_checks.get(u) or {}).get("empty") or []) for u, k in groups[ident]["refs"])
 
-    # 穩定的 key：同 key 不同站點時加上短雜湊
-    used, items = {}, []
+    keys = assign_keys(groups, key_map)
+    items = []
     for ident, g in groups.items():
-        key = str(g["site"]["key"])
-        if key in used and used[key] != ident:
-            key = f"{key}_{hashlib.md5(ident.encode()).hexdigest()[:6]}"
-        used[key] = ident
+        key = keys[ident]
         sc = score_of(ident, key)
         if is_empty(ident) and (sc is None or sc >= MIN_SITE_SCORE):
             sc = 0

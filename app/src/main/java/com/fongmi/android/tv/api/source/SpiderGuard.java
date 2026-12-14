@@ -28,7 +28,8 @@ public final class SpiderGuard {
     private static final String KEY = "spider_guard_strikes";
     private static final long FRESH = 3 * 60 * 1000L;
     private static final long BLOCK = 7 * 24 * 3600 * 1000L;
-    private static final Map<String, Long> INFLIGHT = new LinkedHashMap<>();
+    /** 進行中的站點 → 同時有幾個呼叫在跑（同一站可能同時在搜尋與背景檢查）。 */
+    private static final Map<String, int[]> INFLIGHT = new LinkedHashMap<>();
     private static JsonObject strikes;
 
     private SpiderGuard() {
@@ -38,8 +39,15 @@ public final class SpiderGuard {
         return new File(App.get().getFilesDir(), FILE);
     }
 
-    private static String id(Site site) {
-        return site == null ? "" : site.getKey();
+    /**
+     * 站點身分：key + api/jar 的短雜湊。不同倉口常有同 key 的不同站點（例如都叫 csp_xxx），
+     * 只用 key 會讓一個站出事、另一個也被略過；同一個站點出現在不同倉口則算同一個。
+     */
+    static String id(Site site) {
+        if (site == null || site.getKey() == null || site.getKey().isEmpty()) return "";
+        // ext 不算進去：爬蟲初始化時可能把 ext 網址換成下載到的內容，前後對不上
+        String body = site.getApi() + "\u0001" + site.getJar();
+        return site.getKey() + "#" + Integer.toHexString(body.hashCode());
     }
 
     /** 程式啟動時呼叫一次：把上次死掉時還在跑的站點記下來。 */
@@ -100,7 +108,12 @@ public final class SpiderGuard {
         String key = id(site);
         if (key.isEmpty()) return;
         synchronized (INFLIGHT) {
-            INFLIGHT.put(key, System.currentTimeMillis());
+            int[] count = INFLIGHT.get(key);
+            if (count != null) {
+                count[0]++;
+                return;
+            }
+            INFLIGHT.put(key, new int[]{1});
             write();
         }
     }
@@ -109,7 +122,11 @@ public final class SpiderGuard {
         String key = id(site);
         if (key.isEmpty()) return;
         synchronized (INFLIGHT) {
-            if (INFLIGHT.remove(key) == null) return;
+            int[] count = INFLIGHT.get(key);
+            if (count == null) return;
+            // 同一站還有別的呼叫在跑：保留紀錄，否則它之後讓程式關掉就查不到是誰
+            if (--count[0] > 0) return;
+            INFLIGHT.remove(key);
             write();
         }
     }
@@ -117,7 +134,8 @@ public final class SpiderGuard {
     private static void write() {
         try {
             JsonObject object = new JsonObject();
-            for (Map.Entry<String, Long> entry : INFLIGHT.entrySet()) object.addProperty(entry.getKey(), entry.getValue());
+            long now = System.currentTimeMillis();
+            for (String key : INFLIGHT.keySet()) object.addProperty(key, now);
             File file = file();
             if (INFLIGHT.isEmpty()) {
                 file.delete();

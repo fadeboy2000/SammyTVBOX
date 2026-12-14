@@ -129,6 +129,7 @@ public class VodConfig extends BaseConfig {
     protected void load(Config config) throws Throwable {
         try {
             loadDirect(config);
+            if (!inDepot) SourceManager.get().onLoaded(this.config);
         } catch (Throwable e) {
             // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
             if (inDepot || isCanceled(e) || config.isEmpty()) throw e;
@@ -155,6 +156,7 @@ public class VodConfig extends BaseConfig {
                 Config next = Config.find(item.getUrl(), item.getName(), VOD);
                 loadDirect(this.config = next);
                 next.update();
+                SourceManager.get().onLoaded(next);
                 String from = failed.getDesc();
                 App.post(() -> Notify.show(ResUtil.getString(R.string.source_switched_from, from, next.getDesc())));
                 return true;

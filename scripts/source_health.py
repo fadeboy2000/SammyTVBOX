@@ -466,6 +466,25 @@ def score(entry):
     return round(total / weight * 100)
 
 
+def read_previous_healthy(out_dir):
+    """上一份已發布的 healthy.json 裡的倉口（不含總倉口）。"""
+    try:
+        with open(f"{out_dir}/healthy.json", encoding="utf-8") as f:
+            urls = json.load(f).get("urls") or []
+        return [u for u in urls if isinstance(u, dict) and u.get("url") and u.get("url") != merge_depots.MERGED_URL]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def should_publish(new_ok, prev_count):
+    """這批結果能不能發布：一個都不通不發；上次至少 10 個、這次剩不到三成也不發（多半是機器網路問題）。"""
+    if new_ok <= 0:
+        return False
+    if prev_count >= 10 and new_ok < prev_count * 0.3:
+        return False
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--candidates", required=True)
@@ -509,16 +528,29 @@ def main():
         sites = result.pop("_sites", None)
         if sites:
             depot_sites[url] = sites
+    # 發布前先看這批結果像不像真的：全部不通（或比上次少了七成以上）多半是 Actions 機器自己的網路出問題，
+    # 這時保留上一份 healthy.json / merged.json / sites.json，不讓 App 隔天拿到空清單。
+    prev_healthy = read_previous_healthy(args.out)
+    new_ok = sum(1 for _, (item, result) in results.items() if result.get("ok") and item["url"] != merge_depots.MERGED_URL)
+    publish = should_publish(new_ok, len(prev_healthy))
     items = []
     for url, (item, result) in results.items():
         prev = previous.get(url, {})
-        hist = (prev.get("history") or []) + [bool(result.get("ok"))]
+        # 不發布的那一輪不算進歷史（機器網路壞掉不該拉低每個倉口的穩定度）
+        hist = (prev.get("history") or []) + ([bool(result.get("ok"))] if publish else [])
         entry = {"url": url, "name": item.get("name") or prev.get("name") or short_name(url), **result, "history": hist[-HISTORY_SIZE:], "time": now, "discovered": bool(item.get("discovered") or prev.get("discovered"))}
         entry["score"] = score(entry)
         items.append(entry)
     items.sort(key=lambda e: (-e["score"], e.get("latency", 0)))
 
     healthy = [{"name": e["name"], "url": e["url"]} for e in items if e.get("ok") and e["score"] >= MIN_SCORE]
+    if publish and not healthy:
+        publish = False
+    if not publish:
+        with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
+            json.dump({"updated": now, "total": len(items), "healthy": len(healthy), "published": False, "items": items}, f, ensure_ascii=False, indent=2)
+        print(f"NOT publishing: {len(healthy)} healthy now vs {len(prev_healthy)} last time; kept previous healthy.json / merged.json / sites.json")
+        return 0
 
     previous_sites = {}
     try:
@@ -531,10 +563,12 @@ def main():
 
     # 總倉口：所有健康倉口的站點去重複合成一份（merge_depots.py），放在 healthy.json 第一個
     order = [e["url"] for e in items if e["url"] in ok_urls and e["url"] != merge_depots.MERGED_URL]
-    merged, merged_scores, stats = merge_depots.build(depot_sites, depot_meta, order, depots, previous_sites)
+    key_map = merge_depots.load_key_map(args.out)
+    merged, merged_scores, stats = merge_depots.build(depot_sites, depot_meta, order, depots, previous_sites, key_map)
     if merged.get("sites"):
         with open(f"{args.out}/merged.json", "w", encoding="utf-8") as f:
             json.dump(merged, f, ensure_ascii=False, indent=1)
+        merge_depots.save_key_map(args.out, key_map)
         healthy.insert(0, {"name": merge_depots.MERGED_NAME, "url": merge_depots.MERGED_URL})
         entry = depots.setdefault(merge_depots.MERGED_URL, {"checked": 0, "suspect": [], "empty": [], "scores": {}})
         entry["scores"] = merged_scores
