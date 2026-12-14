@@ -116,6 +116,36 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     private ArrayAdapter mArrayAdapter;
     /** 分段大小：100 集以內每段 20，500 集以內每段 50，更多每段 100（柯南上千集也只要十幾段）。 */
     private int mChunk = 20;
+    /**
+     * 詳情頁往上鍵：從 選集 → 排序・分段 → 畫質 → 線路 → 簡介/換站點 一列一列往回走（Mina 2026-12-14）。
+     * 原本交給系統找焦點，捲動區被捲下去後線路列被上方按鈕蓋住，上鍵就回不去了。
+     */
+    private boolean onRowUp(KeyEvent event) {
+        if (isFullscreen() || event.getAction() != KeyEvent.ACTION_DOWN || event.getKeyCode() != KeyEvent.KEYCODE_DPAD_UP) return false;
+        View focused = getCurrentFocus();
+        if (focused == null) return false;
+        View[] rows = {mBinding.flag, mBinding.quality, mBinding.array, mBinding.episode};
+        int index = -1;
+        for (int i = 0; i < rows.length; i++) if (isInRow(focused, rows[i])) index = i;
+        if (index < 0) return false;
+        for (int i = index - 1; i >= 0; i--) {
+            if (!isVisible(rows[i])) continue;
+            View title = i == 0 ? mBinding.flagTitle : i == 2 ? mBinding.arrayTitle : null;
+            int top = (title != null && isVisible(title) ? title : rows[i]).getTop();
+            mBinding.scroll.smoothScrollTo(0, Math.max(0, top));
+            rows[i].requestFocus();
+            return true;
+        }
+        View[] buttons = {mBinding.change, mBinding.content, mBinding.keep, mBinding.research};
+        for (View b : buttons) {
+            if (!isVisible(b)) continue;
+            mBinding.scroll.smoothScrollTo(0, 0);
+            b.requestFocus();
+            return true;
+        }
+        return false;
+    }
+
     /** 數字鍵跳集：在選集／分段上按數字鍵輸入集數，停 1.2 秒後跳過去。 */
     private int mJumpNumber;
     private final Runnable mJumpRunnable = this::jumpToEpisode;
@@ -1622,6 +1652,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             return true;
         }
         if (onDigitKey(event)) return true;
+        if (onRowUp(event)) return true;
         if (KeyUtil.isMediaFastForward(event)) return onSeekForward();
         if (KeyUtil.isMediaRewind(event)) return onSeekBack();
         return super.dispatchKeyEvent(event);

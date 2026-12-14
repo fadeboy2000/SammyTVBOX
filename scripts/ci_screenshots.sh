@@ -197,6 +197,12 @@ if [ "$FLAVOR" = "leanback" ]; then
     sleep 5
     echo "detail: $(resumed)" | tee "$OUT/nav-check.txt"
     shot 10-nav-detail 1
+    # 上鍵要能一列一列回到線路與換站點（Mina 2026-12-14）
+    focus_now() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'focused="true"' | grep -o 'text="[^"]*"\|resource-id="[^"]*"' | tr '\n' ' '; }
+    for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN; sleep 1; echo "down$i: $(focus_now)" | tee -a "$OUT/nav-check.txt"; done
+    shot 10-nav-down 1
+    for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_UP; sleep 1; echo "up$i: $(focus_now)" | tee -a "$OUT/nav-check.txt"; done
+    shot 10-nav-up 1
     if tap_id research nav-detail && key KEYCODE_DPAD_CENTER; then
       sleep 5
       echo "research: $(resumed)" | tee -a "$OUT/nav-check.txt"
