@@ -45,6 +45,7 @@ public class CollectActivity extends BaseActivity {
     private CollectAdapter mAdapter;
     private SiteViewModel mViewModel;
     private List<Site> mSites;
+    private boolean mWaited;
     private View mOldView;
 
     public static void start(Activity activity, String keyword) {
@@ -166,8 +167,20 @@ public class CollectActivity extends BaseActivity {
         // 原实现直接 return：pager 一个 fragment 都不会建，紧随其后的 getFragment() 取
         // position 0 会抛异常闪退 —— 空白页和闪退都不能留给老人。
         if (mSites.isEmpty()) {
-            Notify.show(R.string.elder_search_no_source);
-            finish();
+            // 程式剛被站點關掉重開時配置還沒載入：先等它載好再搜（ConfigWait），等不到才退回
+            if (mWaited) {
+                Notify.show(R.string.elder_search_no_source);
+                finish();
+                return;
+            }
+            mWaited = true;
+            com.fongmi.android.tv.utils.ConfigWait.whenReady(() -> !isFinishing() && !isDestroyed(), () -> {
+                setSites();
+                search();
+            }, () -> {
+                Notify.show(R.string.elder_search_no_source);
+                finish();
+            });
             return;
         }
         mAdapter.add(Collect.all());

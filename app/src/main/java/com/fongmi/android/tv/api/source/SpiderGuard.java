@@ -1,0 +1,133 @@
+package com.fongmi.android.tv.api.source;
+
+import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.bean.Site;
+import com.github.catvod.utils.Prefers;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * 站點「讓程式整個關掉」的防護（Mina 2026-12-14：總倉口搜尋時常跳回首頁、出現「未配置資料來源」）。
+ *
+ * <p>有些爬蟲站點在搜尋時會呼叫 System.exit 或在原生層崩潰，整個程式被關掉，畫面就跳回首頁、
+ * 配置也跟著沒了。Java 層攔不到，所以改成「事後抓兇手」：搜尋 / 背景檢查每個站點開始前把它記進
+ * filesDir/spider_inflight.json（同步寫入），結束再拿掉。下次程式啟動時檔案裡還有站點 ⇒
+ * 上次是它們進行中時程式死掉的，各記一次；同一個站點記到 2 次（或當時只有它一個在跑）就
+ * 在搜尋裡略過 7 天。</p>
+ */
+public final class SpiderGuard {
+
+    private static final String FILE = "spider_inflight.json";
+    private static final String KEY = "spider_guard_strikes";
+    private static final long FRESH = 3 * 60 * 1000L;
+    private static final long BLOCK = 7 * 24 * 3600 * 1000L;
+    private static final Map<String, Long> INFLIGHT = new LinkedHashMap<>();
+    private static JsonObject strikes;
+
+    private SpiderGuard() {
+    }
+
+    private static File file() {
+        return new File(App.get().getFilesDir(), FILE);
+    }
+
+    private static String id(Site site) {
+        return site == null ? "" : site.getKey();
+    }
+
+    /** 程式啟動時呼叫一次：把上次死掉時還在跑的站點記下來。 */
+    public static void onProcessStart() {
+        try {
+            File file = file();
+            if (!file.exists()) return;
+            boolean fresh = System.currentTimeMillis() - file.lastModified() < FRESH;
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            file.delete();
+            if (!fresh || text.isEmpty()) return;
+            JsonObject object = JsonParser.parseString(text).getAsJsonObject();
+            if (object.size() == 0) return;
+            JsonObject all = load();
+            long now = System.currentTimeMillis();
+            int add = object.size() == 1 ? 2 : 1;
+            for (String key : object.keySet()) {
+                JsonObject item = all.has(key) ? all.getAsJsonObject(key) : new JsonObject();
+                boolean old = !item.has("t") || now - item.get("t").getAsLong() > BLOCK;
+                int n = (old ? 0 : item.has("n") ? item.get("n").getAsInt() : 0) + add;
+                item.addProperty("n", n);
+                item.addProperty("t", now);
+                all.add(key, item);
+            }
+            save(all);
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static synchronized JsonObject load() {
+        if (strikes != null) return strikes;
+        try {
+            strikes = JsonParser.parseString(Prefers.getString(KEY, "{}")).getAsJsonObject();
+        } catch (Throwable e) {
+            strikes = new JsonObject();
+        }
+        return strikes;
+    }
+
+    private static synchronized void save(JsonObject all) {
+        strikes = all;
+        Prefers.put(KEY, all.toString());
+    }
+
+    /** 這個站點最近讓程式關掉過兩次（或單獨一次），搜尋時先略過。 */
+    public static synchronized boolean isBlocked(Site site) {
+        String key = id(site);
+        if (key.isEmpty()) return false;
+        JsonObject all = load();
+        if (!all.has(key)) return false;
+        JsonObject item = all.getAsJsonObject(key);
+        if (!item.has("t") || System.currentTimeMillis() - item.get("t").getAsLong() > BLOCK) return false;
+        return item.has("n") && item.get("n").getAsInt() >= 2;
+    }
+
+    public static void begin(Site site) {
+        String key = id(site);
+        if (key.isEmpty()) return;
+        synchronized (INFLIGHT) {
+            INFLIGHT.put(key, System.currentTimeMillis());
+            write();
+        }
+    }
+
+    public static void end(Site site) {
+        String key = id(site);
+        if (key.isEmpty()) return;
+        synchronized (INFLIGHT) {
+            if (INFLIGHT.remove(key) == null) return;
+            write();
+        }
+    }
+
+    private static void write() {
+        try {
+            JsonObject object = new JsonObject();
+            for (Map.Entry<String, Long> entry : INFLIGHT.entrySet()) object.addProperty(entry.getKey(), entry.getValue());
+            File file = file();
+            if (INFLIGHT.isEmpty()) {
+                file.delete();
+                return;
+            }
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(object.toString().getBytes(StandardCharsets.UTF_8));
+                out.getFD().sync();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+}

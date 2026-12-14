@@ -45,6 +45,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
     private CustomScroller mScroller;
     private SiteViewModel mViewModel;
     private List<Site> mSites;
+    private boolean mWaited;
 
     public static CollectFragment newInstance(String keyword) {
         Bundle args = new Bundle();
@@ -145,8 +146,21 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         // 连首页源都取不到（配置还没装载完）时给一句明确提示并退回上一页 ——
         // 原实现直接 return，搜索结果页会停在只剩一个空壳的状态。
         if (mSites.isEmpty()) {
-            Notify.show(R.string.elder_search_no_source);
-            getParentFragmentManager().popBackStack();
+            // 程式剛被站點關掉重開時配置還沒載入：先等它載好再搜（ConfigWait），等不到才退回
+            if (mWaited) {
+                Notify.show(R.string.elder_search_no_source);
+                getParentFragmentManager().popBackStack();
+                return;
+            }
+            mWaited = true;
+            com.fongmi.android.tv.utils.ConfigWait.whenReady(() -> isAdded() && !isDetached() && !isRemoving(), () -> {
+                setSites();
+                search();
+            }, () -> {
+                if (!isAdded()) return;
+                Notify.show(R.string.elder_search_no_source);
+                getParentFragmentManager().popBackStack();
+            });
             return;
         }
         mCollectAdapter.setItems(List.of(Collect.all()), () -> mViewModel.searchContent(mSites, getKeyword(), false));

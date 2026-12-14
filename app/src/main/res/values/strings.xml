@@ -1963,4 +1963,5 @@
     <string name="clear_history_done">觀看紀錄已清除</string>
     <string name="clear_search_setting">清除搜尋紀錄</string>
     <string name="clear_history_setting">清除觀看紀錄</string>
+    <string name="search_wait_config">正在載入資料來源，請稍候…</string>
 </resources>

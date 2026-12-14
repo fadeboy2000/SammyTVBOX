@@ -113,6 +113,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 开机自启被 BootLauncher 拉起）都靠它，替代了 R123 那条在待机唤醒时必然判错的
         // 「elapsedRealtime < 90 秒」绝对时间窗（elapsedRealtime 包含深睡）。
         BootSession.onProcessStart();
+        com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
         registerScreenOff();
         registerScreenOn();
         // 后台预热数据库：首次安装 / 版本升级后的首启要建库并跑 5 个 Migration

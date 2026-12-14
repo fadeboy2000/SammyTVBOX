@@ -190,6 +190,18 @@ public class SiteApi {
 
     @NonNull
     public static Result searchContent(@NonNull Site site, @NonNull String keyword, boolean quick, @NonNull String page) throws Exception {
+        // 曾讓程式整個關掉的站點先略過；其餘站點搜尋前後登記，程式死掉時下次啟動就知道是誰（SpiderGuard）
+        if (com.fongmi.android.tv.api.source.SpiderGuard.isBlocked(site)) return Result.empty();
+        com.fongmi.android.tv.api.source.SpiderGuard.begin(site);
+        try {
+            return searchContentInner(site, keyword, quick, page);
+        } finally {
+            com.fongmi.android.tv.api.source.SpiderGuard.end(site);
+        }
+    }
+
+    @NonNull
+    private static Result searchContentInner(@NonNull Site site, @NonNull String keyword, boolean quick, @NonNull String page) throws Exception {
         SpiderDebug.log("search", "site=%s,keyword=%s,quick=%s,page=%s", site.getName(), keyword, quick, page);
         boolean hasPage = !page.equals("1");
         if (isSpider(site)) {
