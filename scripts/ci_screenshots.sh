@@ -203,7 +203,10 @@ if [ "$FLAVOR" = "leanback" ]; then
     shot 10-nav-down 1
     for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_UP; sleep 1; echo "up$i: $(focus_now)" | tee -a "$OUT/nav-check.txt"; done
     shot 10-nav-up 1
-    if tap_id research nav-detail && key KEYCODE_DPAD_CENTER; then
+    # 焦點現在在海報上：往下到「簡介」再往右走到「重新搜尋」（觸控點擊只會對焦，不會按下）
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
+    echo "before research: $(focus_now)" | tee -a "$OUT/nav-check.txt"
+    if focus_now | grep -q 'id/research' && key KEYCODE_DPAD_CENTER; then
       sleep 5
       echo "research: $(resumed)" | tee -a "$OUT/nav-check.txt"
       shot 10-nav-research 1
