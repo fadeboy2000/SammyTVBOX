@@ -105,8 +105,9 @@ public final class SelfTest {
 
     private static volatile Listener current;
     private static final AtomicInteger skippedCount = new AtomicInteger();
-    private static final int MAX_RESUMES = 30;
-    private static final long RESUME_WINDOW = 3 * 60 * 1000L;
+    private static final int MAX_RESUMES = 80;
+    // 2026-12-14：從 3 分鐘放寬到 12 小時 —— 被關掉後不管多久才打開都接著測（另有看門狗鬧鐘自動叫回）
+    private static final long RESUME_WINDOW = 12 * 3600 * 1000L;
     private static JsonObject state;
     private static final java.util.Set<String> inflight = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
     private static final java.util.Set<String> doneKeys = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
@@ -165,6 +166,7 @@ public final class SelfTest {
                 out.write(r.toString().getBytes(StandardCharsets.UTF_8));
             }
             tmp.renameTo(file);
+            com.fongmi.android.tv.receiver.SelfTestWatchdog.schedule();
         } catch (Throwable ignored) {
         }
     }
@@ -208,7 +210,7 @@ public final class SelfTest {
         return new File(App.get().getFilesDir(), "selftest_state.json");
     }
 
-    /** 上次測試沒正常結束、而且是剛剛（3 分鐘內）才中斷的，就回傳 true：應該自動接著測。 */
+    /** 上次測試沒正常結束、而且是 12 小時內才中斷的，就回傳 true：應該自動接著測。 */
     public static boolean shouldResume() {
         if (running.get()) return false;
         JsonObject saved = readState();
@@ -287,6 +289,7 @@ public final class SelfTest {
     }
 
     private static void clearState() {
+        com.fongmi.android.tv.receiver.SelfTestWatchdog.cancel();
         state = null;
         stateFile().delete();
     }
@@ -441,9 +444,12 @@ public final class SelfTest {
                     inflight.add(key);
                     save.run();
                 }
+                // 同時登記到 SpiderGuard：讓程式關掉的站點之後搜尋也會略過
+                if (key != null) SpiderGuard.begin(site);
                 try {
                     return SiteStatus.score(site, true);
                 } finally {
+                    if (key != null) SpiderGuard.end(site);
                     if (key != null) {
                         inflight.remove(key);
                         doneKeys.add(key);

@@ -104,6 +104,11 @@
             android:process=":error_activity"
             android:theme="@style/Theme.Crash" />
 
+        <!-- 自主測試看門狗：App 被站點關掉後由鬧鐘叫回來接著測 -->
+        <receiver
+            android:name=".receiver.SelfTestWatchdog"
+            android:exported="false" />
+
         <receiver
             android:name=".receiver.ActionReceiver"
             android:exported="false">
