@@ -92,7 +92,7 @@ public class UpdateProgressDialog extends BaseAlertDialog implements UpdateState
         }
         boolean downloaded = UpdateState.isDownloaded();
         UpdateInfo info = UpdateState.getInfo();
-        String version = info == null ? "" : info.getVersion();
+        String version = info == null || info.getVersion().isEmpty() ? getString(R.string.update_new_version) : info.getVersion();
         long total = UpdateState.getTotal();
         long done = UpdateState.getDownloaded();
         long speed = UpdateState.getSpeed();

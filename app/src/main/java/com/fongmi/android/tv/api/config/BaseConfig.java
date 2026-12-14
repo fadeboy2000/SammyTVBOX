@@ -111,11 +111,28 @@ abstract class BaseConfig {
         }
     }
 
+    /**
+     * 只有「被取消」才算取消：OkHttp 被 cancel（訊息 Canceled）、執行緒被中斷（換了一輪載入）。
+     *
+     * <p>網路逾時不算：{@link java.net.SocketTimeoutException} 和 OkHttp 的整體逾時
+     * （InterruptedIOException("timeout")）都是 InterruptedIOException 的子類／實例，以前一律被當成取消，
+     * 結果主倉逾時時不換備援倉、也不回報錯誤，畫面就停在載入中。</p>
+     */
     protected boolean isCanceled(Throwable e) {
-        if ("Canceled".equals(e.getMessage())) return true;
-        if (e instanceof InterruptedException) return true;
-        if (e instanceof InterruptedIOException) return true;
-        return e.getCause() instanceof InterruptedIOException;
+        if (Thread.currentThread().isInterrupted()) return true;
+        Throwable t = e;
+        for (int depth = 0; t != null && depth < 8; depth++, t = t.getCause()) {
+            if ("Canceled".equals(t.getMessage())) return true;
+            if (t instanceof InterruptedException) return true;
+            if (isTimeout(t)) return false;
+            if (t instanceof InterruptedIOException) return true;
+        }
+        return false;
+    }
+
+    static boolean isTimeout(Throwable t) {
+        if (t instanceof java.net.SocketTimeoutException) return true;
+        return t instanceof InterruptedIOException && "timeout".equalsIgnoreCase(String.valueOf(t.getMessage()));
     }
 
     protected JsonArray fetchArray(JsonObject object, String key) {

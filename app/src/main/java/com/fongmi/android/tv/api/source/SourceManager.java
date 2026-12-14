@@ -65,6 +65,9 @@ public class SourceManager {
     private final Runnable sitePeriodic = this::onSitePeriodic;
     private static final long SITE_INTERVAL = TimeUnit.HOURS.toMillis(6);
     private volatile ExecutorService pool;
+    /** 每一輪檢測的編號；取消或逾時後，舊輪次還在跑的工作不能把結果寫進來。 */
+    private final AtomicInteger round = new AtomicInteger();
+    private volatile boolean cancelled;
     private volatile int done;
     private volatile int total;
 
@@ -161,41 +164,57 @@ public class SourceManager {
         if (!running.compareAndSet(false, true)) return;
         done = 0;
         total = 0;
+        cancelled = false;
+        int id = round.incrementAndGet();
         Task.execute(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            boolean complete = false;
             try {
-                runChecks(auto);
+                complete = runChecks(id, auto);
             } catch (Throwable e) {
                 e.printStackTrace();
             } finally {
-                SourceSetting.putLastCheck(System.currentTimeMillis());
+                // 只有整輪完整跑完才算「檢查過了」：取消、逾時、沒拿到候選都不記時間，下次照常再檢查，
+                // 也不拿半套結果去決定換倉。
+                if (complete) SourceSetting.putLastCheck(System.currentTimeMillis());
                 running.set(false);
                 App.post(this::notifyFinish);
-                // 順便更新「首頁空白站點」紀錄（獨立背景工作，不拖住倉口檢測的完成狀態）。
-                refreshSites();
-                if (auto && SourceSetting.isEnabled()) App.post(this::evaluateCurrent);
+                if (complete) {
+                    // 順便更新「首頁空白站點」紀錄（獨立背景工作，不拖住倉口檢測的完成狀態）。
+                    refreshSites();
+                    if (auto && SourceSetting.isEnabled()) App.post(this::evaluateCurrent);
+                }
             }
         });
     }
 
     public void cancel() {
+        cancelled = true;
         ExecutorService executor = pool;
         if (executor != null) executor.shutdownNow();
         OkHttp.cancel(SourceChecker.TAG);
     }
 
-    private void runChecks(boolean auto) throws InterruptedException {
+    private boolean isStale(int id) {
+        return cancelled || round.get() != id || Thread.currentThread().isInterrupted();
+    }
+
+    /** @return true = 這一輪每個候選都檢查完、沒被取消也沒逾時。 */
+    private boolean runChecks(int id, boolean auto) throws InterruptedException {
         AtomicBoolean quick = new AtomicBoolean(!auto || !SourceSetting.isEnabled() || !VodConfig.get().getConfig().isEmpty());
         List<SourceCatalog.Candidate> candidates = SourceCatalog.collect();
         total = candidates.size();
         App.post(this::notifyProgress);
-        if (candidates.isEmpty()) return;
+        if (candidates.isEmpty() || isStale(id)) return false;
         ExecutorService executor = pool = Executors.newFixedThreadPool(THREADS);
         AtomicInteger counter = new AtomicInteger();
         for (SourceCatalog.Candidate item : candidates) {
             executor.execute(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                if (isStale(id)) return;
                 SourceHealth.Result result = SourceChecker.check(item.url());
+                // 取消時被中斷的連線會回「失敗」，不能算成倉口真的壞了（否則可能被誤判連續失敗而換倉）
+                if (isStale(id)) return;
                 SourceHealth health = SourceStore.get().obtain(item.url(), item.name(), item.origin());
                 health.apply(result);
                 // 目前沒有任何倉口時，不等全部檢測完，第一個合格的就先載入。
@@ -207,9 +226,16 @@ public class SourceManager {
             });
         }
         executor.shutdown();
-        executor.awaitTermination(10, TimeUnit.MINUTES);
+        boolean finished = executor.awaitTermination(10, TimeUnit.MINUTES);
+        if (!finished) {
+            // 逾時：停掉還在跑的工作，讓它們不能跨到下一輪寫入
+            cancelled = true;
+            executor.shutdownNow();
+            OkHttp.cancel(SourceChecker.TAG);
+        }
         pool = null;
         SourceStore.get().save();
+        return finished && !isStale(id);
     }
 
     private void notifyProgress() {
@@ -269,9 +295,18 @@ public class SourceManager {
      * App 啟動時呼叫：若上次背景檢測判定目前倉口失效，改用已選好的替代倉口。
      */
     public Config resolveStartup(Config config) {
-        String pending = Prefers.getString(KEY_PENDING);
-        if (TextUtils.isEmpty(pending)) return config;
+        String raw = Prefers.getString(KEY_PENDING);
+        if (TextUtils.isEmpty(raw)) return config;
         Prefers.remove(KEY_PENDING);
+        Pending item = Pending.parse(raw);
+        // 舊格式（只有目標網址，不知道原本是哪個倉口）、過期、或使用者已經自己換過倉口 → 不動
+        if (item == null || item.expired()) return config;
+        if (!item.from.equals(config.getUrl())) {
+            // 排定時的倉口已經不是現在這個：使用者自己選過了，以他的選擇為準（總倉口也不再自動推）
+            if (MERGED_URL.equals(item.to)) Prefers.put(KEY_MERGED_ADOPTED, true);
+            return config;
+        }
+        String pending = item.to;
         if (!SourceSetting.isEnabled() || pending.equals(config.getUrl())) return config;
         SourceHealth health = SourceStore.get().find(pending);
         String name = health == null ? "" : health.getName();
@@ -297,7 +332,65 @@ public class SourceManager {
         SourceHealth best = pickBest(exclude);
         if (best == null) return;
         if (isHomeForeground()) switchTo(best);
-        else Prefers.put(KEY_PENDING, best.getUrl());
+        else putPending(current.getUrl(), best.getUrl());
+    }
+
+    private static void putPending(String from, String to) {
+        Prefers.put(KEY_PENDING, new Pending(from, to, System.currentTimeMillis()).toJson());
+    }
+
+    /** 點播配置載入成功時呼叫（VodConfig）：總倉口真的載入成功才算「已採用過」。 */
+    public void onLoaded(Config config) {
+        if (config == null || config.isEmpty()) return;
+        String url = config.getUrl();
+        if (MERGED_URL.equals(url)) Prefers.put(KEY_MERGED_ADOPTED, true);
+        String raw = Prefers.getString(KEY_PENDING);
+        if (TextUtils.isEmpty(raw)) return;
+        Pending item = Pending.parse(raw);
+        // 已經換到別的倉口（手動選、或 failover）：排好的換倉作廢；若排的是總倉口，就照使用者現在的選擇，不再推
+        if (item == null || !item.from.equals(url)) {
+            if (item != null && MERGED_URL.equals(item.to) && !MERGED_URL.equals(url)) Prefers.put(KEY_MERGED_ADOPTED, true);
+            Prefers.remove(KEY_PENDING);
+        }
+    }
+
+    /** 排定的換倉：原倉口、目標、排定時間。開 App 時原倉口還是目前這個才執行。 */
+    static final class Pending {
+
+        static final long TTL = TimeUnit.DAYS.toMillis(3);
+        final String from;
+        final String to;
+        final long time;
+
+        Pending(String from, String to, long time) {
+            this.from = from == null ? "" : from;
+            this.to = to == null ? "" : to;
+            this.time = time;
+        }
+
+        boolean expired() {
+            long age = System.currentTimeMillis() - time;
+            return age < 0 || age > TTL;
+        }
+
+        String toJson() {
+            try {
+                return new org.json.JSONObject().put("from", from).put("to", to).put("time", time).toString();
+            } catch (org.json.JSONException e) {
+                return "";
+            }
+        }
+
+        static Pending parse(String raw) {
+            if (raw == null || !raw.trim().startsWith("{")) return null;
+            try {
+                org.json.JSONObject object = new org.json.JSONObject(raw);
+                Pending item = new Pending(object.optString("from"), object.optString("to"), object.optLong("time"));
+                return item.from.isEmpty() || item.to.isEmpty() ? null : item;
+            } catch (org.json.JSONException e) {
+                return null;
+            }
+        }
     }
 
     /** 第一次檢測到總倉口可用時，自動換過去一次（之後使用者自己換倉口就照他的）。 */
@@ -305,10 +398,14 @@ public class SourceManager {
         if (Prefers.getBoolean(KEY_MERGED_ADOPTED, false)) return false;
         SourceHealth merged = SourceStore.get().find(MERGED_URL);
         if (merged == null || !merged.isOk() || merged.getScore() < MIN_SCORE) return false;
-        Prefers.put(KEY_MERGED_ADOPTED, true);
-        if (MERGED_URL.equals(VodConfig.get().getConfig().getUrl())) return false;
-        if (isHomeForeground() || VodConfig.get().getConfig().isEmpty()) switchTo(merged);
-        else Prefers.put(KEY_PENDING, merged.getUrl());
+        Config current = VodConfig.get().getConfig();
+        if (MERGED_URL.equals(current.getUrl())) {
+            Prefers.put(KEY_MERGED_ADOPTED, true);
+            return false;
+        }
+        // 「已採用」等總倉口真的載入成功才記（onLoaded）；載入失敗下次檢測完還會再試
+        if (isHomeForeground() || current.isEmpty()) switchTo(merged);
+        else putPending(current.getUrl(), merged.getUrl());
         return true;
     }
 

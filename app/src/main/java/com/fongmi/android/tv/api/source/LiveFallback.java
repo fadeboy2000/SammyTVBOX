@@ -2,6 +2,7 @@ package com.fongmi.android.tv.api.source;
 
 import android.text.TextUtils;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.impl.Callback;
@@ -28,7 +29,12 @@ public class LiveFallback {
     private static final int MAX_TRIES = 4;
     private static final int LIVE = 1;
 
+    /** 一個候選最多等這麼久；配置下載被別的載入取代時舊回呼永遠不會來，不能一直卡著。 */
+    private static final long STEP_TIMEOUT = 45_000L;
+
     private static boolean running;
+    /** 每一輪的編號：逾時或被取代的舊輪次回呼到了也不理。 */
+    private static int round;
 
     /** 直播頻道真的出畫面時呼叫：記下目前直播源（同一個來源只累加次數）。 */
     public static synchronized void markGood() {
@@ -81,15 +87,21 @@ public class LiveFallback {
             callback.success();
             return;
         }
+        int id;
         synchronized (LiveFallback.class) {
             if (running) {
                 callback.error("");
                 return;
             }
             running = true;
+            id = ++round;
         }
         String current = LiveConfig.getUrl();
-        tryNext(candidates(current), 0, callback);
+        tryNext(id, candidates(current), 0, callback);
+    }
+
+    private static synchronized boolean isCurrent(int id) {
+        return running && round == id;
     }
 
     private static List<String[]> candidates(String current) {
@@ -114,36 +126,51 @@ public class LiveFallback {
         return items;
     }
 
-    private static void tryNext(List<String[]> items, int index, Callback callback) {
+    private static void tryNext(int id, List<String[]> items, int index, Callback callback) {
+        if (!isCurrent(id)) return;
         if (index >= items.size() || index >= MAX_TRIES) {
-            finish();
-            callback.error("");
+            if (finish(id)) callback.error("");
             return;
         }
         String[] item = items.get(index);
         Config config = Config.find(item[0], item[1], LIVE);
+        java.util.concurrent.atomic.AtomicBoolean answered = new java.util.concurrent.atomic.AtomicBoolean();
+        // 逾時保護：取消、被別的直播載入取代時 LiveConfig 不會回呼 —— 時間到就結束這一輪，
+        // 下次進直播能重新開始，而不是一直回「正在進行」直接失敗。
+        Runnable timeout = () -> {
+            if (!answered.compareAndSet(false, true)) return;
+            if (finish(id)) callback.error("");
+        };
+        App.post(timeout, STEP_TIMEOUT);
         LiveConfig.load(config, new Callback() {
             @Override
             public void success() {
+                if (!answered.compareAndSet(false, true)) return;
+                App.removeCallbacks(timeout);
+                if (!isCurrent(id)) return;
                 if (!TextUtils.isEmpty(item[2]) && LiveConfig.get().getLive(item[2]) != null && !LiveConfig.get().getLive(item[2]).isEmpty()) {
                     LiveConfig.get().setHome(LiveConfig.get().getLive(item[2]));
                 }
                 if (ready()) {
-                    finish();
-                    callback.success();
+                    if (finish(id)) callback.success();
                 } else {
-                    tryNext(items, index + 1, callback);
+                    tryNext(id, items, index + 1, callback);
                 }
             }
 
             @Override
             public void error(String msg) {
-                tryNext(items, index + 1, callback);
+                if (!answered.compareAndSet(false, true)) return;
+                App.removeCallbacks(timeout);
+                tryNext(id, items, index + 1, callback);
             }
         });
     }
 
-    private static synchronized void finish() {
+    /** 結束第 id 輪；回 true 表示這次真的結束了它（呼叫端才回呼結果，確保只回一次）。 */
+    private static synchronized boolean finish(int id) {
+        if (!running || round != id) return false;
         running = false;
+        return true;
     }
 }
