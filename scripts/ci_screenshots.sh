@@ -257,6 +257,15 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 1
   fi
+  # 自主測試報告：拍報告視窗，按返回關掉
+  if tap_id selfTestReport setting-report; then
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q '自主測試' | grep -q '確定' ; adb shell cat /sdcard/ui.xml | grep -q 'text="確定"' || key KEYCODE_DPAD_CENTER
+    shot 10-selftest-report 2
+    key KEYCODE_BACK
+    sleep 1
+  fi
   # 介面風格：依序切到台灣夜市、大陸宮廷、復古電視、電影院、繪本森林、學習教室、魔法學院、愛情信箱、極簡，各拍設定頁與首頁
   in_setting() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|ResumedActivity:" | grep -q "\.SettingActivity"; }
   for n in 1 2 3 4 5 6 7 8 9; do

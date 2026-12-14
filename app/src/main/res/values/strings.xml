@@ -1913,6 +1913,14 @@
     <string name="self_test_stopping">正在停止，回到原本的倉口…</string>
     <string name="self_test_done">自主測試結束：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
     <string name="self_test_reason">停止原因：%s</string>
+    <string name="self_test_report">自主測試報告</string>
+    <string name="self_test_report_none">還沒有跑過自主測試。</string>
+    <string name="self_test_report_running">自主測試正在進行中（%s 開始）。</string>
+    <string name="self_test_report_body">開始：%1$s\n結束：%2$s（花了 %3$s）\n結果：%4$s\n\n倉口：要測 %5$d 個，測了 %6$d 個，其中 %7$d 個載入失敗\n站點：測了 %8$d 個\n　有效（通過）%9$d 個\n　無效（已隱藏）%10$d 個\n　跳過（會讓 App 被關掉）%11$d 個</string>
+    <string name="self_test_report_done">全部測完</string>
+    <string name="self_test_report_stopped">沒有測完，中途停止</string>
+    <string name="self_test_report_reason">\n\n停止原因：%s</string>
+    <string name="self_test_reason_stale">測試中 App 被站點關掉，之後太久才打開，沒有接著測</string>
     <string name="self_test_done_title">自主測試結束</string>
     <string name="self_test_stopped_title">自主測試已停止</string>
     <string name="self_test_stat_depot">倉口：測了 %1$d／%2$d 個，其中 %3$d 個載入失敗</string>

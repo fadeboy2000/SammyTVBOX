@@ -108,6 +108,7 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
 
     private void stopTest(String why) {
         reason = why;
+        SelfTest.setStopReason(why);
         state = State.STOPPING;
         text.setText(R.string.self_test_stopping);
         SelfTest.stop();
@@ -296,6 +297,7 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
                 return;
             }
             if (TextUtils.isEmpty(reason)) reason = getString(R.string.self_test_reason_closed);
+            SelfTest.setStopReason(reason);
             SelfTest.stop();
         }
     }

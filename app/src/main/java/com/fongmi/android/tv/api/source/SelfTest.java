@@ -134,6 +134,67 @@ public final class SelfTest {
         return startedAt == 0 ? 0 : System.currentTimeMillis() - startedAt;
     }
 
+    // ───── 上次測試的報告（設定 → 自主測試報告）─────
+    private static volatile String stopReason = "";
+
+    /** 測試畫面告訴這裡「為什麼停」（使用者按鍵、離開 App…），寫進報告。 */
+    public static void setStopReason(String reason) {
+        stopReason = reason == null ? "" : reason;
+    }
+
+    private static File reportFile() {
+        return new File(App.get().getFilesDir(), "selftest_report.json");
+    }
+
+    private static void writeReport(boolean completed, int tested, int hidden, String reason) {
+        try {
+            JsonObject r = new JsonObject();
+            r.addProperty("start", startedAt);
+            r.addProperty("end", System.currentTimeMillis());
+            r.addProperty("completed", completed);
+            r.addProperty("depotsTotal", depotsTotal);
+            r.addProperty("depotsOk", depotsOk.get());
+            r.addProperty("depotsFail", depotsFail.get());
+            r.addProperty("tested", tested);
+            r.addProperty("hidden", hidden);
+            r.addProperty("skipped", skippedCount.get());
+            r.addProperty("reason", reason == null ? "" : reason);
+            File file = reportFile();
+            File tmp = new File(file.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(r.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            tmp.renameTo(file);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 給設定頁顯示的報告文字。 */
+    public static String reportText() {
+        java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.TAIWAN);
+        if (running.get()) return com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_running, fmt.format(new java.util.Date(startedAt)));
+        try {
+            File file = reportFile();
+            if (!file.exists()) return com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_none);
+            JsonObject r = com.google.gson.JsonParser.parseString(new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
+            long start = r.get("start").getAsLong(), end = r.get("end").getAsLong();
+            long minutes = Math.max(1, Math.round((end - start) / 60000.0));
+            String time = minutes >= 60 ? com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_time_h, minutes / 60, minutes % 60) : com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_time_m, minutes);
+            boolean completed = r.get("completed").getAsBoolean();
+            int tested = r.get("tested").getAsInt(), hidden = r.get("hidden").getAsInt();
+            int ok = r.get("depotsOk").getAsInt(), fail = r.get("depotsFail").getAsInt();
+            String text = com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_body,
+                    fmt.format(new java.util.Date(start)), fmt.format(new java.util.Date(end)), time,
+                    com.fongmi.android.tv.utils.ResUtil.getString(completed ? com.fongmi.android.tv.R.string.self_test_report_done : com.fongmi.android.tv.R.string.self_test_report_stopped),
+                    r.get("depotsTotal").getAsInt(), ok + fail, fail, tested, tested - hidden, hidden, r.get("skipped").getAsInt());
+            String reason = r.get("reason").getAsString();
+            if (!completed) text += com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_reason, TextUtils.isEmpty(reason) ? com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_reason_unknown) : reason);
+            return text;
+        } catch (Throwable e) {
+            return com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_none);
+        }
+    }
+
     public static void setListener(Listener listener) {
         current = listener;
     }
@@ -156,6 +217,15 @@ public final class SelfTest {
         if (age < RESUME_WINDOW && saved.get("resumes").getAsInt() < MAX_RESUMES) return true;
         // 太久以前中斷的就不接著測了；但測試時換過倉口，要換回原本的倉口（不然首頁、站點看起來像設定被洗掉）
         clearState();
+        try {
+            depotsTotal = saved.getAsJsonArray("depots").size();
+            depotsOk.set(saved.has("depotOk") ? saved.get("depotOk").getAsInt() : 0);
+            depotsFail.set(saved.has("depotFail") ? saved.get("depotFail").getAsInt() : 0);
+            startedAt = saved.has("started") ? saved.get("started").getAsLong() : saved.get("time").getAsLong();
+            skippedCount.set(saved.getAsJsonArray("skip").size() + saved.getAsJsonArray("inflight").size());
+            writeReport(false, saved.get("tested").getAsInt(), saved.get("hidden").getAsInt(), com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_reason_stale));
+        } catch (Throwable ignored) {
+        }
         try {
             JsonObject orig = saved.getAsJsonObject("orig");
             String url = orig.get("url").getAsString();
@@ -336,6 +406,8 @@ public final class SelfTest {
                 if (output != null) write(output, result);
                 if (!ciMode && !original.isEmpty() && !original.equals(VodConfig.get().getConfig())) load(original);
                 if (!ciMode) clearState();
+                if (!ciMode) writeReport(!stopped, tested.get(), hidden.get(), stopReason);
+                stopReason = "";
                 endedAt = android.os.SystemClock.uptimeMillis();
                 running.set(false);
                 App.post(() -> {

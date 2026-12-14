@@ -151,6 +151,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         mBinding.clearHistory.setOnClickListener(view -> com.fongmi.android.tv.utils.ClearRecords.history(requireActivity(), null));
         mBinding.cloudAccount.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.CloudAccountActivity.start(requireActivity()));
         mBinding.selfTest.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.SelfTestActivity.start(requireActivity()));
+        mBinding.selfTestReport.setOnClickListener(view -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity()).setTitle(R.string.self_test_report).setMessage(com.fongmi.android.tv.api.source.SelfTest.reportText()).setPositiveButton(R.string.dialog_positive, null).show());
         mBinding.autoUpdate.setOnClickListener(view -> {
             com.fongmi.android.tv.update.AutoUpdate.toggle();
             mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));
