@@ -94,6 +94,7 @@ public final class SelfTest {
         Config original = VodConfig.get().getConfig();
         depotsOk.set(0);
         depotsFail.set(0);
+        countedDepot = -1;
         startedAt = System.currentTimeMillis();
         return run(depots, output, ciMode, listener, 0, new java.util.HashSet<>(), new java.util.HashSet<>(), original.getUrl(), original.getName(), original.getType(), 0, 0, 0);
     }
@@ -188,7 +189,7 @@ public final class SelfTest {
             String text = com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_body,
                     fmt.format(new java.util.Date(start)), fmt.format(new java.util.Date(end)), time,
                     com.fongmi.android.tv.utils.ResUtil.getString(completed ? com.fongmi.android.tv.R.string.self_test_report_done : com.fongmi.android.tv.R.string.self_test_report_stopped),
-                    r.get("depotsTotal").getAsInt(), ok + fail, fail, tested, tested - hidden, hidden, r.get("skipped").getAsInt());
+                    r.get("depotsTotal").getAsInt(), Math.min(ok + fail, r.get("depotsTotal").getAsInt()), Math.min(fail, r.get("depotsTotal").getAsInt()), tested, tested - hidden, hidden, r.get("skipped").getAsInt());
             String reason = r.get("reason").getAsString();
             if (!completed) text += com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_report_reason, TextUtils.isEmpty(reason) ? com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_reason_unknown) : reason);
             return text;
@@ -258,11 +259,14 @@ public final class SelfTest {
             for (com.google.gson.JsonElement e : saved.getAsJsonArray("done")) done.add(e.getAsString());
             JsonObject orig = saved.getAsJsonObject("orig");
             int from = saved.get("d").getAsInt();
+            // 這個倉口上次已經算進「測了幾個」：接著測時不要再算一次（舊版會重複算，報告出現「要測 56 個，測了 74 個」）
+            int counted = saved.has("counted") ? saved.get("counted").getAsInt() : -1;
             // 倉口載入到一半 App 就被關掉：這個倉口整個跳過
             if (saved.has("loading") && saved.get("loading").getAsBoolean()) {
                 from++;
                 done.clear();
             }
+            countedDepot = counted;
             depotsOk.set(saved.has("depotOk") ? saved.get("depotOk").getAsInt() : 0);
             depotsFail.set(saved.has("depotFail") ? saved.get("depotFail").getAsInt() : 0);
             startedAt = saved.has("started") ? saved.get("started").getAsLong() : System.currentTimeMillis();
@@ -271,6 +275,14 @@ public final class SelfTest {
             clearState();
             return false;
         }
+    }
+
+    /** 已經算進 depotsOk/depotsFail 的最後一個倉口序號（接著測時避免重複計算）。 */
+    private static volatile int countedDepot = -1;
+
+    private static synchronized void setCounted(int d) {
+        countedDepot = d;
+        if (state != null) state.addProperty("counted", d);
     }
 
     private static synchronized void setLoading(boolean loading) {
@@ -382,11 +394,20 @@ public final class SelfTest {
                         setLoading(false);
                         saveState(d, tested.get(), hidden.get());
                     }
+                    boolean count = d != countedDepot;
                     if (!loaded) {
-                        depotsFail.incrementAndGet();
+                        if (count) depotsFail.incrementAndGet();
+                        if (!ciMode) {
+                            setCounted(d);
+                            saveState(d, tested.get(), hidden.get());
+                        }
                         continue;
                     }
-                    depotsOk.incrementAndGet();
+                    if (count) depotsOk.incrementAndGet();
+                    if (!ciMode) {
+                        setCounted(d);
+                        saveState(d, tested.get(), hidden.get());
+                    }
                     String depot = VodConfig.getUrl();
                     List<Site> sites = new ArrayList<>();
                     for (Site site : VodConfig.get().getSites()) {

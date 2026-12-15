@@ -114,6 +114,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 「elapsedRealtime < 90 秒」绝对时间窗（elapsedRealtime 包含深睡）。
         BootSession.onProcessStart();
         com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
+        // 站點在自己的背景執行緒出錯（例如缺原生函式庫）時只結束那條執行緒，不讓整個 App 關掉
+        com.fongmi.android.tv.api.source.SpiderCrashGuard.install();
         registerScreenOff();
         registerScreenOn();
         // 后台预热数据库：首次安装 / 版本升级后的首启要建库并跑 5 个 Migration
