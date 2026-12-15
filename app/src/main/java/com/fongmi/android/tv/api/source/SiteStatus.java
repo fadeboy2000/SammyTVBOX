@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.api.source;
 
+import android.os.SystemClock;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.SiteApi;
@@ -51,6 +52,10 @@ public final class SiteStatus {
     private static final long PROBE_INTERVAL = TimeUnit.HOURS.toMillis(24);
     private static final int MAX_ENTRIES = 3000;
     private static final int MAX_PROBE = 120;
+    /** 一輪站點首頁檢測最多跑多久（到期取消剩下的）。 */
+    private static final long PROBE_DEADLINE = TimeUnit.MINUTES.toMillis(12);
+    /** 單站最多等多久（逾時取消該站，換下一站）。 */
+    private static final long PER_SITE_WAIT = TimeUnit.SECONDS.toMillis(45);
 
     /** key = 倉口網址 + "\n" + 站點 key；value = {連續空次數（0 = 上次有內容）, 時間}。 */
     private static Map<String, long[]> local;
@@ -336,13 +341,28 @@ public final class SiteStatus {
                 }
                 return null;
             }));
+            // 整輪共用一個截止時間：以前每個站各等 45 秒，兩條執行緒都卡住時後面排隊的站會一個個再等 45 秒，
+            // 120 站理論上要等 90 分鐘。現在到期就收工，沒跑完的下次再測（不記完成時間）。
+            long deadline = SystemClock.elapsedRealtime() + PROBE_DEADLINE;
+            boolean complete = true;
             for (int i = 0; i < futures.size(); i++) {
+                long left = deadline - SystemClock.elapsedRealtime();
+                if (left <= 0 || !depot.equals(depot())) {
+                    complete = false;
+                    break;
+                }
                 try {
-                    futures.get(i).get(45, TimeUnit.SECONDS);
+                    futures.get(i).get(Math.min(left, PER_SITE_WAIT), TimeUnit.MILLISECONDS);
+                } catch (java.util.concurrent.TimeoutException e) {
+                    futures.get(i).cancel(true);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    complete = false;
+                    break;
                 } catch (Throwable ignored) {
                 }
             }
-            Prefers.put(key, System.currentTimeMillis());
+            if (complete) Prefers.put(key, System.currentTimeMillis());
         } finally {
             pool.shutdownNow();
         }

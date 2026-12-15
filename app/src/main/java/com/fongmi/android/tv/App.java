@@ -255,6 +255,13 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        // 前台記憶體偏低 / 嚴重不足，或已退背景且系統要回收：先停掉下一集預載（正在播的不動）。
+        if (level == TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_RUNNING_CRITICAL || level >= TRIM_MEMORY_MODERATE) {
+            try {
+                com.fongmi.android.tv.player.PlayerManager.onLowMemory();
+            } catch (Throwable ignored) {
+            }
+        }
         if (level < TRIM_MEMORY_RUNNING_MODERATE && level < TRIM_MEMORY_BACKGROUND) return;
         try {
             Glide.get(this).trimMemory(level);

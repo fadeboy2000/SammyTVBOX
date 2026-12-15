@@ -63,17 +63,25 @@ public class Json {
 
     public static List<String> safeListString(JsonObject obj, String key) {
         List<String> result = new ArrayList<>();
-        if (!obj.has(key)) return result;
-        if (obj.get(key).isJsonObject()) result.add(safeString(obj, key));
-        else for (JsonElement opt : obj.getAsJsonArray(key)) result.add(opt.getAsString());
+        if (obj == null || !obj.has(key)) return result;
+        JsonElement value = obj.get(key);
+        if (value == null || value.isJsonNull()) return result;
+        if (value.isJsonObject()) result.add(safeString(obj, key));
+        else if (value.isJsonArray()) for (JsonElement opt : value.getAsJsonArray()) if (opt != null && opt.isJsonPrimitive()) result.add(opt.getAsString());
         return result;
     }
 
+    /**
+     * 取物件陣列；格式不對的欄位（null、字串、數字）回空清單，陣列裡不是物件的項目直接略過，
+     * 不再拋 IllegalStateException / ClassCastException（倉口內容不可控）。
+     */
     public static List<JsonElement> safeListElement(JsonObject obj, String key) {
         List<JsonElement> result = new ArrayList<>();
-        if (!obj.has(key)) return result;
-        if (obj.get(key).isJsonObject()) result.add(obj.get(key).getAsJsonObject());
-        else for (JsonElement opt : obj.getAsJsonArray(key)) result.add(opt.getAsJsonObject());
+        if (obj == null || !obj.has(key)) return result;
+        JsonElement value = obj.get(key);
+        if (value == null || value.isJsonNull()) return result;
+        if (value.isJsonObject()) result.add(value.getAsJsonObject());
+        else if (value.isJsonArray()) for (JsonElement opt : value.getAsJsonArray()) if (opt != null && opt.isJsonObject()) result.add(opt.getAsJsonObject());
         return result;
     }
 

@@ -139,11 +139,16 @@ public class FileUtil {
     }
 
     public static boolean gzipDecompress(File source, File target) {
+        return gzipDecompress(source, target, Long.MAX_VALUE);
+    }
+
+    /** 解壓到暫存檔，完整成功才替換 target；超過 maxBytes（防 gzip 炸彈 / 塞滿儲存空間）視為失敗。 */
+    public static boolean gzipDecompress(File source, File target, long maxBytes) {
         File temp = null;
         try {
             temp = createTempFile(target);
             try (GZIPInputStream input = new GZIPInputStream(new BufferedInputStream(new FileInputStream(source))); FileOutputStream fileOutput = new FileOutputStream(temp); BufferedOutputStream output = new BufferedOutputStream(fileOutput)) {
-                transfer(input, output, Long.MAX_VALUE);
+                transfer(input, output, maxBytes);
                 output.flush();
                 fileOutput.getFD().sync();
             }

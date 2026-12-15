@@ -19,6 +19,11 @@ import java.util.regex.Pattern;
 
 public class LiveParser {
 
+    /** 直播清單（M3U / TXT）讀取上限。 */
+    private static final long MAX_LIST_BYTES = 16L * 1024 * 1024;
+    /** 整個直播清單請求最多花多久（含讀完回應）。 */
+    private static final long LIST_CALL_TIMEOUT = 90_000;
+
     private static final Pattern M3U = Pattern.compile("^(?!.*#genre#).*#EXTM3U.*", Pattern.MULTILINE);
     private static final Pattern HTTP_USER_AGENT = Pattern.compile(".*http-user-agent=\"(.?|.+?)\".*");
     private static final Pattern CATCHUP_REPLACE = Pattern.compile(".*catchup-replace=\"(.?|.+?)\".*");
@@ -65,7 +70,8 @@ public class LiveParser {
 
     private static String getText(Live live) throws Exception {
         if (!live.getApi().isEmpty()) return live.spider().liveContent(live.getUrl());
-        return OkHttp.string(UrlUtil.convert(live.getUrl()), live.getHeaders());
+        // 直播清單有容量與整體時間上限：超大清單或持續慢速回傳不再無限累積在記憶體裡。
+        return OkHttp.string(UrlUtil.convert(live.getUrl()), live.getHeaders(), MAX_LIST_BYTES, LIST_CALL_TIMEOUT);
     }
 
     public static void text(Live live, String text) {

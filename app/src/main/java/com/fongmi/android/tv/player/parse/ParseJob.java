@@ -186,7 +186,11 @@ public class ParseJob implements ParseCallback {
         if (!WebViewUtil.support()) {
             onParseError();
         } else {
-            App.post(() -> webViews.add(CustomWebView.create(App.get()).start(key, from, headers, url, click, this, !url.contains("player/?url="))));
+            App.post(() -> {
+                // 排進主執行緒時這次解析可能已結束（返回 / 換片 / 已成功），結束了就不再建立 WebView。
+                if (done.get()) return;
+                webViews.add(CustomWebView.create(App.get()).start(key, from, headers, url, click, this, !url.contains("player/?url=")));
+            });
         }
     }
 

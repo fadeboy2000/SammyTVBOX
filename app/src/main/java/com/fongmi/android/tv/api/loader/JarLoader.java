@@ -39,12 +39,24 @@ public class JarLoader {
     }
 
     public void clear() {
-        spiders.values().forEach(Spider::destroy);
+        for (Spider spider : detach()) {
+            try {
+                spider.destroy();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /** 摘下目前所有站點與載入器（不呼叫 destroy），回傳舊站點讓呼叫端在背景釋放。 */
+    public java.util.List<Spider> detach() {
+        java.util.List<Spider> old = new java.util.ArrayList<>(spiders.values());
         loaders.clear();
         methods.clear();
         spiders.clear();
         locks.clear();
         recent = null;
+        return old;
     }
 
     public void setRecent(String recent) {

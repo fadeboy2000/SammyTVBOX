@@ -20,15 +20,20 @@ public class Decoder {
 
     private static final Pattern JS_URI = Pattern.compile("\"(\\.|\\.\\.)/(.?|.+?)\\.js\\?(.?|.+?)\"");
 
+    /** 配置檔讀取上限：正常配置多在 2 MB 以內，超過視為異常，保留上一份有效配置。 */
+    private static final long MAX_CONFIG_BYTES = 8L * 1024 * 1024;
+    /** 整個配置請求（含讀完回應）最多花多久；單次讀取逾時擋不住「持續少量回傳」。 */
+    private static final long CONFIG_CALL_TIMEOUT = 90_000;
+
     public static String getJson(String url, String tag) throws Exception {
-        return getJson(OkHttp.newCall(url, tag), url);
+        return getJson(OkHttp.newCall(OkHttp.client(0, CONFIG_CALL_TIMEOUT), url, tag), url);
     }
 
     /**
      * 自動倉口檢測用：可指定逾時，避免單一失效倉口卡住 30 秒。
      */
     public static String getJson(String url, String tag, long timeoutMillis) throws Exception {
-        return getJson(OkHttp.newCall(OkHttp.client(timeoutMillis), url, tag), url);
+        return getJson(OkHttp.newCall(OkHttp.client(timeoutMillis, Math.max(20_000, timeoutMillis * 2)), url, tag), url);
     }
 
     private static String getJson(Call call, String url) throws Exception {
@@ -36,7 +41,7 @@ public class Decoder {
             HttpUrl httpUrl = res.request().url();
             int size = HttpUrl.parse(url).querySize();
             if (httpUrl.querySize() == size) url = httpUrl.toString();
-            return verify(url, res.body().string());
+            return verify(url, OkHttp.readLimited(res.body(), MAX_CONFIG_BYTES));
         }
     }
 
