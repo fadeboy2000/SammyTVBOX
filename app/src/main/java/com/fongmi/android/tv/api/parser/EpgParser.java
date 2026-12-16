@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.api.parser;
 
 import android.util.Log;
+import android.util.Xml;
 
 import com.fongmi.android.tv.bean.Channel;
 import com.fongmi.android.tv.bean.Epg;
@@ -14,10 +15,13 @@ import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.utils.Path;
 
 import org.simpleframework.xml.core.Persister;
+import org.xmlpull.v1.XmlPullParser;
 
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,11 +35,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 public class EpgParser {
 
     private static final String TAG = EpgParser.class.getSimpleName();
+
+    /** 節目表下載上限（壓縮或未壓縮檔）。 */
+    private static final long MAX_DOWNLOAD_BYTES = 40L * 1024 * 1024;
+    /** gzip 解壓後的 XML 上限（寫到磁碟、串流讀取，不會整份進記憶體）。 */
+    private static final long MAX_XML_BYTES = 200L * 1024 * 1024;
+    /** 一份節目表最多收幾筆「對得上頻道」的節目，避免超大節目表把 32 位元盒子的記憶體撐爆。 */
+    private static final int MAX_PROGRAMMES = 150_000;
 
     private static OffsetDateTime parseFull(String source, ZoneId zoneId) {
         String s = source.trim();
@@ -64,7 +74,16 @@ public class EpgParser {
         String reason = refreshReason(file);
         boolean refresh = reason != null;
         Log.i(TAG, "start url=" + url + " file=" + file.getName() + " refresh=" + refresh + (refresh ? " reason=" + reason : ""));
-        if (refresh) Download.create(url, file).get();
+        if (refresh) {
+            try {
+                Download.create(url, file).maxBytes(MAX_DOWNLOAD_BYTES).get();
+            } catch (Throwable e) {
+                // 下載失敗（斷網、截斷、超過上限）：下載是先寫暫存檔，上一版快取還在就照用，播放不受影響。
+                if (!Path.exists(file)) throw e;
+                Log.w(TAG, "download failed, using previous cache: " + e.getMessage());
+                refresh = false;
+            }
+        }
         boolean gzip = isGzip(file);
         if (gzip) readGzip(live, file, refresh);
         else readXml(live, file);
@@ -107,15 +126,14 @@ public class EpgParser {
     private static void readGzip(Live live, File file, boolean refresh) throws Exception {
         File xml = Path.epg(file.getName() + ".xml");
         boolean needsDecompression = refresh || !Path.exists(xml);
-        if (needsDecompression && !FileUtil.gzipDecompress(file, xml)) Log.w(TAG, "gzip decompress failed file=" + file);
+        if (needsDecompression && !FileUtil.gzipDecompress(file, xml, MAX_XML_BYTES)) Log.w(TAG, "gzip decompress failed file=" + file);
         readXml(live, xml);
     }
 
     private static void readXml(Live live, File file) throws Exception {
         ZoneId zoneId = live.getZoneId();
         Map<String, Channel> liveChannelMap = prepareLiveChannels(live);
-        XmlData xmlData = parseXmlData(file);
-        ProgrammeResult result = processProgramme(xmlData, liveChannelMap, zoneId);
+        ProgrammeResult result = parseStreaming(file, liveChannelMap, zoneId);
         bindResultsToLive(live, result);
     }
 
@@ -131,63 +149,153 @@ public class EpgParser {
         return map;
     }
 
-    private static XmlData parseXmlData(File file) throws Exception {
-        Tv tv = new Persister().read(Tv.class, file, false);
-        Map<String, List<Tv.Channel>> map = tv.getChannel().stream().collect(Collectors.groupingBy(Tv.Channel::getId));
-        return new XmlData(tv, map);
-    }
-
-    private static ProgrammeResult processProgramme(XmlData data, Map<String, Channel> liveChannelMap, ZoneId zoneId) {
+    /**
+     * 串流讀取 XMLTV：邊讀邊比對頻道，對不上目前直播源的節目直接跳過，不建立任何物件。
+     *
+     * <p>以前用 Simple XML 先把整份節目表（所有頻道、所有節目）建成物件樹再過濾，300 個頻道、
+     * 7 天的節目表光這一步就要約 35 MB 堆積，在 32 位元盒子上會和播放器、圖片搶記憶體。
+     * 檔案中途截斷或格式錯誤時，保留已讀到的部分，不讓整份節目表失效。</p>
+     */
+    private static ProgrammeResult parseStreaming(File file, Map<String, Channel> liveChannelMap, ZoneId zoneId) throws Exception {
         Map<String, Map<String, Epg>> epgMap = new HashMap<>();
         Map<String, String> srcMap = new HashMap<>();
+        Map<String, List<XmlChannel>> xmlChannels = new HashMap<>();
         Map<String, Channel> channelCache = new HashMap<>();
         Set<String> channelMiss = new HashSet<>();
         int skipped = 0;
-        for (Tv.Programme programme : data.tv.getProgramme()) {
-            String xmlChannelId = programme.getChannel();
-            Channel targetChannel;
-            if (channelCache.containsKey(xmlChannelId)) {
-                targetChannel = channelCache.get(xmlChannelId);
-            } else if (channelMiss.contains(xmlChannelId)) {
-                targetChannel = null;
-            } else {
-                targetChannel = findTargetChannel(xmlChannelId, liveChannelMap, data.map);
-                if (targetChannel != null) channelCache.put(xmlChannelId, targetChannel);
-                else channelMiss.add(xmlChannelId);
-            }
-            if (targetChannel == null) {
-                skipped++;
-                continue;
-            }
-            OffsetDateTime startDate = parseFull(programme.getStart(), zoneId);
-            OffsetDateTime endDate = parseFull(programme.getStop(), zoneId);
-            String liveTvgId = targetChannel.getTvgId();
-            String programmeDate = startDate.atZoneSameInstant(zoneId).format(Formatters.DATE);
-            epgMap.computeIfAbsent(liveTvgId, k -> new HashMap<>())
-                    .computeIfAbsent(programmeDate, d -> Epg.create(liveTvgId, d))
-                    .getList().add(getEpgData(startDate, endDate, zoneId, programme));
-            if (!srcMap.containsKey(liveTvgId)) {
-                List<Tv.Channel> xmlChannels = data.map.get(xmlChannelId);
-                if (xmlChannels != null) {
-                    for (Tv.Channel ch : xmlChannels) {
-                        if (ch.hasSrc()) {
-                            srcMap.put(liveTvgId, ch.getSrc());
-                            break;
+        int count = 0;
+        try (InputStream input = new BufferedInputStream(new FileInputStream(file), 64 * 1024)) {
+            XmlPullParser parser = Xml.newPullParser();
+            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
+            parser.setInput(input, null);
+            int event = parser.getEventType();
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+                if (event == XmlPullParser.START_TAG && parser.getDepth() == 2) {
+                    String name = parser.getName();
+                    if ("channel".equals(name)) {
+                        XmlChannel channel = readChannel(parser);
+                        xmlChannels.computeIfAbsent(channel.id, k -> new ArrayList<>(1)).add(channel);
+                    } else if ("programme".equals(name)) {
+                        String xmlChannelId = attr(parser, "channel");
+                        Channel target;
+                        if (channelCache.containsKey(xmlChannelId)) {
+                            target = channelCache.get(xmlChannelId);
+                        } else if (channelMiss.contains(xmlChannelId)) {
+                            target = null;
+                        } else {
+                            target = findTargetChannel(xmlChannelId, liveChannelMap, xmlChannels);
+                            if (target != null) channelCache.put(xmlChannelId, target);
+                            // <channel> 通常寫在所有節目之前；還沒讀到該頻道定義時先不記成「對不上」，之後再試。
+                            else if (xmlChannels.containsKey(xmlChannelId)) channelMiss.add(xmlChannelId);
+                        }
+                        if (target == null || count >= MAX_PROGRAMMES) {
+                            skipped++;
+                            skip(parser);
+                        } else {
+                            String start = attr(parser, "start");
+                            String stop = attr(parser, "stop");
+                            String title = readTitle(parser);
+                            OffsetDateTime startDate = parseFull(start, zoneId);
+                            OffsetDateTime endDate = parseFull(stop, zoneId);
+                            String liveTvgId = target.getTvgId();
+                            String programmeDate = startDate.atZoneSameInstant(zoneId).format(Formatters.DATE);
+                            epgMap.computeIfAbsent(liveTvgId, k -> new HashMap<>())
+                                    .computeIfAbsent(programmeDate, d -> Epg.create(liveTvgId, d))
+                                    .getList().add(getEpgData(startDate, endDate, zoneId, title));
+                            count++;
+                            if (!srcMap.containsKey(liveTvgId)) {
+                                List<XmlChannel> items = xmlChannels.get(xmlChannelId);
+                                if (items != null) for (XmlChannel ch : items) {
+                                    if (!ch.src.isEmpty()) {
+                                        srcMap.put(liveTvgId, ch.src);
+                                        break;
+                                    }
+                                }
+                            }
                         }
                     }
                 }
+                event = parser.next();
             }
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (Exception e) {
+            // 截斷 / 格式錯誤：已讀到的節目照用；一筆都沒有才當失敗。
+            Log.w(TAG, "parseStreaming stopped early: " + e.getMessage() + " matched=" + count);
+            if (count == 0) throw e;
         }
-        Log.i(TAG, "processProgramme skipped(no match)=" + skipped + " matched channels=" + epgMap.size());
+        Log.i(TAG, "parseStreaming skipped(no match)=" + skipped + " programmes=" + count + " matched channels=" + epgMap.size());
         return new ProgrammeResult(epgMap, srcMap);
     }
 
-    private static Channel findTargetChannel(String xmlChannelId, Map<String, Channel> liveChannelMap, Map<String, List<Tv.Channel>> xmlChannelIdMap) {
+    private static String attr(XmlPullParser parser, String name) {
+        String value = parser.getAttributeValue(null, name);
+        return value == null ? "" : value;
+    }
+
+    private static XmlChannel readChannel(XmlPullParser parser) throws Exception {
+        XmlChannel channel = new XmlChannel(attr(parser, "id"));
+        int depth = parser.getDepth();
+        int event;
+        while ((event = parser.next()) != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.END_TAG && parser.getDepth() == depth) break;
+            if (event != XmlPullParser.START_TAG || parser.getDepth() != depth + 1) continue;
+            String name = parser.getName();
+            if ("display-name".equals(name)) {
+                String text = readText(parser);
+                if (!text.isEmpty()) channel.names.add(text);
+            } else if ("icon".equals(name)) {
+                if (channel.src.isEmpty()) channel.src = attr(parser, "src");
+                skip(parser);
+            } else {
+                skip(parser);
+            }
+        }
+        return channel;
+    }
+
+    private static String readTitle(XmlPullParser parser) throws Exception {
+        String title = "";
+        int depth = parser.getDepth();
+        int event;
+        while ((event = parser.next()) != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.END_TAG && parser.getDepth() == depth) break;
+            if (event != XmlPullParser.START_TAG || parser.getDepth() != depth + 1) continue;
+            if (title.isEmpty() && "title".equals(parser.getName())) title = readText(parser);
+            else skip(parser);
+        }
+        return title;
+    }
+
+    /** 讀目前標籤內的文字（游標停在它的 END_TAG）。 */
+    private static String readText(XmlPullParser parser) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        int depth = parser.getDepth();
+        int event;
+        while ((event = parser.next()) != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.END_TAG && parser.getDepth() == depth) break;
+            if (event == XmlPullParser.TEXT && parser.getDepth() == depth) sb.append(parser.getText());
+        }
+        return sb.toString().trim();
+    }
+
+    /** 跳過目前標籤整段（游標停在它的 END_TAG）。 */
+    private static void skip(XmlPullParser parser) throws Exception {
+        int depth = parser.getDepth();
+        int event;
+        while ((event = parser.next()) != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.END_TAG && parser.getDepth() == depth) return;
+        }
+    }
+
+    private static Channel findTargetChannel(String xmlChannelId, Map<String, Channel> liveChannelMap, Map<String, List<XmlChannel>> xmlChannelIdMap) {
         Channel targetChannel = liveChannelMap.get(xmlChannelId);
         if (targetChannel != null) return targetChannel;
-        List<Tv.Channel> channels = xmlChannelIdMap.get(xmlChannelId);
+        List<XmlChannel> channels = xmlChannelIdMap.get(xmlChannelId);
         if (channels == null) return null;
-        return channels.stream().flatMap(xmlChannel -> xmlChannel.getDisplayName().stream()).map(Tv.DisplayName::getText).filter(name -> !name.isEmpty()).filter(liveChannelMap::containsKey).findFirst().map(liveChannelMap::get).orElse(null);
+        for (XmlChannel channel : channels) for (String name : channel.names) if (liveChannelMap.containsKey(name)) return liveChannelMap.get(name);
+        return null;
     }
 
     private static void bindResultsToLive(Live live, ProgrammeResult result) {
@@ -218,9 +326,13 @@ public class EpgParser {
     }
 
     private static EpgData getEpgData(OffsetDateTime startDate, OffsetDateTime endDate, ZoneId zoneId, Tv.Programme programme) {
+        return getEpgData(startDate, endDate, zoneId, programme.getTitle());
+    }
+
+    private static EpgData getEpgData(OffsetDateTime startDate, OffsetDateTime endDate, ZoneId zoneId, String title) {
         try {
             EpgData epgData = new EpgData();
-            epgData.setTitle(programme.getTitle());
+            epgData.setTitle(title);
             epgData.setStart(startDate.atZoneSameInstant(zoneId).format(Formatters.TIME));
             epgData.setEnd(endDate.atZoneSameInstant(zoneId).format(Formatters.TIME));
             epgData.setStartTime(startDate.toInstant().toEpochMilli());
@@ -232,14 +344,14 @@ public class EpgParser {
         }
     }
 
-    private static class XmlData {
+    private static class XmlChannel {
 
-        Tv tv;
-        Map<String, List<Tv.Channel>> map;
+        final String id;
+        final List<String> names = new ArrayList<>(2);
+        String src = "";
 
-        public XmlData(Tv tv, Map<String, List<Tv.Channel>> map) {
-            this.tv = tv;
-            this.map = map;
+        XmlChannel(String id) {
+            this.id = id;
         }
     }
 

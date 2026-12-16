@@ -109,21 +109,46 @@ public class Download {
         if (!response.isSuccessful()) throw new IOException("HTTP " + response.code() + " " + response.message());
     }
 
+    /**
+     * 先寫到同目錄的暫存檔，完整下載後才原子替換目的檔。
+     *
+     * <p>以前直接覆寫目的檔、失敗時再刪掉：節目表、爬蟲 JAR 這類「上一版還能用」的快取，
+     * 只要一次下載中斷（斷網、截斷、空間不足）就整個消失。現在失敗只丟暫存檔，舊檔照常可用。</p>
+     */
     private void write(InputStream stream, long length) throws IOException {
         checkSize(length);
-        try (BufferedInputStream input = new BufferedInputStream(stream); FileOutputStream output = new FileOutputStream(Path.create(file))) {
-            byte[] buffer = new byte[BUFFER_SIZE];
-            int readBytes;
-            long totalBytes = 0;
-            while ((readBytes = input.read(buffer)) != -1) {
-                checkCanceled();
-                totalBytes += readBytes;
-                checkSize(totalBytes);
-                output.write(buffer, 0, readBytes);
-                updateProgress(totalBytes, length);
+        File temp = tempFile();
+        boolean moved = false;
+        try {
+            try (BufferedInputStream input = new BufferedInputStream(stream); FileOutputStream output = new FileOutputStream(Path.create(temp))) {
+                byte[] buffer = new byte[BUFFER_SIZE];
+                int readBytes;
+                long totalBytes = 0;
+                while ((readBytes = input.read(buffer)) != -1) {
+                    checkCanceled();
+                    totalBytes += readBytes;
+                    checkSize(totalBytes);
+                    output.write(buffer, 0, readBytes);
+                    updateProgress(totalBytes, length);
+                }
+                if (totalBytes == 0) throw new IOException("Empty download");
+                output.flush();
+                output.getFD().sync();
             }
-            if (totalBytes == 0) throw new IOException("Empty download");
+            checkCanceled();
+            Path.move(temp, file);
+            moved = true;
+        } finally {
+            if (!moved) temp.delete();
         }
+    }
+
+    private File tempFile() throws IOException {
+        File parent = file.getAbsoluteFile().getParentFile();
+        if (parent == null) throw new IOException("Target has no parent directory");
+        if (!parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) throw new IOException("Unable to create target directory");
+        // 名稱唯一：同一個檔案同時被兩個下載寫入時不會互相踩到暫存檔。
+        return File.createTempFile("dl-" + Math.abs(file.getName().hashCode()), ".part", parent);
     }
 
     private void checkCanceled() throws InterruptedIOException {
@@ -143,7 +168,7 @@ public class Download {
     }
 
     private void handleError(Exception error) {
-        if (!canceled) Path.clear(file);
+        // 失敗時不再刪除目的檔：寫入改成暫存檔 + 原子替換，目的檔要嘛是上一版完整檔，要嘛不存在。
         if (callback == null) {
             // 无回调时把失败抛给调用方（Task 线程里由各自 catch 兜住）。
             // ⚠ 不能抛 RuntimeException(null, e)：message 为 null 会让上层日志/提示全空，排查困难。

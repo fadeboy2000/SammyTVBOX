@@ -8,6 +8,9 @@ import com.github.catvod.net.interceptor.AuthInterceptor;
 import com.github.catvod.net.interceptor.RequestInterceptor;
 import com.github.catvod.net.interceptor.ResponseInterceptor;
 
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Map;
@@ -22,15 +25,20 @@ import okhttp3.Call;
 import okhttp3.FormBody;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 import okhttp3.logging.HttpLoggingInterceptor;
+import okio.BufferedSource;
+import okio.ByteString;
 
 public class OkHttp {
 
     private static final long TIMEOUT = TimeUnit.SECONDS.toMillis(30);
+    private static final ByteString UTF8_BOM = ByteString.decodeHex("efbbbf");
 
     private ResponseInterceptor responseInterceptor;
     private RequestInterceptor requestInterceptor;
@@ -119,6 +127,44 @@ public class OkHttp {
             e.printStackTrace();
             return "";
         }
+    }
+
+    /**
+     * 有容量與整體時間上限的讀取：連線 / 單次讀取逾時擋不住「持續少量回傳」，
+     * callTimeout 限制整個請求（含讀完回應）；maxBytes 以實際讀到的位元組計，沒有 Content-Length 也有效。
+     * 失敗（含超過上限）回空字串，與 {@link #string(String, Map)} 一致。
+     */
+    public static String string(String url, Map<String, String> headers, long maxBytes, long callTimeoutMs) {
+        if (!url.startsWith("http")) return "";
+        OkHttpClient client = client().newBuilder().callTimeout(callTimeoutMs, TimeUnit.MILLISECONDS).build();
+        Request.Builder builder = new Request.Builder().url(url);
+        if (headers != null) builder.headers(Headers.of(headers));
+        try (Response res = client.newCall(builder.build()).execute()) {
+            return readLimited(res.body(), maxBytes);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
+    }
+
+    /** 帶整體時間上限（callTimeout）的 client：讀完整份回應的總耗時也算在內。 */
+    public static OkHttpClient client(long timeout, long callTimeoutMs) {
+        OkHttpClient.Builder builder = client().newBuilder().callTimeout(callTimeoutMs, TimeUnit.MILLISECONDS);
+        if (timeout > 0) builder.connectTimeout(timeout, TimeUnit.MILLISECONDS).readTimeout(timeout, TimeUnit.MILLISECONDS).writeTimeout(timeout, TimeUnit.MILLISECONDS);
+        return builder.build();
+    }
+
+    /** 讀完回應本文，超過 maxBytes 就丟 IOException（不會先整份讀進記憶體才發現太大）。 */
+    public static String readLimited(ResponseBody body, long maxBytes) throws IOException {
+        if (body == null) return "";
+        long length = body.contentLength();
+        if (length > maxBytes) throw new IOException("Response too large: " + length);
+        BufferedSource source = body.source();
+        if (source.request(maxBytes + 1)) throw new IOException("Response too large (> " + maxBytes + " bytes)");
+        if (source.rangeEquals(0, UTF8_BOM)) source.skip(UTF8_BOM.size());
+        MediaType type = body.contentType();
+        Charset charset = type == null ? null : type.charset(null);
+        return source.readString(charset == null ? StandardCharsets.UTF_8 : charset);
     }
 
     public static Call newCall(String url) {

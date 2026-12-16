@@ -70,7 +70,32 @@ public class PlayerManager implements ParseCallback {
     private int retry;
     private int decode;
 
+    /** 系統回報記憶體吃緊後的這段時間內不預載下一集（32 位元盒子上預載最多再吃 64 MB）。 */
+    private static final long LOW_MEMORY_HOLD_MS = 10 * 60 * 1000L;
+    private static volatile long lowMemoryUntil;
+    private static volatile java.lang.ref.WeakReference<PlayerManager> active;
+
+    /**
+     * App.onTrimMemory 在前台記憶體不足時呼叫（主執行緒）：先丟掉下一集的預載，保住正在播的內容。
+     */
+    public static void onLowMemory() {
+        lowMemoryUntil = android.os.SystemClock.elapsedRealtime() + LOW_MEMORY_HOLD_MS;
+        java.lang.ref.WeakReference<PlayerManager> ref = active;
+        PlayerManager manager = ref == null ? null : ref.get();
+        if (manager == null) return;
+        try {
+            manager.clearPreload();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static boolean isLowMemory() {
+        return android.os.SystemClock.elapsedRealtime() < lowMemoryUntil;
+    }
+
     public PlayerManager(Callback callback) {
+        active = new java.lang.ref.WeakReference<>(this);
         this.callback = callback;
         this.decode = PlayerEngine.HARD;
         this.runnable = this::onPlayTimeout;
@@ -188,7 +213,7 @@ public class PlayerManager implements ParseCallback {
     }
 
     public boolean canPreloadNext() {
-        return PreloadSetting.isEnabled() && PreloadSetting.isNextEpisodeEnabled() && engine != null && engine.getType() == PlayerEngine.Type.EXO;
+        return PreloadSetting.isEnabled() && PreloadSetting.isNextEpisodeEnabled() && !isLowMemory() && engine != null && engine.getType() == PlayerEngine.Type.EXO;
     }
 
     public boolean isPortrait() {

@@ -46,7 +46,13 @@ public class SourceChecker {
             return SourceHealth.Result.fail(SystemClock.elapsedRealtime() - start, message(e, ResUtil.getString(R.string.source_error_download)));
         }
         long latency = SystemClock.elapsedRealtime() - start;
-        return inspect(text, latency);
+        try {
+            return inspect(text, latency);
+        } catch (Throwable e) {
+            // 倉口內容格式錯誤（sites: [null]、lives: null、spider: ";" …）只算這個倉口失敗，
+            // 絕不能讓例外逃出背景執行緒（未捕捉例外會讓整個 App 退出）。
+            return SourceHealth.Result.fail(latency, ResUtil.getString(R.string.source_error_parse));
+        }
     }
 
     static SourceHealth.Result inspect(String text, long latency) {
@@ -74,7 +80,9 @@ public class SourceChecker {
 
     private static int checkSpider(String spider) {
         if (TextUtils.isEmpty(spider)) return -1;
-        String url = spider.split(";")[0].trim();
+        String[] parts = spider.split(";");
+        if (parts.length == 0) return -1;
+        String url = parts[0].trim();
         if (url.startsWith("img+")) url = url.substring(4);
         if (!url.startsWith("http")) return -1;
         return probe(url, null) ? 1 : 0;
@@ -83,7 +91,7 @@ public class SourceChecker {
     private static void sample(List<JsonElement> sites, SourceHealth.Result result) {
         List<JsonObject> candidates = new ArrayList<>();
         for (JsonElement element : sites) {
-            if (!element.isJsonObject()) continue;
+            if (element == null || !element.isJsonObject()) continue;
             JsonObject site = element.getAsJsonObject();
             String api = Json.safeString(site, "api");
             int type = safeInt(site, "type");

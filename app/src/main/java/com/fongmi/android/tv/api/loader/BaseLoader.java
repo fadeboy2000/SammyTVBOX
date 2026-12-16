@@ -13,7 +13,9 @@ import com.github.catvod.utils.Crypto;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -47,11 +49,27 @@ public class BaseLoader {
         return api.startsWith("csp_");
     }
 
+    /**
+     * 換倉時清掉舊站點。
+     *
+     * <p>以前整段丟到背景執行，和新倉的載入（也在背景）沒有先後保證：舊的清理晚跑時，
+     * 會把新倉剛載入的 JAR / 站點一起清掉。現在在呼叫端當下就把舊集合摘下來（只是清 Map，很快），
+     * 只有可能很慢的 Spider.destroy() 放到背景，並逐站隔離例外。</p>
+     */
     public void clear() {
+        List<Spider> old = new ArrayList<>();
+        old.addAll(jarLoader.detach());
+        old.addAll(pyLoader.detach());
+        old.addAll(jsLoader.detach());
+        if (old.isEmpty()) return;
         Task.execute(() -> {
-            jarLoader.clear();
-            pyLoader.clear();
-            jsLoader.clear();
+            for (Spider spider : old) {
+                try {
+                    spider.destroy();
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                }
+            }
         });
     }
 

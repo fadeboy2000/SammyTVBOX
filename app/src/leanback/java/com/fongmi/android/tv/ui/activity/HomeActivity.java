@@ -174,6 +174,9 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     /** 开机直达在每个界面实例的首次显示时只判定一次，避免多次加载回调重复触发。 */
     private boolean bootDirectDone;
 
+    /** 冷啟動背景重建快取配置期間為 true：這段時間不另外觸發配置載入（避免兩邊同時改寫 VodConfig）。 */
+    private boolean cacheLoading;
+
     /**
      * R137（F6）：「历史查空但配置还没就绪」的补判标记。
      *
@@ -623,7 +626,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 而 BaseConfig#load 每轮都会 cancel 上一轮的 future、taskId 自增 ⇒ 自己打断自己，
         // 反而更容易「拉一半失败」并显示空态。节流后最坏只是「晚 10 秒补检一次」，
         // 且失败后还有 configAwait（网络恢复即重载）兜底，不丢恢复能力。
-        if (VodConfig.get().getSites().isEmpty() && NetAwait.isOnline() && canRecheckConfig()) initConfig();
+        if (!cacheLoading && VodConfig.get().getSites().isEmpty() && NetAwait.isOnline() && canRecheckConfig()) initConfig();
         // 不是「从播放页/设置页返回首页」= 用户在软件内重新打开（图标 / 遥控器自定义按键 / 桌面拉起）。
         // 按定下的两层语义：只要软件还活着就允许续播，所以重新判定一次开机直达。
         if (!backHome && !repeatHome) {
@@ -688,7 +691,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         //   warm 参与判定：同进程重建（切主题/转屏/字号）既不是冷启动，也不是开机拉起，
         //   不能因为「恰好还在开机 90 秒内」就让它吃 12 秒门控宽限（那是纯误伤）。
         classifyLaunch(getIntent(), false, warm);
-        if (VodConfig.get().loadFromCache()) evaluateBoot();
         if (warm) {
             WallConfig.get().init();   // 壁纸配置是本地的（读偏好 + 读文件），重建后重建内存态即可
             // ⛔ 2026-11-05（R107）：warm 重建不重载配置，但整页启动画面只有 showContent() 能收
@@ -698,7 +700,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             //   代价是内容重拉一次（约 1-2 秒），换来的是不再重载整份配置 JSON。
             App.post(() -> RefreshEvent.home(), 100);
         } else {
-            initConfig();
+            loadCacheThenConfig();
         }
         // ⛔ 2026-10-29（R100）：这里原本调 setLogo()，即用「数据源配置里的 logo」覆盖软件图标。
         //   现在整块删掉 —— 首页标题区**恒显示软件自己的 logo**（activity_home.xml 里的
@@ -1009,6 +1011,34 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
 
     private void initConfig() {
         initConfig(getCallback());
+    }
+
+    /**
+     * 冷啟動：在背景用本地快取重建配置（查 Room、解析整份 JSON、整理站點），完成後回主執行緒裁決一次，
+     * 再開始網路刷新。
+     *
+     * <p>以前 {@code loadFromCache()} 直接在 initView 的主執行緒跑：站點多的倉口在剛開機、儲存忙碌時
+     * 會拖慢首幀和遙控器反應，嚴重時 ANR。這段期間畫面本來就是啟動轉圈。
+     * 網路刷新排在快取重建之後（不是同時），兩者不會同時改寫 VodConfig 的內容，
+     * 也不會有「舊快取晚到、蓋掉較新的網路配置」的問題。</p>
+     */
+    private void loadCacheThenConfig() {
+        cacheLoading = true;
+        Task.execute(() -> {
+            boolean cached = false;
+            try {
+                cached = VodConfig.get().loadFromCache();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+            boolean ok = cached;
+            App.post(() -> {
+                cacheLoading = false;
+                // 頁面已關閉也要照常刷新配置：下一個首頁看到記憶體裡有快取配置會當成「暖啟動」而不再載入。
+                if (ok && !isFinishing() && !isDestroyed() && mBinding != null) evaluateBoot();
+                initConfig();
+            });
+        });
     }
 
     /** R169：带回调的加载入口 —— 手动刷新传自己的回调，直播/壁纸的加载与自动重试完全一致。 */
