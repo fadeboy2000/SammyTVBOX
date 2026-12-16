@@ -31,6 +31,10 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Check NAS reachable
+        run: |
+          curl -sS -m 15 "https://fadeboy2000.synology.me:5001/webapi/query.cgi?api=SYNO.API.Info&version=1&method=query&query=SYNO.API.Auth" \
+            && echo " <- direct DDNS OK" || echo "direct DDNS not reachable, will use QuickConnect relay"
       - name: Copy APKs to NAS
         env:
           GH_TOKEN: ${{ github.token }}
