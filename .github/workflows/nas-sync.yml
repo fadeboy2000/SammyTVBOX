@@ -1,0 +1,45 @@
+name: Copy release to home NAS
+
+# 每次編譯完成、Release 發布後，把電視版與手機版安裝檔（apk + zip）複製到家裡的 Synology NAS：
+#   AI-WorkingSpace/Claude/肥山米看電影/安裝檔/b<N>-<commit>/{TV-小米盒子5,手機}/
+# 需要 repo secrets：NAS_USER、NAS_PASSWORD（沒設定就自動略過）。
+on:
+  workflow_run:
+    workflows: ["Build and screenshot"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "要複製的 build 號碼（例如 98；空白 = 最新一版）"
+        required: false
+        default: ""
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/nas-sync.yml", "scripts/nas_sync.sh"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nas-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy APKs to NAS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PASSWORD: ${{ secrets.NAS_PASSWORD }}
+        run: |
+          if [ -z "$NAS_USER" ] || [ -z "$NAS_PASSWORD" ]; then
+            echo "::warning::NAS_USER / NAS_PASSWORD secrets not set, skipping"; exit 0
+          fi
+          BUILD="${{ github.event.inputs.build }}"
+          if [ "${{ github.event_name }}" = workflow_run ]; then BUILD="${{ github.event.workflow_run.run_number }}"; fi
+          bash scripts/nas_sync.sh "$BUILD"
