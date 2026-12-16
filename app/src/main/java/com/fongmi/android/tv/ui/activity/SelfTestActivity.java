@@ -112,6 +112,45 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         state = State.STOPPING;
         text.setText(R.string.self_test_stopping);
         SelfTest.stop();
+        stoppingSince = android.os.SystemClock.uptimeMillis();
+        text.postDelayed(this::checkStopped, 1000);
+    }
+
+    private long stoppingSince;
+
+    /**
+     * 「正在停止」不能只等測試通知（Mina 2026-12-16 卡在這個畫面出不去）：被叫回來好幾次時可能有
+     * 兩個測試畫面，通知只送到其中一個。所以每秒自己看一次，測試停了就顯示結果；
+     * 最多等 20 秒，之後倉口在背景換回去，畫面先讓使用者離開。
+     */
+    private void checkStopped() {
+        if (state != State.STOPPING || isFinishing()) return;
+        if (!SelfTest.isRunning()) {
+            showStopped(false);
+            return;
+        }
+        if (android.os.SystemClock.uptimeMillis() - stoppingSince > 20_000L) {
+            showStopped(true);
+            return;
+        }
+        text.postDelayed(this::checkStopped, 1000);
+    }
+
+    private void showStopped(boolean background) {
+        state = State.DONE;
+        String message = getString(R.string.self_test_stopped_title);
+        if (background) message += "\n\n" + getString(R.string.self_test_restore_background);
+        message += "\n\n" + getString(R.string.self_test_any_key);
+        text.setText(message);
+        reason = "";
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 畫面在前面就由這個畫面接收測試進度／結束通知（避免通知送到已經被蓋住的舊畫面）
+        if (!ci && SelfTest.isRunning()) SelfTest.setListener(this);
+        if (state == State.STOPPING) text.postDelayed(this::checkStopped, 1000);
     }
 
     private void startCi(String list, int from, int count) {

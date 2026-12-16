@@ -68,8 +68,32 @@ public final class SelfTest {
         return running.get() || android.os.SystemClock.uptimeMillis() - endedAt < 120_000L && endedAt > 0;
     }
 
+    /**
+     * 停止測試。立刻在存檔裡標記「已停止」（Mina 2026-12-16：按鍵停止後卡在「正在停止」，
+     * 關掉 App 再開又自動接著測、怎樣都出不去）：之後程式就算被關掉，下次打開也不會再接著測，
+     * 只會把原本的倉口換回來。
+     */
     public static void stop() {
         stop.set(true);
+        markStopped();
+    }
+
+    private static synchronized void markStopped() {
+        if (state == null) return;
+        try {
+            state.addProperty("stopped", true);
+            state.addProperty("reason", stopReason);
+            state.addProperty("time", System.currentTimeMillis());
+            File file = stateFile();
+            File tmp = new File(file.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(state.toString().getBytes(StandardCharsets.UTF_8));
+                out.getFD().sync();
+            }
+            tmp.renameTo(file);
+        } catch (Throwable ignored) {
+        }
+        com.fongmi.android.tv.receiver.SelfTestWatchdog.cancel();
     }
 
     /** 要測的倉口：目前倉口優先，再來是自動倉口檢測中可用的倉口（分數高到低）。 */
@@ -217,7 +241,8 @@ public final class SelfTest {
         JsonObject saved = readState();
         if (saved == null) return false;
         long age = System.currentTimeMillis() - saved.get("time").getAsLong();
-        if (age < RESUME_WINDOW && saved.get("resumes").getAsInt() < MAX_RESUMES) return true;
+        boolean stoppedByUser = saved.has("stopped") && saved.get("stopped").getAsBoolean();
+        if (!stoppedByUser && age < RESUME_WINDOW && saved.get("resumes").getAsInt() < MAX_RESUMES) return true;
         // 太久以前中斷的就不接著測了；但測試時換過倉口，要換回原本的倉口（不然首頁、站點看起來像設定被洗掉）
         clearState();
         try {
@@ -226,7 +251,9 @@ public final class SelfTest {
             depotsFail.set(saved.has("depotFail") ? saved.get("depotFail").getAsInt() : 0);
             startedAt = saved.has("started") ? saved.get("started").getAsLong() : saved.get("time").getAsLong();
             skippedCount.set(saved.getAsJsonArray("skip").size() + saved.getAsJsonArray("inflight").size());
-            writeReport(false, saved.get("tested").getAsInt(), saved.get("hidden").getAsInt(), com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_reason_stale));
+            String why = stoppedByUser && saved.has("reason") ? saved.get("reason").getAsString() : "";
+            if (TextUtils.isEmpty(why)) why = com.fongmi.android.tv.utils.ResUtil.getString(com.fongmi.android.tv.R.string.self_test_reason_stale);
+            writeReport(false, saved.get("tested").getAsInt(), saved.get("hidden").getAsInt(), why);
         } catch (Throwable ignored) {
         }
         try {
@@ -246,6 +273,10 @@ public final class SelfTest {
     public static boolean resume(Listener listener) {
         JsonObject saved = readState();
         if (saved == null || running.get()) return false;
+        if (saved.has("stopped") && saved.get("stopped").getAsBoolean()) {
+            shouldResume();
+            return false;
+        }
         try {
             List<String[]> depots = new ArrayList<>();
             for (com.google.gson.JsonElement e : saved.getAsJsonArray("depots")) {
@@ -308,7 +339,7 @@ public final class SelfTest {
 
     /** 同步寫檔（不能用 SharedPreferences.apply：App 被站點直接關掉時還沒寫進去）。 */
     private static synchronized void saveState(int d, int tested, int hidden) {
-        if (state == null) return;
+        if (state == null || stop.get()) return;
         try {
             state.addProperty("d", d);
             state.addProperty("tested", tested);
