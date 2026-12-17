@@ -5,6 +5,8 @@ name: Build and screenshot
 on:
   push:
     branches: ["claude/**"]
+    # 只改 NAS 同步腳本時不用重新編譯（也避免發出新的自動更新版本）
+    paths-ignore: [".github/workflows/nas-sync.yml", "scripts/nas_sync.sh"]
   workflow_dispatch:
     inputs:
       config_url:
