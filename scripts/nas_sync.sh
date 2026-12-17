@@ -2,24 +2,25 @@
 # 把某一版的安裝檔（GitHub Release）複製到家裡的 Synology NAS。
 #
 # 用法：scripts/nas_sync.sh <build 號碼，例如 98>   （空白 = 最新一版）
-# 需要環境變數：NAS_USER、NAS_PASSWORD（GitHub secrets），GH_TOKEN（讀 Release）
-# 選填：NAS_QC_ID（QuickConnect ID，預設 fadeboy2000）、NAS_SHARE（預設 /AI-WorkingSpace）
+# 需要環境變數：NAS_USER、NAS_PASSWORD、NAS_QC_ID（QuickConnect ID）（GitHub secrets），GH_TOKEN（讀 Release）
+# 選填：NAS_SHARE（預設 /AI-WorkingSpace）
 #       NAS_KEEP（NAS 上保留幾版，預設 5）
 #
 # NAS 上的位置：
 #   <share>/Claude/肥山米看電影/安裝檔/b<N>-<commit>/TV-小米盒子5/肥山米看電影-<commit>-TV-小米盒子5-armv7.apk|.zip
 #   <share>/Claude/肥山米看電影/安裝檔/b<N>-<commit>/手機/肥山米看電影-<commit>-手機-arm64.apk|.zip
 #
-# 連線：先試 DDNS 直連（<id>.synology.me:5001），不通再走 QuickConnect 中繼（443）。
+# 連線：先試 DDNS 直連，不通再走 QuickConnect 中繼（443）。
 set -euo pipefail
 
 : "${NAS_USER:?NAS_USER secret missing}"
 : "${NAS_PASSWORD:?NAS_PASSWORD secret missing}"
-QC_ID="${NAS_QC_ID:-fadeboy2000}"
+QC_ID="${NAS_QC_ID:?NAS_QC_ID secret missing}"
+echo "::add-mask::$QC_ID"
 SHARE="${NAS_SHARE:-/AI-WorkingSpace}"
 KEEP="${NAS_KEEP:-5}"
 ROOT="$SHARE/Claude/肥山米看電影/安裝檔"
-REPO="${GITHUB_REPOSITORY:-fadeboy2000/SammyTVBOX}"
+REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY missing}"
 
 N="${1:-}"
 if [ -z "$N" ]; then
@@ -52,7 +53,7 @@ pick_base() {
   echo "https://$QC_ID.$region.quickconnect.to/webapi"
 }
 B=$(pick_base)
-echo "NAS endpoint: ${B%/webapi}"
+case "$B" in *synology.me*) echo "NAS route: direct";; *) echo "NAS route: relay";; esac
 
 pwfile="$work/.pw"; printf '%s' "$NAS_PASSWORD" > "$pwfile"
 SID=$(curl -fsS -m 30 -X POST "$B/entry.cgi" --data-urlencode api=SYNO.API.Auth --data-urlencode version=6 \
