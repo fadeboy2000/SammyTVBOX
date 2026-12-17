@@ -61,21 +61,37 @@ public final class SpiderGuard {
             if (!fresh || text.isEmpty()) return;
             JsonObject object = JsonParser.parseString(text).getAsJsonObject();
             if (object.size() == 0) return;
-            JsonObject all = load();
-            long now = System.currentTimeMillis();
-            int add = object.size() == 1 ? 2 : 1;
-            for (String key : object.keySet()) {
-                JsonObject item = all.has(key) ? all.getAsJsonObject(key) : new JsonObject();
-                boolean old = !item.has("t") || now - item.get("t").getAsLong() > BLOCK;
-                int n = (old ? 0 : item.has("n") ? item.get("n").getAsInt() : 0) + add;
-                item.addProperty("n", n);
-                item.addProperty("t", now);
-                all.add(key, item);
-            }
-            save(all);
+            strike(object.keySet());
         } catch (Throwable e) {
             e.printStackTrace();
         }
+    }
+
+    /**
+     * 站點在自己的背景執行緒丟出錯誤（被 {@link SpiderCrashGuard} 攔下、App 沒關掉）：
+     * 當時正在跑的站點各記一次，跟程式被關掉一樣的規則。
+     */
+    public static void onSpiderError() {
+        java.util.Set<String> keys;
+        synchronized (INFLIGHT) {
+            keys = new java.util.LinkedHashSet<>(INFLIGHT.keySet());
+        }
+        if (!keys.isEmpty()) strike(keys);
+    }
+
+    private static synchronized void strike(java.util.Set<String> keys) {
+        JsonObject all = load();
+        long now = System.currentTimeMillis();
+        int add = keys.size() == 1 ? 2 : 1;
+        for (String key : keys) {
+            JsonObject item = all.has(key) ? all.getAsJsonObject(key) : new JsonObject();
+            boolean old = !item.has("t") || now - item.get("t").getAsLong() > BLOCK;
+            int n = (old ? 0 : item.has("n") ? item.get("n").getAsInt() : 0) + add;
+            item.addProperty("n", n);
+            item.addProperty("t", now);
+            all.add(key, item);
+        }
+        save(all);
     }
 
     private static synchronized JsonObject load() {

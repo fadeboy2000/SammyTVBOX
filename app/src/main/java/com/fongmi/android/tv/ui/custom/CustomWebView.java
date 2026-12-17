@@ -45,9 +45,16 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private static final Pattern PLAYER = Pattern.compile("player.*https?://");
     private static final String BLANK = "about:blank";
     private static final int MAX_URLS = 5;
+    /** 一個解析頁最多再開幾個子 WebView（每個都吃數十 MB 原生記憶體）。 */
+    private static final int MAX_CHILDREN = 3;
 
     private final AtomicReference<ParseCallback> callbackRef = new AtomicReference<>();
     private LinkedHashSet<String> urls;
+    /** 這個 WebView 開出來的子 WebView：停止 / 銷毀時一起處理，不再留在記憶體裡。只在主執行緒存取。 */
+    private final List<CustomWebView> children = new ArrayList<>();
+    private int childCount;
+    private boolean child;
+    private boolean destroyed;
     private WebResourceResponse empty;
     private WebDialog dialog;
     private Runnable timer;
@@ -145,11 +152,29 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
+
+            /**
+             * WebView 渲染程序被系統殺掉（低記憶體盒子常見）時，沒處理這個回呼整個 App 會跟著退出。
+             * 這裡把這次網頁解析當失敗、丟掉失效的 WebView，播放流程照常換下一個解析。
+             */
+            @Override
+            @android.annotation.TargetApi(26)
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                stopped = true;
+                App.removeCallbacks(timer);
+                hideDialog();
+                // 子 WebView 只是輔助嗅探，掛了就丟掉，不讓整個解析判失敗；主 WebView 掛了才回報失敗。
+                if (child) callbackRef.set(null);
+                else onParseError();
+                if (getParent() != null) ((ViewGroup) getParent()).removeView(CustomWebView.this);
+                CustomWebView.this.destroy();
+                return true;
+            }
         };
     }
 
     private boolean addUrl(String url) {
-        if (urls.size() > MAX_URLS) urls.clear();
+        if (urls.size() >= MAX_URLS) return false;
         return urls.add(url);
     }
 
@@ -206,7 +231,37 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private void onParseAdd(Map<String, String> headers, String url) {
         ParseCallback cb = callbackRef.get();
         if (cb == null) return;
-        post(() -> CustomWebView.create(App.get()).start(key, from, headers, url, click, cb, false));
+        post(() -> {
+            // 排進來時這次解析可能已經結束（使用者返回 / 換片），結束了就不再建立。
+            if (stopped || destroyed || childCount >= MAX_CHILDREN || callbackRef.get() == null) return;
+            childCount++;
+            CustomWebView view = CustomWebView.create(App.get());
+            view.child = true;
+            children.add(view.start(key, from, headers, url, click, cb, false));
+        });
+    }
+
+    private void releaseChildren() {
+        if (children.isEmpty()) return;
+        List<CustomWebView> items = new ArrayList<>(children);
+        children.clear();
+        for (CustomWebView item : items) {
+            try {
+                item.stop(false);
+                item.destroy();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public void destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        App.removeCallbacks(timer);
+        releaseChildren();
+        super.destroy();
     }
 
     private void onParseSuccess(Map<String, String> headers, String url) {
@@ -221,9 +276,10 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     }
 
     public void stop(boolean error) {
-        if (stopped) return;
+        if (stopped || destroyed) return;
         stopped = true;
         hideDialog();
+        releaseChildren();
         stopLoading();
         loadUrl(BLANK);
         App.removeCallbacks(timer);

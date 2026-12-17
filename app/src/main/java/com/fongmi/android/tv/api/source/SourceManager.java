@@ -10,7 +10,6 @@ import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
-import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Prefers;
 
@@ -107,9 +106,22 @@ public class SourceManager {
     }
 
     /** 背景低優先更新站點首頁紀錄（伺服器 sites.json + 本機檢查目前倉口）。 */
-    public static void refreshSites() {
-        Task.execute(() -> {
+    /** 長時間的背景檢測放在獨立的低優先執行緒，不占用共用 Task 池（直播、配置載入也用那個池）。 */
+    static void background(String name, Runnable task) {
+        Thread thread = new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            try {
+                task.run();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        }, name);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    public static void refreshSites() {
+        background("site-status", () -> {
             try {
                 SiteStatus.refresh();
             } catch (Throwable e) {
@@ -166,8 +178,9 @@ public class SourceManager {
         total = 0;
         cancelled = false;
         int id = round.incrementAndGet();
-        Task.execute(() -> {
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+        // 協調工作最長會等 10 分鐘：用自己的低優先執行緒，不占用（也不降低）共用 Task 池的執行緒，
+        // 否則直播、配置載入要排在它後面。
+        background("source-check", () -> {
             boolean complete = false;
             try {
                 complete = runChecks(id, auto);
@@ -212,17 +225,25 @@ public class SourceManager {
             executor.execute(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 if (isStale(id)) return;
-                SourceHealth.Result result = SourceChecker.check(item.url());
-                // 取消時被中斷的連線會回「失敗」，不能算成倉口真的壞了（否則可能被誤判連續失敗而換倉）
-                if (isStale(id)) return;
-                SourceHealth health = SourceStore.get().obtain(item.url(), item.name(), item.origin());
-                health.apply(result);
-                // 目前沒有任何倉口時，不等全部檢測完，第一個合格的就先載入。
-                if (health.isOk() && health.getScore() >= MIN_SCORE && quick.compareAndSet(false, true)) App.post(() -> {
-                    if (VodConfig.get().getConfig().isEmpty()) switchTo(health);
-                });
-                done = counter.incrementAndGet();
-                App.post(this::notifyProgress);
+                try {
+                    SourceHealth.Result result = SourceChecker.check(item.url());
+                    // 取消時被中斷的連線會回「失敗」，不能算成倉口真的壞了（否則可能被誤判連續失敗而換倉）
+                    if (isStale(id)) return;
+                    SourceHealth health = SourceStore.get().obtain(item.url(), item.name(), item.origin());
+                    health.apply(result);
+                    // 目前沒有任何倉口時，不等全部檢測完，第一個合格的就先載入。
+                    if (health.isOk() && health.getScore() >= MIN_SCORE && quick.compareAndSet(false, true)) App.post(() -> {
+                        if (VodConfig.get().getConfig().isEmpty()) switchTo(health);
+                    });
+                } catch (Throwable e) {
+                    // 單一候選出錯只記錄，不能讓例外逃出執行緒池（未捕捉例外會讓整個 App 退出）。
+                    e.printStackTrace();
+                } finally {
+                    if (!isStale(id)) {
+                        done = counter.incrementAndGet();
+                        App.post(this::notifyProgress);
+                    }
+                }
             });
         }
         executor.shutdown();
@@ -235,7 +256,8 @@ public class SourceManager {
         }
         pool = null;
         SourceStore.get().save();
-        return finished && !isStale(id);
+        // 每個候選都要真的結算過（不是只看執行緒池結束），這一輪才算完整。
+        return finished && !isStale(id) && counter.get() == candidates.size();
     }
 
     private void notifyProgress() {

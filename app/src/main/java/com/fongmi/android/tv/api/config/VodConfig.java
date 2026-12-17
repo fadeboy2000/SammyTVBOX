@@ -187,6 +187,12 @@ public class VodConfig extends BaseConfig {
             Config item = Config.find(config.getUrl(), VOD);
             if (item == null || item.isEmpty()) return;
             item.json(json).update();
+            // 呼叫端稍後會對自己手上的 config 物件再 update()（BaseConfig.loadConfig / failover），
+            // 那是整列寫回：物件裡若還是舊 json 就會把剛存好的新快取蓋回舊版。這裡同步新值。
+            //（item 就是用 config 的網址查出來的同一列。）
+            config.json(json);
+            Config current = this.config;
+            if (current != null && current != config && current.getId() == item.getId()) current.json(json);
         } catch (Throwable e) {
             e.printStackTrace();
         }
