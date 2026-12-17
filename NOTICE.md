@@ -1,54 +1,58 @@
-# NOTICE · 来源、版权与第三方许可
+# NOTICE · 來源、版權與第三方授權
 
-本文件用于明确本仓库的来源、授权方式与随附第三方组件的许可，属于 GPL-3.0 分发要求的一部分。
+本文件說明本儲存庫的來源、授權方式與隨附第三方元件的授權，屬於 GPL-3.0 散布義務的一部分。法律免責內容請見 [DISCLAIMER.md](DISCLAIMER.md)。
 
-## 一、来源
+## 一、來源
 
-| 项目    | 值                                                                            |
-| ----- | ---------------------------------------------------------------------------- |
-| 上游项目  | [FongMi/TV](https://github.com/FongMi/TV)                                    |
-| 上游许可  | GNU General Public License v3.0                                              |
-| 本仓库基线 | 上游 commit `fe6a5b2`（*Stabilize external subtitle configurations*，2026-08-27） |
-| 本仓库性质 | 衍生的独立分支（长辈版 UI 重构），**非官方版本**，与上游作者无从属关系                                      |
+| 項目 | 內容 |
+| --- | --- |
+| 原始上游 | [FongMi/TV](https://github.com/FongMi/TV)（GNU GPL-3.0） |
+| 直接上游 | [lizi94/watch-tv](https://github.com/lizi94/watch-tv)（FongMi/TV 的長輩版分支，GNU GPL-3.0；以其 `main` 分支 `941c084` 為基線） |
+| 本儲存庫 | [fadeboy2000/SammyTVBOX](https://github.com/fadeboy2000/SammyTVBOX)，App 名稱「肥山米看電影」 |
+| 性質 | 衍生的獨立分支，**非官方版本**，與上游作者無從屬關係 |
 
-## 二、版权
+## 二、版權
 
-- 原始代码版权归 FongMi/TV 原作者及其贡献者所有。
-- 本分支新增与修改的部分，同样以 GPL-3.0 授权发布。
-- 上游 `LICENSE.md`（GPL-3.0 全文）保持原样，未作任何修改；本仓库不另行替换为其他许可证。
+- 原始程式碼版權歸 FongMi/TV 原作者及其貢獻者、lizi94/watch-tv 作者及其貢獻者所有。
+- 本分支新增與修改的部分（自動倉口、總倉口、站點健康檢測、介面風格、雲盤帳號、自主測試等）版權歸 SammyTVBOX 貢獻者所有，**同樣以 GPL-3.0 授權**發布。
+- [LICENSE.md](LICENSE.md)（GPL-3.0 全文）保持原樣，未作任何修改；本儲存庫不另行改用其他授權條款。
 
-## 三、为什么必须是 GPL-3.0
+## 三、為什麼必須是 GPL-3.0
 
-本仓库包含并修改了上游 GPL-3.0 代码，属于 GPL-3.0 定义的衍生作品。根据 GPL-3.0 条款，衍生作品**必须**继续以 GPL-3.0（或与之兼容的更强许可，如 AGPL-3.0）分发，**不得**改为 MIT / Apache-2.0 / BSD 等宽松许可。因此本项目不存在"自选许可证"的空间。
+本儲存庫包含並修改了上游的 GPL-3.0 程式碼，屬於 GPL-3.0 所定義的衍生著作。依 GPL-3.0 條款，衍生著作**必須**繼續以 GPL-3.0（或相容且更嚴格的授權，例如 AGPL-3.0）散布，**不得**改為 MIT、Apache-2.0、BSD 等寬鬆授權。因此您可以自由使用、修改、再散布本專案，但：
 
-## 四、第三方组件
+1. 再散布（包括散布 APK）時必須保留本檔、LICENSE.md 與原作者的版權聲明；
+2. 必須以 GPL-3.0 提供修改後的**完整原始碼**；
+3. 必須清楚標示您做過修改，且不得暗示是原作者的官方版本。
 
-随本仓库源码或构建产物一同分发的第三方组件（含 `app/libs/*.aar`、各 `*/src/main/jniLibs/*.so`、`other/tools/*.jar`）：
+## 四、第三方元件
 
-| 组件                                | 用途         | 许可                      | 与本项目许可的兼容性                     |
-| --------------------------------- | ---------- | ----------------------- | ------------------------------ |
-| AndroidX / Material Components    | UI 基础库     | Apache-2.0              | 兼容（Apache-2.0 与 GPLv3 单向兼容）    |
-| AndroidX Media3 / ExoPlayer       | 播放内核       | Apache-2.0              | 兼容                             |
-| FFmpeg（`lib-decoder-ffmpeg`）      | 软解         | LGPL-2.1+ / 视编译选项可为 GPL | 需按实际编译选项分发对应许可文本               |
-| mpv / libplacebo（`lib-mpvplayer`） | 渲染         | GPL-2.0+ / LGPL-2.1+    | GPLv2+ 与 GPLv3 兼容              |
-| QuickJS                           | JS 引擎      | MIT                     | 兼容                             |
-| Chaquopy                          | Python 运行时 | 商业许可（开源项目免费）            | 本仓库为开源项目，适用其免费条款；闭源分发需自行取得商业授权 |
-| okhttp / okio                     | 网络         | Apache-2.0              | 兼容                             |
-| `other/tools/bfg.jar`             | 上游附带工具     | 以其自身声明为准                | —                              |
+隨本儲存庫原始碼或建置產物一同散布的第三方元件（含 `app/libs/*.aar`、各 `*/src/main/jniLibs/*.so`、`other/tools/*.jar`）：
 
-> 如果计划以商业方式分发，请先逐项核对上表，特别是 FFmpeg 的编译选项（`--enable-gpl` 会使其变为 GPL）与 Chaquopy 的商业条款。
+| 元件 | 用途 | 授權 | 與本專案授權的相容性 |
+| --- | --- | --- | --- |
+| AndroidX / Material Components | UI 基礎函式庫 | Apache-2.0 | 相容（Apache-2.0 可單向併入 GPLv3） |
+| AndroidX Media3 / ExoPlayer | 播放核心 | Apache-2.0 | 相容 |
+| FFmpeg（`lib-decoder-ffmpeg`） | 軟體解碼 | LGPL-2.1+，視編譯選項可能為 GPL | 須依實際編譯選項附上對應授權全文 |
+| mpv / libplacebo（`lib-mpvplayer`） | 渲染 | GPL-2.0+ / LGPL-2.1+ | GPLv2+ 與 GPLv3 相容 |
+| QuickJS | JS 引擎 | MIT | 相容 |
+| Chaquopy | Python 執行環境 | 商業授權（開源專案免費） | 本儲存庫為開源專案，適用其免費條款；閉源散布須自行取得商業授權 |
+| OkHttp / Okio | 網路 | Apache-2.0 | 相容 |
+| `other/tools/bfg.jar` | 上游附帶工具 | 以其本身聲明為準 | — |
 
-## 五、内容与数据
+> 若計劃以商業方式散布，請先逐項核對上表，特別是 FFmpeg 的編譯選項（`--enable-gpl` 會使其成為 GPL）與 Chaquopy 的商業條款。
 
-本仓库**不包含**任何影视、直播内容源、接口地址或用户数据：
+## 五、內容與資料
 
-- 没有内置任何接口配置 JSON；
-- 没有内置任何账号、密钥、Cookie、Token；
-- `local.properties`（含本机 SDK 路径与签名口令）被 `.gitignore` 排除，不入库；
-- 签名文件 `*.jks` 被 `.gitignore` 排除，不入库。
+- 本儲存庫**不包含**任何影片、電視劇或直播內容。
+- `sources` 分支是 GitHub Actions 每天自動產生的**公開**檢測結果（`healthy.json`、`merged.json`、`sites.json` 等），內容是從網際網路上已公開的倉口清單收集而來的第三方接口位址與連線檢測分數。App 會以不需要任何金鑰的方式讀取它；任何人都可以讀取，但只有儲存庫擁有者（以及在本儲存庫內執行、使用 GitHub 自動提供之臨時權杖的 Actions）可以寫入。
+- 本儲存庫**不包含**任何個人帳號、密碼、Cookie 或存取權杖。部署到 NAS 所需的帳號密碼只存放在 GitHub Actions Secrets（`NAS_USER`、`NAS_PASSWORD`），程式碼中僅以 `${{ secrets.* }}` 參照。
+- 使用者在 App 內輸入的雲盤帳號、Cookie 只存在使用者自己的裝置上，並以 Android KeyStore 加密，不會上傳。
+- `local.properties`（含本機 SDK 路徑與正式簽章密碼）不入庫。
+- `ci/sammytv-ci.jks` 是**刻意公開的 CI 測試用簽章檔**（密碼寫在 `.github/workflows/android-build.yml`），只用來讓每次 CI 建置的測試版 APK 能覆蓋安裝；它**不是**安全憑證，任何人都能用它簽出相同簽章的 APK。請只從本儲存庫的 Releases 或作者提供的管道下載安裝檔。
 
-## 六、二进制分发
+## 六、二進位散布
 
-若通过 Release 或其他渠道分发 APK，依据 GPL-3.0 §6，必须同时提供**对应版本的完整源码**（指向本仓库对应 tag/commit 即可满足）。
+透過 Release 或其他管道散布 APK 時，依 GPL-3.0 第 6 條，必須同時提供**對應版本的完整原始碼**（指向本儲存庫對應的 tag 或 commit 即可）。
 
-**源码完整性说明**：`app/libs/` 下的 20 个 `lib-*.aar`（约 44 MB，含解码器、播放器与 ExoPlayer 定制库）**已随本仓库一并入库**，因此克隆仓库即可编译，不需要另外寻找这批预编译库。需要说明的是，这些 `.aar` 是二进制形式，其内部实现（FFmpeg / mpv / libplacebo 等）的源码由对应上游项目提供，不在本仓库内；对外分发 APK 时，建议在 Release 说明中注明这些组件的来源，以便接收者取得对应源码。
+`app/libs/` 下的 `lib-*.aar`（解碼器、播放器與 ExoPlayer 客製函式庫）**已隨本儲存庫入庫**，複製儲存庫即可編譯。這些 `.aar` 為二進位形式，其內部實作（FFmpeg、mpv、libplacebo 等）的原始碼由對應上游專案提供，不在本儲存庫內；對外散布 APK 時，建議在 Release 說明中註明這些元件的來源，讓接收者能取得對應原始碼。
