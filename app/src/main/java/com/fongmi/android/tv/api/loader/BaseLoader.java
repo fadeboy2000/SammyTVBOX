@@ -57,17 +57,20 @@ public class BaseLoader {
      * 只有可能很慢的 Spider.destroy() 放到背景，並逐站隔離例外。</p>
      */
     public void clear() {
-        List<Spider> old = new ArrayList<>();
-        old.addAll(jarLoader.detach());
-        old.addAll(pyLoader.detach());
-        old.addAll(jsLoader.detach());
-        if (old.isEmpty()) return;
+        // b102：detach() 只是把整組 Map 換成新的（不等任何鎖）；舊站點的檢視交給背景，
+        //       背景跑的時候連「舊任務剛建立完」的站點也會一起 destroy()。
+        List<java.util.Collection<Spider>> old = new ArrayList<>();
+        old.add(jarLoader.detach());
+        old.add(pyLoader.detach());
+        old.add(jsLoader.detach());
         Task.execute(() -> {
-            for (Spider spider : old) {
-                try {
-                    spider.destroy();
-                } catch (Throwable e) {
-                    e.printStackTrace();
+            for (java.util.Collection<Spider> group : old) {
+                for (Spider spider : group) {
+                    try {
+                        spider.destroy();
+                    } catch (Throwable e) {
+                        e.printStackTrace();
+                    }
                 }
             }
         });

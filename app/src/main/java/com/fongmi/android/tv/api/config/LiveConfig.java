@@ -183,6 +183,11 @@ public class LiveConfig extends BaseConfig {
     }
 
     @Override
+    protected boolean skipWhenEmpty() {
+        return true;
+    }
+
+    @Override
     protected void load(Config config) throws Throwable {
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
         if (Json.isObj(json)) checkJson(config, Json.parse(json).getAsJsonObject());

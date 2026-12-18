@@ -95,6 +95,11 @@ abstract class BaseConfig {
         try {
             Server.get().start();
             OkHttp.cancel(getTag());
+            if (skipWhenEmpty() && TextUtils.isEmpty(config.getUrl())) {
+                // 沒有網址就不送請求（以前會在 OkHttp 丟 NullPointerException 再被外層接住）；結果與之前相同：回報空錯誤 + 發完成事件
+                if (taskId.get() == id) App.post(() -> callback.error(""));
+                return;
+            }
             load(config);
             if (taskId.get() != id) return;
             if (config.equals(this.config)) config.update();
@@ -109,6 +114,11 @@ abstract class BaseConfig {
         } finally {
             if (taskId.get() == id) postEvent();
         }
+    }
+
+    /** 網址為空時直接略過、不發請求（目前只有直播用；點播的空網址另有 failover 判斷）。 */
+    protected boolean skipWhenEmpty() {
+        return false;
     }
 
     /**

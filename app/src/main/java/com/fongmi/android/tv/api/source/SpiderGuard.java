@@ -68,21 +68,27 @@ public final class SpiderGuard {
     }
 
     /**
-     * 站點在自己的背景執行緒丟出錯誤（被 {@link SpiderCrashGuard} 攔下、App 沒關掉）：
-     * 當時正在跑的站點各記一次，跟程式被關掉一樣的規則。
+     * 站點在自己的背景執行緒丟出錯誤（被 {@link SpiderCrashGuard} 攔下、App 沒關掉）。
+     *
+     * <p>b102（複審）：錯誤本身不帶「是哪個站」，以前把當時所有進行中的站點各記一次，
+     * 同時搜尋兩站時，一站重複出錯會把另一個正常的站也停用。現在只有「當時只有一個站在跑」
+     * 才記到它頭上（記 1 次，因為 App 沒關掉）；多站同時在跑就只留診斷紀錄、不記點。</p>
      */
     public static void onSpiderError() {
         java.util.Set<String> keys;
         synchronized (INFLIGHT) {
             keys = new java.util.LinkedHashSet<>(INFLIGHT.keySet());
         }
-        if (!keys.isEmpty()) strike(keys);
+        if (keys.size() == 1) strike(keys, 1);
     }
 
-    private static synchronized void strike(java.util.Set<String> keys) {
+    private static void strike(java.util.Set<String> keys) {
+        strike(keys, keys.size() == 1 ? 2 : 1);
+    }
+
+    private static synchronized void strike(java.util.Set<String> keys, int add) {
         JsonObject all = load();
         long now = System.currentTimeMillis();
-        int add = keys.size() == 1 ? 2 : 1;
         for (String key : keys) {
             JsonObject item = all.has(key) ? all.getAsJsonObject(key) : new JsonObject();
             boolean old = !item.has("t") || now - item.get("t").getAsLong() > BLOCK;

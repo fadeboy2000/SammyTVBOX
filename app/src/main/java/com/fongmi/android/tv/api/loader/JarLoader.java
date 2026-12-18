@@ -27,14 +27,14 @@ public class JarLoader {
 
     private final ConcurrentHashMap<String, DexClassLoader> loaders;
     private final ConcurrentHashMap<String, Method> methods;
-    private final ConcurrentHashMap<String, Spider> spiders;
+    private final SpiderMap spiders;
     private final ConcurrentHashMap<String, Object> locks;
     private volatile String recent;
 
     public JarLoader() {
         loaders = new ConcurrentHashMap<>();
         methods = new ConcurrentHashMap<>();
-        spiders = new ConcurrentHashMap<>();
+        spiders = new SpiderMap();
         locks = new ConcurrentHashMap<>();
     }
 
@@ -49,11 +49,10 @@ public class JarLoader {
     }
 
     /** 摘下目前所有站點與載入器（不呼叫 destroy），回傳舊站點讓呼叫端在背景釋放。 */
-    public java.util.List<Spider> detach() {
-        java.util.List<Spider> old = new java.util.ArrayList<>(spiders.values());
+    public java.util.Collection<Spider> detach() {
+        java.util.Collection<Spider> old = spiders.detach();
         loaders.clear();
         methods.clear();
-        spiders.clear();
         locks.clear();
         recent = null;
         return old;
@@ -127,7 +126,7 @@ public class JarLoader {
     public Spider getSpider(String key, String api, String ext, String jar) {
         String jaKey = Crypto.md5(jar);
         String spKey = jaKey + key;
-        return spiders.computeIfAbsent(spKey, k -> {
+        return spiders.getOrCreate(spKey, () -> {
             try {
                 parseJar(jaKey, jar);
                 DexClassLoader loader = loaders.get(jaKey);

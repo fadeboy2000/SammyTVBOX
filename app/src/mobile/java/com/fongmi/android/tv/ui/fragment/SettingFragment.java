@@ -329,6 +329,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         // 下载中 / 已下载：这次点击是「回到进度」，不要重新发一次检查请求
         if (UpdateState.isDownloading() || UpdateState.isDownloaded()) {
             UpdateProgressDialog.create().show(getParentFragmentManager(), null);
+            UpdateCenter.checkBeyondCached(() -> awaitingResult = true);
             return;
         }
         // 用户主动点了才置位：只有「本次点出来的结果」才自动弹窗，

@@ -334,40 +334,27 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         return getResources().getDimension(resId);
     }
 
-    /** 分组列：先按真实字号算出「最长的台组名」所需宽度，再统一分配三列宽度。 */
+    // b102（複審）：三欄寬度早就固定為螢幕寬 12% / 36% / 其餘（見 applyColumnWidths），量出來的文字寬
+    //   只拿來判斷「是不是還沒有資料」。以前每台頻道都 new Paint() 量號碼與台名（1,000 台 = 2,000 次），
+    //   收藏群組每次還重量一遍。現在只記「有內容 = 1」，版面、字級、跑馬燈都不變。
+
+    /** 分组列：有群组就标记为就绪，再统一分配三列宽度。 */
     private void setWidth(Live live) {
-        float text = liveTextPx(R.dimen.ag_live_group_text);
-        if (live.getWidth() == 0) for (Group item : live.getGroups()) live.setWidth(Math.max(live.getWidth(), ResUtil.getTextWidthPx(item.getName(), text)));
+        live.setWidth(live.getGroups().isEmpty() ? 0 : 1);
         applyColumnWidths();
     }
 
-    /** 频道列：按行的真实布局逐项测量「频道号 + 间距 + (台标 + 间距) + 台名」，再统一分配三列宽度。
-     *
-     *  <p>测量必须与渲染完全同源：字号走 {@link #liveTextPx}（hack 密度）、间距与台标走
-     *  {@code getResources().getDimension()}（与布局同一批 ag_* 令牌、同一 hack 密度）。
-     *  之前台标用 {@code ResUtil.dp2px(60)}（未 hack 的系统密度）、行内容按「号码+台名」拼串量，
-     *  既漏掉数字与台标之间、台标与台名之间的 {@code ag_space_3} 间距，又把台标按系统密度少算 ——
-     *  在字号档位/大屏补偿下列宽系统性小于真实渲染，台名被 marquee 裁成 2~4 个字。</p> */
+    /** 频道列：有频道就标记为就绪，再统一分配三列宽度。 */
     private Group setWidth(Group group) {
-        if (group.isKeep()) group.setWidth(0);
-        float text = liveTextPx(R.dimen.ag_live_channel_text);
-        float margin = getResources().getDimension(R.dimen.ag_space_3);
-        float logoW = getResources().getDimension(R.dimen.ag_icon_48);
-        if (group.getWidth() == 0) for (Channel item : group.getChannel()) {
-            float row = ResUtil.getTextWidthPx(item.getNumber(), text) + margin;
-            if (!item.getLogo().isEmpty()) row += logoW + margin;
-            row += ResUtil.getTextWidthPx(item.getName(), text);
-            group.setWidth(Math.max(group.getWidth(), Math.round(row)));
-        }
+        group.setWidth(group.getChannel().isEmpty() ? 0 : 1);
         applyColumnWidths();
         return group;
     }
 
-    /** 节目单列：先按真实字号算出「最长的节目名」所需宽度，再统一分配三列宽度。 */
+    /** 节目单列：有节目就标记为就绪，再统一分配三列宽度。 */
     private void setWidth(Epg epg) {
         if (epg.getList().isEmpty()) return;
-        float titlePx = liveTextPx(R.dimen.ag_live_epg_title);
-        if (epg.getWidth() == 0) for (EpgData item : epg.getList()) epg.setWidth(Math.max(epg.getWidth(), ResUtil.getTextWidthPx(item.getTitle(), titlePx)));
+        epg.setWidth(1);
         mEpg = epg;
         applyColumnWidths();
     }

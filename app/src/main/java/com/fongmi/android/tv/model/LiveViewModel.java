@@ -95,7 +95,8 @@ public class LiveViewModel extends ViewModel implements LiveDataSource {
 
     @Override
     public void getUrl(LivePlayRequest request) {
-        execute(TaskType.URL, () -> getUrlResult(request), result -> postUrl(request, result), error -> handleUrlError(request, error));
+        // 播放網址走前景專用執行緒，不排在直播清單／節目表後面
+        tasks.execute(TaskType.URL, TaskType.URL.timeout, com.fongmi.android.tv.utils.Task.playbackExecutor(), () -> getUrlResult(request), result -> postUrl(request, result), error -> handleUrlError(request, error));
     }
 
     private Result getUrlResult(LivePlayRequest request) throws Exception {

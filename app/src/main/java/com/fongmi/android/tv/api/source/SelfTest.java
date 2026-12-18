@@ -75,7 +75,9 @@ public final class SelfTest {
      */
     public static void stop() {
         stop.set(true);
-        markStopped();
+        // b102（複審）：寫檔 + fsync 移到背景。markStopped 和 saveState 共用同一把鎖，
+        // 測試執行緒正在落盤時，主執行緒會卡住（按鍵、文字都慢半拍）。stop 旗標已先設好，之後不會再有 saveState 蓋掉它。
+        new Thread(SelfTest::markStopped, "SelfTestStop").start();
     }
 
     private static synchronized void markStopped() {
@@ -191,7 +193,7 @@ public final class SelfTest {
                 out.write(r.toString().getBytes(StandardCharsets.UTF_8));
             }
             tmp.renameTo(file);
-            com.fongmi.android.tv.receiver.SelfTestWatchdog.schedule();
+            // b102：以前在這裡排看門狗——測試「結束」才排、開始時反而沒有。改到 run() 開始存檔後排，結束時由 clearState() 撤銷。
         } catch (Throwable ignored) {
         }
     }
@@ -240,9 +242,19 @@ public final class SelfTest {
         if (running.get()) return false;
         JsonObject saved = readState();
         if (saved == null) return false;
-        long age = System.currentTimeMillis() - saved.get("time").getAsLong();
-        boolean stoppedByUser = saved.has("stopped") && saved.get("stopped").getAsBoolean();
-        if (!stoppedByUser && age < RESUME_WINDOW && saved.get("resumes").getAsInt() < MAX_RESUMES) return true;
+        // b102（複審）：存檔能解析但欄位不完整／型別不對時，以前在這裡丟例外（每次回到前景都會呼叫）。
+        // 現在欄位壞掉就當「不接著測」，照樣清掉存檔、嘗試換回原本的倉口。
+        long time = 0;
+        int resumes = MAX_RESUMES;
+        boolean stoppedByUser = true;
+        try {
+            time = saved.get("time").getAsLong();
+            resumes = saved.get("resumes").getAsInt();
+            stoppedByUser = saved.has("stopped") && saved.get("stopped").getAsBoolean();
+        } catch (Throwable ignored) {
+        }
+        long age = System.currentTimeMillis() - time;
+        if (!stoppedByUser && age < RESUME_WINDOW && resumes < MAX_RESUMES) return true;
         // 太久以前中斷的就不接著測了；但測試時換過倉口，要換回原本的倉口（不然首頁、站點看起來像設定被洗掉）
         clearState();
         try {
@@ -400,6 +412,8 @@ public final class SelfTest {
             state.add("orig", orig);
             state.addProperty("resumes", resumes);
             saveState(fromDepot, tested0, hidden0);
+            // 測試開始就排看門狗：中途被站點關掉 App 也會自己叫回來接著測（執行中收到會再排下一次）
+            com.fongmi.android.tv.receiver.SelfTestWatchdog.schedule();
         }
         new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
@@ -418,7 +432,7 @@ public final class SelfTest {
                         saveState(d, tested.get(), hidden.get());
                     }
                     App.post(() -> {
-                        if (current != null) current.onProgress(index, depots.size(), name, 0, 0, "");
+                        if (current != null && !stop.get()) current.onProgress(index, depots.size(), name, 0, 0, "");
                     });
                     boolean loaded = load(Config.find(url, name, 0));
                     if (!ciMode) {
@@ -447,7 +461,7 @@ public final class SelfTest {
                     }
                     JsonObject scores = new JsonObject();
                     testSites(depot, sites, scores, tested, hidden, (done1, site) -> App.post(() -> {
-                        if (current != null) current.onProgress(index, depots.size(), name, done1, sites.size(), site);
+                        if (current != null && !stop.get()) current.onProgress(index, depots.size(), name, done1, sites.size(), site);
                     }), ciMode ? null : site -> depotIndex + ":" + site.getKey(), () -> saveState(depotIndex, tested.get(), hidden.get()));
                     JsonObject entry = new JsonObject();
                     entry.add("scores", scores);
@@ -466,7 +480,10 @@ public final class SelfTest {
                 endedAt = android.os.SystemClock.uptimeMillis();
                 running.set(false);
                 App.post(() -> {
-                    if (current != null) current.onFinish(tested.get(), hidden.get(), stopped);
+                    // 結束後放掉靜態監聽者，避免一直抓著舊的測試畫面
+                    Listener listener1 = current;
+                    if (!running.get()) current = null;
+                    if (listener1 != null) listener1.onFinish(tested.get(), hidden.get(), stopped);
                 });
             }
         }, "SelfTest").start();

@@ -28,6 +28,10 @@ if [ -z "$N" ]; then
       | sed -nE 's/^b100*([0-9]+)-leanback$/\1/p' | sort -n | tail -1)
 fi
 CODE=$((10000 + N))
+# 這次建置沒有發版（例如分支沒包含最新 fongmi 而被略過）：沒有東西可複製，不算失敗
+if ! gh api "repos/$REPO/releases/tags/b${CODE}-leanback" >/dev/null 2>&1; then
+  echo "::warning::release b${CODE}-leanback not found, nothing to copy"; exit 0
+fi
 SHA=$(gh api "repos/$REPO/releases/tags/b${CODE}-leanback" --jq '.target_commitish' | cut -c1-7)
 echo "build b$N commit $SHA"
 
@@ -87,6 +91,37 @@ for sub in "TV-小米盒子5" "手機"; do
     local_size=$(stat -c %s "$f")
     [ "$remote" = "$local_size" ] || { echo "::error::size mismatch $(basename "$f"): nas=$remote local=$local_size"; exit 1; }
     echo "ok $(basename "$f") $local_size bytes"
+  done
+done
+
+# 內容核對（b102，複審）：大小相同不代表內容相同。用 NAS 的 FileStation.MD5 算檔案摘要，和本機比對；
+# 不一致就失敗、不清舊版。NAS 不支援這個 API 時只警告（仍有上面的大小核對）。
+md5_remote() {
+  local path="$1" task out
+  task=$(curl -fsS -m 30 -G "$B/entry.cgi" -d api=SYNO.FileStation.MD5 -d version=2 -d method=start     --data-urlencode "file_path=$path" --data-urlencode "_sid=$SID"     | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["data"]["taskid"]) if d.get("success") else sys.exit(1)') || return 1
+  for _ in $(seq 1 360); do
+    out=$(curl -fsS -m 30 -G "$B/entry.cgi" -d api=SYNO.FileStation.MD5 -d version=2 -d method=status       --data-urlencode "taskid=$task" --data-urlencode "_sid=$SID"       | python3 -c 'import sys,json;d=json.load(sys.stdin);x=d.get("data") or {};print(x.get("md5","") if d.get("success") and x.get("finished") else ("" if d.get("success") else "ERR"))') || return 1
+    [ "$out" = "ERR" ] && return 1
+    [ -n "$out" ] && { echo "$out"; return 0; }
+    sleep 5
+  done
+  return 1
+}
+for sub in "TV-小米盒子5" "手機"; do
+  for f in "$work/up/$sub"/*; do
+    name=$(basename "$f")
+    local_md5=$(md5sum "$f" | cut -d' ' -f1)
+    remote_md5=""
+    for try in 1 2 3; do
+      remote_md5=$(md5_remote "$DEST/$sub/$name") && break
+      remote_md5=""; sleep 5
+    done
+    if [ -n "$remote_md5" ]; then
+      [ "$remote_md5" = "$local_md5" ] || { echo "::error::content mismatch $name: nas=$remote_md5 local=$local_md5"; exit 1; }
+      echo "md5 ok $name $local_md5"
+    else
+      echo "::warning::NAS MD5 check unavailable for $name (size check passed)"
+    fi
   done
 done
 

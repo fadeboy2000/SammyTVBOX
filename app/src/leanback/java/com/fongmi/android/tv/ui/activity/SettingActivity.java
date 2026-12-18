@@ -362,6 +362,8 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
     private void onVersion(View view) {
         if (UpdateState.isDownloading() || UpdateState.isDownloaded()) {
             UpdateProgressDialog.create().show(this);
+            // 已下載的包可能是舊的（例如 b100 擋住 b101）：背景再查一次，有更新的就改成重新下載
+            UpdateCenter.checkBeyondCached(null);
             return;
         }
         UpdateCenter.check();

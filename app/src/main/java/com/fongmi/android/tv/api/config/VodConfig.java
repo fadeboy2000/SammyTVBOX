@@ -143,7 +143,8 @@ public class VodConfig extends BaseConfig {
     private void loadDirect(Config config) throws Throwable {
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
         checkJson(config, Json.parse(json).getAsJsonObject());
-        saveCache(config, json);
+        // 沒解析出任何站點的結果不寫快取，免得下次冷啟動用空倉蓋掉上一份可用的
+        if (!getRawSites().isEmpty()) saveCache(config, json);
     }
 
     /**
@@ -280,6 +281,7 @@ public class VodConfig extends BaseConfig {
         configs = SourceManager.get().sortByScore(configs);
         inDepot = true;
         Throwable lastError = null;
+        boolean found = false;
         try {
             // R129：**多仓必须逐个尝试**。原先只 load(configs.get(0))：第一个子仓挂了
             //   （网络/格式/空站点）就整体失败 ⇒ 首页 sites 为空 ⇒ 「首次导入多仓后一直转圈」。
@@ -289,6 +291,7 @@ public class VodConfig extends BaseConfig {
                     load(this.config = item);
                     if (!getRawSites().isEmpty()) {
                         lastError = null;
+                        found = true;
                         break;
                     }
                 } catch (Throwable e) {
@@ -296,6 +299,9 @@ public class VodConfig extends BaseConfig {
                 }
             }
             if (lastError != null) throw lastError;
+            // b102（複審）：每個子倉都「正常回傳但沒有站點」時，以前會當成功 —— 啟用最後一個空子倉、
+            //       還把父倉設定刪掉。現在當作失敗：保留父倉，交給外層換備援倉。
+            if (!found) throw new Exception("Depot has no sites");
         } finally {
             inDepot = false;
         }
