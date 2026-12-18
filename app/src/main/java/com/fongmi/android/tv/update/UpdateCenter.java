@@ -9,6 +9,9 @@ import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.net.OkHttp;
+import com.github.catvod.utils.Path;
+
+import java.io.File;
 
 /**
  * 版本检查：拉 GitHub Releases 列表 → 挑出「属于本变体」的最新一条 → 与本地 versionCode 比较。
@@ -79,6 +82,34 @@ public class UpdateCenter {
             }
             if (found.isNewer()) UpdateState.available(found);
             else UpdateState.latest();
+        });
+    }
+
+    /**
+     * 已有下载好的安装包时用（b102）：在背景查一次，状态不动；只有发现比快取那包更新的版本，
+     * 才删掉旧包、改成「有新版」。避免「上次下载的 b100 一直挡住 b101」——以前快取里有包就完全不查。
+     */
+    public static void checkBeyondCached(Runnable beforeAvailable) {
+        if (!UpdateState.isDownloaded()) return;
+        File cached = UpdateState.getFile();
+        long cachedCode = Math.max(UpdateState.getFileCode(), BuildConfig.VERSION_CODE);
+        Task.submit(() -> {
+            UpdateInfo found = null;
+            for (String url : sources()) {
+                String body = OkHttp.string(url);
+                if (TextUtils.isEmpty(body)) continue;
+                found = pick(body);
+                if (found != null) break;
+            }
+            if (found == null || found.versionCode() <= cachedCode) return;
+            UpdateInfo newer = found;
+            App.post(() -> {
+                // 期间状态变了（使用者已经开始安装/重下）就不插手
+                if (!UpdateState.isDownloaded() || UpdateState.getFile() != cached) return;
+                if (cached != null) Path.clear(cached);
+                if (beforeAvailable != null) beforeAvailable.run();
+                UpdateState.available(newer);
+            });
         });
     }
 

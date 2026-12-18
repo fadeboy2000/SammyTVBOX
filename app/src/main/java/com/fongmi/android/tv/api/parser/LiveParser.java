@@ -81,6 +81,43 @@ public class LiveParser {
         apply(live);
     }
 
+    /**
+     * b102（複審）：被中斷時不能留下半份清單 —— start() 看到「已有群組」就直接返回，重試只會拿到前幾台。
+     * 清掉已解析的部分、把中斷旗標設回去，讓呼叫端知道這輪被取消。
+     */
+    private static boolean aborted(Live live) {
+        if (!Thread.interrupted()) return false;
+        live.getGroups().clear();
+        Thread.currentThread().interrupt();
+        return true;
+    }
+
+    /**
+     * 同群組找同名頻道（b102，複審：以前 Group.find() 每台都從頭比一次，同組 n 台要比 n×(n−1)/2 次）。
+     *
+     * <p>解析當下新頻道只有名稱、還沒有台號，所以原本 Channel.equals() 的結果就是「名稱非空且相同才算同一台，
+     * 名稱空白一律當新的一台」。這裡用「群組 → 名稱 → 頻道」的索引照同一規則查，順序與多線合併不變。</p>
+     */
+    private static Channel find(Map<Group, Map<String, Channel>> index, Group group, String name) {
+        Channel channel = Channel.create(name);
+        String key = channel.getName();
+        if (key.isEmpty()) {
+            group.getChannel().add(channel);
+            return channel;
+        }
+        Map<String, Channel> names = index.get(group);
+        if (names == null) {
+            names = new HashMap<>();
+            for (Channel item : group.getChannel()) if (!item.getName().isEmpty()) names.putIfAbsent(item.getName(), item);
+            index.put(group, names);
+        }
+        Channel exist = names.get(key);
+        if (exist != null) return exist;
+        group.getChannel().add(channel);
+        names.put(key, channel);
+        return channel;
+    }
+
     private static void json(Live live, String text) {
         live.getGroups().addAll(Group.arrayFrom(text));
         apply(live);
@@ -100,9 +137,10 @@ public class LiveParser {
         Setting setting = Setting.create();
         Catchup catchup = Catchup.create();
         Channel channel = Channel.create("");
+        Map<Group, Map<String, Channel>> index = new java.util.IdentityHashMap<>();
         text = text.replace("\r\n", "\n").replace("\r", "");
         for (String line : text.split("\n")) {
-            if (Thread.interrupted()) break;
+            if (aborted(live)) return;
             if (setting.find(line)) {
                 setting.check(line);
             } else if (line.startsWith("#EXTM3U")) {
@@ -114,7 +152,7 @@ public class LiveParser {
                 if (live.getEpg().isEmpty()) live.setEpg(extract(line, "tvg-url=", "url-tvg="));
             } else if (line.startsWith("#EXTINF:")) {
                 Group group = live.find(Group.create(extract(line, GROUP), live.isPass()));
-                channel = group.find(Channel.create(extract(line, NAME)));
+                channel = find(index, group, extract(line, NAME));
                 channel.setUa(extract(line, HTTP_USER_AGENT));
                 channel.setTvgName(extract(line, TVG_NAME));
                 channel.setNumber(extract(line, TVG_CHNO));
@@ -136,9 +174,10 @@ public class LiveParser {
 
     private static void txt(Live live, String text) {
         Setting setting = Setting.create();
+        Map<Group, Map<String, Channel>> index = new java.util.IdentityHashMap<>();
         text = text.replace("\r\n", "\n").replace("\r", "");
         for (String line : text.split("\n")) {
-            if (Thread.interrupted()) break;
+            if (aborted(live)) return;
             String[] split = line.split(",", 2);
             if (setting.find(line)) setting.check(line);
             if (line.contains("#genre#")) setting.clear();
@@ -146,7 +185,7 @@ public class LiveParser {
             if (split.length > 1 && live.getGroups().isEmpty()) live.getGroups().add(Group.create());
             if (split.length > 1 && split[1].contains("://")) {
                 Group group = live.getGroups().get(live.getGroups().size() - 1);
-                Channel channel = group.find(Channel.create(split[0]));
+                Channel channel = find(index, group, split[0]);
                 for (String url : split[1].split("#")) {
                     String[] parts = url.split("\\|", 2);
                     if (parts.length > 1) setting.headers(parts[1]);

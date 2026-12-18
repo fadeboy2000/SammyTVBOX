@@ -75,9 +75,15 @@ public class EpgParser {
         boolean refresh = reason != null;
         Log.i(TAG, "start url=" + url + " file=" + file.getName() + " refresh=" + refresh + (refresh ? " reason=" + reason : ""));
         if (refresh) {
+            // b102（複審）：先下載到候選檔，確認是節目表（gzip 或含 <tv 的 XML，而不是錯誤頁）才換掉舊快取。
+            //       以前下載成功就直接覆蓋，錯誤頁也會把完整的舊節目表蓋掉，而且檔案時間是新的、6 小時內不再重抓。
+            File candidate = new File(file.getPath() + ".new");
             try {
-                Download.create(url, file).maxBytes(MAX_DOWNLOAD_BYTES).get();
+                Download.create(url, candidate).maxBytes(MAX_DOWNLOAD_BYTES).get();
+                if (!looksLikeEpg(candidate)) throw new java.io.IOException("not an EPG file");
+                Path.move(candidate, file);
             } catch (Throwable e) {
+                Path.clear(candidate);
                 // 下載失敗（斷網、截斷、超過上限）：下載是先寫暫存檔，上一版快取還在就照用，播放不受影響。
                 if (!Path.exists(file)) throw e;
                 Log.w(TAG, "download failed, using previous cache: " + e.getMessage());
@@ -109,6 +115,23 @@ public class EpgParser {
         if (!isToday(file.lastModified())) return "not-today";
         if (System.currentTimeMillis() - file.lastModified() > TimeUnit.HOURS.toMillis(6)) return "older-than-6h";
         return null;
+    }
+
+    /** 粗略確認是節目表：gzip 解開前 8KB、或 XML 前 8KB 裡有 &lt;tv，且不是 HTML 錯誤頁。 */
+    private static boolean looksLikeEpg(File file) {
+        if (!Path.exists(file) || file.length() == 0) return false;
+        try (java.io.InputStream raw = new java.io.BufferedInputStream(new FileInputStream(file))) {
+            java.io.InputStream in = isGzip(file) ? new java.util.zip.GZIPInputStream(raw) : raw;
+            byte[] buffer = new byte[8192];
+            int total = 0;
+            int n;
+            while (total < buffer.length && (n = in.read(buffer, total, buffer.length - total)) > 0) total += n;
+            String head = new String(buffer, 0, total, java.nio.charset.StandardCharsets.UTF_8).toLowerCase(java.util.Locale.ROOT);
+            if (head.contains("<html")) return false;
+            return head.contains("<tv");
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     private static boolean isGzip(File file) {

@@ -6,18 +6,22 @@ import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.Task;
-import com.google.common.util.concurrent.FluentFuture;
 import com.google.common.util.concurrent.FutureCallback;
+import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import com.google.common.util.concurrent.SettableFuture;
 
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -85,9 +89,29 @@ final class ViewModelSearchRunner {
      */
     private void execute(Callable<Result> callable, int current, Consumer<Result> onResult,
                          AtomicInteger remaining, Runnable onDone) {
-        FluentFuture<Result> future = FluentFuture.from(SEARCH_POOL.submit(callable)).withTimeout(Constant.TIMEOUT_SEARCH, TimeUnit.MILLISECONDS, Task.scheduler());
+        // b102（複審）：30 秒改成「這站真的開始跑」才起算。以前提交當下就計時，6 條執行緒排不到的站
+        //       還沒開始就逾時，結果被漏掉。
+        SettableFuture<Result> future = SettableFuture.create();
+        AtomicReference<Future<?>> task = new AtomicReference<>();
+        task.set(SEARCH_POOL.submit(() -> {
+            if (future.isDone()) return;
+            ScheduledFuture<?> timer = Task.scheduler().schedule(() -> {
+                if (future.setException(new TimeoutException("search timeout"))) {
+                    Future<?> running = task.get();
+                    if (running != null) running.cancel(true);
+                }
+            }, Constant.TIMEOUT_SEARCH, TimeUnit.MILLISECONDS);
+            try {
+                future.set(callable.call());
+            } catch (Throwable e) {
+                future.setException(e);
+            } finally {
+                timer.cancel(false);
+            }
+        }));
+        futures.add(task.get());
         futures.add(future);
-        future.addCallback(new FutureCallback<>() {
+        Futures.addCallback(future, new FutureCallback<>() {
             @Override
             public void onSuccess(Result result) {
                 if (epoch.get() != current) return;

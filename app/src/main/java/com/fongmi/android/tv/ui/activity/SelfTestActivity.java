@@ -200,7 +200,8 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
 
     @Override
     public void onProgress(int depot, int depots, String depotName, int site, int sites, String siteName) {
-        if (state == State.STOPPING || isFinishing()) return;
+        // b102（複審）：已停止／已結束（DONE）後晚到的進度不能把畫面改回「執行中」
+        if (state == State.STOPPING || state == State.DONE || isFinishing()) return;
         state = State.RUNNING;
         String message = sites == 0 ? getString(R.string.self_test_loading, depot, depots, depotName) : getString(R.string.self_test_running, depot, depots, depotName, site, sites, siteName);
         if (SelfTest.skipped() > 0) message += "\n\n" + getString(R.string.self_test_skipped, SelfTest.skipped());

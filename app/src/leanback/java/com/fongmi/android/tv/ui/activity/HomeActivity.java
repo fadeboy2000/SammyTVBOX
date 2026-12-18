@@ -698,7 +698,15 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             //   这里补一次，走 RefreshEvent.home() → getVideo() 的完整链路：改完字号 / 图片尺寸
             //   回到首页时，启动画面收掉、焦点落回、内容与 chip 高亮一致。
             //   代价是内容重拉一次（约 1-2 秒），换来的是不再重载整份配置 JSON。
-            App.post(() -> RefreshEvent.home(), 100);
+            // ⛔ b102（複審 P0）：RefreshEvent.home() → getVideo() 只重抓內容，**不收**啟動畫面；
+            //   warm 重建沒有配置回呼，於是改風格回首頁後進度圈可能一直留著，要按返回才消失。
+            //   這裡同一拍補一次 evaluateBoot()（首行 isProgress 守衛，重複呼叫無害），
+            //   照原本的出口收啟動畫面、處理開機直達、恢復焦點。
+            App.post(() -> {
+                if (isFinishing() || isDestroyed() || mBinding == null) return;
+                RefreshEvent.home();
+                evaluateBoot();
+            }, 100);
         } else {
             loadCacheThenConfig();
         }

@@ -76,10 +76,8 @@ public final class AutoUpdate implements UpdateState.Listener {
             listening = true;
             UpdateState.addListener(INSTANCE);
         }
-        if (UpdateState.isDownloaded()) {
-            ask(activity);
-            return;
-        }
+        // 已下載好的包先問要不要裝；但不 return —— 照樣排程檢查，快取的舊包不能擋住更新的版本（b102）
+        if (UpdateState.isDownloaded()) ask(activity);
         if (UpdateState.isDownloading()) {
             if (announce) showDialog(activity);
             return;
@@ -107,7 +105,7 @@ public final class AutoUpdate implements UpdateState.Listener {
             }
             App.post(() -> {
                 if (UpdateState.isBusy() || UpdateState.isDownloaded()) return;
-                UpdateState.downloaded(file);
+                UpdateState.downloaded(file, PackageInfoCompat.getLongVersionCode(info));
             });
         } catch (Throwable e) {
             e.printStackTrace();
@@ -116,9 +114,15 @@ public final class AutoUpdate implements UpdateState.Listener {
 
     private static void checkNow() {
         scheduled = false;
-        if (!isOn() || UpdateState.isBusy() || UpdateState.isDownloaded()) return;
+        if (!isOn() || UpdateState.isBusy()) return;
         if (SelfTest.isActive()) return;
         checkedThisLaunch = true;
+        if (UpdateState.isDownloaded()) {
+            // 快取裡有包：靜默查一次，只有比那包更新才改成重新下載
+            Prefers.put(KEY_LAST, System.currentTimeMillis());
+            UpdateCenter.checkBeyondCached(() -> auto = true);
+            return;
+        }
         auto = true;
         UpdateCenter.check();
     }

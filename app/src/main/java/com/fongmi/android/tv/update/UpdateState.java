@@ -53,6 +53,8 @@ public class UpdateState {
     private static volatile long speed;
     private static volatile String error = "";
     private static volatile File file;
+    /** 已下载安装包的 versionCode（0 = 不知道）。用来判断「快取里的旧包」是否已被更新的版本取代。 */
+    private static volatile long fileCode;
     /** 上次进度上报的时刻（elapsedRealtime），用于节流。 */
     private static volatile long lastProgressAt;
 
@@ -90,6 +92,10 @@ public class UpdateState {
 
     public static File getFile() {
         return file;
+    }
+
+    public static long getFileCode() {
+        return fileCode;
     }
 
     public static boolean isBusy() {
@@ -181,7 +187,13 @@ public class UpdateState {
     }
 
     public static void downloaded(File apk) {
+        UpdateInfo current = info;
+        downloaded(apk, current == null ? 0 : current.versionCode());
+    }
+
+    public static void downloaded(File apk, long code) {
         mutate(() -> {
+            fileCode = code;
             phase = PHASE_DOWNLOADED;
             progress = 100;
             file = apk;

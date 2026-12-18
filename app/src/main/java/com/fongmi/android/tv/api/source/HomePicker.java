@@ -9,7 +9,11 @@ import com.fongmi.android.tv.utils.ElderLock;
 import com.github.catvod.utils.Prefers;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -33,6 +37,8 @@ public final class HomePicker {
     private static final int GOOD_TYPES = 3;
     private static final int MAX_PROBE = 10;
     private static final long PROBE_BUDGET = 15_000;
+    /** 已有夠好的站時，再給排名更前、還沒回來的站多少時間（毫秒）。 */
+    private static final long RANK_GRACE = 1_500;
 
     private HomePicker() {
     }
@@ -84,36 +90,70 @@ public final class HomePicker {
             if (candidates.size() >= MAX_PROBE) break;
         }
         if (candidates.isEmpty()) return null;
+        int cid = VodConfig.getCid();
         ExecutorService pool = Executors.newFixedThreadPool(Math.min(4, candidates.size()));
         try {
-            List<Future<Result>> futures = new ArrayList<>();
-            for (Site site : candidates) futures.add(pool.submit(() -> SiteStatus.homeContent(site)));
-            long deadline = SystemClock.elapsedRealtime() + PROBE_BUDGET;
-            int bestIndex = -1;
-            Result best = null;
-            for (int i = 0; i < futures.size(); i++) {
-                long left = deadline - SystemClock.elapsedRealtime();
-                Result r = null;
-                try {
-                    if (left > 0) r = futures.get(i).get(left, TimeUnit.MILLISECONDS);
-                } catch (Throwable ignored) {
-                }
-                int n = r != null && SiteStatus.isHidden(candidates.get(i)) ? 0 : types(r);
-                if (n >= GOOD_TYPES) {
-                    bestIndex = i;
-                    best = r;
-                    break;
-                }
-                if (n >= MIN_TYPES && best == null) {
-                    bestIndex = i;
-                    best = r;
-                }
+            // b102（複審）：以前按候選順序逐一 get()，第一站耗完 15 秒，後面早就完成的好站也被跳過。
+            // 改成「誰先完成先收」；收到夠好的站後，只再給排名更前、還沒回來的站一小段時間。
+            ExecutorCompletionService<Result> done = new ExecutorCompletionService<>(pool);
+            Map<Future<Result>, Integer> index = new HashMap<>();
+            for (int i = 0; i < candidates.size(); i++) {
+                Site site = candidates.get(i);
+                index.put(done.submit(() -> SiteStatus.homeContent(site)), i);
             }
-            if (best == null) return null;
+            Result[] results = new Result[candidates.size()];
+            boolean[] finished = new boolean[candidates.size()];
+            long deadline = SystemClock.elapsedRealtime() + PROBE_BUDGET;
+            int pending = candidates.size();
+            while (pending > 0) {
+                long left = deadline - SystemClock.elapsedRealtime();
+                if (left <= 0) break;
+                Future<Result> f = done.poll(left, TimeUnit.MILLISECONDS);
+                if (f == null) break;
+                pending--;
+                Integer i = index.get(f);
+                if (i == null) continue;
+                finished[i] = true;
+                try {
+                    results[i] = f.get();
+                } catch (ExecutionException ignored) {
+                }
+                int good = firstGood(candidates, results, finished, GOOD_TYPES);
+                // 夠好且排名更前的都已經回來了 → 直接用，不再等
+                if (good >= 0 && allBeforeFinished(finished, good)) break;
+                if (good >= 0) deadline = Math.min(deadline, SystemClock.elapsedRealtime() + RANK_GRACE);
+            }
+            int bestIndex = firstGood(candidates, results, finished, GOOD_TYPES);
+            if (bestIndex < 0) bestIndex = firstGood(candidates, results, finished, MIN_TYPES);
+            if (bestIndex < 0) return null;
+            // 寫回前再確認：沒被取消、倉口沒換、使用者這段時間沒有親手選站
+            if (Thread.currentThread().isInterrupted()) return null;
+            if (VodConfig.getCid() != cid || isManual(cid)) return null;
+            Site current = VodConfig.get().getHome();
+            if (current == null || !home.getKey().equals(current.getKey())) return null;
             VodConfig.get().setHomeAuto(candidates.get(bestIndex));
-            return best;
+            return results[bestIndex];
+        } catch (InterruptedException e) {
+            // 被取消（換倉口、離開首頁）：立刻退出，不改首頁站
+            Thread.currentThread().interrupt();
+            return null;
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    /** 排名最前、分類數至少 min 的已完成候選；沒有回傳 -1。 */
+    private static int firstGood(List<Site> candidates, Result[] results, boolean[] finished, int min) {
+        for (int i = 0; i < results.length; i++) {
+            if (!finished[i] || results[i] == null) continue;
+            if (SiteStatus.isHidden(candidates.get(i))) continue;
+            if (types(results[i]) >= min) return i;
+        }
+        return -1;
+    }
+
+    private static boolean allBeforeFinished(boolean[] finished, int until) {
+        for (int i = 0; i < until; i++) if (!finished[i]) return false;
+        return true;
     }
 }

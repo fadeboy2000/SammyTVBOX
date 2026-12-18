@@ -7,16 +7,15 @@ import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderNull;
 
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class JsLoader {
 
-    private final ConcurrentHashMap<String, Spider> spiders;
+    private final SpiderMap spiders;
     private final Loader loader;
     private volatile String recent;
 
     public JsLoader() {
-        spiders = new ConcurrentHashMap<>();
+        spiders = new SpiderMap();
         loader = new Loader();
     }
 
@@ -31,10 +30,9 @@ public class JsLoader {
     }
 
     /** 摘下目前所有站點（不呼叫 destroy），回傳舊站點讓呼叫端在背景釋放。 */
-    public java.util.List<Spider> detach() {
-        java.util.List<Spider> old = new java.util.ArrayList<>(spiders.values());
+    public java.util.Collection<Spider> detach() {
+        java.util.Collection<Spider> old = spiders.detach();
         Module.get().clear();
-        spiders.clear();
         recent = null;
         return old;
     }
@@ -44,7 +42,7 @@ public class JsLoader {
     }
 
     public Spider getSpider(String key, String api, String ext, String jar) {
-        return spiders.computeIfAbsent(key, k -> {
+        return spiders.getOrCreate(key, () -> {
             try {
                 Spider spider = loader.spider(api, BaseLoader.get().dex(jar));
                 spider.siteKey = key;

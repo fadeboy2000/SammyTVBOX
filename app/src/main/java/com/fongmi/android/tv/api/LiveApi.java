@@ -21,6 +21,11 @@ import java.time.ZoneId;
 
 public class LiveApi {
 
+    /** 單台單日節目表讀取上限（正常只有幾十 KB）。 */
+    private static final long EPG_DAY_MAX_BYTES = 2L * 1024 * 1024;
+    /** 單台單日節目表整體逾時。 */
+    private static final long EPG_DAY_TIMEOUT = 8_000;
+
     public static void parse(@NonNull Live item) throws Exception {
         LiveParser.start(item.recent());
         item.getGroups().removeIf(Group::isEmpty);
@@ -36,7 +41,12 @@ public class LiveApi {
     @NonNull
     public static Epg getEpg(@NonNull Channel item, @NonNull ZoneId zoneId) {
         String today = LocalDate.now(zoneId).format(Formatters.DATE);
-        for (int offset : new int[]{-1, 0, 1}) fetchEpgDay(item, zoneId, offset);
+        // b102（複審）：先抓今天（畫面要顯示的那天），再補昨天、明天。以前昨天排第一，昨天慢就把外層 5 秒用完，
+        //       今天明明有快取也可能拿到空結果。
+        for (int offset : new int[]{0, -1, 1}) {
+            if (Thread.currentThread().isInterrupted()) break;
+            fetchEpgDay(item, zoneId, offset);
+        }
         return item.getDataList().stream().filter(epg -> epg.equal(today)).findFirst().orElseGet(Epg::new).selected();
     }
 
@@ -70,6 +80,10 @@ public class LiveApi {
         String date = LocalDate.now(zoneId).plusDays(offset).format(Formatters.DATE);
         String url = item.getEpg().replace("{date}", date);
         boolean need = url.startsWith("http") && item.getDataList().stream().noneMatch(epg -> epg.equal(date));
-        if (need) item.setData(Epg.objectFrom(OkHttp.string(url), item.getTvgId(), zoneId));
+        // 單日節目表有讀取上限與整體逾時（以前整份讀成字串，沒有上限）；讀失敗回空字串、保留原資料
+        if (!need) return;
+        String body = OkHttp.string(url, null, EPG_DAY_MAX_BYTES, EPG_DAY_TIMEOUT);
+        if (body.isEmpty()) return;
+        item.setData(Epg.objectFrom(body, item.getTvgId(), zoneId));
     }
 }

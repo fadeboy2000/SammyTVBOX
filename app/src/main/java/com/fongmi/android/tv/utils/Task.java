@@ -19,6 +19,15 @@ public class Task {
     private static final ListeningExecutorService largeExecutor = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(20));
     private static final ListeningExecutorService serialExecutor = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor());
     private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+    /**
+     * 前景播放專用（b102，複審）：切台取播放網址不再和直播清單、節目表等背景工作搶同一個 5 條執行緒的池；
+     * 以前排隊時間也算進 10 秒逾時，切台可能只剩 2 秒可用。
+     */
+    private static final ListeningExecutorService playbackExecutor = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(2));
+
+    public static ListeningExecutorService playbackExecutor() {
+        return playbackExecutor;
+    }
 
     public static ListeningExecutorService executor() {
         return executor;

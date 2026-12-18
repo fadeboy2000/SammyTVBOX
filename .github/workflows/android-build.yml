@@ -83,7 +83,24 @@ jobs:
 
       # App 內「自動更新」讀這些 Release：電視版（小米盒子 5，armv7）與手機版（arm64）各一個，
       # tag 為 b<versionCode>-leanback / b<versionCode>-mobile，只保留最新 3 個。
+      # 開發分支若沒包含最新的 fongmi（從舊基準切出來的），不發自動更新版本：
+      # 版號只看執行序號，舊基準的版本號反而比較大，盒子會「更新」成少了新修正的版本（b100 事故）。
+      - name: Check branch contains latest fongmi
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BEHIND=$(gh api "repos/${GITHUB_REPOSITORY}/compare/fongmi...${GITHUB_SHA}" --jq .behind_by || echo unknown)
+          echo "behind fongmi by: $BEHIND"
+          if [ "$BEHIND" = "0" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::這個提交沒有包含最新的 fongmi（落後 $BEHIND），只產出 Actions 安裝檔、不發自動更新版本。請先合併 fongmi 再建置。"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish update releases
+        if: steps.base.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

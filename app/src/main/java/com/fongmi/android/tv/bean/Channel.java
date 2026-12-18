@@ -246,10 +246,20 @@ public class Channel {
         return getData(ZoneId.systemDefault());
     }
 
+    /** 單一頻道最多保留幾天的節目表（b102，複審：以前只移除同一天，長時間開著會一天天累積）。 */
+    private static final int MAX_EPG_DAYS = 8;
+
     public void setData(Epg data) {
-        if (dataList == null) dataList = new ArrayList<>();
-        dataList.removeIf(e -> e.equal(data.getDate()));
-        dataList.add(data);
+        // 先建新清單再整個換上：讀取中的清單不會被同時改動
+        List<Epg> next = dataList == null ? new ArrayList<>() : new ArrayList<>(dataList);
+        next.removeIf(e -> e.equal(data.getDate()));
+        next.add(data);
+        // 日期格式是 yyyy-MM-dd，字串排序就是日期排序；超過上限就丟掉最舊的
+        if (next.size() > MAX_EPG_DAYS) {
+            next.sort((a, b) -> a.getDate().compareTo(b.getDate()));
+            next = new ArrayList<>(next.subList(next.size() - MAX_EPG_DAYS, next.size()));
+        }
+        dataList = next;
     }
 
     public Epg getData(ZoneId zoneId) {

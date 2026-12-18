@@ -230,8 +230,10 @@ public class UpdateService extends Service {
     }
 
     private void notifyProgress(String version, long downloaded, long total) {
-        long now = System.currentTimeMillis();
-        if (now - lastNotifyAt < NOTIFY_INTERVAL && downloaded < total) return;
+        // 單調時鐘限頻；長度未知（-1）時不能用「已讀 < 總長」當放行條件，否則每 16KB 都發一次通知
+        long now = android.os.SystemClock.elapsedRealtime();
+        boolean finished = total > 0 && downloaded >= total;
+        if (now - lastNotifyAt < NOTIFY_INTERVAL && !finished) return;
         lastNotifyAt = now;
         int progress = total > 0 ? (int) Math.min(100, downloaded * 100 / total) : 0;
         try {
