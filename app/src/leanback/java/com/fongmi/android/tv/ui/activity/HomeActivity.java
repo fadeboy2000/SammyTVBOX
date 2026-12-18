@@ -1043,7 +1043,14 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             App.post(() -> {
                 cacheLoading = false;
                 // 頁面已關閉也要照常刷新配置：下一個首頁看到記憶體裡有快取配置會當成「暖啟動」而不再載入。
-                if (ok && !isFinishing() && !isDestroyed() && mBinding != null) evaluateBoot();
+                if (ok && !isFinishing() && !isDestroyed() && mBinding != null) {
+                    // b103（Mina：每次開 App 都重新拉倉口、看片時介面卡）：快取能用就直接用快取把首頁內容載出來，
+                    //   背景再比對線上配置；一模一樣就不重建、不整頁重新載入，只有倉口真的更新了才套用。
+                    RefreshEvent.history();
+                    RefreshEvent.home();
+                    evaluateBoot();
+                }
+                if (ok) VodConfig.get().quietNext();
                 initConfig();
             });
         });
@@ -1083,6 +1090,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
                 sourceRetryStep = 0;
                 cancelConfigAwait();
                 evaluateBoot();
+                // b103：配置和快取相同時不發 ConfigEvent.VOD，原本掛在那裡的「直播備援」在這裡補做
+                if (VodConfig.get().wasUnchanged() && LiveConfig.isUnreachable()) com.fongmi.android.tv.api.source.LiveFallback.ensure(new com.fongmi.android.tv.impl.Callback());
             }
 
             @Override

@@ -132,9 +132,27 @@ public class UpdateCenter {
             UpdateState.failed(ResUtil.getString(R.string.update_check_failed_empty));
             return;
         }
+        // b103：已經在下載就不重開第二個（自動更新和設定頁手動下載撞在一起時，兩個下載寫同一個檔）
+        if (UpdateState.isDownloading() && UpdateService.isRunning()) return;
         UpdateInfo.Asset asset = info.getAsset();
         UpdateState.downloading(info, mirror, asset.getSize());
-        UpdateService.start(App.get(), mirror.wrap(asset.getUrl()), info.getVersion());
+        UpdateService.start(App.get(), urls(mirror, asset.getUrl()), info.getVersion(), asset.getSize());
+    }
+
+    /**
+     * 下載網址的嘗試順序（b103）：選定的來源 → 直連 GitHub → 其他測得到的節點（最多 3 個）。
+     * 加速節點偶爾回一頁 1 KB 的錯誤訊息還說「成功」，下載服務驗證不過就換下一個。
+     */
+    static String[] urls(Mirror chosen, String url) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (chosen != null) out.add(chosen.wrap(url));
+        out.add(url);
+        int extra = 0;
+        for (Mirror mirror : Mirror.sorted(Mirror.shared())) {
+            if (!mirror.isProbeable() || extra >= 3) continue;
+            if (out.add(mirror.wrap(url))) extra++;
+        }
+        return out.toArray(new String[0]);
     }
 
     /**

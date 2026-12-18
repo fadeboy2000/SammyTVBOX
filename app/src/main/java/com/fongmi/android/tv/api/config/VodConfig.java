@@ -83,6 +83,24 @@ public class VodConfig extends BaseConfig {
         get().clear().config(config).load(callback);
     }
 
+    /**
+     * b103：下一次 {@link #load} 是「冷啟動已經用本機快取顯示首頁」之後的背景檢查。
+     * 抓回來的配置和快取一字不差時，只補上離線時略過的部分（spider jar、網址形式的規則），
+     * 不重建站點、不發 {@link ConfigEvent#vod()}，首頁不會再整個重新載入一次。
+     */
+    private volatile boolean quietNext;
+    /** 最近一次 load 是否「和快取相同、靜默完成」。 */
+    private volatile boolean lastUnchanged;
+
+    public VodConfig quietNext() {
+        quietNext = true;
+        return this;
+    }
+
+    public boolean wasUnchanged() {
+        return lastUnchanged;
+    }
+
     public VodConfig init() {
         return config(SourceManager.get().resolveStartup(Config.vod()));
     }
@@ -122,13 +140,19 @@ public class VodConfig extends BaseConfig {
     @Override
     protected void postEvent() {
         super.postEvent();
+        if (lastUnchanged) return;
         ConfigEvent.vod();
     }
 
     @Override
     protected void load(Config config) throws Throwable {
+        boolean quiet = quietNext;
+        quietNext = false;
+        lastUnchanged = false;
         try {
-            loadDirect(config);
+            int quietResult = quiet ? loadQuiet(config) : QUIET_SKIP;
+            if (quietResult == QUIET_SAME) lastUnchanged = true;
+            if (quietResult == QUIET_SKIP) loadDirect(config);
             if (!inDepot) SourceManager.get().onLoaded(this.config);
         } catch (Throwable e) {
             // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
@@ -138,6 +162,32 @@ public class VodConfig extends BaseConfig {
             this.config = config;
             throw e;
         }
+    }
+
+    /**
+     * 背景檢查（b103）：配置內容和本機快取相同 → 只補 spider jar 與網址形式的規則，回傳 true。
+     * 不同（倉口更新了）或任何意外 → 回傳 false，照舊完整載入。
+     */
+    private static final int QUIET_SKIP = 0;
+    private static final int QUIET_SAME = 1;
+    private static final int QUIET_CHANGED = 2;
+
+    private int loadQuiet(Config config) throws Throwable {
+        Config current = this.config;
+        if (!isLoaded() || current == null || config == null || current.getId() != config.getId()) return QUIET_SKIP;
+        String cached = current.getJson();
+        if (TextUtils.isEmpty(cached)) return QUIET_SKIP;
+        String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
+        JsonObject object = Json.parse(json).getAsJsonObject();
+        if (!cached.equals(json)) {
+            // 內容變了：這次的下載直接拿來完整載入，不再抓第二次
+            checkJson(config, object);
+            if (!getRawSites().isEmpty()) saveCache(config, json);
+            return QUIET_CHANGED;
+        }
+        initList(object);
+        BaseLoader.get().parseJar(Json.safeString(object, "spider"), true);
+        return QUIET_SAME;
     }
 
     private void loadDirect(Config config) throws Throwable {

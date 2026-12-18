@@ -202,6 +202,24 @@ public class UpdateState {
         });
     }
 
+    /**
+     * b103：已下載的安裝包壞了／不需要了（裝不了）：刪檔、回到「失敗」狀態，讓視窗關掉、版本行可再點一次重新下載。
+     * 只處理「現在記著的那個檔」，避免晚到的呼叫把新下載好的包刪掉。
+     */
+    public static void discard(File apk, String message) {
+        App.post(() -> {
+            if (apk != null && file != null && !apk.equals(file)) return;
+            if (apk != null) com.github.catvod.utils.Path.clear(apk);
+            phase = PHASE_FAILED;
+            error = message == null ? "" : message;
+            file = null;
+            fileCode = 0;
+            progress = 0;
+            downloaded = 0;
+            notifyChanged();
+        });
+    }
+
     public static void canceled() {
         mutate(() -> {
             phase = PHASE_IDLE;
