@@ -111,7 +111,12 @@ for sub in "TV-小米盒子5" "手機"; do
   for f in "$work/up/$sub"/*; do
     name=$(basename "$f")
     local_md5=$(md5sum "$f" | cut -d' ' -f1)
-    if remote_md5=$(md5_remote "$DEST/$sub/$name"); then
+    remote_md5=""
+    for try in 1 2 3; do
+      remote_md5=$(md5_remote "$DEST/$sub/$name") && break
+      remote_md5=""; sleep 5
+    done
+    if [ -n "$remote_md5" ]; then
       [ "$remote_md5" = "$local_md5" ] || { echo "::error::content mismatch $name: nas=$remote_md5 local=$local_md5"; exit 1; }
       echo "md5 ok $name $local_md5"
     else
