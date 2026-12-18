@@ -40,6 +40,16 @@ final class ViewModelSearchRunner {
      */
     private static final ListeningExecutorService SEARCH_POOL = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(6));
 
+    /**
+     * b103：一輪搜尋裡，站點最晚要在送出後這麼久「開始跑」，超過就略過（算逾時）。
+     *
+     * <p>b102 把 30 秒改成「開始跑才計時」，但沒有整輪上限：站點一多（100+ 站、6 條執行緒），
+     * 一輪搜尋會連跑好幾分鐘、每個站點（包括會讓程式整個關掉的）都真的被執行，
+     * 點進影片後背景還在搜、搶詳情頁換源的執行緒。電視盒記憶體小，就是「搜尋到一半黑畫面、跳回搜尋頁」。
+     * 現在：開始跑的站點仍各有完整 30 秒；但送出 30 秒後還沒輪到的就不跑了，整輪最長約 60 秒。</p>
+     */
+    private static final long START_WINDOW = Constant.TIMEOUT_SEARCH;
+
     private final List<Future<?>> futures;
     private final AtomicInteger epoch;
 
@@ -63,7 +73,8 @@ final class ViewModelSearchRunner {
             return;
         }
         AtomicInteger remaining = new AtomicInteger(sites.size());
-        sites.forEach(site -> execute(taskFactory.apply(site), current, onResult, remaining, onDone));
+        long startBy = android.os.SystemClock.elapsedRealtime() + START_WINDOW;
+        sites.forEach(site -> execute(taskFactory.apply(site), current, onResult, remaining, onDone, startBy));
     }
 
     void stop() {
@@ -88,13 +99,17 @@ final class ViewModelSearchRunner {
      * 现在失败也计入 {@code remaining}：到 0 就是「真的所有人都说过了」。</p>
      */
     private void execute(Callable<Result> callable, int current, Consumer<Result> onResult,
-                         AtomicInteger remaining, Runnable onDone) {
+                         AtomicInteger remaining, Runnable onDone, long startBy) {
         // b102（複審）：30 秒改成「這站真的開始跑」才起算。以前提交當下就計時，6 條執行緒排不到的站
         //       還沒開始就逾時，結果被漏掉。
         SettableFuture<Result> future = SettableFuture.create();
         AtomicReference<Future<?>> task = new AtomicReference<>();
         task.set(SEARCH_POOL.submit(() -> {
             if (future.isDone()) return;
+            if (epoch.get() != current || android.os.SystemClock.elapsedRealtime() > startBy) {
+                future.setException(new TimeoutException("search not started in time"));
+                return;
+            }
             ScheduledFuture<?> timer = Task.scheduler().schedule(() -> {
                 if (future.setException(new TimeoutException("search timeout"))) {
                     Future<?> running = task.get();

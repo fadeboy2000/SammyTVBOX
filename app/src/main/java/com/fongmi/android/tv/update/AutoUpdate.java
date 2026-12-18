@@ -95,6 +95,9 @@ public final class AutoUpdate implements UpdateState.Listener {
     /** 上次開 App 已下載好、但還沒安裝的新版：不用重下，直接問要不要安裝。 */
     private static void restore() {
         try {
+            // 上次沒下載完的暫存檔（b103 起先寫 update-N.part，驗證過才改名成 update.apk）
+            File[] parts = Path.cache().listFiles((dir, name) -> name.startsWith("update-") && name.endsWith(".part"));
+            if (parts != null && !UpdateService.isRunning()) for (File part : parts) Path.clear(part);
             File file = new File(Path.cache(), "update.apk");
             if (!file.exists()) return;
             PackageInfo info = App.get().getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
@@ -116,6 +119,9 @@ public final class AutoUpdate implements UpdateState.Listener {
         scheduled = false;
         if (!isOn() || UpdateState.isBusy()) return;
         if (SelfTest.isActive()) return;
+        // b103：使用者已經在設定頁手動查到新版、正在選下載來源：自動更新不插手（以前會同時再開一個下載）。
+        //       不記「查過」，下次回首頁再排。
+        if (UpdateState.getPhase() == UpdateState.PHASE_AVAILABLE) return;
         checkedThisLaunch = true;
         if (UpdateState.isDownloaded()) {
             // 快取裡有包：靜默查一次，只有比那包更新才改成重新下載

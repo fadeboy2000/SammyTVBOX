@@ -62,7 +62,16 @@ public class UpdateService extends Service {
     public static final String ACTION_CANCEL = BuildConfig.APPLICATION_ID + ".action.UPDATE_CANCEL";
 
     private static final String EXTRA_URL = "url";
+    private static final String EXTRA_URLS = "urls";
     private static final String EXTRA_VERSION = "version";
+    private static final String EXTRA_SIZE = "size";
+
+    /** 小於這個大小的「安裝包」一定是加速節點回的錯誤頁（b103：曾經下載到 1 KB 還顯示「下載完成」）。 */
+    private static final long MIN_APK = 1024 * 1024;
+
+    /** 正在跑的下載工作編號；舊工作晚結束時看到編號變了，就不碰狀態、不刪別人的檔案。 */
+    private static final java.util.concurrent.atomic.AtomicInteger GENERATION = new java.util.concurrent.atomic.AtomicInteger();
+    private static volatile Thread worker;
 
     /** 通知 ID：与 Notify.ID(9527) 错开，避免覆盖播放通知。 */
     public static final int NOTIFY_PROGRESS = 9528;
@@ -86,11 +95,21 @@ public class UpdateService extends Service {
      * 这样界面切回来时能立刻显示「正在下载 xxx」而不是空白。
      */
     public static void start(Context context, String url, String version) {
-        if (TextUtils.isEmpty(url)) return;
+        start(context, new String[]{url}, version, 0);
+    }
+
+    /**
+     * b103：依序試多個下載網址（選定的節點 → 直連 → 其他節點）。下載完會檢查檔案大小與能否解析成安裝包，
+     * 不對就換下一個網址；全部不對才算失敗。這樣加速節點回錯誤頁時不會變成「1 KB 下載完成、卻裝不了」。
+     */
+    public static void start(Context context, String[] urls, String version, long size) {
+        if (urls == null || urls.length == 0 || TextUtils.isEmpty(urls[0])) return;
         Intent intent = new Intent(context, UpdateService.class);
         intent.setAction(ACTION_START);
-        intent.putExtra(EXTRA_URL, url);
+        intent.putExtra(EXTRA_URL, urls[0]);
+        intent.putExtra(EXTRA_URLS, urls);
         intent.putExtra(EXTRA_VERSION, version);
+        intent.putExtra(EXTRA_SIZE, size);
         try {
             ContextCompat.startForegroundService(context, intent);
         } catch (Throwable e) {
@@ -99,6 +118,11 @@ public class UpdateService extends Service {
             e.printStackTrace();
             UpdateState.failed(ResUtil.getString(R.string.update_check_failed_network));
         }
+    }
+
+    public static boolean isRunning() {
+        Thread running = worker;
+        return running != null && running.isAlive();
     }
 
     public static void cancel(Context context) {
@@ -123,6 +147,9 @@ public class UpdateService extends Service {
             return START_NOT_STICKY;
         }
         String url = intent == null ? null : intent.getStringExtra(EXTRA_URL);
+        String[] urls = intent == null ? null : intent.getStringArrayExtra(EXTRA_URLS);
+        if (urls == null || urls.length == 0) urls = new String[]{url};
+        long size = intent == null ? 0 : intent.getLongExtra(EXTRA_SIZE, 0);
         String version = intent == null ? "" : String.valueOf(intent.getStringExtra(EXTRA_VERSION));
         if (TextUtils.isEmpty(url)) {
             finish();
@@ -130,12 +157,12 @@ public class UpdateService extends Service {
         }
         // 必须尽快进入前台态（系统给 5 秒），所以先挂一条「准备中」通知再开线程
         enterForeground(buildProgress(version, 0, 0, 0));
-        if (current != null) {
-            // 理论上不会重复启动；真重入时先把旧的掐掉，避免两个线程写同一个文件
-            abortCurrent();
+        if (isRunning() && !canceled) {
+            // b103：已經在下載就不重開（以前會掐掉舊的再開新的，舊執行緒的善後會把新下載的檔刪掉）
+            return START_NOT_STICKY;
         }
         canceled = false;
-        download(url, version);
+        download(urls, version, size);
         return START_NOT_STICKY;
     }
 
@@ -163,21 +190,37 @@ public class UpdateService extends Service {
 
     // ==================== 下载 ====================
 
-    private void download(String url, String version) {
+    private void download(String[] urls, String version, long size) {
         target = new File(Path.cache(), "update.apk");
+        int generation = GENERATION.incrementAndGet();
+        File part = new File(Path.cache(), "update-" + generation + ".part");
         // ⛔ 用独立线程而不是 Task 线程池：Task.submit 只有 5 个线程，且被测速 / 检查更新共用，
         //    一旦被占满，下载会排在后面迟迟不开始，而前台通知已经挂出去了（用户看到 0% 卡住）。
-        Thread worker = new Thread(() -> {
-            Call call = null;
+        Thread thread = new Thread(() -> {
             try {
-                call = OkHttp.newCall(url, TAG);
-                current = call;
-                try (Response response = call.execute()) {
-                    if (!response.isSuccessful()) throw new IllegalStateException("HTTP " + response.code());
-                    ResponseBody body = response.body();
-                    write(body.byteStream(), body.contentLength(), version);
+                String problem = null;
+                for (String url : urls) {
+                    if (TextUtils.isEmpty(url)) continue;
+                    if (canceled || generation != GENERATION.get()) throw new InterruptedException("canceled");
+                    try {
+                        fetch(url, part, version);
+                        problem = verify(part, size);
+                        if (problem == null) break;
+                        Log.w(TAG, "bad package from " + url + ": " + problem);
+                    } catch (InterruptedException e) {
+                        throw e;
+                    } catch (Throwable e) {
+                        if (canceled) throw new InterruptedException("canceled");
+                        problem = String.valueOf(e.getMessage());
+                        Log.w(TAG, "download failed from " + url + ": " + problem);
+                    }
+                    Path.clear(part);
                 }
-                if (canceled) return;
+                if (generation != GENERATION.get()) return;
+                if (canceled) throw new InterruptedException("canceled");
+                if (problem != null) throw new IllegalStateException(problem);
+                Path.clear(target);
+                if (!part.renameTo(target)) throw new IllegalStateException("rename failed");
                 UpdateState.downloaded(target);
                 // 先移除进度通知再发「下载完成」，否则两条通知会同时在通知栏里
                 removeProgressForeground();
@@ -185,26 +228,56 @@ public class UpdateService extends Service {
                 stopSelf();
             } catch (Throwable e) {
                 Log.e(TAG, "download failed: " + e.getMessage());
+                // 只清自己的暫存檔；update.apk 只在驗證通過後才會被換掉
+                Path.clear(part);
+                if (generation != GENERATION.get()) return;
                 if (canceled) {
                     UpdateState.canceled();
                 } else {
-                    Path.clear(target);
                     UpdateState.failed(ResUtil.getString(R.string.update_download_failed));
                 }
                 removeProgressForeground();
                 stopSelf();
             } finally {
-                if (current == call) current = null;
+                if (worker == Thread.currentThread()) worker = null;
             }
         }, "update-download");
-        worker.start();
+        worker = thread;
+        thread.start();
     }
 
-    private void write(InputStream stream, long length, String version) throws Exception {
+    private void fetch(String url, File file, String version) throws Exception {
+        Call call = OkHttp.newCall(url, TAG);
+        current = call;
+        try (Response response = call.execute()) {
+            if (!response.isSuccessful()) throw new IllegalStateException("HTTP " + response.code());
+            ResponseBody body = response.body();
+            write(body.byteStream(), body.contentLength(), version, file);
+        } finally {
+            if (current == call) current = null;
+        }
+    }
+
+    /** 下載好的檔案是不是真的安裝包（大小對、能解析、包名對）。回傳 null = 沒問題。 */
+    private String verify(File file, long size) {
+        long length = file.length();
+        if (length < MIN_APK) return "too small: " + length;
+        if (size > 0 && length != size) return "size " + length + " != " + size;
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
+            if (info == null) return "not an apk";
+            if (!getPackageName().equals(info.packageName)) return "package " + info.packageName;
+        } catch (Throwable e) {
+            return "parse: " + e.getMessage();
+        }
+        return null;
+    }
+
+    private void write(InputStream stream, long length, String version, File file) throws Exception {
         startAt = android.os.SystemClock.elapsedRealtime();
         long total = 0;
         byte[] buffer = new byte[16 * 1024];
-        try (BufferedInputStream input = new BufferedInputStream(stream); FileOutputStream output = new FileOutputStream(Path.create(target))) {
+        try (BufferedInputStream input = new BufferedInputStream(stream); FileOutputStream output = new FileOutputStream(Path.create(file))) {
             int read;
             while ((read = input.read(buffer)) != -1) {
                 if (canceled || Thread.interrupted()) throw new InterruptedException("canceled");
@@ -387,6 +460,7 @@ public class UpdateService extends Service {
     public static void install(Context context, File apk) {
         if (apk == null || !apk.exists()) {
             Notify.show(R.string.update_file_missing);
+            UpdateState.discard(apk, ResUtil.getString(R.string.update_file_missing));
             return;
         }
         try {
@@ -400,6 +474,9 @@ public class UpdateService extends Service {
             int problem = checkArchive(context, apk);
             if (problem != 0) {
                 Notify.show(problem);
+                // b103：壞掉／不需要的安裝包直接丟掉，讓「下載完成」視窗關掉、版本行回到可重新檢查，
+                //       不再卡在「立即安裝」按了沒反應、只能退出程式。
+                if (problem != R.string.update_sign_mismatch) UpdateState.discard(apk, ResUtil.getString(problem));
                 return;
             }
             Uri uri = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".provider", apk);
