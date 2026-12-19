@@ -197,21 +197,7 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
             com.fongmi.android.tv.api.source.MinQuality.next();
             mBinding.minQualityText.setText(com.fongmi.android.tv.api.source.MinQuality.getName());
         });
-        mBinding.uiStyle.setOnClickListener(view -> {
-            // 跳出清單，十種風格一次看到、直接選（不用一直按來輪流切換）；選了立刻重建本頁看效果
-            int current = com.fongmi.android.tv.utils.UiStyle.get();
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.ui_style)
-                    .setSingleChoiceItems(com.fongmi.android.tv.utils.UiStyle.getNames(), current, (dialog, which) -> {
-                        dialog.dismiss();
-                        if (which == current) return;
-                        com.fongmi.android.tv.utils.UiStyle.put(which);
-                        Notify.show(com.fongmi.android.tv.utils.UiStyle.getName() + " · " + getString(R.string.ui_style_icon_hint));
-                        recreate();
-                    })
-                    .setNegativeButton(R.string.dialog_negative, null)
-                    .show();
-        });
+        mBinding.uiStyle.setOnClickListener(view -> showStylePicker());
         mBinding.doh.setOnClickListener(this::setDoh);
         mBinding.live.setOnClickListener(this::onLive);
         mBinding.wall.setOnClickListener(this::onWall);
@@ -231,6 +217,48 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.wallDefault.setOnClickListener(this::setWallDefault);
         mBinding.wallRefresh.setOnClickListener(this::setWallRefresh);
         mBinding.wallRefresh.setOnLongClickListener(this::onWallHistory);
+    }
+
+    /**
+     * 「介面風格」選單：十種風格一次看到、直接選；選了立刻重建本頁看效果。
+     * 配色固定（白底深字、聚焦藍底白字，ThemeOverlay.Sammy.FixedDialog），不跟目前風格走：
+     * 原本用系統清單，深色風格下變成白底淺紫字，幾乎看不到。
+     */
+    private void showStylePicker() {
+        int current = com.fongmi.android.tv.utils.UiStyle.get();
+        CharSequence[] names = com.fongmi.android.tv.utils.UiStyle.getNames();
+        android.content.Context ctx = new android.view.ContextThemeWrapper(this, R.style.ThemeOverlay_Sammy_FixedDialog);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+        android.widget.LinearLayout list = new android.widget.LinearLayout(ctx);
+        list.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = com.fongmi.android.tv.utils.ResUtil.dp2px(16);
+        list.setPadding(pad, pad / 2, pad, 0);
+        scroll.addView(list);
+        androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Sammy_FixedDialog)
+                .setTitle(R.string.ui_style)
+                .setView(scroll)
+                .setNegativeButton(R.string.dialog_negative, null)
+                .create();
+        android.view.LayoutInflater inflater = android.view.LayoutInflater.from(ctx);
+        android.view.View currentRow = null;
+        for (int i = 0; i < names.length; i++) {
+            android.widget.TextView row = (android.widget.TextView) inflater.inflate(R.layout.item_fixed_choice, list, false);
+            row.setText((i == current ? "●  " : "○  ") + names[i]);
+            row.setSelected(i == current);
+            int which = i;
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (which == current) return;
+                com.fongmi.android.tv.utils.UiStyle.put(which);
+                Notify.show(com.fongmi.android.tv.utils.UiStyle.getName() + " · " + getString(R.string.ui_style_icon_hint));
+                recreate();
+            });
+            list.addView(row);
+            if (i == current) currentRow = row;
+        }
+        android.view.View focus = currentRow;
+        dialog.setOnShowListener(d -> { if (focus != null) focus.requestFocus(); });
+        dialog.show();
     }
 
     @Override

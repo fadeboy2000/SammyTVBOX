@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/fixed_dialog_item_bg"
+    android:focusable="true"
+    android:focusableInTouchMode="false"
+    android:layout_marginBottom="4dp"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/ag_touch_min"
+    android:paddingStart="@dimen/ag_space_4"
+    android:paddingEnd="@dimen/ag_space_4"
+    android:singleLine="true"
+    android:ellipsize="end"
+    android:textColor="@color/fixed_dialog_item_text"
+    android:textSize="@dimen/ag_text_body" />
