@@ -68,6 +68,8 @@ class VodFallbackPolicy {
      * 新尝试的代次更大，正常推进。旧代次的迟到回调（{@code seq <} 已推进的代次）直接丢弃。</p>
      */
     private int lastAdvancedSeq = -1;
+    /** 最近一次換線路／換站點的原因（顯示在切換提示上，讓使用者知道為什麼換）；手動換站點時為空。 */
+    private String reason = "";
 
     VodFallbackPolicy(VodPlaybackController controller, VodPlaybackState state, VodPlaybackHost host, VodDataSource dataSource) {
         this.controller = controller;
@@ -139,6 +141,7 @@ class VodFallbackPolicy {
     void manualSwitchSource() {
         // 每按一次換站點都重新給 MAX_DEPOT_HOPS 次換倉口機會（已搜過的倉口仍不會換回去）
         depotHops = 0;
+        reason = "";
         state.clearSources();
         state.clearFailedIds();
         state.clearTriedFlags();
@@ -296,6 +299,7 @@ class VodFallbackPolicy {
         int seq = controller.attemptSeq();
         if (seq <= lastAdvancedSeq) return;
         lastAdvancedSeq = seq;
+        reason = msg == null || msg.isEmpty() ? ResUtil.getString(R.string.error_no_playable_line) : msg;
         if (!Setting.isAutoFallback() && !host.getSite().isIndex()) {
             // msg 为空 = 这个源压根没有可播的东西（详情空 / 没有线路），不是超时也不是网络问题，
             // 提示「连接超时」会把老人往错误的方向上引，所以要分开说。
@@ -326,11 +330,18 @@ class VodFallbackPolicy {
         state.addTriedFlag(current.getFlag());
         for (Flag flag : flags) {
             if (state.getTriedFlags().contains(flag.getFlag())) continue;
-            host.showSwitchLine(flag);
+            if (reason.isEmpty()) host.showSwitchLine(flag);
+            else Notify.show(ResUtil.getString(R.string.play_switch_flag_reason, shortReason(), flag.getFlag()));
             controller.selectFlag(flag);
             return true;
         }
         return false;
+    }
+
+    /** 播放器的錯誤文字可能很長（含網址、例外類別），提示上只留前 24 個字。 */
+    private String shortReason() {
+        String text = reason.replaceAll("\\s+", " ").trim();
+        return text.length() > 24 ? text.substring(0, 24) + "…" : text;
     }
 
     /** 顺序换源：候选队列取第一个还没试过失败的；换源后从新源第一条线路重新顺序试。 */
@@ -354,7 +365,8 @@ class VodFallbackPolicy {
             search(host.getVodName(), manualSearch);
             return;
         }
-        host.showSwitchSource(item);
+        if (reason.isEmpty()) host.showSwitchSource(item);
+        else Notify.show(ResUtil.getString(R.string.play_switch_site_reason, shortReason(), item.getSiteName()));
         state.addFailedId(host.getVodId());
         // 换了数据源，线路完全是另一套，已试线路重新计
         state.clearTriedFlags();

@@ -34,10 +34,32 @@ public class VodPlaybackController {
      * 15 秒既能兜住真卡死的无限转圈，又给慢线路留足机会。</p>
      */
     private static final long START_TIMEOUT_MS = 15000L;
-    /** 看门狗到点时，若这 15 秒内仍有数据在传输（超过此字节数），视为「慢但在动」，再多等一轮。 */
-    private static final long TRANSFER_MIN_BYTES = 64 * 1024L;
-    /** 「有传输就继续等」的总上限：起播超过 90 秒仍没出画面，即使有零星传输也换。 */
+    /**
+     * 起播換線路／換站點的時機（2026-12-19 合理化，Mina）：
+     * <ul>
+     *   <li>每 15 秒看一次：這 15 秒內收到的資料 &lt; 100KB ⇒ 視為「沒有資料」，換；</li>
+     *   <li>≥ 100KB ⇒ 「慢但在動」，再等 15 秒；</li>
+     *   <li>一直有資料但仍沒畫面：起播總共收到 &lt; 2MB 最多等 90 秒，≥ 2MB（明顯順暢）最多等 150 秒。</li>
+     * </ul>
+     * 播放器本身的起播逾時（{@code PlayerManager}）也改成同一套規則，不會再在有資料時 15 秒硬切。
+     */
+    static final long TRANSFER_MIN_BYTES = 100 * 1024L;
+    /** 有零星傳輸時的總上限。 */
     private static final long START_MAX_WAIT_MS = 90000L;
+    /** 起播期間已收超過此量（順暢在傳）時的總上限。 */
+    static final long FLOWING_BYTES = 2 * 1024 * 1024L;
+    static final long START_MAX_WAIT_FLOWING_MS = 150000L;
+    /**
+     * 播放中斷線（已經看到畫面之後才出錯）：先在原線路原位置重新連線，不立刻換線路／站點。
+     * 10 分鐘內最多重連 {@link #MAX_RECONNECTS} 次，超過才走換線路／換站點。
+     */
+    private static final int MAX_RECONNECTS = 2;
+    private static final long RECONNECT_WINDOW_MS = 10 * 60 * 1000L;
+    private int reconnects;
+    private long reconnectWindowStart;
+    /** 開播後重看畫質的時間點：自適應串流常常先從低畫質開始，一次 8 秒就判死會誤換。 */
+    private static final long[] QUALITY_RECHECK_MS = {12000L, 20000L};
+    private int qualityChecks;
 
     private final VodPlaybackHost host;
     private final VodDataSource dataSource;
@@ -127,25 +149,33 @@ public class VodPlaybackController {
         int[] size = host.getVideoSize();
         if (size == null || size[0] <= 0 || size[1] <= 0) return;
         if (com.fongmi.android.tv.api.source.MinQuality.meets(size[0], size[1])) return;
+        // 自適應串流會先播低畫質再升上去：共看 3 次（8 秒、20 秒、40 秒）都不達標才換
+        if (qualityChecks < QUALITY_RECHECK_MS.length) {
+            App.post(qualityCheck, QUALITY_RECHECK_MS[qualityChecks++]);
+            return;
+        }
         String need = com.fongmi.android.tv.api.source.MinQuality.getName();
-        com.fongmi.android.tv.utils.Notify.show(ResUtil.getString(R.string.error_quality_low, need));
-        playbackError(ResUtil.getString(R.string.error_quality_low, need));
+        fail(ResUtil.getString(R.string.error_quality_low, need));
     }
 
     /** 看门狗到点：仍未出首帧（playRequestTime 未清零）按播放错误处理，走同一条换线/换源链路。 */
     private void onStartTimeout() {
         if (playRequestTime == 0L) return;
-        // 至少 15 秒「完全没有传输」才判定失败：仍在收数据（慢线路在缓冲）就再等 15 秒，总上限 START_MAX_WAIT_MS。
+        // 規則見 TRANSFER_MIN_BYTES 上方說明
         long now = rxBytes();
-        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && now - watchdogRxBytes > TRANSFER_MIN_BYTES;
-        if (transferring && System.currentTimeMillis() - playRequestTime < START_MAX_WAIT_MS) {
+        long elapsed = System.currentTimeMillis() - playRequestTime;
+        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && now - watchdogRxBytes >= TRANSFER_MIN_BYTES;
+        boolean flowing = now >= 0 && requestRxBytes >= 0 && now - requestRxBytes >= FLOWING_BYTES;
+        long cap = flowing ? START_MAX_WAIT_FLOWING_MS : START_MAX_WAIT_MS;
+        if (transferring && elapsed < cap) {
             watchdogRxBytes = now;
             App.post(startWatchdog, START_TIMEOUT_MS);
             return;
         }
         // ⚠ 文案只描述「发生了什么」，不带「正在尝试…」这类过程性措辞 ——
         // 这条消息一路传到顺序链的终点才展示，那时已经不再尝试，写着「正在尝试」会自相矛盾。
-        playbackError(ResUtil.getString(R.string.error_play_timeout));
+        if (!transferring) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
+        else fail(ResUtil.getString(R.string.error_play_too_slow, elapsed / 1000));
     }
 
     /** 本次起播是否真的出过首帧（异步回调回来时用它判断「还要不要继续换」）。 */
@@ -173,6 +203,7 @@ public class VodPlaybackController {
         // 首帧已出，撤销起播看门狗
         cancelStartWatchdog();
         App.removeCallbacks(qualityCheck);
+        qualityChecks = 0;
         // 關掉自動換線路時不檢查：沒有下一條可換，擋掉只會讓畫面停掉
         if (com.fongmi.android.tv.api.source.MinQuality.minHeight() > 0 && com.fongmi.android.tv.setting.Setting.isAutoFallback()) App.post(qualityCheck, QUALITY_CHECK_MS);
         state.clearTriedFlags();
@@ -315,13 +346,23 @@ public class VodPlaybackController {
     }
 
     public void selectEpisode(Episode item) {
+        selectEpisode(item, true);
+    }
+
+    /**
+     * @param notify 全螢幕時是否提示「準備播放：集名」。只有使用者選集／自動下一集才提示；
+     *               換線路、換站點（自動或手動）走 {@link #seamless} 時不提示 —— 以前每換一次就跳一次
+     *               「準備播放」，看起來像每個片源都出問題，其實只是換線路的過程。
+     */
+    private void selectEpisode(Episode item, boolean notify) {
         if (!state.hasFlags()) return;
+        resetReconnects();
         saveCurrentHistory();
         Flag selected = state.getFlag();
         for (Flag flag : state.getFlags()) flag.toggle(flag == selected, item);
         historyPolicy.updateEpisode(state.getHistory(), state.getFlag(), item);
         host.renderEpisodeSelection(item);
-        if (host.isFullscreenForPlayback()) host.showEpisodeReady(item);
+        if (notify && host.isFullscreenForPlayback()) host.showEpisodeReady(item);
         playEpisode(item);
     }
 
@@ -384,6 +425,7 @@ public class VodPlaybackController {
     }
 
     private void switchSource(Vod item) {
+        resetReconnects();
         saveCurrentHistory();
         preloader.clear();
         state.clearPlayRequest();
@@ -402,7 +444,45 @@ public class VodPlaybackController {
         fallbackPolicy.manualSwitchSource();
     }
 
+    /** 播放器回報錯誤（onError）。已經看到畫面後才斷：先原地重連，見 {@link #MAX_RECONNECTS}。 */
     public void playbackError(String msg) {
+        if (started && tryReconnect()) return;
+        fail(msg);
+    }
+
+    private void resetReconnects() {
+        reconnects = 0;
+        reconnectWindowStart = 0L;
+    }
+
+    /**
+     * 播放中斷線：同一線路、同一位置重新取網址再播（很多站點的網址有時效，重取比換站點好）。
+     * 重連後若 15 秒內起不來，看門狗會照起播規則判定，那時才換線路／站點。
+     */
+    private boolean tryReconnect() {
+        if (host.isHostFinishing() || !state.hasEpisode() || state.getPlayingRequest() == null) return false;
+        long now = System.currentTimeMillis();
+        if (now - reconnectWindowStart > RECONNECT_WINDOW_MS) {
+            reconnectWindowStart = now;
+            reconnects = 0;
+        }
+        if (reconnects >= MAX_RECONNECTS) return false;
+        reconnects++;
+        App.removeCallbacks(qualityCheck);
+        // 位置：onTimeChanged 每秒寫進 history，斷線後 player 位置可能已歸零，所以只在有效時補寫
+        long position = host.getPlayerPosition();
+        History history = state.getHistory();
+        if (history != null && position > 0) history.setPosition(position);
+        com.fongmi.android.tv.utils.Notify.show(R.string.play_reconnect);
+        preloader.clear();
+        host.stopPlaybackForRefresh();
+        restorePlaybackSelection(state.getPlayingRequest());
+        requestSelectedEpisode();
+        return true;
+    }
+
+    /** 確定這條線路失敗：計分並交給換線路／換站點的順序鏈。 */
+    private void fail(String msg) {
         App.removeCallbacks(qualityCheck);
         com.fongmi.android.tv.api.source.SiteScore.failure(host.getVodKey());
         playRequestTime = 0L;
@@ -654,7 +734,7 @@ public class VodPlaybackController {
             episode = episodes.get(0);
             if (history != null) history.setVodRemarks(episode.getName());
             host.renderQualityVisible(episode.isSelected() && state.getQuality().getUrl().isMulti());
-            selectEpisode(episode);
+            selectEpisode(episode, false);
             return;
         }
         // R129：⛔ 这里原本是 `if (episode.isSelected()) return;` —— **必须删掉**。
@@ -664,7 +744,7 @@ public class VodPlaybackController {
         //   所以其它线路的第 1 集**一直是 selected**；换线时集名对不上就退化成「取第 1 集」，
         //   本条判断几乎必然命中 ⇒ 表现为「自动换线但像跳过、没有任何尝试播放的动作」。
         if (history != null) history.setVodRemarks(episode.getName());
-        selectEpisode(episode);
+        selectEpisode(episode, false);
     }
 
     private void mergeFlag(Flag activated, Flag item) {
