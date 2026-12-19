@@ -14,6 +14,7 @@ import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.player.extractor.Source;
 import com.fongmi.android.tv.utils.Formatters;
+import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.net.OkHttp;
 
 import java.time.LocalDate;
@@ -43,9 +44,18 @@ public class LiveApi {
         String today = LocalDate.now(zoneId).format(Formatters.DATE);
         // b102（複審）：先抓今天（畫面要顯示的那天），再補昨天、明天。以前昨天排第一，昨天慢就把外層 5 秒用完，
         //       今天明明有快取也可能拿到空結果。
-        for (int offset : new int[]{0, -1, 1}) {
-            if (Thread.currentThread().isInterrupted()) break;
-            fetchEpgDay(item, zoneId, offset);
+        // b104（issue 13 P2）：只有今天在這裡等；昨天、明天改到背景各自補抓。以前三天排在同一個 5 秒裡，
+        //       昨天慢（例如 6 秒）時外層逾時，今天明明抓到了畫面還是空的。
+        if (!Thread.currentThread().isInterrupted()) fetchEpgDay(item, zoneId, 0);
+        for (int offset : new int[]{-1, 1}) {
+            if (!needEpgDay(item, zoneId, offset)) continue;
+            Task.execute(() -> {
+                try {
+                    fetchEpgDay(item, zoneId, offset);
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                }
+            });
         }
         return item.getDataList().stream().filter(epg -> epg.equal(today)).findFirst().orElseGet(Epg::new).selected();
     }
@@ -76,14 +86,23 @@ public class LiveApi {
         }
     }
 
+    private static boolean needEpgDay(@NonNull Channel item, @NonNull ZoneId zoneId, int offset) {
+        String date = LocalDate.now(zoneId).plusDays(offset).format(Formatters.DATE);
+        String url = item.getEpg().replace("{date}", date);
+        return url.startsWith("http") && item.getDataList().stream().noneMatch(epg -> epg.equal(date));
+    }
+
     private static void fetchEpgDay(@NonNull Channel item, @NonNull ZoneId zoneId, int offset) {
         String date = LocalDate.now(zoneId).plusDays(offset).format(Formatters.DATE);
         String url = item.getEpg().replace("{date}", date);
-        boolean need = url.startsWith("http") && item.getDataList().stream().noneMatch(epg -> epg.equal(date));
+        boolean need = needEpgDay(item, zoneId, offset);
         // 單日節目表有讀取上限與整體逾時（以前整份讀成字串，沒有上限）；讀失敗回空字串、保留原資料
         if (!need) return;
         String body = OkHttp.string(url, null, EPG_DAY_MAX_BYTES, EPG_DAY_TIMEOUT);
         if (body.isEmpty()) return;
-        item.setData(Epg.objectFrom(body, item.getTvgId(), zoneId));
+        Epg epg = Epg.objectFrom(body, item.getTvgId(), zoneId);
+        // 解析失敗（空殼、日期空白）不要塞進去，免得佔掉八天視窗的一格
+        if (epg == null || android.text.TextUtils.isEmpty(epg.getDate())) return;
+        item.setData(epg, zoneId);
     }
 }

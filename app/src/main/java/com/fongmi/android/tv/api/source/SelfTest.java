@@ -77,14 +77,18 @@ public final class SelfTest {
         stop.set(true);
         // b102（複審）：寫檔 + fsync 移到背景。markStopped 和 saveState 共用同一把鎖，
         // 測試執行緒正在落盤時，主執行緒會卡住（按鍵、文字都慢半拍）。stop 旗標已先設好，之後不會再有 saveState 蓋掉它。
-        new Thread(SelfTest::markStopped, "SelfTestStop").start();
+        // b104（issue 13 P2）：記下「按停止時」是哪一輪。背景寫檔晚到、下一輪已經開始時，不能把新一輪標成停止、
+        //       也不能取消新一輪的看門狗。
+        JsonObject round = state;
+        String reason = stopReason;
+        new Thread(() -> markStopped(round, reason), "SelfTestStop").start();
     }
 
-    private static synchronized void markStopped() {
-        if (state == null) return;
+    private static synchronized void markStopped(JsonObject round, String reason) {
+        if (round == null || state != round) return;
         try {
             state.addProperty("stopped", true);
-            state.addProperty("reason", stopReason);
+            state.addProperty("reason", reason);
             state.addProperty("time", System.currentTimeMillis());
             File file = stateFile();
             File tmp = new File(file.getPath() + ".tmp");
@@ -135,7 +139,7 @@ public final class SelfTest {
     private static final int MAX_RESUMES = 80;
     // 2026-12-14：從 3 分鐘放寬到 12 小時 —— 被關掉後不管多久才打開都接著測（另有看門狗鬧鐘自動叫回）
     private static final long RESUME_WINDOW = 12 * 3600 * 1000L;
-    private static JsonObject state;
+    private static volatile JsonObject state;
     private static final java.util.Set<String> inflight = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
     private static final java.util.Set<String> doneKeys = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
 

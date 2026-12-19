@@ -58,6 +58,11 @@ public final class SiteVisibility {
         depotUrl = url;
     }
 
+    /** 目前記錄的 depot 原始 URL（parseDepot 失敗時用來還原，免得停用設定換到別的桶）。 */
+    public static String getDepotUrl() {
+        return depotUrl;
+    }
+
     /** 当前配置的指纹：depot 原始 URL 优先，其次当前配置 URL；都没有时用 {@code default}。 */
     public static String fingerprint() {
         String url = depotUrl;
@@ -209,6 +214,8 @@ public final class SiteVisibility {
      */
     public static void prune(List<Site> all) {
         try {
+            // b104（issue 13 第 1 項）：沒有任何站點（純直播配置、載入失敗）時不修剪，否則停用設定會整桶清空
+            if (all == null || all.isEmpty()) return;
             Set<String> disabled = load();
             if (disabled.isEmpty()) return;
             Set<String> keys = new HashSet<>();

@@ -106,7 +106,8 @@ public class UpdateCenter {
             App.post(() -> {
                 // 期间状态变了（使用者已经开始安装/重下）就不插手
                 if (!UpdateState.isDownloaded() || UpdateState.getFile() != cached) return;
-                if (cached != null) Path.clear(cached);
+                // b104：舊包不在這裡刪 —— 系統安裝器可能正拿著它的網址在裝。每版檔名不同，新版不會蓋到它；
+                //       下次開 App 時 AutoUpdate.restore 會把用不到的舊包清掉。
                 if (beforeAvailable != null) beforeAvailable.run();
                 UpdateState.available(newer);
             });
@@ -136,7 +137,7 @@ public class UpdateCenter {
         if (UpdateState.isDownloading() && UpdateService.isRunning()) return;
         UpdateInfo.Asset asset = info.getAsset();
         UpdateState.downloading(info, mirror, asset.getSize());
-        UpdateService.start(App.get(), urls(mirror, asset.getUrl()), info.getVersion(), asset.getSize());
+        UpdateService.start(App.get(), urls(mirror, asset.getUrl()), info.getVersion(), asset.getSize(), info.getTag().matches("^[bB]\\d+-.*") ? info.versionCode() : 0);
     }
 
     /**

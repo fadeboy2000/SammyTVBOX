@@ -78,16 +78,32 @@ public class EpgParser {
             // b102（複審）：先下載到候選檔，確認是節目表（gzip 或含 <tv 的 XML，而不是錯誤頁）才換掉舊快取。
             //       以前下載成功就直接覆蓋，錯誤頁也會把完整的舊節目表蓋掉，而且檔案時間是新的、6 小時內不再重抓。
             File candidate = new File(file.getPath() + ".new");
+            File candidateXml = new File(file.getPath() + ".new.xml");
             try {
                 Download.create(url, candidate).maxBytes(MAX_DOWNLOAD_BYTES).get();
                 if (!looksLikeEpg(candidate)) throw new java.io.IOException("not an EPG file");
+                // b104（issue 13 P2）：整份讀完驗證才取代舊檔。以前只看開頭 8KB：空白 <tv></tv>、
+                //       中途截斷、解壓失敗的檔案都會蓋掉上一份可用的節目表。
+                boolean gz = isGzip(candidate);
+                File xml = candidate;
+                if (gz) {
+                    if (!FileUtil.gzipDecompress(candidate, candidateXml, MAX_XML_BYTES)) throw new java.io.IOException("gzip decompress failed");
+                    xml = candidateXml;
+                }
+                String bad = checkXml(xml);
+                if (bad != null) throw new java.io.IOException(bad);
+                if (gz) Path.move(candidateXml, Path.epg(file.getName() + ".xml"));
                 Path.move(candidate, file);
+                // gzip 已經解壓並放好，下面不用再解一次
+                if (gz) refresh = false;
             } catch (Throwable e) {
                 Path.clear(candidate);
-                // 下載失敗（斷網、截斷、超過上限）：下載是先寫暫存檔，上一版快取還在就照用，播放不受影響。
+                // 下載失敗（斷網、截斷、超過上限、內容不完整）：上一版快取還在就照用，播放不受影響。
                 if (!Path.exists(file)) throw e;
                 Log.w(TAG, "download failed, using previous cache: " + e.getMessage());
                 refresh = false;
+            } finally {
+                Path.clear(candidateXml);
             }
         }
         boolean gzip = isGzip(file);
@@ -114,6 +130,42 @@ public class EpgParser {
         if (!Path.exists(file)) return "file-missing";
         if (!isToday(file.lastModified())) return "not-today";
         if (System.currentTimeMillis() - file.lastModified() > TimeUnit.HOURS.toMillis(6)) return "older-than-6h";
+        return null;
+    }
+
+    /**
+     * 完整讀一遍候選節目表（串流，不建物件）：要能讀到文件結尾、至少有一筆節目，
+     * 而且最晚的節目結束日不早於昨天（涵蓋不足的舊檔不算）。
+     *
+     * @return null = 可用；否則是不能用的原因
+     */
+    private static String checkXml(File file) {
+        if (!Path.exists(file) || file.length() == 0) return "empty EPG";
+        int programmes = 0;
+        String latest = "";
+        try (InputStream input = new BufferedInputStream(new FileInputStream(file), 64 * 1024)) {
+            XmlPullParser parser = Xml.newPullParser();
+            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
+            parser.setInput(input, null);
+            int event = parser.getEventType();
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (Thread.currentThread().isInterrupted()) return "interrupted";
+                if (event == XmlPullParser.START_TAG && parser.getDepth() == 2 && "programme".equals(parser.getName())) {
+                    programmes++;
+                    String stop = parser.getAttributeValue(null, "stop");
+                    if (stop != null && stop.trim().length() >= 8) {
+                        String day = stop.trim().substring(0, 8);
+                        if (day.compareTo(latest) > 0) latest = day;
+                    }
+                }
+                event = parser.next();
+            }
+        } catch (Throwable e) {
+            return "incomplete EPG: " + e.getMessage();
+        }
+        if (programmes == 0) return "EPG has no programmes";
+        String yesterday = LocalDate.now().minusDays(1).format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+        if (!latest.isEmpty() && latest.compareTo(yesterday) < 0) return "EPG out of date: " + latest;
         return null;
     }
 
@@ -329,7 +381,7 @@ public class EpgParser {
                     String tvgId = channel.getTvgId();
                     Map<String, Epg> dateMap = result.epgMap.get(tvgId);
                     if (dateMap != null) {
-                        channel.setDataList(new ArrayList<>(dateMap.values()));
+                        channel.setDataList(new ArrayList<>(dateMap.values()), live.getZoneId());
                         counts[0]++;
                     } else {
                         counts[1]++;

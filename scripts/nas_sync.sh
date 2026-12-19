@@ -107,33 +107,74 @@ md5_remote() {
   done
   return 1
 }
+# b104（issue 13 P2）：拿不到 MD5 的檔案先記下來，一分鐘後補驗一次。仍拿不到就標記「部分驗證」：
+#   不在這版放 verified.txt，清舊版時一定保留最後一個完整驗證過的版本。
+check_md5() {
+  local sub="$1" f="$2" name local_md5 remote_md5=""
+  name=$(basename "$f")
+  local_md5=$(md5sum "$f" | cut -d' ' -f1)
+  for try in 1 2 3; do
+    remote_md5=$(md5_remote "$DEST/$sub/$name") && break
+    remote_md5=""; sleep 5
+  done
+  if [ -z "$remote_md5" ]; then return 2; fi
+  [ "$remote_md5" = "$local_md5" ] || { echo "::error::content mismatch $name: nas=$remote_md5 local=$local_md5"; exit 1; }
+  echo "md5 ok $name $local_md5"
+  echo "$local_md5  $sub/$name" >> "$work/verified.txt"
+}
+: > "$work/verified.txt"
+pending=()
 for sub in "TV-小米盒子5" "手機"; do
   for f in "$work/up/$sub"/*; do
-    name=$(basename "$f")
-    local_md5=$(md5sum "$f" | cut -d' ' -f1)
-    remote_md5=""
-    for try in 1 2 3; do
-      remote_md5=$(md5_remote "$DEST/$sub/$name") && break
-      remote_md5=""; sleep 5
-    done
-    if [ -n "$remote_md5" ]; then
-      [ "$remote_md5" = "$local_md5" ] || { echo "::error::content mismatch $name: nas=$remote_md5 local=$local_md5"; exit 1; }
-      echo "md5 ok $name $local_md5"
-    else
-      echo "::warning::NAS MD5 check unavailable for $name (size check passed)"
-    fi
+    rc=0; check_md5 "$sub" "$f" || rc=$?
+    [ "$rc" = 2 ] && pending+=("$sub|$f")
   done
 done
+if [ "${#pending[@]}" -gt 0 ]; then
+  echo "MD5 unavailable for ${#pending[@]} file(s), re-checking in 60s"
+  sleep 60
+  still=()
+  for item in "${pending[@]}"; do
+    rc=0; check_md5 "${item%%|*}" "${item#*|}" || rc=$?
+    [ "$rc" = 2 ] && still+=("$item")
+  done
+  pending=("${still[@]+"${still[@]}"}")
+fi
+if [ "${#pending[@]}" -gt 0 ]; then
+  for item in "${pending[@]}"; do echo "::warning::NAS MD5 check unavailable for $(basename "${item#*|}") (size check passed) — build marked partially verified"; done
+  VERIFIED=0
+else
+  VERIFIED=1
+  curl -fsS -m 120 -X POST "$B/entry.cgi?api=SYNO.FileStation.Upload&version=2&method=upload&_sid=$SID" \
+    --form-string "path=$DEST" --form-string create_parents=true --form-string overwrite=true \
+    -F "file=@$work/verified.txt" | grep -q '"success":true' || { echo "::warning::could not write verified.txt"; VERIFIED=0; }
+fi
+echo "verification: $([ "$VERIFIED" = 1 ] && echo complete || echo partial)"
 
-# 只留最新 $KEEP 版
-old=$(curl -fsS -m 30 -G "$B/entry.cgi" -d api=SYNO.FileStation.List -d version=2 -d method=list \
+# 只留最新 $KEEP 版；另外永遠保留「最新一個完整驗證過（有 verified.txt）」的版本
+dirs=$(curl -fsS -m 30 -G "$B/entry.cgi" -d api=SYNO.FileStation.List -d version=2 -d method=list \
   --data-urlencode "folder_path=$ROOT" -d filetype=dir --data-urlencode "_sid=$SID" \
   | python3 -c '
 import sys,json,re
-keep=int(sys.argv[1]); fs=json.load(sys.stdin)["data"]["files"]
+fs=json.load(sys.stdin)["data"]["files"]
 b=[(int(m.group(1)),f["path"]) for f in fs if (m:=re.match(r"b(\d+)-",f["name"]))]
 b.sort(reverse=True)
-print(json.dumps([p for _,p in b[keep:]],ensure_ascii=False))' "$KEEP")
+print("\n".join(p for _,p in b))')
+has_marker() {
+  curl -fsS -m 30 -G "$B/entry.cgi" -d api=SYNO.FileStation.List -d version=2 -d method=list \
+    --data-urlencode "folder_path=$1" -d filetype=file --data-urlencode "_sid=$SID" \
+    | python3 -c 'import sys,json;d=json.load(sys.stdin);sys.exit(0 if any(f["name"]=="verified.txt" for f in (d.get("data") or {}).get("files",[])) else 1)'
+}
+last_verified=""
+while IFS= read -r dir; do
+  [ -z "$dir" ] && continue
+  if has_marker "$dir"; then last_verified="$dir"; break; fi
+done <<< "$dirs"
+echo "last fully verified build: ${last_verified:-none}"
+old=$(printf '%s\n' "$dirs" | sed '/^$/d' | tail -n +$((KEEP + 1)) | python3 -c '
+import sys,json
+keep=sys.argv[1]
+print(json.dumps([l.strip() for l in sys.stdin if l.strip() and l.strip()!=keep],ensure_ascii=False))' "$last_verified")
 if [ "$old" != "[]" ]; then
   echo "remove old builds: $old"
   curl -fsS -m 60 -X POST "$B/entry.cgi" -d api=SYNO.FileStation.Delete -d version=2 -d method=start \
