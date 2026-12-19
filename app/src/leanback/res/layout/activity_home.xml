@@ -43,17 +43,17 @@
                  ① 文字恒为 @string/app_name，**代码里不再 setText** ⇒ 不随站源 / 配置 / 网络状态变动；
                  ② 本控件与整条 toolbar **恒显示**，不得再按列表选中位置切换 visibility。
                  这样「没有数据源 / 没有网络」时标题与时间区域也一定在（原先就是被 toggle 隐藏掉的）。
-                 ellipsize=marquee + singleLine 保留：换语言后软件名可能超宽，靠跑马灯兜底
-                 （跑马灯开关是 setFocus 里的 setSelected(true)，与焦点无关）。 -->
+                 2026-12-19：不再用跑馬燈（換字體/字級時常捲到一半停住，只看到「山米看電影」）。
+                 改由 ui/custom/FitTitle 依欄位寬度自動縮放字級，整句永遠完整顯示。 -->
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/ag_space_4"
                 android:layout_weight="1"
-                android:ellipsize="marquee"
+                android:ellipsize="end"
                 android:focusable="false"
-                android:singleLine="true"
+                android:maxLines="1"
                 android:fontFamily="?attr/ag_title_font"
                 android:text="@string/app_name"
                 android:textColor="?attr/ag_text"

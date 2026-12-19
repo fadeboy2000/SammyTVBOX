@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 倉口對話框文字：跟著目前風格的文字色走（原本寫死成日式的深墨色，
+     深色風格的深紫底上就看不到；聚焦列用主色淡底，字一樣用該風格的主文字色）。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/ag_primary_text" android:state_focused="true" />
+    <item android:color="?attr/ag_text" />
+</selector>

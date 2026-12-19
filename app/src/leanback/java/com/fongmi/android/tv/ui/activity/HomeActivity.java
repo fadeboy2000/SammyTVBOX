@@ -647,6 +647,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     protected void initView(Bundle savedInstanceState) {
         mResult = Result.empty();
         mDecor = com.fongmi.android.tv.ui.custom.HomeDecor.create(this, mBinding, this);
+        com.fongmi.android.tv.ui.custom.FitTitle.install(mBinding.title);
         mClock = Clock.create(mBinding.clock);
         mBinding.progressLayout.showProgress();
         // 电视端只申请通知权限：本端 FileChooser 走自带 FileActivity（useInternal 恒 true），
@@ -1834,7 +1835,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      * 引到右上角一个「闪烁、无描边、操作隐蔽」的地方（详见方法内的说明）。</p>
      */
     private void setFocus() {
-        mBinding.title.setSelected(true);
+        com.fongmi.android.tv.ui.custom.FitTitle.install(mBinding.title);
         // ⛔⛔ 2026-10-17 移除「让标题可聚焦」：原先这里 `App.post(() -> mBinding.title.setFocusable(true), 500)`
         // 会在 500ms 后把标题改成可聚焦，于是：
         //   ① 老人在内容区按「上」时焦点会跑到右上角标题上，而标题的焦点态是**闪烁动画**（不是

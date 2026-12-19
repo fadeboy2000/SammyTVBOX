@@ -250,6 +250,11 @@
 
 
     <string name="play_switch_site">正在切換站源至「<xliff:g name="name">%s</xliff:g>」</string>
+    <string name="play_switch_flag_reason">%1$s，換到線路「%2$s」</string>
+    <string name="play_switch_site_reason">%1$s，換到站點「%2$s」</string>
+    <string name="play_reconnect">播放中斷，正在原線路重新連線…</string>
+    <string name="error_play_no_data">%1$d 秒內幾乎沒有收到影片資料</string>
+    <string name="error_play_too_slow">等了 %1$d 秒仍無法開始播放</string>
 
 
 

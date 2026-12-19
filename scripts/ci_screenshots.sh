@@ -290,6 +290,7 @@ if [ "$FLAVOR" = "leanback" ]; then
     adb shell cat /sdcard/ui.xml | grep -q 'text="取消"' || { key KEYCODE_DPAD_CENTER; sleep 2; }
     [ "$n" = 1 ] && shot "05-style-list" 1
     [ "$n" = 9 ] && shot "05-style-list-end" 1
+    [ "$n" = 5 ] && shot "05-style-list-dark" 1
     key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
     shot "05-style$n-setting" 4
     # 切換後 App 必須還在前台（之前從桌面啟動時切換會整個關掉）
@@ -304,6 +305,14 @@ if [ "$FLAVOR" = "leanback" ]; then
       adb shell cat /sdcard/ui.xml | grep -q 'text="海報模式"' && key KEYCODE_DPAD_CENTER
     fi
     shot "05-style$n-home" 3
+    # 換倉口對話框在每種風格下都要看得清楚（深色風格曾經白底淺字）
+    if tap_text '換倉口' "depot-$n"; then
+      sleep 2
+      adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+      adb shell cat /sdcard/ui.xml | grep -q '選擇倉口' || { key KEYCODE_DPAD_CENTER; sleep 2; }
+      shot "05-style$n-depot" 2
+      key KEYCODE_BACK; sleep 2
+    fi
     # 復古電視（按鈕在右）／電影院（按鈕在左）：返回→焦點到面板；往影片走→回影片；一路往面板走→進面板
     # 3=復古電視(右) 4=電影院(左) 7=魔法學院(左) 8=愛情信箱(右) 9=極簡(左)
     if [ "$n" = 3 ] || [ "$n" = 4 ] || [ "$n" = 7 ] || [ "$n" = 8 ] || [ "$n" = 9 ]; then
