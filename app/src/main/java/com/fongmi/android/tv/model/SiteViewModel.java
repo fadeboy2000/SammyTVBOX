@@ -103,8 +103,8 @@ public class SiteViewModel extends ViewModel {
         // ⚠ 结算回调来自搜索线程池（directExecutor 直投）—— 必须抛回主线程，调用方会直接改界面。
         // b102（複審）：不用 postValue —— 主執行緒忙時多站結果會被合併成最後一筆，畫面卻當成一站，結果就漏了。
         //       每站各自 post 到主執行緒再 setValue，一筆都不丟。
-        searches.start(sites, site -> SearchTask.create(site, keyword, quick), result -> App.post(() -> search.setValue(result)),
-                onDone == null ? null : () -> App.post(onDone));
+        // b104：搜尋器自己 post 回主執行緒，並在 post 之後再核對輪次（舊一輪的結果不會落到新畫面）
+        searches.start(sites, site -> SearchTask.create(site, keyword, quick), search::setValue, onDone);
     }
 
     private void execute(TaskType type, MutableLiveData<Result> liveData, Callable<Result> callable) {

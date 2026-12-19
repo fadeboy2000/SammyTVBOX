@@ -166,6 +166,21 @@ public class UpdateState {
     }
 
     /**
+     * b104：換一條下載網址重新開始：已下載、速度、百分比歸零，總大小改回發行大小（不知道就 0）。
+     * 以前沿用上一條的數字：第一條回 1 KB 錯誤檔、第二條沒有長度時，完成後還顯示 1,024 / 1,024。
+     */
+    public static void restart(long totalBytes) {
+        lastProgressAt = 0;
+        mutate(() -> {
+            phase = PHASE_DOWNLOADING;
+            total = Math.max(0, totalBytes);
+            progress = 0;
+            downloaded = 0;
+            speed = 0;
+        });
+    }
+
+    /**
      * 进度更新（由下载线程高频调用）。
      *
      * <p>⚠ 必须节流：Download 的写盘缓冲是 16KB，94MB 安装包会产生约 6000 次回调。
@@ -198,7 +213,14 @@ public class UpdateState {
             progress = 100;
             file = apk;
             speed = 0;
-            if (total > 0) downloaded = total;
+            // b104：完成時以實際檔案大小為準
+            long length = apk == null ? 0 : apk.length();
+            if (length > 0) {
+                total = length;
+                downloaded = length;
+            } else if (total > 0) {
+                downloaded = total;
+            }
         });
     }
 

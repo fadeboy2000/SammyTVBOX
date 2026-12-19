@@ -98,14 +98,28 @@ public final class AutoUpdate implements UpdateState.Listener {
             // 上次沒下載完的暫存檔（b103 起先寫 update-N.part，驗證過才改名成 update.apk）
             File[] parts = Path.cache().listFiles((dir, name) -> name.startsWith("update-") && name.endsWith(".part"));
             if (parts != null && !UpdateService.isRunning()) for (File part : parts) Path.clear(part);
-            File file = new File(Path.cache(), "update.apk");
-            if (!file.exists()) return;
-            PackageInfo info = App.get().getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
-            boolean newer = info != null && App.get().getPackageName().equals(info.packageName) && PackageInfoCompat.getLongVersionCode(info) > BuildConfig.VERSION_CODE;
-            if (!newer) {
-                Path.clear(file);
-                return;
+            // b104：每版各自一個 update-<版號>.apk（舊版是 update.apk）。留最新、且比目前安裝版新的那一個，其餘清掉。
+            //       這時上次開 App 時交給安裝器的檔案已經用完了，可以安全清理。
+            // 這次開 App 已經在下載／已有下載好的包時不清（不能刪到正在用的檔）
+            if (UpdateService.isRunning() || UpdateState.isBusy() || UpdateState.isDownloaded()) return;
+            File[] apks = Path.cache().listFiles((dir, name) -> name.equals("update.apk") || (name.startsWith("update-") && name.endsWith(".apk")));
+            if (apks == null || apks.length == 0) return;
+            File best = null;
+            PackageInfo bestInfo = null;
+            for (File apk : apks) {
+                PackageInfo item = App.get().getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+                boolean newer = item != null && App.get().getPackageName().equals(item.packageName) && PackageInfoCompat.getLongVersionCode(item) > BuildConfig.VERSION_CODE;
+                if (newer && (bestInfo == null || PackageInfoCompat.getLongVersionCode(item) > PackageInfoCompat.getLongVersionCode(bestInfo))) {
+                    if (best != null) Path.clear(best);
+                    best = apk;
+                    bestInfo = item;
+                } else {
+                    Path.clear(apk);
+                }
             }
+            if (best == null) return;
+            File file = best;
+            PackageInfo info = bestInfo;
             App.post(() -> {
                 if (UpdateState.isBusy() || UpdateState.isDownloaded()) return;
                 UpdateState.downloaded(file, PackageInfoCompat.getLongVersionCode(info));

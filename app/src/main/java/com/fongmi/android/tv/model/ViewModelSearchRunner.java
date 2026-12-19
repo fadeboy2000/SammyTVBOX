@@ -2,24 +2,27 @@ package com.fongmi.android.tv.model;
 
 import androidx.annotation.NonNull;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.Task;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.common.util.concurrent.SettableFuture;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -38,7 +41,32 @@ final class ViewModelSearchRunner {
      * <p>静态共享而非每 ViewModel 一个：详情页 ViewModel 生命周期短，频繁建池开销大；
      * 同时最多一两个页面在搜索，不会互相饿死。</p>
      */
-    private static final ListeningExecutorService SEARCH_POOL = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(6));
+    private static final int THREADS = 6;
+
+    /**
+     * b104（issue 13 第 4 項）：不理會中斷、超過 30 秒還不退出的站點，最多額外補幾條執行緒。
+     * 卡住的執行緒會一直佔著池子；以前 6 條全卡住時，同一輪排隊的站點和下一輪搜尋都輪不到。
+     * 補位有上限（不會無限增開），卡住的站點真的退出後就收回。
+     */
+    private static final int MAX_EXTRA = 6;
+
+    private static final ThreadPoolExecutor SEARCH_POOL = new ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+    private static int extra;
+
+    private static synchronized boolean borrow() {
+        if (extra >= MAX_EXTRA) return false;
+        extra++;
+        SEARCH_POOL.setMaximumPoolSize(THREADS + extra);
+        SEARCH_POOL.setCorePoolSize(THREADS + extra);
+        return true;
+    }
+
+    private static synchronized void giveBack() {
+        if (extra <= 0) return;
+        extra--;
+        SEARCH_POOL.setCorePoolSize(THREADS + extra);
+        SEARCH_POOL.setMaximumPoolSize(THREADS + extra);
+    }
 
     /**
      * b103：一輪搜尋裡，站點最晚要在送出後這麼久「開始跑」，超過就略過（算逾時）。
@@ -47,8 +75,12 @@ final class ViewModelSearchRunner {
      * 一輪搜尋會連跑好幾分鐘、每個站點（包括會讓程式整個關掉的）都真的被執行，
      * 點進影片後背景還在搜、搶詳情頁換源的執行緒。電視盒記憶體小，就是「搜尋到一半黑畫面、跳回搜尋頁」。
      * 現在：開始跑的站點仍各有完整 30 秒；但送出 30 秒後還沒輪到的就不跑了，整輪最長約 60 秒。</p>
+     *
+     * <p>b104：這個期限改由獨立排程器在送出後 30 秒主動結算（以前要等到取得執行緒才檢查，
+     * 執行緒全卡住時永遠檢查不到）；另有整輪 60 秒的總結算，保證每輪都會收尾一次。</p>
      */
     private static final long START_WINDOW = Constant.TIMEOUT_SEARCH;
+    private static final long ROUND_LIMIT = START_WINDOW + Constant.TIMEOUT_SEARCH;
 
     private final List<Future<?>> futures;
     private final AtomicInteger epoch;
@@ -69,12 +101,28 @@ final class ViewModelSearchRunner {
         int current = nextEpoch();
         cancelFutures();
         if (sites.isEmpty()) {
-            if (onDone != null) onDone.run();
+            if (onDone != null) post(current, onDone);
             return;
         }
         AtomicInteger remaining = new AtomicInteger(sites.size());
-        long startBy = android.os.SystemClock.elapsedRealtime() + START_WINDOW;
-        sites.forEach(site -> execute(taskFactory.apply(site), current, onResult, remaining, onDone, startBy));
+        AtomicBoolean done = new AtomicBoolean(false);
+        Runnable finish = () -> {
+            // 整輪只結算一次；結算回主執行緒前再核對輪次，換了一輪就丟掉
+            if (remaining.decrementAndGet() == 0 && onDone != null && done.compareAndSet(false, true)) post(current, onDone);
+        };
+        List<SettableFuture<Result>> round = new ArrayList<>();
+        sites.forEach(site -> round.add(execute(taskFactory.apply(site), current, onResult, finish)));
+        // 整輪總時限：不管站點有沒有回應中斷，60 秒時把還沒結束的全部算逾時，這輪一定會收尾
+        futures.add(Task.scheduler().schedule(() -> {
+            for (SettableFuture<Result> future : round) future.setException(new TimeoutException("search round limit"));
+        }, ROUND_LIMIT, TimeUnit.MILLISECONDS));
+    }
+
+    /** 回主執行緒前再核對一次輪次：排在主執行緒佇列裡的舊結果不會蓋到新一輪的畫面。 */
+    private void post(int current, Runnable action) {
+        App.post(() -> {
+            if (epoch.get() == current) action.run();
+        });
     }
 
     void stop() {
@@ -97,24 +145,25 @@ final class ViewModelSearchRunner {
      * <p>⛔ 旧写法只处理 {@code onSuccess}（{@code Task.callback(onSuccess)} 的 onFailure 传 null），
      * 于是「请求异常 / 30 秒超时」的站源<b>永远不会回报</b> —— 这正是「必须靠定时器猜搜完没有」的根因。
      * 现在失败也计入 {@code remaining}：到 0 就是「真的所有人都说过了」。</p>
+     *
+     * <p>b104：三道期限都由排程器主動觸發，不依賴搜尋執行緒：送出 30 秒還沒開始 → 略過（佇列裡的工作取消）；
+     * 開始後 30 秒 → 逾時並中斷，執行緒不退出就補一條（有上限）；整輪 60 秒 → 全部結算（見 {@link #start}）。</p>
      */
-    private void execute(Callable<Result> callable, int current, Consumer<Result> onResult,
-                         AtomicInteger remaining, Runnable onDone, long startBy) {
-        // b102（複審）：30 秒改成「這站真的開始跑」才起算。以前提交當下就計時，6 條執行緒排不到的站
-        //       還沒開始就逾時，結果被漏掉。
+    private SettableFuture<Result> execute(Callable<Result> callable, int current, Consumer<Result> onResult, Runnable finish) {
         SettableFuture<Result> future = SettableFuture.create();
+        AtomicBoolean started = new AtomicBoolean(false);
+        // 0 = 執行中、1 = 已退出、2 = 逾時仍未退出（已補一條執行緒）
+        AtomicInteger state = new AtomicInteger(0);
         AtomicReference<Future<?>> task = new AtomicReference<>();
-        task.set(SEARCH_POOL.submit(() -> {
-            if (future.isDone()) return;
-            if (epoch.get() != current || android.os.SystemClock.elapsedRealtime() > startBy) {
-                future.setException(new TimeoutException("search not started in time"));
-                return;
-            }
+        Runnable job = () -> {
+            if (future.isDone() || epoch.get() != current || !started.compareAndSet(false, true)) return;
             ScheduledFuture<?> timer = Task.scheduler().schedule(() -> {
-                if (future.setException(new TimeoutException("search timeout"))) {
-                    Future<?> running = task.get();
-                    if (running != null) running.cancel(true);
-                }
+                // 這輪可能已被取消（換了關鍵字）：照樣中斷並視情況補位，卡住的執行緒不能拖住下一輪
+                future.setException(new TimeoutException("search timeout"));
+                Future<?> running = task.get();
+                if (running != null) running.cancel(true);
+                // 中斷後這條執行緒可能還是不退出（站點忽略中斷）：先補一條，讓排隊的站點和下一輪不被卡住
+                if (state.get() == 0 && borrow() && !state.compareAndSet(0, 2)) giveBack();
             }, Constant.TIMEOUT_SEARCH, TimeUnit.MILLISECONDS);
             try {
                 future.set(callable.call());
@@ -122,28 +171,35 @@ final class ViewModelSearchRunner {
                 future.setException(e);
             } finally {
                 timer.cancel(false);
+                if (state.getAndSet(1) == 2) giveBack();
             }
-        }));
+        };
+        task.set(SEARCH_POOL.submit(job));
+        // 送出 30 秒還沒開始跑：由排程器結算，佇列裡的工作取消（以前要等取得執行緒才檢查）
+        ScheduledFuture<?> startTimer = Task.scheduler().schedule(() -> {
+            if (started.compareAndSet(false, true) && future.setException(new TimeoutException("search not started in time"))) {
+                Future<?> queued = task.get();
+                if (queued != null) queued.cancel(false);
+            }
+        }, START_WINDOW, TimeUnit.MILLISECONDS);
         futures.add(task.get());
+        futures.add(startTimer);
         futures.add(future);
         Futures.addCallback(future, new FutureCallback<>() {
             @Override
             public void onSuccess(Result result) {
                 if (epoch.get() != current) return;
-                if (result != null && onResult != null) onResult.accept(result);
-                finish();
+                if (result != null && onResult != null) post(current, () -> onResult.accept(result));
+                finish.run();
             }
 
             @Override
             public void onFailure(@NonNull Throwable error) {
                 // 取消（换了一轮搜索 / 页面关闭）不算「这轮到齐」：epoch 已变，直接丢掉。
                 if (epoch.get() != current) return;
-                finish();
-            }
-
-            private void finish() {
-                if (remaining.decrementAndGet() == 0 && onDone != null) onDone.run();
+                finish.run();
             }
         }, MoreExecutors.directExecutor());
+        return future;
     }
 }

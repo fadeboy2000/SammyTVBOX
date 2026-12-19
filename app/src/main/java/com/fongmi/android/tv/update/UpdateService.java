@@ -65,6 +65,12 @@ public class UpdateService extends Service {
     private static final String EXTRA_URLS = "urls";
     private static final String EXTRA_VERSION = "version";
     private static final String EXTRA_SIZE = "size";
+    private static final String EXTRA_CODE = "code";
+
+    /** 不知道檔案大小時，最多寫這麼多就停（b104：以前無長度的串流要全部寫完才被拒絕）。 */
+    private static final long MAX_UNKNOWN = 300L * 1024 * 1024;
+    /** 單一下載網址的總時限。 */
+    private static final long ATTEMPT_LIMIT = 30L * 60 * 1000;
 
     /** 小於這個大小的「安裝包」一定是加速節點回的錯誤頁（b103：曾經下載到 1 KB 還顯示「下載完成」）。 */
     private static final long MIN_APK = 1024 * 1024;
@@ -95,14 +101,23 @@ public class UpdateService extends Service {
      * 这样界面切回来时能立刻显示「正在下载 xxx」而不是空白。
      */
     public static void start(Context context, String url, String version) {
-        start(context, new String[]{url}, version, 0);
+        start(context, new String[]{url}, version, 0, 0);
+    }
+
+    public static void start(Context context, String[] urls, String version, long size) {
+        start(context, urls, version, size, 0);
+    }
+
+    /** 每一版用自己的檔名（b104）：舊版晚到的清理、或系統安裝器還拿著的舊檔，都不會刪到新版。 */
+    public static File apkFile(long code) {
+        return new File(Path.cache(), code > 0 ? "update-" + code + ".apk" : "update.apk");
     }
 
     /**
      * b103：依序試多個下載網址（選定的節點 → 直連 → 其他節點）。下載完會檢查檔案大小與能否解析成安裝包，
      * 不對就換下一個網址；全部不對才算失敗。這樣加速節點回錯誤頁時不會變成「1 KB 下載完成、卻裝不了」。
      */
-    public static void start(Context context, String[] urls, String version, long size) {
+    public static void start(Context context, String[] urls, String version, long size, long code) {
         if (urls == null || urls.length == 0 || TextUtils.isEmpty(urls[0])) return;
         Intent intent = new Intent(context, UpdateService.class);
         intent.setAction(ACTION_START);
@@ -110,6 +125,7 @@ public class UpdateService extends Service {
         intent.putExtra(EXTRA_URLS, urls);
         intent.putExtra(EXTRA_VERSION, version);
         intent.putExtra(EXTRA_SIZE, size);
+        intent.putExtra(EXTRA_CODE, code);
         try {
             ContextCompat.startForegroundService(context, intent);
         } catch (Throwable e) {
@@ -150,6 +166,7 @@ public class UpdateService extends Service {
         String[] urls = intent == null ? null : intent.getStringArrayExtra(EXTRA_URLS);
         if (urls == null || urls.length == 0) urls = new String[]{url};
         long size = intent == null ? 0 : intent.getLongExtra(EXTRA_SIZE, 0);
+        long code = intent == null ? 0 : intent.getLongExtra(EXTRA_CODE, 0);
         String version = intent == null ? "" : String.valueOf(intent.getStringExtra(EXTRA_VERSION));
         if (TextUtils.isEmpty(url)) {
             finish();
@@ -162,7 +179,7 @@ public class UpdateService extends Service {
             return START_NOT_STICKY;
         }
         canceled = false;
-        download(urls, version, size);
+        download(urls, version, size, code);
         return START_NOT_STICKY;
     }
 
@@ -190,8 +207,8 @@ public class UpdateService extends Service {
 
     // ==================== 下载 ====================
 
-    private void download(String[] urls, String version, long size) {
-        target = new File(Path.cache(), "update.apk");
+    private void download(String[] urls, String version, long size, long code) {
+        target = apkFile(code);
         int generation = GENERATION.incrementAndGet();
         File part = new File(Path.cache(), "update-" + generation + ".part");
         // ⛔ 用独立线程而不是 Task 线程池：Task.submit 只有 5 个线程，且被测速 / 检查更新共用，
@@ -203,8 +220,10 @@ public class UpdateService extends Service {
                     if (TextUtils.isEmpty(url)) continue;
                     if (canceled || generation != GENERATION.get()) throw new InterruptedException("canceled");
                     try {
-                        fetch(url, part, version);
-                        problem = verify(part, size);
+                        // b104：換一條線就把來源、速度、進度歸零（以前沿用上一條 1 KB 錯誤檔的 1024/1024）
+                        UpdateState.restart(size);
+                        fetch(url, part, version, size);
+                        problem = verify(part, size, code);
                         if (problem == null) break;
                         Log.w(TAG, "bad package from " + url + ": " + problem);
                     } catch (InterruptedException e) {
@@ -221,7 +240,8 @@ public class UpdateService extends Service {
                 if (problem != null) throw new IllegalStateException(problem);
                 Path.clear(target);
                 if (!part.renameTo(target)) throw new IllegalStateException("rename failed");
-                UpdateState.downloaded(target);
+                if (code > 0) UpdateState.downloaded(target, code);
+                else UpdateState.downloaded(target);
                 // 先移除进度通知再发「下载完成」，否则两条通知会同时在通知栏里
                 removeProgressForeground();
                 showDone(version);
@@ -246,20 +266,23 @@ public class UpdateService extends Service {
         thread.start();
     }
 
-    private void fetch(String url, File file, String version) throws Exception {
-        Call call = OkHttp.newCall(url, TAG);
+    private void fetch(String url, File file, String version, long size) throws Exception {
+        Call call = UpdateHttp.newCall(url, TAG);
         current = call;
         try (Response response = call.execute()) {
             if (!response.isSuccessful()) throw new IllegalStateException("HTTP " + response.code());
             ResponseBody body = response.body();
-            write(body.byteStream(), body.contentLength(), version, file);
+            long length = body.contentLength();
+            // 發行大小已知、伺服器卻回報別的長度：一定不是那個安裝包，不用寫
+            if (size > 0 && length > 0 && length != size) throw new IllegalStateException("length " + length + " != " + size);
+            write(body.byteStream(), length, size, version, file);
         } finally {
             if (current == call) current = null;
         }
     }
 
-    /** 下載好的檔案是不是真的安裝包（大小對、能解析、包名對）。回傳 null = 沒問題。 */
-    private String verify(File file, long size) {
+    /** 下載好的檔案是不是真的安裝包（大小對、能解析、包名對、版號對）。回傳 null = 沒問題。 */
+    private String verify(File file, long size, long code) {
         long length = file.length();
         if (length < MIN_APK) return "too small: " + length;
         if (size > 0 && length != size) return "size " + length + " != " + size;
@@ -267,14 +290,21 @@ public class UpdateService extends Service {
             android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
             if (info == null) return "not an apk";
             if (!getPackageName().equals(info.packageName)) return "package " + info.packageName;
+            // b104：核對目標版號，避免節點回了別的版本卻被記成目標版
+            long got = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info);
+            if (code > 0 && got != code) return "version " + got + " != " + code;
         } catch (Throwable e) {
             return "parse: " + e.getMessage();
         }
         return null;
     }
 
-    private void write(InputStream stream, long length, String version, File file) throws Exception {
+    private void write(InputStream stream, long length, long size, String version, File file) throws Exception {
         startAt = android.os.SystemClock.elapsedRealtime();
+        // 進度的分母：優先用發行大小，其次伺服器回報的長度；都不知道就是 -1（不顯示百分比）
+        long expected = size > 0 ? size : length;
+        // 寫入上限：超過預期大小就立刻停，不知道大小也有上限
+        long limit = expected > 0 ? expected : MAX_UNKNOWN;
         long total = 0;
         byte[] buffer = new byte[16 * 1024];
         try (BufferedInputStream input = new BufferedInputStream(stream); FileOutputStream output = new FileOutputStream(Path.create(file))) {
@@ -282,9 +312,11 @@ public class UpdateService extends Service {
             while ((read = input.read(buffer)) != -1) {
                 if (canceled || Thread.interrupted()) throw new InterruptedException("canceled");
                 total += read;
+                if (total > limit) throw new IllegalStateException("too large: > " + limit);
+                if (android.os.SystemClock.elapsedRealtime() - startAt > ATTEMPT_LIMIT) throw new IllegalStateException("download too slow");
                 output.write(buffer, 0, read);
-                UpdateState.progress(total, length, speedOf(total));
-                notifyProgress(version, total, length);
+                UpdateState.progress(total, expected, speedOf(total));
+                notifyProgress(version, total, expected);
             }
             if (total == 0) throw new IllegalStateException("empty download");
         }

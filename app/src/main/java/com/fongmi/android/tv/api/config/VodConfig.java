@@ -101,6 +101,21 @@ public class VodConfig extends BaseConfig {
         return lastUnchanged;
     }
 
+    /**
+     * b104（issue 13 第 5 項）：記憶體裡「真正已套用」的那份配置是哪一列、內容是什麼。
+     *
+     * <p>冷啟動先用快取顯示 A，{@link #init()} 再因排定切倉把 {@code this.config} 換成 B。
+     * 以前靜默比對拿 B 的快取和 B 的線上內容比，一樣就略過 ⇒ 畫面和站點還是 A。
+     * 現在只認這裡記下的已套用 ID 與內容：同一列、同一份 JSON 才可以略過刷新。</p>
+     */
+    private volatile Config applied;
+    private volatile String appliedJson;
+
+    private void markApplied(Config config, String json) {
+        applied = config;
+        appliedJson = json;
+    }
+
     public VodConfig init() {
         return config(SourceManager.get().resolveStartup(Config.vod()));
     }
@@ -122,6 +137,7 @@ public class VodConfig extends BaseConfig {
         flags = null;
         rules = null;
         parses = null;
+        markApplied(null, null);
         BaseLoader.get().clear();
         RuleConfig.get().invalidate();
         return this;
@@ -159,7 +175,10 @@ public class VodConfig extends BaseConfig {
             if (inDepot || isCanceled(e) || config.isEmpty()) throw e;
             SourceManager.get().onLoadFailed(config, e);
             if (SourceSetting.isEnabled() && !com.fongmi.android.tv.api.source.SelfTest.isRunning() && failover(config)) return;
-            this.config = config;
+            // b104：記憶體裡還有上一份可用配置（例如冷啟動快取的 A，排定切到 B 但 B 失敗）時，
+            //       config 指回那一份，畫面上的站點和倉口名稱才對得上；沒有可用配置才停在失敗的這一份。
+            Config keep = applied;
+            this.config = isLoaded() && keep != null ? keep : config;
             throw e;
         }
     }
@@ -173,16 +192,19 @@ public class VodConfig extends BaseConfig {
     private static final int QUIET_CHANGED = 2;
 
     private int loadQuiet(Config config) throws Throwable {
-        Config current = this.config;
-        if (!isLoaded() || current == null || config == null || current.getId() != config.getId()) return QUIET_SKIP;
-        String cached = current.getJson();
-        if (TextUtils.isEmpty(cached)) return QUIET_SKIP;
+        // b104：比對對象是「記憶體裡真正已套用」的那份（loadFromCache 記下），不是 this.config ——
+        //       排定切倉時 init() 已先把 this.config 換成 B，拿 B 跟 B 比會誤判相同、留下 A 的站點。
+        String cached = appliedJson;
+        Config done = applied;
+        if (!isLoaded() || config == null || done == null || done.getId() != config.getId() || TextUtils.isEmpty(cached)) return QUIET_SKIP;
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
         JsonObject object = Json.parse(json).getAsJsonObject();
         if (!cached.equals(json)) {
-            // 內容變了：這次的下載直接拿來完整載入，不再抓第二次
+            // 內容變了：這次的下載直接拿來完整載入，不再抓第二次（先驗證，空倉不會蓋掉現有站點）
+            validate(config, object, false);
             checkJson(config, object);
             if (!getRawSites().isEmpty()) saveCache(config, json);
+            if (!object.has("urls")) markApplied(config, json);
             return QUIET_CHANGED;
         }
         initList(object);
@@ -191,10 +213,58 @@ public class VodConfig extends BaseConfig {
     }
 
     private void loadDirect(Config config) throws Throwable {
+        loadDirect(config, false, false);
+    }
+
+    /**
+     * @param backup     true = 備援倉（failover）：一定要有站點才算數，純直播配置也不收
+     * @param clearFirst true = 驗證通過後才清掉目前配置（failover 用；驗證失敗時目前的站點原封不動）
+     */
+    private void loadDirect(Config config, boolean backup, boolean clearFirst) throws Throwable {
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
-        checkJson(config, Json.parse(json).getAsJsonObject());
+        JsonObject object = Json.parse(json).getAsJsonObject();
+        // b104（issue 13 第 1 項）：先驗證再套用。空站點陣列以前會被當成功：使用中的站點、首頁、停用設定全被清空，
+        //       備援也不再往下試。
+        validate(config, object, backup);
+        // 這輪已被新一輪載入取代（換倉、手動刷新）就不提交，舊結果不能蓋掉新的
+        if (Thread.currentThread().isInterrupted()) throw new InterruptedException("config load replaced");
+        if (clearFirst) clear();
+        checkJson(config, object);
         // 沒解析出任何站點的結果不寫快取，免得下次冷啟動用空倉蓋掉上一份可用的
         if (!getRawSites().isEmpty()) saveCache(config, json);
+        if (!object.has("urls")) markApplied(config, json);
+    }
+
+    /**
+     * 套用前先檢查站點（不動任何使用中的狀態）。
+     *
+     * <ul>
+     *   <li>多倉（urls）、錯誤訊息（msg）交給 {@link #checkJson}：多倉會逐個子倉各自走這裡。</li>
+     *   <li>沒有任何站點：備援倉、多倉的子倉、或這個倉口上次有站點（快取裡有）→ 當作失敗，保留上一份可用配置。</li>
+     *   <li>沒有站點但有直播：使用者自己設的純直播配置，照常套用。</li>
+     * </ul>
+     */
+    private void validate(Config config, JsonObject object, boolean backup) throws Exception {
+        if (object.has("msg") || object.has("urls")) return;
+        if (countSites(object) > 0) return;
+        boolean liveOnly = !Json.isEmpty(object, "lives");
+        boolean hadSites = config != null && countSites(config.getJson()) > 0;
+        if (backup || inDepot || hadSites || !liveOnly) throw new Exception("Config has no sites");
+    }
+
+    private static int countSites(String json) {
+        try {
+            if (TextUtils.isEmpty(json)) return 0;
+            return countSites(Json.parse(json).getAsJsonObject());
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    private static int countSites(JsonObject object) {
+        int count = 0;
+        for (com.google.gson.JsonElement item : Json.safeListElement(object, "sites")) if (item != null && item.isJsonObject()) count++;
+        return count;
     }
 
     /**
@@ -202,21 +272,26 @@ public class VodConfig extends BaseConfig {
      */
     private boolean failover(Config failed) throws Throwable {
         for (SourceHealth item : SourceManager.get().failoverCandidates(failed.getUrl(), 3)) {
+            Config previous = this.config;
             try {
-                clear();
                 Config next = Config.find(item.getUrl(), item.getName(), VOD);
-                loadDirect(this.config = next);
+                // b104：備援倉先驗證（要有站點）才清掉目前配置；回傳空站點就換下一個備援倉
+                this.config = next;
+                loadDirect(next, true, true);
                 next.update();
                 SourceManager.get().onLoaded(next);
                 String from = failed.getDesc();
                 App.post(() -> Notify.show(ResUtil.getString(R.string.source_switched_from, from, next.getDesc())));
                 return true;
             } catch (Throwable e) {
+                Config tried = this.config;
+                // 驗證沒過時什麼都還沒清：把 config 指回原本那份，站點和停用設定保持原樣
+                this.config = previous;
                 if (isCanceled(e)) throw e;
-                SourceManager.get().onLoadFailed(this.config, e);
+                SourceManager.get().onLoadFailed(tried, e);
             }
         }
-        clear();
+        // b104：全部備援都失敗時不再 clear() —— 保留上一份可用配置（含停用設定、最後成功時間）
         return false;
     }
 
@@ -280,6 +355,8 @@ public class VodConfig extends BaseConfig {
             // ⛔ 不要把缓存 JSON 再写回数据库（读缓存时避免无谓写放大），只重建内存态即可。
             if (this.config == null) config(item);
             parseConfig(this.config, object);
+            // b104：記下「真正已套用」的列與內容，背景靜默比對只認這一份（issue 13 第 5 項）
+            if (isLoaded()) markApplied(this.config, this.config == item ? item.getJson() : null);
             return isLoaded();
         } catch (Throwable e) {
             e.printStackTrace();
@@ -322,11 +399,15 @@ public class VodConfig extends BaseConfig {
     private void parseDepot(Config config, JsonObject object) throws Throwable {
         // depot 多源集合按「导入时这份配置的 URL」整体共用一份站源选择：
         // 否则切换子源时选择会整个变掉，用户会以为设置丢了。
+        String previousDepot = SiteVisibility.getDepotUrl();
         SiteVisibility.setDepotUrl(config.getUrl());
         List<Depot> items = Depot.arrayFrom(object.getAsJsonArray("urls").toString());
         List<Config> configs = new ArrayList<>();
         for (Depot item : items) configs.add(Config.find(item, VOD));
-        if (configs.isEmpty()) throw new Exception("Depot urls is empty");
+        if (configs.isEmpty()) {
+            SiteVisibility.setDepotUrl(previousDepot);
+            throw new Exception("Depot urls is empty");
+        }
         // 自動倉口：有檢測資料時，分數高的子倉優先嘗試
         configs = SourceManager.get().sortByScore(configs);
         inDepot = true;
@@ -352,6 +433,10 @@ public class VodConfig extends BaseConfig {
             // b102（複審）：每個子倉都「正常回傳但沒有站點」時，以前會當成功 —— 啟用最後一個空子倉、
             //       還把父倉設定刪掉。現在當作失敗：保留父倉，交給外層換備援倉。
             if (!found) throw new Exception("Depot has no sites");
+        } catch (Throwable e) {
+            // b104：整個多倉失敗 → 停用設定的桶指回原本那份
+            SiteVisibility.setDepotUrl(previousDepot);
+            throw e;
         } finally {
             inDepot = false;
         }

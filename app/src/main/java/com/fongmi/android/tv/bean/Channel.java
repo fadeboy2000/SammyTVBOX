@@ -250,16 +250,16 @@ public class Channel {
     private static final int MAX_EPG_DAYS = 8;
 
     public void setData(Epg data) {
+        setData(data, ZoneId.systemDefault());
+    }
+
+    /** 加入（或取代）某一天的節目表。b104：和整批 XML 共用同一個八天視窗，今天一定留著。 */
+    public synchronized void setData(Epg data, ZoneId zoneId) {
         // 先建新清單再整個換上：讀取中的清單不會被同時改動
         List<Epg> next = dataList == null ? new ArrayList<>() : new ArrayList<>(dataList);
         next.removeIf(e -> e.equal(data.getDate()));
         next.add(data);
-        // 日期格式是 yyyy-MM-dd，字串排序就是日期排序；超過上限就丟掉最舊的
-        if (next.size() > MAX_EPG_DAYS) {
-            next.sort((a, b) -> a.getDate().compareTo(b.getDate()));
-            next = new ArrayList<>(next.subList(next.size() - MAX_EPG_DAYS, next.size()));
-        }
-        dataList = next;
+        dataList = window(next, zoneId);
     }
 
     public Epg getData(ZoneId zoneId) {
@@ -273,7 +273,48 @@ public class Channel {
     }
 
     public void setDataList(List<Epg> list) {
-        this.dataList = new ArrayList<>(list);
+        setDataList(list, ZoneId.systemDefault());
+    }
+
+    /** 整批（XML 節目表）換上。b104：同樣套用八天視窗，以前整批 9 天以上會全部留著。 */
+    public synchronized void setDataList(List<Epg> list, ZoneId zoneId) {
+        this.dataList = window(new ArrayList<>(list), zoneId);
+    }
+
+    /**
+     * 八天視窗（b104，issue 13 第 3 項）：超過上限時，依頻道時區先保留今天，
+     * 再由近到遠輪流分配回看（昨天、前天…）與預告（明天、後天…）的日期。
+     *
+     * <p>b102 只留「最晚的八天」：先載入 1/31～2/8 再補抓 1/30，今天 1/31 就被丟掉，畫面上今天沒有節目。</p>
+     */
+    static List<Epg> window(List<Epg> items, ZoneId zoneId) {
+        // 同一天只留最後加入的那份
+        Map<String, Epg> byDate = new java.util.LinkedHashMap<>();
+        for (Epg item : items) if (item != null) byDate.put(item.getDate(), item);
+        List<Epg> next = new ArrayList<>(byDate.values());
+        if (next.size() > MAX_EPG_DAYS) {
+            LocalDate today = LocalDate.now(zoneId == null ? ZoneId.systemDefault() : zoneId);
+            next.sort((a, b) -> {
+                long da = distance(a.getDate(), today);
+                long db = distance(b.getDate(), today);
+                int near = Long.compare(Math.abs(da), Math.abs(db));
+                // 距離相同：回看優先（昨天排在明天前面）
+                return near != 0 ? near : Long.compare(da, db);
+            });
+            next = new ArrayList<>(next.subList(0, MAX_EPG_DAYS));
+        }
+        // 日期格式是 yyyy-MM-dd，字串排序就是日期排序
+        next.sort((a, b) -> a.getDate().compareTo(b.getDate()));
+        return next;
+    }
+
+    /** 和今天差幾天（過去為負）；日期讀不懂的排到最後。 */
+    private static long distance(String date, LocalDate today) {
+        try {
+            return java.time.temporal.ChronoUnit.DAYS.between(today, LocalDate.parse(date, Formatters.DATE));
+        } catch (Throwable e) {
+            return Integer.MAX_VALUE;
+        }
     }
 
     public int getIndex() {
