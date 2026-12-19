@@ -22,6 +22,8 @@ public class SiteViewModel extends ViewModel {
     private final MutableLiveData<Result> result;
     private final MutableLiveData<Result> search;
     private final MutableLiveData<Result> action;
+    /** 搜尋頁的進度：{已結束站數, 總站數, 有結果站數, 是否全部結束(1/0)}。 */
+    private final MutableLiveData<int[]> searchProgress;
 
     private final ViewModelTaskRunner<TaskType> tasks;
     private final ViewModelSearchRunner searches;
@@ -30,6 +32,7 @@ public class SiteViewModel extends ViewModel {
         result = new MutableLiveData<>();
         search = new MutableLiveData<>();
         action = new MutableLiveData<>();
+        searchProgress = new MutableLiveData<>();
         tasks = new ViewModelTaskRunner<>(TaskType.class);
         searches = new ViewModelSearchRunner();
     }
@@ -46,10 +49,15 @@ public class SiteViewModel extends ViewModel {
         return action;
     }
 
+    public LiveData<int[]> getSearchProgress() {
+        return searchProgress;
+    }
+
     public SiteViewModel init() {
         search.setValue(null);
         result.setValue(null);
         action.setValue(null);
+        searchProgress.setValue(null);
         return this;
     }
 
@@ -105,6 +113,15 @@ public class SiteViewModel extends ViewModel {
         //       每站各自 post 到主執行緒再 setValue，一筆都不丟。
         // b104：搜尋器自己 post 回主執行緒，並在 post 之後再核對輪次（舊一輪的結果不會落到新畫面）
         searches.start(sites, site -> SearchTask.create(site, keyword, quick), search::setValue, onDone);
+    }
+
+    /**
+     * 搜尋頁用的完整搜尋（b106）：所有站點都會搜到，沒有 60 秒整輪上限；進度寫到 {@link #getSearchProgress()}。
+     * 卡住的站點不會拖住整輪（見 {@code ViewModelSearchRunner} 完整模式）。
+     */
+    public void searchAll(List<Site> sites, String keyword) {
+        searches.start(sites, site -> SearchTask.create(site, keyword, false), search::setValue, null,
+                (done, total, hits, finished) -> searchProgress.setValue(new int[]{done, total, hits, finished ? 1 : 0}), true);
     }
 
     private void execute(TaskType type, MutableLiveData<Result> liveData, Callable<Result> callable) {

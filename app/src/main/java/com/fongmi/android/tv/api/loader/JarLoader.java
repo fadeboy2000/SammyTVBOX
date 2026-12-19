@@ -58,6 +58,14 @@ public class JarLoader {
         return old;
     }
 
+    int size() {
+        return spiders.size();
+    }
+
+    boolean has(String key, String jar) {
+        return spiders.has(Crypto.md5(jar) + key);
+    }
+
     public void setRecent(String recent) {
         this.recent = recent;
     }

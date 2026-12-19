@@ -5,17 +5,30 @@ import com.fongmi.chaquo.Loader;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderNull;
 
+import java.util.List;
 import java.util.Map;
 
 public class PyLoader {
 
     private final SpiderMap spiders;
-    private final Loader loader;
+    /**
+     * Python 執行環境要用到 Python 站點時才啟動（2026-12-19）。以前 App 一開就啟動，
+     * 倉口沒有 Python 站點也白佔幾十 MB。
+     */
+    private volatile Loader loader;
     private volatile String recent;
 
     public PyLoader() {
         spiders = new SpiderMap();
-        loader = new Loader();
+    }
+
+    private Loader loader() {
+        Loader current = loader;
+        if (current != null) return current;
+        synchronized (this) {
+            if (loader == null) loader = new Loader();
+            return loader;
+        }
     }
 
     public void clear() {
@@ -35,6 +48,22 @@ public class PyLoader {
         return old;
     }
 
+    int size() {
+        return spiders.size();
+    }
+
+    boolean has(String key) {
+        return spiders.has(key);
+    }
+
+    Spider remove(String key) {
+        return spiders.remove(key);
+    }
+
+    List<Spider> evict(long idleMs, int cap, long minIdleMs, java.util.function.Predicate<Spider> keep) {
+        return spiders.evict(idleMs, cap, minIdleMs, keep);
+    }
+
     public void setRecent(String recent) {
         this.recent = recent;
     }
@@ -42,7 +71,7 @@ public class PyLoader {
     public Spider getSpider(String key, String api, String ext) {
         return spiders.getOrCreate(key, () -> {
             try {
-                Spider spider = loader.spider(api);
+                Spider spider = loader().spider(api);
                 spider.siteKey = key;
                 spider.init(App.get(), ext);
                 return spider;
