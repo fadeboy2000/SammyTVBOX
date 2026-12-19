@@ -25,7 +25,8 @@ import java.io.File;
  *
  * <ul>
  *   <li>每次開 App（以及之後每 3 小時）回到首頁時，在背景查本專案 GitHub Releases；</li>
- *   <li>有新版：在首頁跳出「正在下載 bNN」視窗（可按「轉到後臺」），背景下載；</li>
+ *   <li>有新版：直接在背景下載，不跳視窗（b110，Mina：開了自動更新就不用再問；以前跳「正在下載」視窗，
+ *       盒子忙的時候按鈕要等七八秒才按得動）。首頁配置還在載入時先等它載完再下載，不跟開機搶網路與儲存；</li>
  *   <li>下載好：在首頁跳出「下載完成 · 立即安裝 / 關閉」視窗。看片時不打斷，回到首頁才問；</li>
  *   <li>按了「關閉」：這次開 App 不再問，下次開 App 再問（已下載的安裝包會保留，不重下）。</li>
  * </ul>
@@ -147,6 +148,21 @@ public final class AutoUpdate implements UpdateState.Listener {
         UpdateCenter.check();
     }
 
+    /** 每隔幾秒看一次首頁配置載完沒；最多等這麼多次（約 2 分鐘），之後照樣開始下載。 */
+    private static final int IDLE_TRIES = 12;
+    private static final long IDLE_STEP = 10_000L;
+
+    /** 等首頁配置（倉口、站點）載完才開始下載：開機時兩者一起跑，盒子的網路和儲存會被佔滿，畫面卡住。 */
+    private static void startWhenIdle(int tries) {
+        if (UpdateState.getPhase() != UpdateState.PHASE_AVAILABLE) return;
+        boolean busy = com.fongmi.android.tv.api.config.VodConfig.get().isLoading() || SelfTest.isActive();
+        if (busy && tries < IDLE_TRIES) {
+            App.post(() -> startWhenIdle(tries + 1), IDLE_STEP);
+            return;
+        }
+        UpdateCenter.download(Mirror.byKey(Mirror.shared(), ""));
+    }
+
     private static boolean onHomeNow(Activity activity) {
         return activity != null && home != null && home.isInstance(activity) && !activity.isFinishing();
     }
@@ -182,8 +198,9 @@ public final class AutoUpdate implements UpdateState.Listener {
                 if (!auto) break;
                 auto = false;
                 Prefers.put(KEY_LAST, System.currentTimeMillis());
-                announce = true;
-                UpdateCenter.download(Mirror.byKey(Mirror.shared(), ""));
+                // b110：自動更新只在背景下載，不跳「正在下載」視窗；下載好才問要不要安裝
+                announce = false;
+                startWhenIdle(0);
                 break;
             case UpdateState.PHASE_DOWNLOADING:
                 if (announce && onHomeNow(activity)) showDialog(activity);

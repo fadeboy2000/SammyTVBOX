@@ -214,6 +214,11 @@ public class UpdateService extends Service {
         // ⛔ 用独立线程而不是 Task 线程池：Task.submit 只有 5 个线程，且被测速 / 检查更新共用，
         //    一旦被占满，下载会排在后面迟迟不开始，而前台通知已经挂出去了（用户看到 0% 卡住）。
         Thread thread = new Thread(() -> {
+            // b110：下載用背景優先權，不跟畫面、遙控器反應搶 CPU（盒子只有 4 核、很慢）
+            try {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            } catch (Throwable ignored) {
+            }
             try {
                 String problem = null;
                 for (String url : urls) {
