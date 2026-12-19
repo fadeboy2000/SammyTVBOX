@@ -77,10 +77,26 @@ public class BaseLoader {
     }
 
     public Spider getSpider(String key, String api, String ext, String jar) {
-        if (isPy(api)) return pyLoader.getSpider(key, api, ext);
-        else if (isJs(api)) return jsLoader.getSpider(key, api, ext, jar);
-        else if (isCsp(api)) return jarLoader.getSpider(key, api, ext, jar);
+        Spider spider;
+        if (isPy(api)) spider = pyLoader.getSpider(key, api, ext);
+        else if (isJs(api)) spider = jsLoader.getSpider(key, api, ext, jar);
+        else if (isCsp(api)) spider = jarLoader.getSpider(key, api, ext, jar);
         else return new SpiderNull();
+        checkCap();
+        return spider;
+    }
+
+    private volatile long lastCapTrim;
+
+    /** 全站搜尋會一口氣建起上百個站點：超過上限就（每 10 秒最多一次）把已經閒置 30 秒的先放掉。 */
+    private void checkCap() {
+        boolean low = com.fongmi.android.tv.utils.MemoryWatch.isLowRamDevice();
+        int cap = scriptCap(low);
+        if (jsLoader.size() <= cap && pyLoader.size() <= cap) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastCapTrim < 10_000) return;
+        lastCapTrim = now;
+        trim(false);
     }
 
     public Spider getSpider(String key) {
@@ -92,6 +108,8 @@ public class BaseLoader {
     }
 
     public void setRecent(String key, String api, String jar) {
+        if (QUIET.get() != null) return;
+        markRecent(key);
         if (isJs(api)) jsLoader.setRecent(key);
         else if (isPy(api)) pyLoader.setRecent(key);
         else if (isCsp(api)) jarLoader.setRecent(Crypto.md5(jar));
@@ -121,6 +139,147 @@ public class BaseLoader {
 
     public JSONObject jsonExtMix(String flag, String key, String name, LinkedHashMap<String, HashMap<String, String>> jxs, String url) throws Throwable {
         return jarLoader.jsonExtMix(flag, key, name, jxs, url);
+    }
+
+    // ---- 站點閒置回收（2026-12-19） ------------------------------------------------------------
+
+    /** 一般情況：JS / Python 站點閒置 10 分鐘就釋放。 */
+    private static final long IDLE_SCRIPT = 10 * 60 * 1000L;
+    /** 系統說記憶體不足時，閒置超過 1 分鐘的就釋放。 */
+    private static final long IDLE_PRESSURE = 60 * 1000L;
+    /** 建好的站點超過上限時，從最久沒用的開始放，至少閒置 30 秒（全站搜尋中已經搜完的站點）。 */
+    private static final long IDLE_OVER_CAP = 30 * 1000L;
+    /** 摘下後等 2 分鐘才真的 destroy()：剛好拿到舊物件的搜尋／播放有時間做完。 */
+    private static final long RELEASE_GRACE = 2 * 60 * 1000L;
+    private static final int RECENT_KEEP = 4;
+
+    private final java.util.LinkedList<String> recentKeys = new java.util.LinkedList<>();
+    private static final java.util.concurrent.ScheduledExecutorService releaser = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "spider-trim");
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+
+    /** JS、Python 站點各自最多留幾個（小記憶體機器 8 個，其他 20 個）。 */
+    private static int scriptCap(boolean low) {
+        return low ? 8 : 20;
+    }
+
+    private void markRecent(String key) {
+        if (key == null) return;
+        synchronized (recentKeys) {
+            recentKeys.remove(key);
+            recentKeys.addFirst(key);
+            while (recentKeys.size() > RECENT_KEEP) recentKeys.removeLast();
+        }
+    }
+
+    private java.util.Set<String> keepKeys() {
+        java.util.Set<String> keep = new java.util.HashSet<>();
+        synchronized (recentKeys) {
+            keep.addAll(recentKeys);
+        }
+        try {
+            keep.add(VodConfig.get().getHome().getKey());
+        } catch (Throwable ignored) {
+        }
+        try {
+            keep.add(LiveConfig.get().getHome().getName());
+        } catch (Throwable ignored) {
+        }
+        return keep;
+    }
+
+    private static boolean isHomeKey(String key) {
+        try {
+            if (key.equals(VodConfig.get().getHome().getKey())) return true;
+        } catch (Throwable ignored) {
+        }
+        try {
+            return key.equals(LiveConfig.get().getHome().getName());
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** 背景測站點的執行緒：Site.recent() 不改「目前在用的站點」（不然播放中的代理會找錯站點）。 */
+    private static final ThreadLocal<Boolean> QUIET = new ThreadLocal<>();
+
+    public static void setQuiet(boolean quiet) {
+        if (quiet) QUIET.set(Boolean.TRUE);
+        else QUIET.remove();
+    }
+
+    /** 目前已建好的站點數（JAR / JS / Python），診斷用。 */
+    public int[] counts() {
+        return new int[]{jarLoader.size(), jsLoader.size(), pyLoader.size()};
+    }
+
+    /** 這個站點的程式現在是不是已經建好（背景檢查用來判斷要不要測完就放掉）。 */
+    public boolean isLoaded(Site site) {
+        String api = site.getApi();
+        if (TextUtils.isEmpty(api)) return false;
+        if (isPy(api)) return pyLoader.has(site.getKey());
+        if (isJs(api)) return jsLoader.has(site.getKey());
+        if (isCsp(api)) return jarLoader.has(site.getKey(), site.getJar());
+        return false;
+    }
+
+    /**
+     * 背景檢查測完一個原本沒建的 JS / Python 站點：馬上摘下（首頁站點除外），2 分鐘後釋放。
+     * 以前背景檢查把整個倉口上百個站點都建起來留著，這就是操作一陣子後被系統關掉的主因。
+     */
+    public void release(Site site) {
+        String api = site.getApi();
+        if (TextUtils.isEmpty(api) || isHomeKey(site.getKey())) return;
+        Spider spider = null;
+        if (isPy(api)) spider = pyLoader.remove(site.getKey());
+        else if (isJs(api)) spider = jsLoader.remove(site.getKey());
+        // JAR 站點不個別釋放（見 trim）
+        if (spider != null) destroyLater(java.util.Collections.singletonList(spider));
+    }
+
+    /**
+     * 釋放閒置站點。pressure = true（系統說記憶體不足）時閒置 1 分鐘就放。
+     * 另外不管有沒有吃緊，建好的站點超過上限就從最久沒用的開始放（小記憶體機器上限較低）。
+     */
+    public void trim(boolean pressure) {
+        releaser.execute(() -> {
+            try {
+                java.util.Set<String> keep = keepKeys();
+                java.util.function.Predicate<Spider> keeper = spider -> spider != null && spider.siteKey != null && keep.contains(spider.siteKey);
+                boolean low = com.fongmi.android.tv.utils.MemoryWatch.isLowRamDevice();
+                // JAR 站點不個別回收：同一個 jar 的站點常共用靜態資源，單獨 destroy() 一個可能弄壞同 jar 的其他站點；
+                // 它們本身也很小（大的是共用的類別載入器）。吃記憶體的是 JS（每站一套 QuickJS + 一條執行緒）和 Python 站點。
+                int cap = scriptCap(low);
+                List<Spider> gone = new ArrayList<>();
+                gone.addAll(jsLoader.evict(pressure ? IDLE_PRESSURE : IDLE_SCRIPT, cap, IDLE_OVER_CAP, keeper));
+                gone.addAll(pyLoader.evict(pressure ? IDLE_PRESSURE : IDLE_SCRIPT, cap, IDLE_OVER_CAP, keeper));
+                if (!gone.isEmpty()) {
+                    android.util.Log.i("SpiderTrim", "release " + gone.size() + " idle spiders, pressure=" + pressure);
+                    destroyLater(gone);
+                }
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    private static void destroyLater(List<Spider> spiders) {
+        releaser.schedule(() -> {
+            for (Spider spider : spiders) {
+                // 每個站點自己一條執行緒 destroy：有些站點的 destroy 會卡住，不能拖住其他站點的回收
+                Thread t = new Thread(() -> {
+                    try {
+                        spider.destroy();
+                    } catch (Throwable e) {
+                        e.printStackTrace();
+                    }
+                }, "spider-destroy");
+                t.setPriority(Thread.MIN_PRIORITY);
+                t.start();
+            }
+        }, RELEASE_GRACE, java.util.concurrent.TimeUnit.MILLISECONDS);
     }
 
     private static class Loader {

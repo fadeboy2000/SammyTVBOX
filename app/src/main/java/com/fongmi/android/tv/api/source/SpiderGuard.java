@@ -59,6 +59,8 @@ public final class SpiderGuard {
             String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
             file.delete();
             if (!fresh || text.isEmpty()) return;
+            // 程式是因為記憶體不足被系統關掉的：當時在跑的站點是被連累，不記點（以前會把無辜的站點停用 7 天）
+            if (com.fongmi.android.tv.utils.MemoryWatch.lastDeathWasMemory()) return;
             JsonObject object = JsonParser.parseString(text).getAsJsonObject();
             if (object.size() == 0) return;
             strike(object.keySet());

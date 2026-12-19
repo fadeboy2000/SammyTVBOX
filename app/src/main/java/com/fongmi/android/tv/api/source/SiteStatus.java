@@ -105,6 +105,21 @@ public final class SiteStatus {
      * selfTest = true（自主測試）：連不上 / 出錯算 0 分。
      */
     public static int score(Site site, boolean selfTest) {
+        // 測之前這個站點的程式還沒建 ⇒ 測完就放掉（2026-12-19）。以前背景檢查／自主測試把整個倉口
+        // 上百個站點都建起來一直留著，小記憶體盒子操作一陣子就被系統整個關掉。
+        // 背景檢查時，測站點不改「目前在用的站點」（播放中的代理會找錯站點）。
+        com.fongmi.android.tv.api.loader.BaseLoader loader = com.fongmi.android.tv.api.loader.BaseLoader.get();
+        boolean loaded = loader.isLoaded(site);
+        if (!selfTest) com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(true);
+        try {
+            return scoreOnce(site, selfTest);
+        } finally {
+            com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(false);
+            if (!loaded) loader.release(site);
+        }
+    }
+
+    private static int scoreOnce(Site site, boolean selfTest) {
         boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
         long start = android.os.SystemClock.elapsedRealtime();
         Result result;
