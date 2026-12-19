@@ -144,7 +144,7 @@ public class MirrorProbe {
         if (client == null) {
             synchronized (MirrorProbe.class) {
                 if (client == null) {
-                    client = OkHttp.client().newBuilder()
+                    client = UpdateHttp.plain(OkHttp.client().newBuilder())
                             .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                             .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                             .writeTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)

@@ -65,7 +65,7 @@ public class UpdateCenter {
             String json = "";
             UpdateInfo found = null;
             for (String url : sources()) {
-                String body = OkHttp.string(url);
+                String body = UpdateHttp.string(url);
                 if (TextUtils.isEmpty(body)) continue;
                 json = body;
                 found = pick(body);
@@ -96,7 +96,7 @@ public class UpdateCenter {
         Task.submit(() -> {
             UpdateInfo found = null;
             for (String url : sources()) {
-                String body = OkHttp.string(url);
+                String body = UpdateHttp.string(url);
                 if (TextUtils.isEmpty(body)) continue;
                 found = pick(body);
                 if (found != null) break;

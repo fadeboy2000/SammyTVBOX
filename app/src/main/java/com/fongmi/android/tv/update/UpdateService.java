@@ -267,7 +267,7 @@ public class UpdateService extends Service {
     }
 
     private void fetch(String url, File file, String version, long size) throws Exception {
-        Call call = OkHttp.newCall(url, TAG);
+        Call call = UpdateHttp.newCall(url, TAG);
         current = call;
         try (Response response = call.execute()) {
             if (!response.isSuccessful()) throw new IllegalStateException("HTTP " + response.code());
