@@ -30,6 +30,8 @@ final class SpiderMap {
     private static final class Gen {
         final ConcurrentHashMap<String, Spider> map = new ConcurrentHashMap<>();
         final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+        /** 每個站點最後一次被拿去用的時間（elapsedRealtime），閒置回收用。 */
+        final ConcurrentHashMap<String, Long> lastUse = new ConcurrentHashMap<>();
         private int users;
         private boolean retired;
         private boolean released;
@@ -60,6 +62,7 @@ final class SpiderMap {
             List<Spider> all = new ArrayList<>(map.values());
             map.clear();
             locks.clear();
+            lastUse.clear();
             return all;
         }
     }
@@ -67,24 +70,105 @@ final class SpiderMap {
     private volatile Gen gen = new Gen();
 
     Spider get(String key) {
-        return key == null ? null : gen.map.get(key);
+        if (key == null) return null;
+        Gen current = gen;
+        Spider spider = current.map.get(key);
+        if (spider != null) current.lastUse.put(key, now());
+        return spider;
+    }
+
+    /** 目前這一代已經建好的站點數。 */
+    int size() {
+        return gen.map.size();
+    }
+
+    boolean has(String key) {
+        return key != null && gen.map.containsKey(key);
+    }
+
+    private static long now() {
+        return android.os.SystemClock.elapsedRealtime();
+    }
+
+    /**
+     * 閒置回收（2026-12-19，Mina：操作一陣子就跳回首頁／搜尋頁 = 程式被系統關掉）。
+     *
+     * <p>以前站點建好後一直留到換倉：一次全站搜尋或背景檢查把上百個站點都建起來，
+     * 每個 JS 站點是一套 QuickJS 引擎加一條執行緒、Python 站點也各佔一份，
+     * 小米盒子這種 2GB 機器幾分鐘內就被系統以記憶體不足整個關掉。</p>
+     *
+     * <p>先拿掉閒置超過 idleMs 的站點；剩下的若還超過 cap，再從最久沒用的開始拿（至少閒置 minIdleMs）。
+     * keep 為 true 的（首頁站點、正在用的）不動。只從 Map 摘下，不 destroy，由呼叫端延後釋放，
+     * 讓剛好拿到舊物件的呼叫有時間做完。下次要用時會重新建立。</p>
+     */
+    List<Spider> evict(long idleMs, int cap, long minIdleMs, java.util.function.Predicate<Spider> keep) {
+        Gen current = gen;
+        long now = now();
+        // 先把最後使用時間抄一份再排序（排序中數值被別的執行緒改掉會讓排序丟例外）
+        List<Object[]> idle = new ArrayList<>();
+        for (java.util.Map.Entry<String, Spider> e : current.map.entrySet()) {
+            if (keep.test(e.getValue())) continue;
+            idle.add(new Object[]{e.getKey(), e.getValue(), lastUse(current, e.getKey())});
+        }
+        idle.sort((a, b) -> Long.compare((Long) a[2], (Long) b[2]));
+        List<Spider> removed = new ArrayList<>();
+        int size = current.map.size();
+        for (Object[] e : idle) {
+            String key = (String) e[0];
+            Spider spider = (Spider) e[1];
+            long used = (Long) e[2];
+            long age = now - used;
+            boolean over = size > cap && age >= minIdleMs;
+            if (age < idleMs && !over) continue;
+            Object lock = current.locks.computeIfAbsent(key, k -> new Object());
+            synchronized (lock) {
+                // 等鎖期間被人拿去用了就不動
+                if (lastUse(current, key) != used) continue;
+                if (!current.map.remove(key, spider)) continue;
+                current.lastUse.remove(key);
+            }
+            removed.add(spider);
+            size--;
+        }
+        return removed;
+    }
+
+    private static long lastUse(Gen gen, String key) {
+        Long time = gen.lastUse.get(key);
+        return time == null ? 0 : time;
+    }
+
+    /** 立刻從目前這一代摘下指定站點（不 destroy）。 */
+    Spider remove(String key) {
+        if (key == null) return null;
+        Gen current = gen;
+        Object lock = current.locks.computeIfAbsent(key, k -> new Object());
+        synchronized (lock) {
+            current.lastUse.remove(key);
+            return current.map.remove(key);
+        }
     }
 
     Spider getOrCreate(String key, Factory factory) {
         while (true) {
             Gen current = gen;
             Spider spider = current.map.get(key);
-            if (spider != null) return spider;
+            if (spider != null) {
+                current.lastUse.put(key, now());
+                return spider;
+            }
             // 這一代剛好被退役：改用新的一代重來
             if (!current.enter()) continue;
             try {
                 Object lock = current.locks.computeIfAbsent(key, k -> new Object());
                 synchronized (lock) {
                     spider = current.map.get(key);
-                    if (spider != null) return spider;
-                    spider = factory.create();
-                    // 只放回自己這一代：換倉後才建好的舊站點不會寫進新倉
-                    current.map.put(key, spider);
+                    if (spider == null) {
+                        spider = factory.create();
+                        // 只放回自己這一代：換倉後才建好的舊站點不會寫進新倉
+                        current.map.put(key, spider);
+                    }
+                    current.lastUse.put(key, now());
                     return spider;
                 }
             } finally {

@@ -113,6 +113,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 开机自启被 BootLauncher 拉起）都靠它，替代了 R123 那条在待机唤醒时必然判错的
         // 「elapsedRealtime < 90 秒」绝对时间窗（elapsedRealtime 包含深睡）。
         BootSession.onProcessStart();
+        // 先看上一次是不是在前景被關掉（記憶體不足／站點），再交給 SpiderGuard 記點
+        com.fongmi.android.tv.utils.MemoryWatch.onProcessStart();
         com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
         // 站點在自己的背景執行緒出錯（例如缺原生函式庫）時只結束那條執行緒，不讓整個 App 關掉
         com.fongmi.android.tv.api.source.SpiderCrashGuard.install();
@@ -208,6 +210,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // R137（F2）：全应用前台/后台时刻 —— 熄屏快照据此泛化为「熄屏时本应用任意页面前台」，
         // 修复「熄屏时停在直播/点播页 + 进程被杀 → 唤醒后不算唤醒 → 直达失效」的缺口。
         BootSession.onSelfVisible();
+        com.fongmi.android.tv.utils.MemoryWatch.onActivityResumed(activity);
         // 站點程式跳出的雲盤登入／關注視窗：自動填帳號或關掉（設定 → 雲盤帳號）
         com.fongmi.android.tv.utils.CloudLoginWatcher.start();
         // 自主測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測
@@ -220,6 +223,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onActivityPaused(@NonNull Activity activity) {
         if (activity == activity()) this.activity = null;
         BootSession.onSelfHidden();
+        com.fongmi.android.tv.utils.MemoryWatch.onActivityPaused();
     }
 
     @Override
@@ -257,6 +261,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        // 記憶體吃緊：先放掉閒置的站點程式（每個 JS / Python 站點都各佔一份引擎）
+        try {
+            com.fongmi.android.tv.utils.MemoryWatch.onTrimMemory(level);
+        } catch (Throwable ignored) {
+        }
         // 前台記憶體偏低 / 嚴重不足，或已退背景且系統要回收：先停掉下一集預載（正在播的不動）。
         if (level == TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_RUNNING_CRITICAL || level >= TRIM_MEMORY_MODERATE) {
             try {

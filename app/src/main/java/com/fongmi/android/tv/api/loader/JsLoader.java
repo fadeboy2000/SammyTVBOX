@@ -6,6 +6,7 @@ import com.fongmi.quickjs.utils.Module;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderNull;
 
+import java.util.List;
 import java.util.Map;
 
 public class JsLoader {
@@ -35,6 +36,22 @@ public class JsLoader {
         Module.get().clear();
         recent = null;
         return old;
+    }
+
+    int size() {
+        return spiders.size();
+    }
+
+    boolean has(String key) {
+        return spiders.has(key);
+    }
+
+    Spider remove(String key) {
+        return spiders.remove(key);
+    }
+
+    List<Spider> evict(long idleMs, int cap, long minIdleMs, java.util.function.Predicate<Spider> keep) {
+        return spiders.evict(idleMs, cap, minIdleMs, keep);
     }
 
     public void setRecent(String recent) {
