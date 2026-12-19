@@ -1,5 +1,8 @@
 package com.fongmi.android.tv.ui.activity;
 
+import java.util.List;
+import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.App;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -69,7 +72,14 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
     }
 
     private void getKeep() {
-        mAdapter.setItems(Keep.getVod(), () -> mBinding.progressLayout.showContent(true, mAdapter.getItemCount()));
+        // 收藏查詢放到背景執行緒，開頁不卡遙控器
+        Task.execute(() -> {
+            List<Keep> items = Keep.getVod();
+            App.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                mAdapter.setItems(items, () -> mBinding.progressLayout.showContent(true, mAdapter.getItemCount()));
+            });
+        });
     }
 
     /** 进入/退出批量删除模式。 */

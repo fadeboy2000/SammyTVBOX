@@ -55,9 +55,21 @@ public class ExoUtil {
         return null;
     }
 
+    /** 小記憶體裝置（總記憶體 &lt; 2GB，例如小米盒子）播放緩衝的位元組上限。 */
+    private static final int LOW_RAM_TARGET_BUFFER_BYTES = 80 * 1024 * 1024;
+    /** 小記憶體裝置預載下一集的緩衝上限。 */
+    private static final int LOW_RAM_PRELOAD_BUFFER_BYTES = 24 * 1024 * 1024;
+
     static LoadControl buildLoadControl(int maxPreloadBufferBytes) {
         int buffer = PlayerSetting.getBuffer();
-        return new DefaultLoadControl.Builder().setBufferDurationsMs(DefaultLoadControl.DEFAULT_MIN_BUFFER_MS * buffer, DefaultLoadControl.DEFAULT_MAX_BUFFER_MS * buffer, DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS, DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS).setPlayerTargetBufferBytes(PlayerId.PRELOAD.name, maxPreloadBufferBytes).build();
+        DefaultLoadControl.Builder builder = new DefaultLoadControl.Builder().setBufferDurationsMs(DefaultLoadControl.DEFAULT_MIN_BUFFER_MS * buffer, DefaultLoadControl.DEFAULT_MAX_BUFFER_MS * buffer, DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS, DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS);
+        // 肥山米看電影：預設的影片緩衝上限約 144MB（Java heap），加上預載 64MB，
+        // 在 2GB 的電視盒子上和站點程式、封面一起搶記憶體，容易整個程式被系統關掉。
+        // 小記憶體裝置把上限壓到 80MB／24MB：1080p 仍可緩衝一分鐘以上，4K 約 20 秒。
+        boolean low = com.fongmi.android.tv.utils.MemoryWatch.isLowRamDevice();
+        if (low) builder.setTargetBufferBytes(LOW_RAM_TARGET_BUFFER_BYTES);
+        builder.setPlayerTargetBufferBytes(PlayerId.PRELOAD.name, low ? Math.min(maxPreloadBufferBytes, LOW_RAM_PRELOAD_BUFFER_BYTES) : maxPreloadBufferBytes);
+        return builder.build();
     }
 
     public static Map<String, String> extractHeaders(MediaItem item) {

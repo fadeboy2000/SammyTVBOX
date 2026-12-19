@@ -93,6 +93,10 @@ public class Notify {
 
     public static void center(String text) {
         if (TextUtils.isEmpty(text)) return;
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            App.post(() -> center(text));
+            return;
+        }
         try {
             get().makeTextInternal(text, true);
         } catch (Throwable e) {
@@ -139,6 +143,12 @@ public class Notify {
     }
 
     private void makeText(String text) {
+        // 肥山米看電影：背景執行緒（自動換倉、更新、站點檢查）直接叫 Toast 會丟例外、提示整個消失，
+        // 一律轉回主執行緒再顯示。
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            App.post(() -> makeText(text));
+            return;
+        }
         // ⚠ 2026-10-16 加固：提示是老人获取信息的唯一渠道，任何异常都不能让它「静默消失」——
         // 整体兜底，出问题只打日志，绝不让异常冒到调用方（调用方多在事件回调/播放链路里）。
         try {

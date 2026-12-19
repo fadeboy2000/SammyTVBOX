@@ -1,5 +1,8 @@
 package com.fongmi.android.tv.ui.activity;
 
+import java.util.List;
+import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.App;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -67,7 +70,14 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
     }
 
     private void getHistory() {
-        mAdapter.setItems(History.get(), () -> mBinding.progressLayout.showContent(true, mAdapter.getItemCount()));
+        // 全表查詢 + 去重放到背景執行緒，紀錄多時開頁/刪除後不再卡遙控器
+        Task.execute(() -> {
+            List<History> items = History.get();
+            App.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                mAdapter.setItems(items, () -> mBinding.progressLayout.showContent(true, mAdapter.getItemCount()));
+            });
+        });
     }
 
     /** 进入/退出批量删除模式。 */

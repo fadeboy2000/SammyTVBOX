@@ -258,7 +258,7 @@ def save_all():
         if key != "minimal":  # 極簡的底是純色（bg_style_minimal.xml），不用圖
             bg.convert("RGB").save(os.path.join(LEAN, "drawable-nodpi", f"bg_style_{key}_img.jpg"), quality=86)
         for dens, w in BANNER_SIZES.items():
-            banner(w, bg, icon, c1, c2).save(os.path.join(LEAN, "mipmap-" + dens, f"ic_banner_{key}.png"))
+            banner(w, bg, icon, c1, c2).convert("RGB").save(os.path.join(LEAN, "mipmap-" + dens, f"ic_banner_{key}.webp"), "WEBP", quality=90, method=6)  # WebP：檔案小約 9 成
         print("ok", key)
 
 

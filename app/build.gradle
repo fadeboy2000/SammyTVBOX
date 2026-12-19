@@ -87,6 +87,14 @@ android {
         }
     }
 
+    packaging {
+        resources {
+            // 肥山米看電影：BouncyCastle 舊版後量子簽章 Picnic 的查表檔（約 1.2MB 壓縮後），
+            // 本 App 與站點都用不到，排除以縮小 APK。
+            excludes += ['org/bouncycastle/pqc/legacy/picnic/**']
+        }
+    }
+
     lint {
         disable 'UnsafeOptInUsageError'
         disable 'ExpiredTargetSdkVersion'
