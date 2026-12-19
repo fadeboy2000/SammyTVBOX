@@ -170,8 +170,14 @@ public class SocketHttpStreamServer implements StreamServer<SocketHttpStreamServ
         private void readBodyInto(InputStream is, StreamRequestMessage msg, Map<String, List<String>> headers) throws IOException {
             List<String> length = headers.getOrDefault("content-length", List.of());
             if (length == null || length.isEmpty()) return;
-            int len = Integer.parseInt(length.get(0).trim());
-            if (len <= 0) return;
+            int len;
+            try {
+                len = Integer.parseInt(length.get(0).trim());
+            } catch (NumberFormatException e) {
+                return;
+            }
+            // 投屏控制指令都很小；擋掉亂填的超大長度，免得一次配置上百 MB 直接記憶體不足
+            if (len <= 0 || len > 4 * 1024 * 1024) return;
             byte[] body = new byte[len];
             int offset = 0, read;
             while (offset < len && (read = is.read(body, offset, len - offset)) != -1) offset += read;

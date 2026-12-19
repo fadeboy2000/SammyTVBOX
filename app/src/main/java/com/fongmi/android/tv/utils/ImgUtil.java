@@ -294,6 +294,8 @@ public class ImgUtil {
             @Override
             public boolean onLoadFailed(@Nullable GlideException e, Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
                 view.setImageDrawable(getTextDrawable(text, vod));
+                // 長時間瀏覽大量海報時避免這張表無限長大（每筆都是完整網址）
+                if (failed.size() > 2000) failed.clear();
                 failed.put(url, System.currentTimeMillis());
                 return true;
             }
