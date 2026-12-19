@@ -69,6 +69,11 @@ public class PlayerManager implements ParseCallback {
     private boolean initTrack;
     private int retry;
     private int decode;
+    /** 起播逾時的計時窗：每窗 {@link #timeoutWindow} 毫秒，窗內有收到 ≥100KB 就再等一窗。 */
+    private long timeoutWindow;
+    private long timeoutStart;
+    private long timeoutWindowRx;
+    private long timeoutStartRx;
 
     /** 系統回報記憶體吃緊後的這段時間內不預載下一集（32 位元盒子上預載最多再吃 64 MB）。 */
     private static final long LOW_MEMORY_HOLD_MS = 10 * 60 * 1000L;
@@ -586,9 +591,38 @@ public class PlayerManager implements ParseCallback {
         return decode == PlayerEngine.HARD;
     }
 
+    /**
+     * 起播逾時：以前不管有沒有在收資料，時間一到就報錯（站點 timeout，預設 15 秒）——
+     * 明明在順暢下載好幾 MB，也會被判失敗而換線路／換站點。
+     * 現在與 {@code VodPlaybackController} 同一套規則：窗內收到 ≥100KB 就再等，
+     * 總上限 90 秒（起播期間已收 ≥2MB 則 150 秒）。
+     */
     private void onPlayTimeout() {
+        long now = uidRxBytes();
+        long elapsed = System.currentTimeMillis() - timeoutStart;
+        boolean transferring = now >= 0 && timeoutWindowRx >= 0 && now - timeoutWindowRx >= 100 * 1024L;
+        boolean flowing = now >= 0 && timeoutStartRx >= 0 && now - timeoutStartRx >= 2 * 1024 * 1024L;
+        long cap = flowing ? 150000L : 90000L;
+        if (transferring && elapsed < cap) {
+            timeoutWindowRx = now;
+            App.post(runnable, timeoutWindow);
+            return;
+        }
         callback.onError(ResUtil.getString(R.string.error_play_timeout));
         stop();
+    }
+
+    private void armPlayTimeout(long timeout) {
+        App.removeCallbacks(runnable);
+        timeoutWindow = Math.max(timeout, 5000L);
+        timeoutStart = System.currentTimeMillis();
+        timeoutStartRx = timeoutWindowRx = uidRxBytes();
+        App.post(runnable, timeoutWindow);
+    }
+
+    private static long uidRxBytes() {
+        long bytes = android.net.TrafficStats.getUidRxBytes(App.get().getApplicationInfo().uid);
+        return bytes == android.net.TrafficStats.UNSUPPORTED ? -1L : bytes;
     }
 
     private void ensureEngine(PlaySpec spec) {
@@ -640,7 +674,7 @@ public class PlayerManager implements ParseCallback {
         initTrack = false;
         engine.start(spec, startPositionMs);
         notifyDanmakuSourceChanged();
-        App.post(runnable, timeout);
+        armPlayTimeout(timeout);
         callback.onPrepare();
     }
 
