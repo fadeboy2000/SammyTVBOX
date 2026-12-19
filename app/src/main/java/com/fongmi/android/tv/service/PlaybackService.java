@@ -346,6 +346,20 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
         }
     }
 
+    /**
+     * 系統（媒體工作階段）送來的「停止」。
+     *
+     * <p>小米盒子等電視盒按遙控器電源鍵待機時，系統會對正在播放的媒體送出「停止」，
+     * 原本這裡跟通知列／網頁遙控的停止走同一條路 ⇒ 播放頁直接 finish，醒來時程式已跳回桌面。
+     * 其他 App 收到這個只會暫停，所以這裡比照：有播放頁在前面時只暫停並保留畫面與進度，
+     * 醒來後按確定就能接著看。沒有播放頁（背景瀏覽播放）時仍照舊停止。</p>
+     */
+    private void dispatchSessionStop() {
+        if (player.getPlaybackState() == Player.STATE_IDLE) return;
+        if (hasNavigationCallback() && isNavigationOwner()) player.pause();
+        else dispatchStop();
+    }
+
     public void dispatchRepeat() {
         player.setRepeatOne(!player.isRepeatOne());
     }
@@ -452,7 +466,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
             @Override
             public void stop() {
-                dispatchStop();
+                dispatchSessionStop();
             }
 
             @NonNull
