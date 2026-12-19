@@ -1,0 +1,57 @@
+17193:12-19 15:29:36.856  2628  2628 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+17194-12-19 15:29:36.865   955   955 I ImsCallbackAM [0]: Local callback removed: android.telephony.ims.ImsMmTelManager$CapabilityCallback$CapabilityBinder@d8d9c7d
+17195-12-19 15:29:36.867   763   838 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.google.android.apps.wellbeing
+17196-12-19 15:29:36.873   352   368 D goldfish-address-space: claimShared: Ask to claim region [0x3fb78f000 0x3fb79f000]
+17197-12-19 15:29:36.887  1139  2288 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.trustlet_onbody, using defaults.
+17198-12-19 15:29:36.900  1004  1093 D ModelWriter: removing items from db com.android.chrome
+17199-12-19 15:29:36.900  1004  1093 D ModelWriter: java.lang.Exception
+17200-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(SourceFile:8)
+17201-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(SourceFile:4)
+17202-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.deleteAndBindComponentsRemoved(SourceFile:1)
+17203-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at com.android.launcher3.model.PackageUpdatedTask.execute(SourceFile:82)
+17204-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.run(SourceFile:2)
+17205-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at android.os.Handler.handleCallback(Handler.java:938)
+17206-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+17207-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at android.os.Looper.loopOnce(Looper.java:201)
+17208-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at android.os.Looper.loop(Looper.java:288)
+17209-12-19 15:29:36.900  1004  1093 D ModelWriter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+17210-12-19 15:29:36.915   955   955 I ImsCallbackAM [0]: Local callback removed: android.telephony.ims.RegistrationManager$RegistrationCallback$RegistrationBinder@a7e772
+17211-12-19 15:29:36.915   955   955 I Telephony: TelecomAccountRegistry: setupAccounts: Found 1 phones.  Attempting to register.
+17212-12-19 15:29:36.915   955   955 I Telephony: TelecomAccountRegistry: setupAccounts: Phone with subscription id 1
+17213-12-19 15:29:36.919   955   955 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+17214-12-19 15:29:36.919   955   955 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+17215-12-19 15:29:36.921   955   955 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+17216-12-19 15:29:36.921   955   955 I Telephony:  isRttSupported: false
+17217-12-19 15:29:36.921   955   955 I Telephony:  alwaysAllowWhileRoaming: false
+17218-12-19 15:29:36.921   955   955 I Telephony:  isRoaming: false
+--
+24222:12-19 15:29:54.750  3546  3546 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+24223-12-19 15:29:54.753  1435  3063 W MediaProvider: Didn't find any volume for getVolume(/product/media/audio/alarms/Alarm_Classic.ogg)
+24224-12-19 15:29:54.754  1435  3063 I MediaProvider: Open with lower FS for /product/media/audio/alarms/Alarm_Classic.ogg. Uid: 10137
+24225-12-19 15:29:54.769  1435  3063 W MediaProvider: isAppCloneUserPair for user 0: false
+24226-12-19 15:29:54.773  1435  3063 W MediaProvider: isAppCloneUserPair for user 0: false
+24227-12-19 15:29:54.778  1435  1639 E StorageManager: Failed to set extended attributes for /storage/emulated/0/Android to set project id.: Permission denied
+24228-12-19 15:29:54.779  1435  1639 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android
+24229-12-19 15:29:54.779  1435  1639 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+24230-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2596)
+24231-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:641)
+24232-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:615)
+24233-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider.access$1000(MediaProvider.java:254)
+24234-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider$3.lambda$onInsert$0(MediaProvider.java:667)
+24235-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider$3.$r8$lambda$tVGVTcDpunhoNiUjwQEahD_I1Jc(Unknown Source:0)
+24236-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider$3$$ExternalSyntheticLambda2.run(Unknown Source:10)
+24237-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:938)
+24238-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+24239-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:201)
+24240-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at android.os.Looper.loop(Looper.java:288)
+24241-12-19 15:29:54.779  1435  1639 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+24242-12-19 15:29:54.782  1435  1639 E StorageManager: Failed to set extended attributes for /storage/emulated/0/Android/media to set project id.: Permission denied
+24243-12-19 15:29:54.782  1435  1639 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media
+24244-12-19 15:29:54.782  1435  1639 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+24245-12-19 15:29:54.782  1435  1639 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2596)
+24246-12-19 15:29:54.782  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:641)
+24247-12-19 15:29:54.782  1435  1639 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:615)
+12-19 15:29:17.727   862   862 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-19 15:29:35.840   516   562 I ActivityManager: Start proc 2628:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-19 15:29:53.815   516   562 I ActivityManager: Start proc 3546:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-19 15:33:48.714   169   169 I lowmemorykiller: Kill 'com.google.android.configupdater' (3376), uid 10095, oom_score_adj 975 to free 77332kB rss, 19404kB swap; reason: device is not responding

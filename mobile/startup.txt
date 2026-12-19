@@ -1,0 +1,22 @@
+Total frames rendered: 277
+Janky frames: 271 (97.83%)
+Janky frames (legacy): 270 (97.47%)
+50th percentile: 61ms
+90th percentile: 105ms
+99th percentile: 400ms
+Number Slow UI thread: 133
+Number Slow bitmap uploads: 19
+TotalTime: 3925
+WaitTime: 3927
+--- after 30s
+Total frames rendered: 395
+Janky frames: 388 (98.23%)
+Janky frames (legacy): 389 (98.48%)
+50th percentile: 57ms
+90th percentile: 105ms
+99th percentile: 850ms
+Number Slow UI thread: 210
+Number Slow bitmap uploads: 42
+skipped-frame warnings: 2
+12-19 15:25:36.636  3624  3624 I Choreographer: Skipped 68 frames!  The application may be doing too much work on its main thread.
+12-19 15:25:37.605  3624  3624 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
