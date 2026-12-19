@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -48,7 +49,7 @@ final class ViewModelSearchRunner {
      * 卡住的執行緒會一直佔著池子；以前 6 條全卡住時，同一輪排隊的站點和下一輪搜尋都輪不到。
      * 補位有上限（不會無限增開），卡住的站點真的退出後就收回。
      */
-    private static final int MAX_EXTRA = 6;
+    private static final int MAX_EXTRA = 12;
 
     private static final ThreadPoolExecutor SEARCH_POOL = new ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
     private static int extra;
@@ -82,6 +83,18 @@ final class ViewModelSearchRunner {
     private static final long START_WINDOW = Constant.TIMEOUT_SEARCH;
     private static final long ROUND_LIMIT = START_WINDOW + Constant.TIMEOUT_SEARCH;
 
+    /**
+     * b106（Mina：站點很多時 60 秒根本搜不完）：搜尋頁改用「完整模式」—— 每個站點都會輪到，沒有整輪上限。
+     * 不會卡住靠三件事：開始跑的站點各 30 秒逾時；不退出的執行緒有上限地補位；
+     * 萬一連補位都用完、這麼久都沒有任何站點開始或結束（{@link #STALL}），剩下的才一次略過。
+     */
+    private static final long STALL = Constant.TIMEOUT_SEARCH + 15_000;
+
+    /** 搜尋進度：已結束幾站／共幾站／幾站有結果；finished = 這輪全部結束。在主執行緒回呼。 */
+    interface Progress {
+        void onProgress(int done, int total, int hits, boolean finished);
+    }
+
     private final List<Future<?>> futures;
     private final AtomicInteger epoch;
 
@@ -98,24 +111,65 @@ final class ViewModelSearchRunner {
      *                 传 null 表示调用方不需要结算信号。R171 新增，见 {@code VodDataSource#searchContent}。
      */
     void start(List<Site> sites, Function<Site, Callable<Result>> taskFactory, Consumer<Result> onResult, Runnable onDone) {
+        start(sites, taskFactory, onResult, onDone, null, false);
+    }
+
+    /**
+     * @param progress 進度回呼（可為 null）
+     * @param full     true = 完整模式（搜尋頁）：所有站點都會跑到，沒有 30 秒開始期限與 60 秒整輪上限；
+     *                 false = 詳情頁換站點等要快速結論的地方，維持 60 秒內結算
+     */
+    void start(List<Site> sites, Function<Site, Callable<Result>> taskFactory, Consumer<Result> onResult, Runnable onDone, Progress progress, boolean full) {
         int current = nextEpoch();
         cancelFutures();
+        int total = sites.size();
         if (sites.isEmpty()) {
             if (onDone != null) post(current, onDone);
+            if (progress != null) post(current, () -> progress.onProgress(0, 0, 0, true));
             return;
         }
-        AtomicInteger remaining = new AtomicInteger(sites.size());
+        AtomicInteger remaining = new AtomicInteger(total);
+        AtomicInteger hits = new AtomicInteger();
         AtomicBoolean done = new AtomicBoolean(false);
+        AtomicLong active = new AtomicLong(System.currentTimeMillis());
+        AtomicReference<Future<?>> watchdog = new AtomicReference<>();
+        Runnable touch = () -> active.set(System.currentTimeMillis());
         Runnable finish = () -> {
+            touch.run();
+            int left = remaining.decrementAndGet();
+            boolean last = left == 0 && done.compareAndSet(false, true);
+            if (progress != null) {
+                int finished = total - Math.max(0, left);
+                int found = hits.get();
+                post(current, () -> progress.onProgress(finished, total, found, last));
+            }
             // 整輪只結算一次；結算回主執行緒前再核對輪次，換了一輪就丟掉
-            if (remaining.decrementAndGet() == 0 && onDone != null && done.compareAndSet(false, true)) post(current, onDone);
+            if (last) {
+                Future<?> dog = watchdog.get();
+                if (dog != null) dog.cancel(false);
+                if (onDone != null) post(current, onDone);
+            }
+        };
+        Consumer<Result> counted = result -> {
+            if (result != null && result.getList() != null && !result.getList().isEmpty()) hits.incrementAndGet();
         };
         List<SettableFuture<Result>> round = new ArrayList<>();
-        sites.forEach(site -> round.add(execute(taskFactory.apply(site), current, onResult, finish)));
-        // 整輪總時限：不管站點有沒有回應中斷，60 秒時把還沒結束的全部算逾時，這輪一定會收尾
-        futures.add(Task.scheduler().schedule(() -> {
-            for (SettableFuture<Result> future : round) future.setException(new TimeoutException("search round limit"));
-        }, ROUND_LIMIT, TimeUnit.MILLISECONDS));
+        sites.forEach(site -> round.add(execute(taskFactory.apply(site), current, onResult, counted, finish, touch, full)));
+        if (progress != null) post(current, () -> progress.onProgress(0, total, 0, false));
+        if (full) {
+            // 完整模式的保險：補位用完、長時間沒有任何站點開始或結束時，把剩下的一次略過，這輪照樣收尾
+            ScheduledFuture<?> dog = Task.scheduler().scheduleWithFixedDelay(() -> {
+                if (remaining.get() <= 0 || System.currentTimeMillis() - active.get() < STALL) return;
+                for (SettableFuture<Result> future : round) future.setException(new TimeoutException("search stalled"));
+            }, 5, 5, TimeUnit.SECONDS);
+            watchdog.set(dog);
+            futures.add(dog);
+        } else {
+            // 整輪總時限：不管站點有沒有回應中斷，60 秒時把還沒結束的全部算逾時，這輪一定會收尾
+            futures.add(Task.scheduler().schedule(() -> {
+                for (SettableFuture<Result> future : round) future.setException(new TimeoutException("search round limit"));
+            }, ROUND_LIMIT, TimeUnit.MILLISECONDS));
+        }
     }
 
     /** 回主執行緒前再核對一次輪次：排在主執行緒佇列裡的舊結果不會蓋到新一輪的畫面。 */
@@ -149,7 +203,7 @@ final class ViewModelSearchRunner {
      * <p>b104：三道期限都由排程器主動觸發，不依賴搜尋執行緒：送出 30 秒還沒開始 → 略過（佇列裡的工作取消）；
      * 開始後 30 秒 → 逾時並中斷，執行緒不退出就補一條（有上限）；整輪 60 秒 → 全部結算（見 {@link #start}）。</p>
      */
-    private SettableFuture<Result> execute(Callable<Result> callable, int current, Consumer<Result> onResult, Runnable finish) {
+    private SettableFuture<Result> execute(Callable<Result> callable, int current, Consumer<Result> onResult, Consumer<Result> counted, Runnable finish, Runnable touch, boolean full) {
         SettableFuture<Result> future = SettableFuture.create();
         AtomicBoolean started = new AtomicBoolean(false);
         // 0 = 執行中、1 = 已退出、2 = 逾時仍未退出（已補一條執行緒）
@@ -157,6 +211,7 @@ final class ViewModelSearchRunner {
         AtomicReference<Future<?>> task = new AtomicReference<>();
         Runnable job = () -> {
             if (future.isDone() || epoch.get() != current || !started.compareAndSet(false, true)) return;
+            touch.run();
             ScheduledFuture<?> timer = Task.scheduler().schedule(() -> {
                 // 這輪可能已被取消（換了關鍵字）：照樣中斷並視情況補位，卡住的執行緒不能拖住下一輪
                 future.setException(new TimeoutException("search timeout"));
@@ -175,20 +230,23 @@ final class ViewModelSearchRunner {
             }
         };
         task.set(SEARCH_POOL.submit(job));
-        // 送出 30 秒還沒開始跑：由排程器結算，佇列裡的工作取消（以前要等取得執行緒才檢查）
-        ScheduledFuture<?> startTimer = Task.scheduler().schedule(() -> {
-            if (started.compareAndSet(false, true) && future.setException(new TimeoutException("search not started in time"))) {
-                Future<?> queued = task.get();
-                if (queued != null) queued.cancel(false);
-            }
-        }, START_WINDOW, TimeUnit.MILLISECONDS);
         futures.add(task.get());
-        futures.add(startTimer);
+        // 送出 30 秒還沒開始跑：由排程器結算，佇列裡的工作取消（以前要等取得執行緒才檢查）。完整模式不設這個期限。
+        if (!full) {
+            ScheduledFuture<?> startTimer = Task.scheduler().schedule(() -> {
+                if (started.compareAndSet(false, true) && future.setException(new TimeoutException("search not started in time"))) {
+                    Future<?> queued = task.get();
+                    if (queued != null) queued.cancel(false);
+                }
+            }, START_WINDOW, TimeUnit.MILLISECONDS);
+            futures.add(startTimer);
+        }
         futures.add(future);
         Futures.addCallback(future, new FutureCallback<>() {
             @Override
             public void onSuccess(Result result) {
                 if (epoch.get() != current) return;
+                counted.accept(result);
                 if (result != null && onResult != null) post(current, () -> onResult.accept(result));
                 finish.run();
             }

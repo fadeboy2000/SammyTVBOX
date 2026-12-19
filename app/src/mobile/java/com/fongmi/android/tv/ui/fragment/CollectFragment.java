@@ -112,6 +112,14 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         //   但 View 已 detach / 被回收）⇒ 偶发 NPE。视图级观察者能自动切断这条路径。
         mViewModel.getSearch().observe(getViewLifecycleOwner(), this::setCollect);
         mViewModel.getResult().observe(getViewLifecycleOwner(), this::setSearch);
+        // b106：工具列副標題顯示「搜尋中 n／總數 站」或「已搜尋完畢」
+        mViewModel.getSearchProgress().observe(getViewLifecycleOwner(), this::showProgress);
+    }
+
+    private void showProgress(int[] p) {
+        if (p == null || p.length < 4 || mBinding == null) return;
+        String text = p[3] == 1 ? getString(R.string.search_progress_done, p[1], p[2]) : getString(R.string.search_progress_running, p[0], p[1], p[2]);
+        mBinding.toolbar.setSubtitle(text);
     }
 
     private void setSites() {
@@ -163,7 +171,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
             });
             return;
         }
-        mCollectAdapter.setItems(List.of(Collect.all()), () -> mViewModel.searchContent(mSites, getKeyword(), false));
+        mCollectAdapter.setItems(List.of(Collect.all()), () -> mViewModel.searchAll(mSites, getKeyword()));
     }
 
     private int getCount() {

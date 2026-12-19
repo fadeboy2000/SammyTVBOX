@@ -133,6 +133,14 @@ public class CollectActivity extends BaseActivity {
             mAdapter.add(Collect.create(result.getList()));
             mBinding.pager.getAdapter().notifyDataSetChanged();
         });
+        // b106：標題列顯示「搜尋中 n／總數 站」或「已搜尋完畢」
+        mViewModel.getSearchProgress().observe(this, this::showProgress);
+    }
+
+    private void showProgress(int[] p) {
+        if (p == null || p.length < 4 || mBinding == null) return;
+        if (p[3] == 1) mBinding.result.setText(getString(R.string.collect_result_done, getKeyword(), p[1], p[2]));
+        else mBinding.result.setText(getString(R.string.collect_result_running, getKeyword(), p[0], p[1]));
     }
 
     private void saveKeyword() {
@@ -185,8 +193,9 @@ public class CollectActivity extends BaseActivity {
         }
         mAdapter.add(Collect.all());
         mBinding.pager.getAdapter().notifyDataSetChanged();
-        mBinding.result.setText(getString(R.string.collect_result, getKeyword()));
-        mViewModel.searchContent(mSites, getKeyword(), false);
+        mBinding.result.setText(getString(R.string.collect_result_running, getKeyword(), 0, mSites.size()));
+        // b106：完整搜尋，所有站點都會搜到（以前 60 秒後沒輪到的站就略過）
+        mViewModel.searchAll(mSites, getKeyword());
     }
 
     private void onChildSelected(@Nullable RecyclerView.ViewHolder child) {
