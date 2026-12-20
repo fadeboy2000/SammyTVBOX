@@ -88,7 +88,14 @@ public final class ProblemUpload {
     }
 
     static boolean enabled() {
-        return !token().isEmpty() && !repo().isEmpty();
+        return !token().isEmpty() && !repo().isEmpty() && !isEmulator();
+    }
+
+    /** CI 的模擬器每次編譯都會開 App、被強制停止，不上傳，免得記錄倉庫塞滿測試記錄。 */
+    private static boolean isEmulator() {
+        String fp = android.os.Build.FINGERPRINT == null ? "" : android.os.Build.FINGERPRINT;
+        String model = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
+        return fp.startsWith("generic") || fp.contains("emulator") || model.startsWith("sdk_gphone") || model.contains("Emulator") || model.contains("Android SDK built for");
     }
 
     /** 在 problem-log 執行緒上執行（與寫記錄同一條，不會同時讀寫同一個檔）。 */
