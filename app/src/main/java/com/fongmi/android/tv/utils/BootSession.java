@@ -251,6 +251,11 @@ public final class BootSession {
      * {@link BootEpoch#sameBoot(int)} —— 真重启后 bootCount 变化，旧标记自动失效，
      * 不需要「90 秒」这个二级时间猜测。</p>
      */
+    /** 最近一次熄屏時本應用是否在前景（MemoryWatch 用來判斷「待機中被關掉」）。 */
+    public static boolean screenOffInFront() {
+        return screenOffWithSelf;
+    }
+
     public static boolean isQuickBootWake() {
         return quickBootAt > 0
                 && SystemClock.elapsedRealtime() - quickBootAt <= QUICK_BOOT_FRESH_MS

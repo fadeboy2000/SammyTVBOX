@@ -87,6 +87,9 @@ public final class SpiderCrashGuard implements Thread.UncaughtExceptionHandler {
             }
         } catch (Throwable ignored) {
         }
+        // 2026-12-20：真的要閃退了 ⇒ 先記下來。閃退若發生在待機或背景，系統不顯示錯誤畫面、程式就直接不見了
+        // （CaocConfig BACKGROUND_MODE_SILENT），下次開啟時由 MemoryWatch 顯示這份紀錄。
+        com.fongmi.android.tv.utils.MemoryWatch.onFatal(thread, error);
         if (next != null) next.uncaughtException(thread, error);
     }
 
