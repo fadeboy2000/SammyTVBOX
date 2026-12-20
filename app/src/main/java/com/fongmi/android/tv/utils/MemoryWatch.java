@@ -88,6 +88,21 @@ public final class MemoryWatch {
         }
     }
 
+    // ---- 播放中被關掉（2026-12-20，Mina：看到一半出現站點「拉取 SO」提示、有傳輸，之後黑屏，
+    //      一陣子後回到首頁說程式被系統關閉） -------------------------------------------------------
+    // 站點在播放途中下載並載入自己的原生程式（.so），可能吃掉大量記憶體或在原生層崩潰，Java 層攔不到。
+    // 能做的是事後抓兇手：心跳記下正在播放的站點；播放中程式被關掉 ⇒ 該站點記兩筆播放失敗，
+    // 播放評分（★）下降，之後同一部片自動換站時排到後面，不會一直選到它。
+
+    private static volatile String playing;
+
+    /** 起播成功時記下站點 key；離開播放（reset）時傳 null。 */
+    public static void setPlaying(String siteKey) {
+        String old = playing;
+        playing = siteKey;
+        if (siteKey != null && !siteKey.equals(old)) Task.execute(() -> beat(false));
+    }
+
     /** 系統熄屏（待機）：記一次狀態，並把能放的都放掉，讓程式在待機時小一點、不容易被系統收掉。 */
     public static void onScreenOff() {
         Task.execute(() -> beat(false));
@@ -199,6 +214,8 @@ public final class MemoryWatch {
             } catch (Throwable ignored) {
             }
             object.addProperty("page", activity == null ? "" : activity.getClass().getSimpleName());
+            String play = playing;
+            if (play != null) object.addProperty("playing", play);
             object.addProperty("java", javaUsed);
             object.addProperty("javaMax", javaMax);
             object.addProperty("native", nativeUsed);
@@ -277,9 +294,26 @@ public final class MemoryWatch {
         else kind = "unknown";
         // 只有系統明確說是記憶體不足才算（推測的「memory?」不算），避免把站點的錯誤一律當成被連累
         lastDeathMemory = kind.equals("memory");
+        // 播放中被關掉：記到正在播放的站點頭上（兩筆失敗，讓評分明顯下降）
+        String play = last.has("playing") ? last.get("playing").getAsString() : null;
+        if (play != null && !play.isEmpty()) {
+            com.fongmi.android.tv.api.source.SiteScore.failure(play);
+            com.fongmi.android.tv.api.source.SiteScore.failure(play);
+        }
         String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
         appendLog(time + " killed=" + kind + " inflight=" + inflight + " last=" + text);
-        pendingNotice = notice(kind, avail);
+        pendingNotice = notice(kind, avail) + (play != null && !play.isEmpty() ? siteName(play) : "");
+    }
+
+    /** 「（播放「站名」時，已調低這個站點的優先順序）」；找不到站點名稱就只寫 key。 */
+    private static String siteName(String key) {
+        String name = key;
+        try {
+            com.fongmi.android.tv.bean.Site site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(key);
+            if (site != null && site.getName() != null && !site.getName().isEmpty()) name = site.getName();
+        } catch (Throwable ignored) {
+        }
+        return "（播放「" + name + "」時，已調低這個站點的優先順序）";
     }
 
     private static String notice(String kind, long avail) {

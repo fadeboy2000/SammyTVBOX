@@ -118,6 +118,7 @@ public class VodPlaybackController {
     }
 
     public void reset() {
+        com.fongmi.android.tv.utils.MemoryWatch.setPlaying(null);
         App.removeCallbacks(qualityCheck);
         playRequestTime = 0L;
         started = false;
@@ -215,6 +216,8 @@ public class VodPlaybackController {
         long now = rxBytes();
         long kbps = now >= 0 && requestRxBytes >= 0 ? (now - requestRxBytes) / 1024L * 1000L / ms : -1L;
         com.fongmi.android.tv.api.source.SiteScore.success(host.getVodKey(), ms, kbps);
+        // 記下正在播放的站點：播放中程式被關掉時，下次啟動知道是哪個站點（見 MemoryWatch）
+        com.fongmi.android.tv.utils.MemoryWatch.setPlaying(host.getVodKey());
     }
 
     public void checkId() {
