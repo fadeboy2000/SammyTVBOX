@@ -181,9 +181,8 @@ public final class ProblemUpload {
         return token;
     }
 
-    /** 上傳金鑰的來源（待 Mina 決定方式）。 */
     private static String keySource() {
-        return Prefers.getString("problem_key", "");
+        return BuildConfig.LOG_KEY == null ? "" : BuildConfig.LOG_KEY;
     }
 
     /** CrashActivity 在另一個程序（:error_activity），那邊不上傳，避免兩邊同時傳同一份。 */

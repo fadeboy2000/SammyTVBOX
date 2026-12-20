@@ -9,6 +9,18 @@ plugins {
 // App 内自动更新据此判断 GitHub Release（tag b<versionCode>-leanback / -mobile）是不是新版。
 def ciBuild = (project.findProperty('ciBuild') ?: '0').toString().toInteger()
 
+// 問題記錄上傳（2026-12-20，Mina 選擇把金鑰編進安裝檔，只限私人記錄倉庫）：CI 從 GitHub secret
+// LOG_UPLOAD_TOKEN 帶入，做簡單位元遮罩後放進 BuildConfig.LOG_KEY（utils/problem/ProblemUpload 還原）。
+// 沒有設定時為空字串，App 不上傳，記錄只留在盒子裡。
+def maskLogKey = { String raw ->
+    byte[] mask = 'sammytv-problem-log'.getBytes('US-ASCII')
+    byte[] data = raw.getBytes('US-ASCII')
+    StringBuilder sb = new StringBuilder()
+    for (int i = 0; i < data.length; i++) sb.append(String.format('%02x', (data[i] ^ mask[i % mask.length]) & 0xff))
+    return sb.toString()
+}
+def logKey = maskLogKey((System.getenv('LOG_UPLOAD_TOKEN') ?: '').toString().trim())
+
 def localProps = new Properties()
 rootProject.file('local.properties').withInputStream {
     localProps.load(it)
@@ -34,6 +46,7 @@ android {
         versionName(ciBuild > 0 ? "b${ciBuild}".toString() : "6.7.0")
         // 問題記錄集中的私人倉庫（2026-12-20），見 utils/problem/ProblemUpload
         buildConfigField "String", "LOG_REPO", "\"fadeboy2000/sammytvbox-logs\""
+        buildConfigField "String", "LOG_KEY", "\"${logKey}\""
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]

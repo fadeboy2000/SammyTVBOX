@@ -59,6 +59,9 @@ jobs:
           } > local.properties
 
       - name: Build debug APKs
+        env:
+          # 問題記錄上傳金鑰（只限私人倉庫 sammytvbox-logs 的 Contents 讀寫）；沒設定時 App 不上傳
+          LOG_UPLOAD_TOKEN: ${{ secrets.LOG_UPLOAD_TOKEN }}
         run: bash ./gradlew --no-configuration-cache -PciBuild=${{ github.run_number }} :app:assembleLeanbackDebug :app:assembleMobileDebug
 
       - name: Collect APKs
