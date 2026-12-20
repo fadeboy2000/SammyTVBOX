@@ -5,7 +5,7 @@
 字型資料夾要有 NotoSansCJKtc-Bold.otf（notofonts/noto-cjk Sans/OTF/TraditionalChinese）。
 輸出：
   main/res/mipmap-*/ic_launcher_reel(.png/_round.png) 以及 ic_launcher(.png/_round.png)（手機版用）
-  leanback/res/mipmap-*/ic_banner_reel.png（電視橫幅 320x180dp）
+  leanback/res/mipmap-*/ic_banner_reel.webp（電視橫幅 320x180dp）
 設計單位沿用 design/新圖示-五種方案.html 的 220 方格。
 """
 import math
@@ -95,5 +95,5 @@ if __name__ == "__main__":
             sq.save(os.path.join(folder, name + ".png"), optimize=True)
             rd.save(os.path.join(folder, name + "_round.png"), optimize=True)
     for dpi, k in BANNER.items():
-        banner(int(320 * k), int(180 * k)).save(os.path.join(TV, "mipmap-" + dpi, "ic_banner_reel.png"), optimize=True)
+        banner(int(320 * k), int(180 * k)).convert("RGB").save(os.path.join(TV, "mipmap-" + dpi, "ic_banner_reel.webp"), "WEBP", quality=90, method=6)  # WebP：檔案小約 8 成
     print("done")

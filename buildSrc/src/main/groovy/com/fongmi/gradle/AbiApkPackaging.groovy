@@ -16,6 +16,15 @@ class AbiApkPackaging {
             configureFinalizer(project, android, components, variant, apkArtifact)
             configureReleaseExport(project, variant, device, prefix)
         }
+        // 肥山米看電影：CI 發布的是 debug 版，原本沒有經過上面的 finalizer，
+        // armv7 的 APK 裡也帶著整套 arm64 的 Python 資源（反之亦然），每個 APK 白白多 5MB 左右。
+        // 有固定簽章金鑰時（CI 一定有），debug 版也走同一個 finalizer：去掉另一個 ABI 的 Chaquopy 資源、
+        // zipalign、用同一把金鑰重新簽章（v2，和原本 debug 版相同，可以直接覆蓋安裝）。
+        if (android.signingConfigs.release.storeFile != null && android.signingConfigs.release.storeFile.exists()) {
+            components.onVariants(components.selector().withBuildType('debug')) { variant ->
+                configureFinalizer(project, android, components, variant, apkArtifact)
+            }
+        }
     }
 
     static String otherAbi(String abi) {
