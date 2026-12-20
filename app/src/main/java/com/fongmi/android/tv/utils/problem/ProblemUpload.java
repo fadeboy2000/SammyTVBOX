@@ -58,7 +58,17 @@ public final class ProblemUpload {
     /** App.onCreate 呼叫。 */
     public static void start() {
         if (!isMainProcess()) return;
+        hello();
         App.post(periodic, START_DELAY);
+    }
+
+    /** 每個新版本第一次開啟傳一份 E000 報到：Mina 裝好新版後，到記錄倉庫看得到就代表上傳正常。 */
+    private static void hello() {
+        if (!enabled()) return;
+        int code = BuildConfig.VERSION_CODE;
+        if (Prefers.getInt("problem_hello", 0) == code) return;
+        Prefers.put("problem_hello", code);
+        ProblemLog.report(ErrorCode.HELLO, null, "kind", "hello");
     }
 
     /** 有新問題：20 秒後傳（這段時間內的多個問題一起傳）。 */

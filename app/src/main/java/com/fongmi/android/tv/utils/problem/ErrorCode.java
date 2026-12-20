@@ -23,6 +23,10 @@ public final class ErrorCode {
     public static final int SEVERE = 2;
     public static final int MINOR = 1;
 
+    // ---- E0xx 報到 -----------------------------------------------------------------------------
+    /** 新版本第一次開啟時傳一份報到（確認上傳正常、知道哪台裝了哪一版）。不是問題。 */
+    public static final String HELLO = "E000";
+
     // ---- E1xx 程式被關掉／閃退 -----------------------------------------------------------------
     /** 前景閃退（Java 錯誤，有出現錯誤畫面）。 */
     public static final String APP_CRASH = "E101";
@@ -64,6 +68,7 @@ public final class ErrorCode {
     private static final Map<String, Entry> TABLE = new HashMap<>();
 
     static {
+        add(HELLO, SEVERE, "新版本第一次開啟（報到，不是問題）");
         add(APP_CRASH, SEVERE, "前景閃退");
         add(APP_CRASH_BACKGROUND, SEVERE, "待機或背景閃退");
         add(KILLED_MEMORY, SEVERE, "前景記憶體不足被關");
