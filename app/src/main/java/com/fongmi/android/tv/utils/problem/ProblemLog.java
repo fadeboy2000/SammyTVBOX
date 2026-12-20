@@ -151,7 +151,7 @@ public final class ProblemLog {
                 } else if (!dailyBudget(time)) {
                     count(code, sig, fields, true);
                 } else {
-                    writeIncident(entry, time, page, error, text, fields, verbose || entry.isSevere());
+                    writeIncident(entry, time, page, error, text, fields, verbose || (entry.isSevere() && !ErrorCode.HELLO.equals(code)));
                     markSeen(sig, time);
                 }
             } else {
