@@ -58,6 +58,21 @@ public final class SpiderCrashGuard implements Thread.UncaughtExceptionHandler {
     public void uncaughtException(Thread thread, Throwable error) {
         try {
             boolean main = thread == Looper.getMainLooper().getThread();
+            // 2026-12-20（b116 閃退）：執行緒開太多、系統不給開新的（pthread_create 失敗）。
+            // 常發生在背景執行緒池補人手時；不是主執行緒就只結束這條，記下分組、放掉閒置站點，App 照常運作。
+            // 主執行緒碰到則照常閃退，但先記下分組，閃退畫面會附上。
+            if (com.fongmi.android.tv.utils.ThreadWatch.isThreadLimit(error)) {
+                com.fongmi.android.tv.utils.ThreadWatch.dump("pthread_create failed on " + thread.getName());
+                if (!main) {
+                    swallowed++;
+                    log("thread limit on " + thread.getName(), error);
+                    try {
+                        com.fongmi.android.tv.api.loader.BaseLoader.get().trim(true);
+                    } catch (Throwable ignored) {
+                    }
+                    return;
+                }
+            }
             if (!main && fromSpider(error)) {
                 swallowed++;
                 log("swallowed spider error on " + thread.getName(), error);

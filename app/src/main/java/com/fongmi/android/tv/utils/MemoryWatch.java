@@ -135,12 +135,15 @@ public final class MemoryWatch {
             object.addProperty("avail", avail);
             object.addProperty("total", info.totalMem >> 20);
             object.addProperty("low", info.lowMemory);
-            object.addProperty("threads", Thread.activeCount());
+            int threads = ThreadWatch.count();
+            object.addProperty("threads", threads);
+            // 執行緒太多也算吃緊（b116 pthread_create 閃退）：放掉閒置站點，並記一次是誰開的。
+            if (threads > ThreadWatch.HIGH) ThreadWatch.dump("high thread count on tick");
             object.addProperty("jar", spiders[0]);
             object.addProperty("js", spiders[1]);
             object.addProperty("py", spiders[2]);
             write(new File(App.get().getFilesDir(), BEAT), object.toString(), false);
-            return info.lowMemory || avail < LOW_AVAIL_MB || javaUsed * 100 > javaMax * 85;
+            return info.lowMemory || avail < LOW_AVAIL_MB || javaUsed * 100 > javaMax * 85 || threads > ThreadWatch.HIGH;
         } catch (Throwable e) {
             return false;
         }

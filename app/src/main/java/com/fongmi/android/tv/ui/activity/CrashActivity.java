@@ -69,7 +69,8 @@ public class CrashActivity extends BaseActivity {
     }
 
     private void showError() {
-        String detail = CustomActivityOnCrash.getAllErrorDetailsFromIntent(this, getIntent());
+        String threads = com.fongmi.android.tv.utils.ThreadWatch.recent();
+        String detail = CustomActivityOnCrash.getAllErrorDetailsFromIntent(this, getIntent()) + (TextUtils.isEmpty(threads) ? "" : "\n\n" + threads);
         // 2026-11-06（R115）：原来只有一个「关闭」按钮 —— 老人 / 用户想把报错内容发出来求助时
         // 根本拿不到文本（电视上尤其没法手动选中长文本）。这里加「复制」：
         // Util.copy 内部已带「已复制」提示，不需要额外 Toast。
