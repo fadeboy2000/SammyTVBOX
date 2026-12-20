@@ -148,14 +148,17 @@ final class ViewModelSearchRunner {
                 Future<?> dog = watchdog.get();
                 if (dog != null) dog.cancel(false);
                 if (onDone != null) post(current, onDone);
+                // issue 13 P2：整輪結束就放掉工作紀錄（每站 2~3 個 Future 與結果），不必等下一輪或離開頁面
+                if (epoch.get() == current) futures.clear();
             }
         };
         Consumer<Result> counted = result -> {
             if (result != null && result.getList() != null && !result.getList().isEmpty()) hits.incrementAndGet();
         };
         List<SettableFuture<Result>> round = new ArrayList<>();
-        sites.forEach(site -> round.add(execute(taskFactory.apply(site), current, onResult, counted, finish, touch, full)));
+        // 初始進度要在派工前送出：以前派工後才送，單站很快完成時畫面會先顯示 1/1 再退回 0/1（issue 13 P2）
         if (progress != null) post(current, () -> progress.onProgress(0, total, 0, false));
+        sites.forEach(site -> round.add(execute(taskFactory.apply(site), current, onResult, counted, finish, touch, full)));
         if (full) {
             // 完整模式的保險：補位用完、長時間沒有任何站點開始或結束時，把剩下的一次略過，這輪照樣收尾
             ScheduledFuture<?> dog = Task.scheduler().scheduleWithFixedDelay(() -> {
@@ -163,7 +166,9 @@ final class ViewModelSearchRunner {
                 for (SettableFuture<Result> future : round) future.setException(new TimeoutException("search stalled"));
             }, 5, 5, TimeUnit.SECONDS);
             watchdog.set(dog);
-            futures.add(dog);
+            // 站點在排程器建好前就全部結束：finish 拿不到 dog，這裡補取消，不留定期檢查
+            if (done.get()) dog.cancel(false);
+            else futures.add(dog);
         } else {
             // 整輪總時限：不管站點有沒有回應中斷，60 秒時把還沒結束的全部算逾時，這輪一定會收尾
             futures.add(Task.scheduler().schedule(() -> {

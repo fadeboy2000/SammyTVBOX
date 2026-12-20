@@ -30,6 +30,9 @@ import org.greenrobot.eventbus.ThreadMode;
 
 public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnClickListener {
 
+    /** 第幾次查詢（只採用最新一次的結果）。 */
+    private int mLoadSeq;
+
     private ActivityHistoryBinding mBinding;
     private HistoryAdapter mAdapter;
 
@@ -65,10 +68,24 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
 
     private void getHistory() {
         // 全表查詢 + 去重放到背景執行緒，紀錄多時開頁不卡
+        // issue 13：查詢失敗不能變成未攔截例外（會讓背景執行緒死掉、整個 App 閃退）；
+        // 多次查詢倒序完成時，只採用最新那一次，舊結果不能蓋掉新畫面。
+        int seq = ++mLoadSeq;
         Task.execute(() -> {
-            List<History> items = History.get();
+            List<History> items;
+            try {
+                items = History.get();
+            } catch (Throwable e) {
+                e.printStackTrace();
+                App.post(() -> {
+                    if (isFinishing() || isDestroyed() || seq != mLoadSeq) return;
+                    com.fongmi.android.tv.utils.Notify.show(R.string.load_failed_retry);
+                    mBinding.progressLayout.showContent(true, mAdapter.getItemCount());
+                });
+                return;
+            }
             App.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed() || seq != mLoadSeq) return;
                 mAdapter.setItems(items, (hasChange) -> {
                     mBinding.progressLayout.showContent(true, mAdapter.getItemCount());
                     if (hasChange) mBinding.recycler.scrollToPosition(0);

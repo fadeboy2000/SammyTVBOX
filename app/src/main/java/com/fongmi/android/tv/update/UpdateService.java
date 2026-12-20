@@ -309,7 +309,9 @@ public class UpdateService extends Service {
         // 進度的分母：優先用發行大小，其次伺服器回報的長度；都不知道就是 -1（不顯示百分比）
         long expected = size > 0 ? size : length;
         // 寫入上限：超過預期大小就立刻停，不知道大小也有上限
-        long limit = expected > 0 ? expected : MAX_UNKNOWN;
+        // issue 13 P2：不知道發行大小時，伺服器回報的長度不能當上限（回報 301MB 就會寫完 301MB），一律用 MAX_UNKNOWN
+        long limit = size > 0 ? size : MAX_UNKNOWN;
+        if (size <= 0 && length > MAX_UNKNOWN) throw new IllegalStateException("too large: " + length + " > " + MAX_UNKNOWN);
         long total = 0;
         byte[] buffer = new byte[16 * 1024];
         try (BufferedInputStream input = new BufferedInputStream(stream); FileOutputStream output = new FileOutputStream(Path.create(file))) {

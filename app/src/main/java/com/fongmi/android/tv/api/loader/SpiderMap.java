@@ -138,6 +138,20 @@ final class SpiderMap {
         return time == null ? 0 : time;
     }
 
+    /** 目前這一代的憑證：背景檢測開始時記下，結束時只清自己那一代的站點（issue 13：舊檢測不能清掉新倉同鍵站點）。 */
+    Object token() {
+        return gen;
+    }
+
+    /**
+     * 只在「目前這一代」仍是 token 那一代時才摘下站點。換倉後舊代已整代退役、會自己釋放，
+     * 這裡就不動新倉的同鍵站點。
+     */
+    Spider remove(String key, Object token) {
+        if (key == null || token == null || gen != token) return null;
+        return remove(key);
+    }
+
     /** 立刻從目前這一代摘下指定站點（不 destroy）。 */
     Spider remove(String key) {
         if (key == null) return null;

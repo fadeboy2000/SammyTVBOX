@@ -135,12 +135,15 @@ public final class MemoryWatch {
             object.addProperty("avail", avail);
             object.addProperty("total", info.totalMem >> 20);
             object.addProperty("low", info.lowMemory);
-            object.addProperty("threads", Thread.activeCount());
+            int threads = ThreadWatch.count();
+            object.addProperty("threads", threads);
+            // 執行緒太多也算吃緊（b116 pthread_create 閃退）：放掉閒置站點，並記一次是誰開的。
+            if (threads > ThreadWatch.HIGH) ThreadWatch.dump("high thread count on tick");
             object.addProperty("jar", spiders[0]);
             object.addProperty("js", spiders[1]);
             object.addProperty("py", spiders[2]);
             write(new File(App.get().getFilesDir(), BEAT), object.toString(), false);
-            return info.lowMemory || avail < LOW_AVAIL_MB || javaUsed * 100 > javaMax * 85;
+            return info.lowMemory || avail < LOW_AVAIL_MB || javaUsed * 100 > javaMax * 85 || threads > ThreadWatch.HIGH;
         } catch (Throwable e) {
             return false;
         }
@@ -163,14 +166,17 @@ public final class MemoryWatch {
         else if (lowNow || (avail >= 0 && avail < LOW_AVAIL_MB)) kind = "memory?";
         else if (inflight) kind = "spider?";
         else kind = "unknown";
-        lastDeathMemory = kind.startsWith("memory");
+        // 只有系統明確說是記憶體不足才算（推測的「memory?」不算），避免把站點的錯誤一律當成被連累
+        lastDeathMemory = kind.equals("memory");
         String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
         appendLog(time + " killed=" + kind + " inflight=" + inflight + " last=" + text);
         pendingNotice = notice(kind, avail);
     }
 
     private static String notice(String kind, long avail) {
-        if (kind.startsWith("memory")) return "剛才記憶體不足，程式被系統關閉後重新開啟" + (avail >= 0 ? "（當時剩 " + avail + "MB）" : "");
+        if (kind.equals("memory")) return "剛才記憶體不足，程式被系統關閉後重新開啟" + (avail >= 0 ? "（當時剩 " + avail + "MB）" : "");
+        if (kind.startsWith("memory")) return "剛才程式被關閉後重新開啟（可能是記憶體不足" + (avail >= 0 ? "，當時剩 " + avail + "MB" : "") + "）";
+        if (kind.startsWith("signal")) return "剛才程式被系統關閉，已重新開啟";
         if (kind.startsWith("spider") || kind.equals("exit")) return "剛才站點程式讓 App 關閉，已重新開啟";
         if (kind.equals("native")) return "剛才站點或播放元件出錯，App 已重新開啟";
         return "剛才 App 意外關閉，已重新開啟";
@@ -198,7 +204,8 @@ public final class MemoryWatch {
                     return "anr";
                 case ApplicationExitInfo.REASON_SIGNALED:
                     // 低記憶體殺手在部分機型是用訊號直接殺，會記成 SIGNALED
-                    return info.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE ? "memory(signal " + info.getStatus() + ")" : "signal";
+                    // issue 13 P2：訊號本身不能證明是記憶體不足（使用者強制停止、系統更新也會），只記原訊號，不當成記憶體不足
+                    return "signal(" + info.getStatus() + ")";
                 default:
                     return "reason" + info.getReason();
             }

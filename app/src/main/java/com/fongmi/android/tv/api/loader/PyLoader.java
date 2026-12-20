@@ -60,6 +60,14 @@ public class PyLoader {
         return spiders.remove(key);
     }
 
+    Object token() {
+        return spiders.token();
+    }
+
+    Spider remove(String key, Object token) {
+        return spiders.remove(key, token);
+    }
+
     List<Spider> evict(long idleMs, int cap, long minIdleMs, java.util.function.Predicate<Spider> keep) {
         return spiders.evict(idleMs, cap, minIdleMs, keep);
     }

@@ -110,12 +110,14 @@ public final class SiteStatus {
         // 背景檢查時，測站點不改「目前在用的站點」（播放中的代理會找錯站點）。
         com.fongmi.android.tv.api.loader.BaseLoader loader = com.fongmi.android.tv.api.loader.BaseLoader.get();
         boolean loaded = loader.isLoaded(site);
+        // 記下這一代：測到一半換了倉，結束時不會把新倉的同鍵站點摘掉（issue 13）
+        Object[] tokens = loader.tokens();
         if (!selfTest) com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(true);
         try {
             return scoreOnce(site, selfTest);
         } finally {
             com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(false);
-            if (!loaded) loader.release(site);
+            if (!loaded) loader.release(site, tokens);
         }
     }
 
@@ -342,12 +344,19 @@ public final class SiteStatus {
         }
         if (sites.isEmpty()) return;
         ExecutorService pool = Executors.newFixedThreadPool(2);
+        final long[] probeDeadline = {SystemClock.elapsedRealtime() + PROBE_DEADLINE};
         try {
             List<Future<Result>> futures = new ArrayList<>();
             for (Site site : sites) futures.add(pool.submit(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 if (!depot.equals(depot())) return null;
                 if (SpiderGuard.isBlocked(site)) return null;
+                // 待回收的站點太多（清理卡住或還在寬限期）就先等，不再建新的（issue 13 P1）；等到截止就放棄這一站
+                while (com.fongmi.android.tv.api.loader.BaseLoader.pendingRelease() > com.fongmi.android.tv.api.loader.BaseLoader.PENDING_BUDGET
+                        || com.fongmi.android.tv.utils.ThreadWatch.count() > com.fongmi.android.tv.utils.ThreadWatch.HIGH) {
+                    if (SystemClock.elapsedRealtime() > probeDeadline[0] || !depot.equals(depot())) return null;
+                    Thread.sleep(2000);
+                }
                 SpiderGuard.begin(site);
                 try {
                     evaluate(site);
@@ -358,7 +367,7 @@ public final class SiteStatus {
             }));
             // 整輪共用一個截止時間：以前每個站各等 45 秒，兩條執行緒都卡住時後面排隊的站會一個個再等 45 秒，
             // 120 站理論上要等 90 分鐘。現在到期就收工，沒跑完的下次再測（不記完成時間）。
-            long deadline = SystemClock.elapsedRealtime() + PROBE_DEADLINE;
+            long deadline = probeDeadline[0];
             boolean complete = true;
             for (int i = 0; i < futures.size(); i++) {
                 long left = deadline - SystemClock.elapsedRealtime();

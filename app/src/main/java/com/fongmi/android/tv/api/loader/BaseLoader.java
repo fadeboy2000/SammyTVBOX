@@ -230,11 +230,24 @@ public class BaseLoader {
      * 以前背景檢查把整個倉口上百個站點都建起來留著，這就是操作一陣子後被系統關掉的主因。
      */
     public void release(Site site) {
+        release(site, null);
+    }
+
+    /** 背景檢測開始時記下目前的站點世代（JS、Python 各一），結束時交給 {@link #release(Site, Object[])}。 */
+    public Object[] tokens() {
+        return new Object[]{jsLoader.token(), pyLoader.token()};
+    }
+
+    /**
+     * 同 {@link #release(Site)}，但只清 tokens 那一代的站點（issue 13）：檢測途中換了倉，
+     * 新倉同鍵的站點不會被舊檢測摘掉；舊倉的站點已隨整代退役釋放。tokens 為 null 時照舊按鍵值清。
+     */
+    public void release(Site site, Object[] tokens) {
         String api = site.getApi();
         if (TextUtils.isEmpty(api) || isHomeKey(site.getKey())) return;
         Spider spider = null;
-        if (isPy(api)) spider = pyLoader.remove(site.getKey());
-        else if (isJs(api)) spider = jsLoader.remove(site.getKey());
+        if (isPy(api)) spider = tokens == null ? pyLoader.remove(site.getKey()) : pyLoader.remove(site.getKey(), tokens[1]);
+        else if (isJs(api)) spider = tokens == null ? jsLoader.remove(site.getKey()) : jsLoader.remove(site.getKey(), tokens[0]);
         // JAR 站點不個別釋放（見 trim）
         if (spider != null) destroyLater(java.util.Collections.singletonList(spider));
     }
@@ -265,19 +278,49 @@ public class BaseLoader {
         });
     }
 
+    /**
+     * 清理（destroy）用的固定 2 條執行緒（issue 13 P1，b116 pthread_create 閃退）。
+     * 以前每個站點各開一條清理執行緒：站點的 destroy 卡住時，背景檢測 120 站就留下 120 條執行緒。
+     * 現在最多 2 條；卡住的話後面的排隊等，不會再多開。
+     */
+    private static final java.util.concurrent.ThreadPoolExecutor destroyer = new java.util.concurrent.ThreadPoolExecutor(2, 2, 30, java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>(), r -> {
+        Thread t = new Thread(r, "spider-destroy");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.setDaemon(true);
+        return t;
+    });
+
+    static {
+        destroyer.allowCoreThreadTimeOut(true);
+    }
+
+    /** 已摘下、還沒 destroy 完的站點數（等待寬限、排隊、清理中都算）。 */
+    private static final java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** 背景檢測用：待回收的站點超過這個數就先不派新的檢測（issue 13：待回收的也占資源）。 */
+    public static final int PENDING_BUDGET = 8;
+
+    public static int pendingRelease() {
+        return pending.get();
+    }
+
     private static void destroyLater(List<Spider> spiders) {
+        pending.addAndGet(spiders.size());
         releaser.schedule(() -> {
             for (Spider spider : spiders) {
-                // 每個站點自己一條執行緒 destroy：有些站點的 destroy 會卡住，不能拖住其他站點的回收
-                Thread t = new Thread(() -> {
-                    try {
-                        spider.destroy();
-                    } catch (Throwable e) {
-                        e.printStackTrace();
-                    }
-                }, "spider-destroy");
-                t.setPriority(Thread.MIN_PRIORITY);
-                t.start();
+                try {
+                    destroyer.execute(() -> {
+                        try {
+                            spider.destroy();
+                        } catch (Throwable e) {
+                            e.printStackTrace();
+                        } finally {
+                            pending.decrementAndGet();
+                        }
+                    });
+                } catch (Throwable e) {
+                    pending.decrementAndGet();
+                }
             }
         }, RELEASE_GRACE, java.util.concurrent.TimeUnit.MILLISECONDS);
     }
