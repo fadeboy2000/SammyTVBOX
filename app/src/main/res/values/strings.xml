@@ -1411,6 +1411,7 @@
 
 
     <string name="crash_details_close">關閉</string>
+    <string name="load_failed_retry">讀取失敗，請返回後再進來重試</string>
 
 
 

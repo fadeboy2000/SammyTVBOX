@@ -50,7 +50,21 @@ public class Task {
     }
 
     public static void execute(Runnable task) {
-        executor.execute(task);
+        executor.execute(guard(task));
+    }
+
+    /**
+     * 背景工作出錯不讓執行緒死掉（issue 13／b116 閃退）：execute 丟出的例外會讓那條執行緒結束、
+     * 執行緒池再開一條補上；執行緒已經很多時補不上就整個 App 閃退（pthread_create failed）。
+     */
+    private static Runnable guard(Runnable task) {
+        return () -> {
+            try {
+                task.run();
+            } catch (Throwable e) {
+                android.util.Log.e("Task", "background task failed", e);
+            }
+        };
     }
 
     public static void executeSerial(Runnable task) {

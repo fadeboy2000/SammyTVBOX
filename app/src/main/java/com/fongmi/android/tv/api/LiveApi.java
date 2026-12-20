@@ -39,6 +39,9 @@ public class LiveApi {
         return item.getEpgXml().stream().map(url -> startXml(item, url)).reduce(false, Boolean::logicalOr);
     }
 
+    /** 處理中的鄰日節目表補抓（倉口｜頻道｜節目表網址｜時區｜日期）。 */
+    private static final java.util.Set<String> EPG_INFLIGHT = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @NonNull
     public static Epg getEpg(@NonNull Channel item, @NonNull ZoneId zoneId) {
         String today = LocalDate.now(zoneId).format(Formatters.DATE);
@@ -49,11 +52,17 @@ public class LiveApi {
         if (!Thread.currentThread().isInterrupted()) fetchEpgDay(item, zoneId, 0);
         for (int offset : new int[]{-1, 1}) {
             if (!needEpgDay(item, zoneId, offset)) continue;
+            // issue 13 P2：同一頻道同一天只留一個處理中的補抓。以前每次讀節目表都再派一次，
+            // 鄰日慢的時候 5 條共用執行緒全被占滿、其他背景工作排隊。完成（成功或失敗）就移除，之後可以重試。
+            String key = LiveConfig.getUrl() + "|" + item.getName() + "|" + item.getEpg() + "|" + zoneId + "|" + LocalDate.now(zoneId).plusDays(offset);
+            if (!EPG_INFLIGHT.add(key)) continue;
             Task.execute(() -> {
                 try {
                     fetchEpgDay(item, zoneId, offset);
                 } catch (Throwable e) {
                     e.printStackTrace();
+                } finally {
+                    EPG_INFLIGHT.remove(key);
                 }
             });
         }

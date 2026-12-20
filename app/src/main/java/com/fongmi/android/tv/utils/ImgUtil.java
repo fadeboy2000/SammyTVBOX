@@ -57,7 +57,14 @@ public class ImgUtil {
      * 防止一次网络抖动引发整屏重试风暴；<b>过期后自动放行重试</b> ——
      * R141 改造：原先是一次失败整个进程生命周期永久跳过，弱网抖动一次海报就永远变文字块。
      */
-    private static final Map<String, Long> failed = new ConcurrentHashMap<>();
+    /** 讀取失敗的封面網址：最多 2000 筆，超過就逐筆淘汰最舊的（issue 13 P2：以前一滿就整表清空，全部重試）。 */
+    private static final int FAILED_MAX = 2000;
+    private static final Map<String, Long> failed = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(256, 0.75f, false) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Long> eldest) {
+            return size() > FAILED_MAX;
+        }
+    });
     /** 失败记忆的过期时间：30 分钟。 */
     private static final long FAILED_TTL_MS = 30L * 60 * 1000;
     private static final Cache<String, Image> CACHE = CacheBuilder.newBuilder().maximumWeight(MAX_CACHE_SIZE).weigher((String key, Image value) -> value.data().length).build();
@@ -295,7 +302,6 @@ public class ImgUtil {
             public boolean onLoadFailed(@Nullable GlideException e, Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
                 view.setImageDrawable(getTextDrawable(text, vod));
                 // 長時間瀏覽大量海報時避免這張表無限長大（每筆都是完整網址）
-                if (failed.size() > 2000) failed.clear();
                 failed.put(url, System.currentTimeMillis());
                 return true;
             }

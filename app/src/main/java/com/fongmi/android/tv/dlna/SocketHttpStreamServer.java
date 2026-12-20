@@ -174,13 +174,17 @@ public class SocketHttpStreamServer implements StreamServer<SocketHttpStreamServ
             try {
                 len = Integer.parseInt(length.get(0).trim());
             } catch (NumberFormatException e) {
-                return;
+                // issue 13 P2：長度亂填就拒絕這次請求，不再當成沒有內容繼續處理
+                throw new IOException("invalid content-length");
             }
+            if (len == 0) return;
             // 投屏控制指令都很小；擋掉亂填的超大長度，免得一次配置上百 MB 直接記憶體不足
-            if (len <= 0 || len > 4 * 1024 * 1024) return;
+            if (len < 0 || len > 4 * 1024 * 1024) throw new IOException("bad content-length " + len);
             byte[] body = new byte[len];
             int offset = 0, read;
             while (offset < len && (read = is.read(body, offset, len - offset)) != -1) offset += read;
+            // 讀不滿宣告的長度（連線中斷）就回報失敗，不把後半段全是 0 的內容交給投屏處理
+            if (offset < len) throw new IOException("truncated body " + offset + "/" + len);
             if (msg.isContentTypeMissingOrText()) msg.setBodyCharacters(body);
             else msg.setBody(UpnpMessage.BodyType.BYTES, body);
         }

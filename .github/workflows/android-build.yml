@@ -102,14 +102,29 @@ jobs:
           # 自動更新又只看版號 ⇒ 盒子會被「更新」成少了另一個 PR 修正的版本）。
           # 落後任何一個開著的 PR 就不發自動更新版本；先把那個 PR 的分支合併進來再建置。
           MISSING=""
-          for row in $(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&base=fongmi&per_page=100" \
-              --jq '.[] | "\(.number):\(.head.sha):\(.head.repo.full_name)"'); do
+          # issue 13 P2：清單讀取獨立成一個指令並檢查結果（讀失敗不能當成「沒有 PR」放行），並逐頁讀完（超過 100 個也要看到）
+          : > open_prs.txt
+          PAGE=1
+          while :; do
+            if ! ROWS=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&base=fongmi&per_page=100&page=${PAGE}" \
+                --jq '.[] | "\(.number):\(.head.sha):\(.head.repo.full_name)"'); then
+              echo "::warning::讀不到開著的 PR 清單，為了安全不發自動更新版本。"
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [ -z "$ROWS" ] && break
+            echo "$ROWS" >> open_prs.txt
+            [ "$(echo "$ROWS" | wc -l)" -lt 100 ] && break
+            PAGE=$((PAGE + 1))
+          done
+          while read -r row; do
+            [ -z "$row" ] && continue
             num=${row%%:*}; rest=${row#*:}; sha=${rest%%:*}; repo=${rest#*:}
             [ "$repo" = "$GITHUB_REPOSITORY" ] || continue
-            B=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${sha}...${GITHUB_SHA}" --jq .behind_by || echo unknown)
+            if ! B=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${sha}...${GITHUB_SHA}" --jq .behind_by < /dev/null); then B=unknown; fi
             echo "open PR #$num ($sha): behind by $B"
             [ "$B" = "0" ] || MISSING="$MISSING #$num"
-          done
+          done < open_prs.txt
           if [ -n "$MISSING" ]; then
             echo "::warning::這個提交沒有包含還沒合併的 PR$MISSING 的修正，只產出 Actions 安裝檔、不發自動更新版本。請先把這些 PR 的分支合併進來再建置。"
             echo "publish=false" >> "$GITHUB_OUTPUT"

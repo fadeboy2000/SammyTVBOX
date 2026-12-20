@@ -36,6 +36,9 @@ import org.greenrobot.eventbus.ThreadMode;
  */
 public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickListener {
 
+    /** 第幾次查詢（只採用最新一次的結果）。 */
+    private int mLoadSeq;
+
     private ActivityKeepBinding mBinding;
     private KeepAdapter mAdapter;
 
@@ -73,10 +76,24 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
 
     private void getKeep() {
         // 收藏查詢放到背景執行緒，開頁不卡遙控器
+        // issue 13：查詢失敗不能變成未攔截例外（會讓背景執行緒死掉、整個 App 閃退）；
+        // 多次查詢倒序完成時，只採用最新那一次，舊結果不能蓋掉新畫面。
+        int seq = ++mLoadSeq;
         Task.execute(() -> {
-            List<Keep> items = Keep.getVod();
+            List<Keep> items;
+            try {
+                items = Keep.getVod();
+            } catch (Throwable e) {
+                e.printStackTrace();
+                App.post(() -> {
+                    if (isFinishing() || isDestroyed() || seq != mLoadSeq) return;
+                    com.fongmi.android.tv.utils.Notify.show(R.string.load_failed_retry);
+                    mBinding.progressLayout.showContent(true, mAdapter.getItemCount());
+                });
+                return;
+            }
             App.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed() || seq != mLoadSeq) return;
                 mAdapter.setItems(items, () -> mBinding.progressLayout.showContent(true, mAdapter.getItemCount()));
             });
         });
