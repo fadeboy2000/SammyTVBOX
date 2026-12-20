@@ -32,6 +32,8 @@ android {
         //   重复 HOME 去 10 秒 / 补偿重试早停），标准版升 6.7.0（两树恒差 1，自启版 6.7.1）。
         versionCode(ciBuild > 0 ? 10000 + ciBuild : 670)
         versionName(ciBuild > 0 ? "b${ciBuild}".toString() : "6.7.0")
+        // 問題記錄集中的私人倉庫（2026-12-20），見 utils/problem/ProblemUpload
+        buildConfigField "String", "LOG_REPO", "\"fadeboy2000/sammytvbox-logs\""
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]

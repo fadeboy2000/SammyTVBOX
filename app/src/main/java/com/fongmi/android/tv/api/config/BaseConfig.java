@@ -100,6 +100,7 @@ abstract class BaseConfig {
                 if (taskId.get() == id) App.post(() -> callback.error(""));
                 return;
             }
+            com.fongmi.android.tv.utils.problem.ProblemLog.event("config load " + getClass().getSimpleName() + " " + config.getUrl());
             load(config);
             if (taskId.get() != id) return;
             if (config.equals(this.config)) config.update();
@@ -110,7 +111,11 @@ abstract class BaseConfig {
             if (isCanceled(e)) return;
             if (taskId.get() != id) return;
             if (TextUtils.isEmpty(config.getUrl())) App.post(() -> callback.error(""));
-            else App.post(() -> callback.error(Notify.getError(R.string.error_config_get, e)));
+            else {
+                com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.CONFIG_FAILED, null,
+                        "kind", getClass().getSimpleName(), "url", config.getUrl(), "error", e.getClass().getSimpleName() + ": " + e.getMessage());
+                App.post(() -> callback.error(Notify.getError(R.string.error_config_get, e)));
+            }
         } finally {
             if (taskId.get() == id) postEvent();
         }

@@ -113,6 +113,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 开机自启被 BootLauncher 拉起）都靠它，替代了 R123 那条在待机唤醒时必然判错的
         // 「elapsedRealtime < 90 秒」绝对时间窗（elapsedRealtime 包含深睡）。
         BootSession.onProcessStart();
+        // 問題記錄（錯誤代碼表）要比 MemoryWatch 早：它會回報上次閃退／被關掉
+        com.fongmi.android.tv.utils.problem.ProblemLog.init();
         // 先看上一次是不是在前景被關掉（記憶體不足／站點），再交給 SpiderGuard 記點
         com.fongmi.android.tv.utils.MemoryWatch.onProcessStart();
         com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
@@ -131,6 +133,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
             }
         }, "db-warmup").start();
         com.fongmi.android.tv.api.source.SourceManager.get().start();
+        com.fongmi.android.tv.utils.problem.ProblemUpload.start();
     }
 
     /**
@@ -216,6 +219,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 修复「熄屏时停在直播/点播页 + 进程被杀 → 唤醒后不算唤醒 → 直达失效」的缺口。
         BootSession.onSelfVisible();
         com.fongmi.android.tv.utils.MemoryWatch.onActivityResumed(activity);
+        com.fongmi.android.tv.utils.problem.ProblemLog.event("page " + activity.getClass().getSimpleName());
         // 站點程式跳出的雲盤登入／關注視窗：自動填帳號或關掉（設定 → 雲盤帳號）
         com.fongmi.android.tv.utils.CloudLoginWatcher.start();
         // 自主測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測

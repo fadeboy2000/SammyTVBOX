@@ -259,6 +259,8 @@ public final class MemoryWatch {
             boolean fresh = System.currentTimeMillis() - file.lastModified() < FATAL_FRESH;
             file.delete();
             appendLog("fatal: " + text.replace('\n', ' '));
+            boolean background = text.contains("Screen: off") || text.contains("Page: (background)");
+            if (fresh) com.fongmi.android.tv.utils.problem.ProblemLog.reportText(background ? com.fongmi.android.tv.utils.problem.ErrorCode.APP_CRASH_BACKGROUND : com.fongmi.android.tv.utils.problem.ErrorCode.APP_CRASH, text, "kind", firstLine(text));
             // 前景閃退已經有錯誤畫面；只有待機或背景時的閃退（沒有畫面、程式直接不見）才在下次開啟時顯示
             if (fresh && (text.contains("Screen: off") || text.contains("Page: (background)"))) pendingFatal = text;
         } catch (Throwable ignored) {
@@ -279,6 +281,7 @@ public final class MemoryWatch {
             String reason = systemReason();
             String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
             appendLog(time + " killed in standby reason=" + reason + " last=" + text);
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_STANDBY, "last heartbeat: " + text, "reason", String.valueOf(reason));
             pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "");
             return;
         }
@@ -302,7 +305,24 @@ public final class MemoryWatch {
         }
         String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
         appendLog(time + " killed=" + kind + " inflight=" + inflight + " last=" + text);
+        String code = kind.equals("memory") ? com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_MEMORY : kind.equals("anr") ? com.fongmi.android.tv.utils.problem.ErrorCode.APP_ANR : com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_FOREGROUND;
+        String inflightText = "";
+        try {
+            File spider = new File(App.get().getFilesDir(), "spider_inflight.json");
+            if (spider.exists()) inflightText = new String(Files.readAllBytes(spider.toPath()), StandardCharsets.UTF_8);
+        } catch (Throwable ignored) {
+        }
+        com.fongmi.android.tv.utils.problem.ProblemLog.reportText(code, "last heartbeat: " + text + (inflightText.isEmpty() ? "" : "\nspiders in flight: " + inflightText),
+                "kind", kind, "lastPage", last.has("page") ? last.get("page").getAsString() : "", "playing", play == null ? "" : play);
+        if (play != null && !play.isEmpty()) com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.VOD_KILLED_PLAYING, null, "site", play, "kind", kind);
         pendingNotice = notice(kind, avail) + (play != null && !play.isEmpty() ? siteName(play) : "");
+    }
+
+    private static String firstLine(String text) {
+        int i = text.indexOf("\n\n");
+        String rest = i >= 0 ? text.substring(i + 2) : text;
+        int j = rest.indexOf('\n');
+        return j >= 0 ? rest.substring(0, j) : rest;
     }
 
     /** 「（播放「站名」時，已調低這個站點的優先順序）」；找不到站點名稱就只寫 key。 */

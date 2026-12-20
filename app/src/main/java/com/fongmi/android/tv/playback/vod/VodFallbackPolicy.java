@@ -240,7 +240,17 @@ class VodFallbackPolicy {
         String msg = ResUtil.getString(R.string.error_no_matching_source);
         if (tryNextDepot(manual, msg)) return;
         if (manual) host.showDetailMessage(msg);
-        else host.resetPlaybackForError(msg);
+        else giveUp(msg);
+    }
+
+    /** 整條順序鏈都失敗、要把錯誤顯示給使用者：記一筆 E301（輕微，只計數，每天彙總）。 */
+    private void giveUp(String msg) {
+        try {
+            com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.VOD_ALL_FAILED, null,
+                    "site", host.getSite() == null ? "" : host.getSite().getKey(), "vod", host.getVodName(), "msg", msg, "depotHops", String.valueOf(depotHops));
+        } catch (Throwable ignored) {
+        }
+        host.resetPlaybackForError(msg);
     }
 
     /**
@@ -277,7 +287,7 @@ class VodFallbackPolicy {
                 if (host.isHostFinishing()) return;
                 if (tryNextDepot(manual, msg)) return;
                 if (manual) host.showDetailMessage(msg);
-                else host.resetPlaybackForError(msg);
+                else giveUp(msg);
             }
         });
         return true;
@@ -306,7 +316,7 @@ class VodFallbackPolicy {
             String error = msg.isEmpty() ? ResUtil.getString(R.string.error_no_playable_line) : msg;
             // 自動換站點關閉時，若自動換倉口仍開著，直接到下一個倉口找同一部片。
             if (tryNextDepot(false, error)) return;
-            host.resetPlaybackForError(error);
+            giveUp(error);
             return;
         }
         if (fallbackToNextLine()) return;

@@ -144,6 +144,7 @@ public class UpdateState {
     }
 
     public static void failed(String message) {
+        com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.UPDATE_FAILED, null, "msg", message);
         mutate(() -> {
             phase = PHASE_FAILED;
             error = message == null ? "" : message;
