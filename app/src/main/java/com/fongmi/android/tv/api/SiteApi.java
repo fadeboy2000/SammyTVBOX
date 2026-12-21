@@ -205,7 +205,11 @@ public class SiteApi {
         SpiderDebug.log("search", "site=%s,keyword=%s,quick=%s,page=%s", site.getName(), keyword, quick, page);
         boolean hasPage = !page.equals("1");
         if (isSpider(site)) {
-            String searchContent = hasPage ? site.spider().searchContent(keyword, quick, page) : site.spider().searchContent(keyword, quick);
+            // 2026-12-22：站點搜尋改在獨立的站點程序裡跑，站點的原生程式崩潰只會關掉那個程序，
+            // 不會再讓整個 App 被系統關閉（見 api/remote/SpiderProcess）；叫不起來才在這裡跑。
+            String searchContent = null;
+            if (com.fongmi.android.tv.api.remote.SpiderRemote.get().enabled()) searchContent = com.fongmi.android.tv.api.remote.SpiderRemote.get().search(site, keyword, quick, page);
+            if (searchContent == null) searchContent = hasPage ? site.spider().searchContent(keyword, quick, page) : site.spider().searchContent(keyword, quick);
             SpiderDebug.log("search", searchContent);
             Result result = Result.fromJson(searchContent);
             for (Vod vod : result.getList()) vod.setSite(site);

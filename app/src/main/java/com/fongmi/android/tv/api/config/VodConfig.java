@@ -466,12 +466,16 @@ public class VodConfig extends BaseConfig {
         // 而本方法的调用链顶端是 HomeActivity#initView 主线程 ⇒ 最坏 4×30s 完全无响应。
         // 后台 load() 成功后会以 allowNetwork=true 重建，URL 形式的规则届时补齐。
         boolean net = !offlineParsing;
-        setHeaders(Header.arrayFrom(fetchArray(object, "headers", net)));
-        setProxy(Proxy.arrayFrom(fetchArray(object, "proxy", net)));
+        com.google.gson.JsonArray headers = fetchArray(object, "headers", net);
+        com.google.gson.JsonArray proxy = fetchArray(object, "proxy", net);
+        setHeaders(Header.arrayFrom(headers));
+        setProxy(Proxy.arrayFrom(proxy));
         setRules(Rule.arrayFrom(fetchArray(object, "rules", net)));
         setDoh(Doh.arrayFrom(fetchArray(object, "doh", net)));
         setFlags(Json.safeListString(object, "flags"));
         setHosts(Json.safeListString(object, "hosts"));
+        // 搜尋站點在另一個程序跑，連線規則要同步過去
+        com.fongmi.android.tv.api.remote.SpiderRemote.setNet(headers, proxy, Json.safeListString(object, "hosts"));
         setAds(Json.safeListString(object, "ads"));
     }
 
