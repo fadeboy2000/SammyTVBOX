@@ -66,6 +66,8 @@ public final class SpiderCrashGuard implements Thread.UncaughtExceptionHandler {
                 if (!main) {
                     swallowed++;
                     log("thread limit on " + thread.getName(), error);
+                    com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.THREAD_LIMIT,
+                            com.fongmi.android.tv.utils.ThreadWatch.summary(), "thread", thread.getName(), "error", String.valueOf(error.getMessage()));
                     try {
                         com.fongmi.android.tv.api.loader.BaseLoader.get().trim(true);
                     } catch (Throwable ignored) {
@@ -76,6 +78,7 @@ public final class SpiderCrashGuard implements Thread.UncaughtExceptionHandler {
             if (!main && fromSpider(error)) {
                 swallowed++;
                 log("swallowed spider error on " + thread.getName(), error);
+                com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.SPIDER_ERROR, error, "thread", thread.getName(), "kind", error.getClass().getSimpleName());
                 SpiderGuard.onSpiderError();
                 return; // 只結束這條執行緒；執行緒池會自己補新的
             }

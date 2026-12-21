@@ -259,6 +259,8 @@ public final class MemoryWatch {
             boolean fresh = System.currentTimeMillis() - file.lastModified() < FATAL_FRESH;
             file.delete();
             appendLog("fatal: " + text.replace('\n', ' '));
+            boolean background = text.contains("Screen: off") || text.contains("Page: (background)");
+            if (fresh) com.fongmi.android.tv.utils.problem.ProblemLog.reportText(background ? com.fongmi.android.tv.utils.problem.ErrorCode.APP_CRASH_BACKGROUND : com.fongmi.android.tv.utils.problem.ErrorCode.APP_CRASH, text, "kind", firstLine(text));
             // 前景閃退已經有錯誤畫面；只有待機或背景時的閃退（沒有畫面、程式直接不見）才在下次開啟時顯示
             if (fresh && (text.contains("Screen: off") || text.contains("Page: (background)"))) pendingFatal = text;
         } catch (Throwable ignored) {
@@ -279,6 +281,7 @@ public final class MemoryWatch {
             String reason = systemReason();
             String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
             appendLog(time + " killed in standby reason=" + reason + " last=" + text);
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_STANDBY, "last heartbeat: " + text, "reason", String.valueOf(reason));
             pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "");
             return;
         }
@@ -292,6 +295,11 @@ public final class MemoryWatch {
         else if (lowNow || (avail >= 0 && avail < LOW_AVAIL_MB)) kind = "memory?";
         else if (inflight) kind = "spider?";
         else kind = "unknown";
+        // 使用者自己強制停止（設定→應用程式→強制停止、CI 的 am force-stop）：不是問題，不提示也不上傳
+        if (kind.equals("reason10") || kind.equals("reason11")) {
+            appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " stopped by user reason=" + kind);
+            return;
+        }
         // 只有系統明確說是記憶體不足才算（推測的「memory?」不算），避免把站點的錯誤一律當成被連累
         lastDeathMemory = kind.equals("memory");
         // 播放中被關掉：記到正在播放的站點頭上（兩筆失敗，讓評分明顯下降）
@@ -302,7 +310,24 @@ public final class MemoryWatch {
         }
         String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
         appendLog(time + " killed=" + kind + " inflight=" + inflight + " last=" + text);
+        String code = kind.equals("memory") ? com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_MEMORY : kind.equals("anr") ? com.fongmi.android.tv.utils.problem.ErrorCode.APP_ANR : com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_FOREGROUND;
+        String inflightText = "";
+        try {
+            File spider = new File(App.get().getFilesDir(), "spider_inflight.json");
+            if (spider.exists()) inflightText = new String(Files.readAllBytes(spider.toPath()), StandardCharsets.UTF_8);
+        } catch (Throwable ignored) {
+        }
+        com.fongmi.android.tv.utils.problem.ProblemLog.reportText(code, "last heartbeat: " + text + (inflightText.isEmpty() ? "" : "\nspiders in flight: " + inflightText) + systemTrace(),
+                "kind", kind, "lastPage", last.has("page") ? last.get("page").getAsString() : "", "playing", play == null ? "" : play);
+        if (play != null && !play.isEmpty()) com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.VOD_KILLED_PLAYING, null, "site", play, "kind", kind);
         pendingNotice = notice(kind, avail) + (play != null && !play.isEmpty() ? siteName(play) : "");
+    }
+
+    private static String firstLine(String text) {
+        int i = text.indexOf("\n\n");
+        String rest = i >= 0 ? text.substring(i + 2) : text;
+        int j = rest.indexOf('\n');
+        return j >= 0 ? rest.substring(0, j) : rest;
     }
 
     /** 「（播放「站名」時，已調低這個站點的優先順序）」；找不到站點名稱就只寫 key。 */
@@ -323,6 +348,52 @@ public final class MemoryWatch {
         if (kind.startsWith("spider") || kind.equals("exit")) return "剛才站點程式讓 App 關閉，已重新開啟";
         if (kind.equals("native")) return "剛才站點或播放元件出錯，App 已重新開啟";
         return "剛才 App 意外關閉，已重新開啟";
+    }
+
+    /**
+     * Android 11 以上：原生崩潰（tombstone）或 ANR 時系統留下的追蹤內容，最多 60KB。
+     * 這是找出「哪個站點的原生程式把 App 弄掛」最直接的資料；Android 9 的盒子沒有。
+     */
+    private static String systemTrace() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return "";
+        try {
+            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
+            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
+            if (list == null || list.isEmpty()) return "";
+            ApplicationExitInfo info = list.get(0);
+            if (System.currentTimeMillis() - info.getTimestamp() > FRESH) return "";
+            StringBuilder sb = new StringBuilder("\nsystem exit: reason=").append(info.getReason()).append(" status=").append(info.getStatus()).append(" desc=").append(info.getDescription()).append('\n');
+            try (java.io.InputStream in = info.getTraceInputStream()) {
+                if (in == null) return sb.toString();
+                byte[] buf = new byte[60 * 1024];
+                int n = 0, r;
+                while (n < buf.length && (r = in.read(buf, n, buf.length - n)) > 0) n += r;
+                boolean text = info.getReason() == ApplicationExitInfo.REASON_ANR;
+                sb.append("--- system trace ---\n");
+                if (text) sb.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                else sb.append(printable(buf, n));
+            }
+            return sb.toString();
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    /** 原生崩潰的 tombstone 是 protobuf：只留可讀的字串（函式庫路徑、函式名、訊號），不用解析也看得懂。 */
+    private static String printable(byte[] buf, int n) {
+        StringBuilder sb = new StringBuilder();
+        StringBuilder run = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            int c = buf[i] & 0xff;
+            if (c >= 0x20 && c < 0x7f) {
+                run.append((char) c);
+            } else {
+                if (run.length() >= 6) sb.append(run).append('\n');
+                run.setLength(0);
+            }
+        }
+        if (run.length() >= 6) sb.append(run).append('\n');
+        return sb.toString();
     }
 
     /** Android 11 以上：系統記錄的上一次結束原因。 */

@@ -89,6 +89,7 @@ public final class SpiderGuard {
     }
 
     private static synchronized void strike(java.util.Set<String> keys, int add) {
+        com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.SPIDER_STRIKE, null, "site", keys.toString(), "add", String.valueOf(add));
         JsonObject all = load();
         long now = System.currentTimeMillis();
         for (String key : keys) {

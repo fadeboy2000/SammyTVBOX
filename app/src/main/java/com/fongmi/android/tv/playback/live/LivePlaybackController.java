@@ -88,6 +88,7 @@ public class LivePlaybackController {
     }
 
     public void playbackError(String msg) {
+        com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.LIVE_FAILED, null, "msg", msg);
         host.resetPlaybackForError(msg);
         fallbackAfterError();
     }

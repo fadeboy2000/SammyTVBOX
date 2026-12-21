@@ -216,6 +216,7 @@ public class VodPlaybackController {
         long now = rxBytes();
         long kbps = now >= 0 && requestRxBytes >= 0 ? (now - requestRxBytes) / 1024L * 1000L / ms : -1L;
         com.fongmi.android.tv.api.source.SiteScore.success(host.getVodKey(), ms, kbps);
+        com.fongmi.android.tv.utils.problem.ProblemLog.event("play ok site=" + host.getVodKey() + " ms=" + ms);
         // 記下正在播放的站點：播放中程式被關掉時，下次啟動知道是哪個站點（見 MemoryWatch）
         com.fongmi.android.tv.utils.MemoryWatch.setPlaying(host.getVodKey());
     }
@@ -486,6 +487,7 @@ public class VodPlaybackController {
 
     /** 確定這條線路失敗：計分並交給換線路／換站點的順序鏈。 */
     private void fail(String msg) {
+        com.fongmi.android.tv.utils.problem.ProblemLog.event("play fail site=" + host.getVodKey() + " msg=" + msg);
         App.removeCallbacks(qualityCheck);
         com.fongmi.android.tv.api.source.SiteScore.failure(host.getVodKey());
         playRequestTime = 0L;
