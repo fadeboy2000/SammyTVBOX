@@ -328,6 +328,21 @@ public final class MemoryWatch {
             pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "") + restoreHint(restorePage);
             return;
         }
+        // 2026-12-22（Mina：按電源鍵後程式被關，醒來是小米桌面；b129 E108 紀錄）：小米盒子是在按電源鍵的當下、
+        // 連「螢幕關閉」通知都還沒送出就把前景程式強制停止，所以沒有熄屏紀錄，而且待機可能很久（超過 FRESH）。
+        // 只要上次最後一筆是在前景、而系統記錄的上次結束是強制停止（一天內），就在開啟時回到剛才的頁面。
+        // 提示文字只在有待機證據時才說「待機」，避免手動強制停止被誤報（96710b8）。
+        if (age >= 0 && age < FATAL_FRESH && last.get("fg").getAsBoolean() && forceStoppedSince(last.get("time").getAsLong())) {
+            boolean standbyEvidence = last.has("standbyFg") && last.get("standbyFg").getAsBoolean();
+            restorePage = pageOf(last);
+            String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
+            appendLog(time + " force-stopped in foreground standby=" + standbyEvidence + " desc=" + systemDescription() + " last=" + text);
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "kind", standbyEvidence ? "standby" : "fg-no-screen-off", "lastPage", restorePage);
+            String hint = restoreHint(restorePage);
+            if (standbyEvidence) pendingNotice = "剛才待機時程式被關閉了" + hint;
+            else if (!hint.isEmpty()) pendingNotice = "上次程式被盒子關閉" + hint;
+            return;
+        }
         if (age < 0 || age > FRESH || !last.get("fg").getAsBoolean()) return;
         String reason = systemReason();
         long avail = last.has("avail") ? last.get("avail").getAsLong() : -1;
@@ -473,6 +488,22 @@ public final class MemoryWatch {
     }
 
     /** Android 11 以上：系統記錄的上一次結束原因。 */
+    /** 系統記錄的上一次結束是「強制停止」（使用者要求／被其他程式停止），而且發生在 since 之後。 */
+    private static boolean forceStoppedSince(long since) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;
+        try {
+            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
+            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
+            if (list == null || list.isEmpty()) return false;
+            ApplicationExitInfo info = list.get(0);
+            if (info.getTimestamp() < since - 5000) return false;
+            int reason = info.getReason();
+            return reason == ApplicationExitInfo.REASON_USER_REQUESTED || reason == ApplicationExitInfo.REASON_USER_STOPPED;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     private static String systemReason() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null;
         try {
