@@ -341,7 +341,10 @@ public final class MemoryWatch {
         // 強制停止，但當時程式在前景（或剛熄屏）：不是使用者去設定裡停的（那時程式不會在前景），
         // 而是電視盒待機時把前景程式強制關掉（小米盒子會這樣）。記成 E108、提示，並在開啟時回到剛才的頁面。
         boolean stopped = kind.equals("reason10") || kind.equals("reason11");
-        if (stopped && (last.get("fg").getAsBoolean() || (last.has("standbyFg") && last.get("standbyFg").getAsBoolean()))) {
+        // 2026-12-21（Mina：手動強制停止後重開也顯示「待機時被關閉」）：只看「在前景」會把手動強制停止
+        // （例如盒子的清理鍵，程式不一定先暫停）也算進來。改成必須有待機證據：熄屏那一刻本程式在前景
+        // （熄屏紀錄已改成當場寫入，被關之前一定寫得進去）。
+        if (stopped && last.has("standbyFg") && last.get("standbyFg").getAsBoolean()) {
             restorePage = pageOf(last);
             appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " force-stopped in foreground reason=" + kind + " desc=" + systemDescription() + " last=" + text);
             com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "kind", kind, "lastPage", restorePage);
