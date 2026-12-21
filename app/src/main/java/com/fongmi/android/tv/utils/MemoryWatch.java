@@ -142,7 +142,25 @@ public final class MemoryWatch {
 
     public static void onScreenOn() {
         Task.execute(() -> beat(false));
+        // 醒來後 20 秒檢查：熄屏時本程式在前景、程式也還活著，卻一直沒回到畫面上 ⇒ 被移到後面或頁面被結束了。
+        // 上傳流水帳（E109），才知道是誰把它弄走的。
+        wakeAt = SystemClock.elapsedRealtime();
+        App.removeCallbacks(wakeCheck);
+        App.post(wakeCheck, 20_000);
     }
+
+    private static volatile long wakeAt;
+    private static volatile long resumedAt;
+    private static final Runnable wakeCheck = () -> {
+        try {
+            if (!BootSession.screenOffInFront()) return;
+            if (resumedAt >= wakeAt) return;
+            if (!isInteractive()) return;
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.WAKE_NOT_FRONT,
+                    "life trace:\n" + LifeTrace.text(), "lastPage", lastResumed == null ? "" : lastResumed);
+        } catch (Throwable ignored) {
+        }
+    };
 
     /** 程式要閃退了（SpiderCrashGuard 最後一關）：把錯誤寫下來，下次開啟時顯示。 */
     public static void onFatal(Thread thread, Throwable error) {
@@ -163,6 +181,7 @@ public final class MemoryWatch {
     /** 第一個畫面出現時呼叫：有「剛才被關掉」的提示就顯示一次。 */
     public static void onActivityResumed(Activity activity) {
         lastResumed = activity.getClass().getSimpleName();
+        resumedAt = SystemClock.elapsedRealtime();
         String fatal = pendingFatal;
         if (fatal != null) {
             pendingFatal = null;
@@ -304,7 +323,7 @@ public final class MemoryWatch {
             String reason = systemReason();
             String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
             appendLog(time + " killed in standby reason=" + reason + " last=" + text);
-            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_STANDBY, "last heartbeat: " + text, "reason", String.valueOf(reason));
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_STANDBY, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "reason", String.valueOf(reason));
             restorePage = pageOf(last);
             pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "") + restoreHint(restorePage);
             return;
@@ -325,8 +344,8 @@ public final class MemoryWatch {
         if (stopped && (last.get("fg").getAsBoolean() || (last.has("standbyFg") && last.get("standbyFg").getAsBoolean()))) {
             restorePage = pageOf(last);
             appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " force-stopped in foreground reason=" + kind + " desc=" + systemDescription() + " last=" + text);
-            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription(), "kind", kind, "lastPage", restorePage);
-            pendingNotice = "剛才電視盒待機時把程式關掉了" + restoreHint(restorePage);
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "kind", kind, "lastPage", restorePage);
+            pendingNotice = "剛才待機時程式被關閉了" + restoreHint(restorePage);
             return;
         }
         // 使用者自己強制停止（設定→應用程式→強制停止、CI 的 am force-stop）：不是問題，不提示也不上傳
@@ -351,7 +370,7 @@ public final class MemoryWatch {
             if (spider.exists()) inflightText = new String(Files.readAllBytes(spider.toPath()), StandardCharsets.UTF_8);
         } catch (Throwable ignored) {
         }
-        com.fongmi.android.tv.utils.problem.ProblemLog.reportText(code, "last heartbeat: " + text + (inflightText.isEmpty() ? "" : "\nspiders in flight: " + inflightText) + systemTrace(),
+        com.fongmi.android.tv.utils.problem.ProblemLog.reportText(code, "last heartbeat: " + text + (inflightText.isEmpty() ? "" : "\nspiders in flight: " + inflightText) + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text() + systemTrace(),
                 "kind", kind, "lastPage", last.has("page") ? last.get("page").getAsString() : "", "playing", play == null ? "" : play);
         if (play != null && !play.isEmpty()) com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.VOD_KILLED_PLAYING, null, "site", play, "kind", kind);
         pendingNotice = notice(kind, avail) + (play != null && !play.isEmpty() ? siteName(play) : "");
