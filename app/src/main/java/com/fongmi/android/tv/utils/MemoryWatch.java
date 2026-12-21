@@ -78,6 +78,25 @@ public final class MemoryWatch {
     private static final long FATAL_FRESH = 24 * 60 * 60 * 1000L;
     private static volatile String pendingFatal;
 
+    private static volatile String lastResumed;
+    private static volatile String restorePage;
+
+    /**
+     * 上次是被電視盒待機時關掉的：回傳當時所在的頁面（VideoActivity／LiveActivity…），只回傳一次。
+     * 首頁據此直接回到剛才的影片或直播，效果上等於「待機前的狀態保留下來」（2026-12-21，Mina 影片：
+     * 小米盒子按電源鍵待機，醒來回到小米桌面，再開程式是從頭啟動）。
+     */
+    public static String consumeRestorePage() {
+        String page = restorePage;
+        restorePage = null;
+        return page;
+    }
+
+    private static String pageOf(JsonObject last) {
+        if (last.has("lastPage")) return last.get("lastPage").getAsString();
+        return last.has("page") ? last.get("page").getAsString() : "";
+    }
+
     /** 螢幕現在是不是亮著（待機中回傳 false）。讀不到時當成亮著。 */
     public static boolean isInteractive() {
         try {
@@ -105,7 +124,8 @@ public final class MemoryWatch {
 
     /** 系統熄屏（待機）：記一次狀態，並把能放的都放掉，讓程式在待機時小一點、不容易被系統收掉。 */
     public static void onScreenOff() {
-        Task.execute(() -> beat(false));
+        // 直接在這裡寫（不丟到背景）：有些電視盒一待機就把程式關掉，排隊的工作來不及寫
+        beat(false);
         try {
             BaseLoader.get().trim(true);
         } catch (Throwable ignored) {
@@ -142,6 +162,7 @@ public final class MemoryWatch {
 
     /** 第一個畫面出現時呼叫：有「剛才被關掉」的提示就顯示一次。 */
     public static void onActivityResumed(Activity activity) {
+        lastResumed = activity.getClass().getSimpleName();
         String fatal = pendingFatal;
         if (fatal != null) {
             pendingFatal = null;
@@ -214,6 +235,8 @@ public final class MemoryWatch {
             } catch (Throwable ignored) {
             }
             object.addProperty("page", activity == null ? "" : activity.getClass().getSimpleName());
+            // 最後一個顯示過的頁面（待機時頁面已暫停，page 會是空的；要還原就靠這個）
+            if (lastResumed != null) object.addProperty("lastPage", lastResumed);
             String play = playing;
             if (play != null) object.addProperty("playing", play);
             object.addProperty("java", javaUsed);
@@ -282,7 +305,8 @@ public final class MemoryWatch {
             String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
             appendLog(time + " killed in standby reason=" + reason + " last=" + text);
             com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_STANDBY, "last heartbeat: " + text, "reason", String.valueOf(reason));
-            pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "");
+            restorePage = pageOf(last);
+            pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "") + restoreHint(restorePage);
             return;
         }
         if (age < 0 || age > FRESH || !last.get("fg").getAsBoolean()) return;
@@ -295,8 +319,18 @@ public final class MemoryWatch {
         else if (lowNow || (avail >= 0 && avail < LOW_AVAIL_MB)) kind = "memory?";
         else if (inflight) kind = "spider?";
         else kind = "unknown";
+        // 強制停止，但當時程式在前景（或剛熄屏）：不是使用者去設定裡停的（那時程式不會在前景），
+        // 而是電視盒待機時把前景程式強制關掉（小米盒子會這樣）。記成 E108、提示，並在開啟時回到剛才的頁面。
+        boolean stopped = kind.equals("reason10") || kind.equals("reason11");
+        if (stopped && (last.get("fg").getAsBoolean() || (last.has("standbyFg") && last.get("standbyFg").getAsBoolean()))) {
+            restorePage = pageOf(last);
+            appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " force-stopped in foreground reason=" + kind + " desc=" + systemDescription() + " last=" + text);
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription(), "kind", kind, "lastPage", restorePage);
+            pendingNotice = "剛才電視盒待機時把程式關掉了" + restoreHint(restorePage);
+            return;
+        }
         // 使用者自己強制停止（設定→應用程式→強制停止、CI 的 am force-stop）：不是問題，不提示也不上傳
-        if (kind.equals("reason10") || kind.equals("reason11")) {
+        if (stopped) {
             appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " stopped by user reason=" + kind);
             return;
         }
@@ -394,6 +428,26 @@ public final class MemoryWatch {
         }
         if (run.length() >= 6) sb.append(run).append('\n');
         return sb.toString();
+    }
+
+    private static String restoreHint(String page) {
+        if ("VideoActivity".equals(page)) return "，已回到剛才的影片";
+        if ("LiveActivity".equals(page)) return "，已回到剛才的直播";
+        return "";
+    }
+
+    /** 系統對上一次結束的文字說明（例如是誰要求停止的），診斷用；沒有就空字串。 */
+    private static String systemDescription() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return "";
+        try {
+            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
+            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
+            if (list == null || list.isEmpty()) return "";
+            ApplicationExitInfo info = list.get(0);
+            return "reason=" + info.getReason() + " status=" + info.getStatus() + " importance=" + info.getImportance() + " desc=" + info.getDescription();
+        } catch (Throwable e) {
+            return "";
+        }
     }
 
     /** Android 11 以上：系統記錄的上一次結束原因。 */

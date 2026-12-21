@@ -42,6 +42,8 @@ public final class ErrorCode {
     public static final String APP_ANR = "E106";
     /** 執行緒開太多（pthread_create 失敗），已攔下沒閃退。 */
     public static final String THREAD_LIMIT = "E107";
+    /** 程式在前景（或剛熄屏）時被強制停止：多半是電視盒待機時的清理（小米盒子），不是使用者在設定裡停的。 */
+    public static final String FORCE_STOPPED_FG = "E108";
 
     // ---- E2xx 站點程式 ---------------------------------------------------------------------------
     /** 站點在自己的背景執行緒出錯，已攔下（App 沒關掉）。 */
@@ -76,6 +78,7 @@ public final class ErrorCode {
         add(KILLED_STANDBY, SEVERE, "待機中被關");
         add(APP_ANR, SEVERE, "程式沒有回應被關");
         add(THREAD_LIMIT, SEVERE, "執行緒太多（已攔下）");
+        add(FORCE_STOPPED_FG, SEVERE, "前景時被強制停止（電視盒待機清理）");
         add(SPIDER_ERROR, MINOR, "站點背景錯誤（已攔下）");
         add(SPIDER_STRIKE, MINOR, "站點讓程式被關，已記點");
         add(VOD_ALL_FAILED, MINOR, "點播全部線路都失敗");
