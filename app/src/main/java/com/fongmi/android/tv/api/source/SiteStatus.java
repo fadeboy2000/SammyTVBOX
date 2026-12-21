@@ -350,6 +350,8 @@ public final class SiteStatus {
             for (Site site : sites) futures.add(pool.submit(() -> {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 if (!depot.equals(depot())) return null;
+                // 待機中不再測（這一輪不算完成，亮屏後下次再測）
+                if (!com.fongmi.android.tv.utils.MemoryWatch.isInteractive()) return null;
                 if (SpiderGuard.isBlocked(site)) return null;
                 // 待回收的站點太多（清理卡住或還在寬限期）就先等，不再建新的（issue 13 P1）；等到截止就放棄這一站
                 while (com.fongmi.android.tv.api.loader.BaseLoader.pendingRelease() > com.fongmi.android.tv.api.loader.BaseLoader.PENDING_BUDGET
@@ -371,7 +373,7 @@ public final class SiteStatus {
             boolean complete = true;
             for (int i = 0; i < futures.size(); i++) {
                 long left = deadline - SystemClock.elapsedRealtime();
-                if (left <= 0 || !depot.equals(depot())) {
+                if (left <= 0 || !depot.equals(depot()) || !com.fongmi.android.tv.utils.MemoryWatch.isInteractive()) {
                     complete = false;
                     break;
                 }

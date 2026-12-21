@@ -72,8 +72,83 @@ public final class MemoryWatch {
         return lastDeathMemory;
     }
 
+    // ---- 待機（2026-12-20，Mina：不管哪一頁，按電源鍵後程式就不正常關閉） -----------------------
+
+    private static final String FATAL = "fatal.txt";
+    private static final long FATAL_FRESH = 24 * 60 * 60 * 1000L;
+    private static volatile String pendingFatal;
+
+    /** 螢幕現在是不是亮著（待機中回傳 false）。讀不到時當成亮著。 */
+    public static boolean isInteractive() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) App.get().getSystemService(Context.POWER_SERVICE);
+            return pm == null || pm.isInteractive();
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
+    // ---- 播放中被關掉（2026-12-20，Mina：看到一半出現站點「拉取 SO」提示、有傳輸，之後黑屏，
+    //      一陣子後回到首頁說程式被系統關閉） -------------------------------------------------------
+    // 站點在播放途中下載並載入自己的原生程式（.so），可能吃掉大量記憶體或在原生層崩潰，Java 層攔不到。
+    // 能做的是事後抓兇手：心跳記下正在播放的站點；播放中程式被關掉 ⇒ 該站點記兩筆播放失敗，
+    // 播放評分（★）下降，之後同一部片自動換站時排到後面，不會一直選到它。
+
+    private static volatile String playing;
+
+    /** 起播成功時記下站點 key；離開播放（reset）時傳 null。 */
+    public static void setPlaying(String siteKey) {
+        String old = playing;
+        playing = siteKey;
+        if (siteKey != null && !siteKey.equals(old)) Task.execute(() -> beat(false));
+    }
+
+    /** 系統熄屏（待機）：記一次狀態，並把能放的都放掉，讓程式在待機時小一點、不容易被系統收掉。 */
+    public static void onScreenOff() {
+        Task.execute(() -> beat(false));
+        try {
+            BaseLoader.get().trim(true);
+        } catch (Throwable ignored) {
+        }
+        try {
+            com.fongmi.android.tv.player.PlayerManager.onLowMemory();
+        } catch (Throwable ignored) {
+        }
+        try {
+            com.bumptech.glide.Glide.get(App.get()).clearMemory();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void onScreenOn() {
+        Task.execute(() -> beat(false));
+    }
+
+    /** 程式要閃退了（SpiderCrashGuard 最後一關）：把錯誤寫下來，下次開啟時顯示。 */
+    public static void onFatal(Thread thread, Throwable error) {
+        try {
+            java.io.StringWriter writer = new java.io.StringWriter();
+            error.printStackTrace(new java.io.PrintWriter(writer));
+            Activity activity = App.activity();
+            String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
+            String text = "Build: " + com.fongmi.android.tv.BuildConfig.VERSION_NAME + "\nTime: " + time
+                    + "\nScreen: " + (isInteractive() ? "on" : "off (standby)")
+                    + "\nPage: " + (activity == null ? "(background)" : activity.getClass().getSimpleName())
+                    + "\nThread: " + thread.getName() + "\n\n" + writer;
+            write(new File(App.get().getFilesDir(), FATAL), text, false);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** 第一個畫面出現時呼叫：有「剛才被關掉」的提示就顯示一次。 */
     public static void onActivityResumed(Activity activity) {
+        String fatal = pendingFatal;
+        if (fatal != null) {
+            pendingFatal = null;
+            pendingNotice = null;
+            App.post(() -> showFatal(activity, fatal), 800);
+            return;
+        }
         String notice = pendingNotice;
         if (notice == null) return;
         pendingNotice = null;
@@ -128,7 +203,19 @@ public final class MemoryWatch {
             object.addProperty("time", System.currentTimeMillis());
             object.addProperty("up", SystemClock.elapsedRealtime());
             object.addProperty("fg", activity != null);
+            boolean screen = isInteractive();
+            object.addProperty("screen", screen);
+            // 熄屏那一刻本程式在前景（按電源鍵時正開著這個程式）
+            object.addProperty("standbyFg", !screen && BootSession.screenOffInFront());
+            try {
+                Debug.MemoryInfo mi = new Debug.MemoryInfo();
+                Debug.getMemoryInfo(mi);
+                object.addProperty("pss", mi.getTotalPss() >> 10);
+            } catch (Throwable ignored) {
+            }
             object.addProperty("page", activity == null ? "" : activity.getClass().getSimpleName());
+            String play = playing;
+            if (play != null) object.addProperty("playing", play);
             object.addProperty("java", javaUsed);
             object.addProperty("javaMax", javaMax);
             object.addProperty("native", nativeUsed);
@@ -149,13 +236,52 @@ public final class MemoryWatch {
         }
     }
 
+    /** 上次閃退的錯誤內容：可複製，方便傳給開發者（電視上沒辦法選取長文字）。 */
+    private static void showFatal(Activity activity, String text) {
+        try {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            new androidx.appcompat.app.AlertDialog.Builder(activity)
+                    .setTitle("上次程式出錯關閉")
+                    .setMessage(text)
+                    .setPositiveButton(com.fongmi.android.tv.R.string.crash_details_copy, (dialog, which) -> Util.copy(text))
+                    .setNegativeButton(com.fongmi.android.tv.R.string.crash_details_close, null)
+                    .show();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void inspectFatal() {
+        try {
+            File file = new File(App.get().getFilesDir(), FATAL);
+            if (!file.exists()) return;
+            String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            boolean fresh = System.currentTimeMillis() - file.lastModified() < FATAL_FRESH;
+            file.delete();
+            appendLog("fatal: " + text.replace('\n', ' '));
+            // 前景閃退已經有錯誤畫面；只有待機或背景時的閃退（沒有畫面、程式直接不見）才在下次開啟時顯示
+            if (fresh && (text.contains("Screen: off") || text.contains("Page: (background)"))) pendingFatal = text;
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void inspectLastRun() throws Exception {
+        inspectFatal();
         File file = new File(App.get().getFilesDir(), BEAT);
         if (!file.exists()) return;
         String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         file.delete();
         JsonObject last = JsonParser.parseString(text).getAsJsonObject();
         long age = System.currentTimeMillis() - last.get("time").getAsLong();
+        // 待機中被關掉：最後一筆紀錄是「螢幕關著」，而且這段期間沒有正常結束。待機可能很久，所以不看 FRESH，看一天內。
+        boolean standby = last.has("standbyFg") && last.get("standbyFg").getAsBoolean();
+        if (standby && age >= 0 && age < FATAL_FRESH && pendingFatal == null) {
+            String reason = systemReason();
+            String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
+            appendLog(time + " killed in standby reason=" + reason + " last=" + text);
+            pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "");
+            return;
+        }
         if (age < 0 || age > FRESH || !last.get("fg").getAsBoolean()) return;
         String reason = systemReason();
         long avail = last.has("avail") ? last.get("avail").getAsLong() : -1;
@@ -168,9 +294,26 @@ public final class MemoryWatch {
         else kind = "unknown";
         // 只有系統明確說是記憶體不足才算（推測的「memory?」不算），避免把站點的錯誤一律當成被連累
         lastDeathMemory = kind.equals("memory");
+        // 播放中被關掉：記到正在播放的站點頭上（兩筆失敗，讓評分明顯下降）
+        String play = last.has("playing") ? last.get("playing").getAsString() : null;
+        if (play != null && !play.isEmpty()) {
+            com.fongmi.android.tv.api.source.SiteScore.failure(play);
+            com.fongmi.android.tv.api.source.SiteScore.failure(play);
+        }
         String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
         appendLog(time + " killed=" + kind + " inflight=" + inflight + " last=" + text);
-        pendingNotice = notice(kind, avail);
+        pendingNotice = notice(kind, avail) + (play != null && !play.isEmpty() ? siteName(play) : "");
+    }
+
+    /** 「（播放「站名」時，已調低這個站點的優先順序）」；找不到站點名稱就只寫 key。 */
+    private static String siteName(String key) {
+        String name = key;
+        try {
+            com.fongmi.android.tv.bean.Site site = com.fongmi.android.tv.api.config.VodConfig.get().getSite(key);
+            if (site != null && site.getName() != null && !site.getName().isEmpty()) name = site.getName();
+        } catch (Throwable ignored) {
+        }
+        return "（播放「" + name + "」時，已調低這個站點的優先順序）";
     }
 
     private static String notice(String kind, long avail) {

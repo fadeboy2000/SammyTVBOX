@@ -97,7 +97,8 @@ public class SourceManager {
 
     private void onSitePeriodic() {
         App.removeCallbacks(sitePeriodic);
-        if (isWatching() || running.get()) {
+        // 待機（螢幕關著）時不做背景檢測：會建一堆站點、開一堆執行緒，待機中出錯或太大都會讓程式被關掉
+        if (isWatching() || running.get() || !com.fongmi.android.tv.utils.MemoryWatch.isInteractive()) {
             App.post(sitePeriodic, BUSY_DELAY);
             return;
         }
@@ -142,6 +143,10 @@ public class SourceManager {
     private void onPeriodic() {
         // 看片中（或有倉口可用時剛開 App）不檢測：背景同時下載、解析上百個倉口會讓播放和選單卡頓
         if (isWatching() && !VodConfig.get().getConfig().isEmpty()) {
+            schedule(BUSY_DELAY);
+            return;
+        }
+        if (!com.fongmi.android.tv.utils.MemoryWatch.isInteractive()) {
             schedule(BUSY_DELAY);
             return;
         }

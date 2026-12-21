@@ -153,6 +153,10 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     BootSession.onScreenOff();
+                    // 2026-12-20（Mina：按電源鍵待機後程式不見了，首頁、設定頁都一樣）：
+                    // 待機時程式越大越容易被系統收掉；這裡先把能放的都放掉（閒置站點、圖片快取、預載），
+                    // 背景檢測也會在待機期間暫停（見 isInteractive）。
+                    com.fongmi.android.tv.utils.MemoryWatch.onScreenOff();
                 }
             }, new IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_EXPORTED);
         } catch (Throwable e) {
@@ -175,6 +179,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     BootSession.onScreenOn();
+                    com.fongmi.android.tv.utils.MemoryWatch.onScreenOn();
                     // R156：标准版**不做「待机唤醒拉起」**。
                     //   本树没有 HOME 角色、没有开机广播拉起，是「手动打开」形态（拉起能力只属于功能版）；
                     //   继承来的亮屏主动拉起会让老人一开电视就被抢屏，而控制它的 boot_autostart
