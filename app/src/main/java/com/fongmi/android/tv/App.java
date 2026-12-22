@@ -96,6 +96,14 @@ public class App extends Application implements Application.ActivityLifecycleCal
         for (Runnable r : runnable) get().handler.removeCallbacks(r);
     }
 
+    /** 站點程序不寫主程式的預設設定檔（見 SpiderProcess#prefs）。 */
+    @Override
+    public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+        android.content.SharedPreferences real = super.getSharedPreferences(name, mode);
+        if (!com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) return real;
+        return com.fongmi.android.tv.api.remote.SpiderProcess.prefs(getBaseContext(), name, real);
+    }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
@@ -107,6 +115,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onCreate() {
         super.onCreate();
+        // 搜尋站點用的獨立程序：只準備站點要用的東西，其他啟動工作（檢查倉口、上傳記錄……）都不做
+        if (com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) {
+            Init.set(this);
+            com.fongmi.android.tv.api.remote.SpiderProcess.onCreate(this);
+            return;
+        }
         Notify.createChannel();
         registerActivityLifecycleCallbacks(this);
         // R124：记下「本次进程是在开机后多久启动的」。开机阶段的判据（默认桌面被系统用 HOME 拉起、

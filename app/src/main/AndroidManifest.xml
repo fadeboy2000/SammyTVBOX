@@ -99,6 +99,12 @@
             android:exported="true"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
+        <!-- 搜尋站點用的獨立程序：站點的原生程式崩潰只會關掉這個程序，不會讓整個 App 被關閉 -->
+        <service
+            android:name=".api.remote.SpiderService"
+            android:exported="false"
+            android:process=":spider" />
+
         <activity
             android:name=".ui.activity.CrashActivity"
             android:process=":error_activity"

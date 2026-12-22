@@ -52,6 +52,8 @@ public final class ErrorCode {
     public static final String SPIDER_ERROR = "E201";
     /** 站點讓程式被關掉，已記點（累積兩次會暫停使用 7 天）。 */
     public static final String SPIDER_STRIKE = "E202";
+    /** 搜尋用的站點程序（:spider）被站點弄掛（主程式沒事，已記點）。 */
+    public static final String SPIDER_PROCESS_DIED = "E203";
 
     // ---- E3xx 播放 -------------------------------------------------------------------------------
     /** 點播：換線路、換站點、換倉口都試過還是播不了。 */
@@ -84,6 +86,7 @@ public final class ErrorCode {
         add(WAKE_NOT_FRONT, SEVERE, "待機醒來後沒回到本程式");
         add(SPIDER_ERROR, MINOR, "站點背景錯誤（已攔下）");
         add(SPIDER_STRIKE, MINOR, "站點讓程式被關，已記點");
+        add(SPIDER_PROCESS_DIED, MINOR, "搜尋站點程序被站點弄掛（主程式沒事）");
         add(VOD_ALL_FAILED, MINOR, "點播全部線路都失敗");
         add(VOD_KILLED_PLAYING, MINOR, "播放中程式被關");
         add(LIVE_FAILED, MINOR, "直播播放失敗");

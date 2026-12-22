@@ -122,12 +122,26 @@ public final class MemoryWatch {
         if (siteKey != null && !siteKey.equals(old)) Task.execute(() -> beat(false));
     }
 
+    private static boolean isPlayerPage(Activity activity) {
+        return activity != null && isPlayerPage(activity.getClass().getSimpleName());
+    }
+
+    /** 播放頁（點播）：只有被關掉時停在這裡，才算「播放中被關掉」。 */
+    private static boolean isPlayerPage(String page) {
+        return "VideoActivity".equals(page);
+    }
+
     /** 系統熄屏（待機）：記一次狀態，並把能放的都放掉，讓程式在待機時小一點、不容易被系統收掉。 */
     public static void onScreenOff() {
         // 直接在這裡寫（不丟到背景）：有些電視盒一待機就把程式關掉，排隊的工作來不及寫
         beat(false);
         try {
             BaseLoader.get().trim(true);
+        } catch (Throwable ignored) {
+        }
+        try {
+            // 搜尋用的站點程序整個關掉（沒有在搜尋時）
+            com.fongmi.android.tv.api.remote.SpiderRemote.get().shutdown();
         } catch (Throwable ignored) {
         }
         try {
@@ -256,8 +270,10 @@ public final class MemoryWatch {
             object.addProperty("page", activity == null ? "" : activity.getClass().getSimpleName());
             // 最後一個顯示過的頁面（待機時頁面已暫停，page 會是空的；要還原就靠這個）
             if (lastResumed != null) object.addProperty("lastPage", lastResumed);
+            // 只有正在播放頁時才記「正在播放的站點」：離開播放頁後 playing 可能還留著，
+            // 以前在搜尋頁被關掉也會怪到剛才播放的站點、提示「已調低這個站點的優先順序」（Mina 2026-12-22）
             String play = playing;
-            if (play != null) object.addProperty("playing", play);
+            if (play != null && isPlayerPage(activity)) object.addProperty("playing", play);
             object.addProperty("java", javaUsed);
             object.addProperty("javaMax", javaMax);
             object.addProperty("native", nativeUsed);
@@ -374,7 +390,8 @@ public final class MemoryWatch {
         // 只有系統明確說是記憶體不足才算（推測的「memory?」不算），避免把站點的錯誤一律當成被連累
         lastDeathMemory = kind.equals("memory");
         // 播放中被關掉：記到正在播放的站點頭上（兩筆失敗，讓評分明顯下降）
-        String play = last.has("playing") ? last.get("playing").getAsString() : null;
+        String lastPageName = last.has("page") ? last.get("page").getAsString() : "";
+        String play = last.has("playing") && isPlayerPage(lastPageName) ? last.get("playing").getAsString() : null;
         if (play != null && !play.isEmpty()) {
             com.fongmi.android.tv.api.source.SiteScore.failure(play);
             com.fongmi.android.tv.api.source.SiteScore.failure(play);
@@ -422,16 +439,28 @@ public final class MemoryWatch {
     }
 
     /**
+     * 系統記錄的「主程式」上一次結束（2026-12-22 起搜尋站點在另一個程序 :spider 裡跑，
+     * 那個程序被站點弄掛也會留紀錄；只取主程式自己的，免得把站點程序的結束誤當成 App 被關）。
+     */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private static ApplicationExitInfo lastMainExit() {
+        ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
+        List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 16);
+        if (list == null) return null;
+        String main = App.get().getPackageName();
+        for (ApplicationExitInfo info : list) if (main.equals(info.getProcessName())) return info;
+        return null;
+    }
+
+    /**
      * Android 11 以上：原生崩潰（tombstone）或 ANR 時系統留下的追蹤內容，最多 60KB。
      * 這是找出「哪個站點的原生程式把 App 弄掛」最直接的資料；Android 9 的盒子沒有。
      */
     private static String systemTrace() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return "";
         try {
-            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
-            if (list == null || list.isEmpty()) return "";
-            ApplicationExitInfo info = list.get(0);
+            ApplicationExitInfo info = lastMainExit();
+            if (info == null) return "";
             if (System.currentTimeMillis() - info.getTimestamp() > FRESH) return "";
             StringBuilder sb = new StringBuilder("\nsystem exit: reason=").append(info.getReason()).append(" status=").append(info.getStatus()).append(" desc=").append(info.getDescription()).append('\n');
             try (java.io.InputStream in = info.getTraceInputStream()) {
@@ -477,10 +506,8 @@ public final class MemoryWatch {
     private static String systemDescription() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return "";
         try {
-            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
-            if (list == null || list.isEmpty()) return "";
-            ApplicationExitInfo info = list.get(0);
+            ApplicationExitInfo info = lastMainExit();
+            if (info == null) return "";
             return "reason=" + info.getReason() + " status=" + info.getStatus() + " importance=" + info.getImportance() + " desc=" + info.getDescription();
         } catch (Throwable e) {
             return "";
@@ -492,10 +519,8 @@ public final class MemoryWatch {
     private static boolean forceStoppedSince(long since) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;
         try {
-            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
-            if (list == null || list.isEmpty()) return false;
-            ApplicationExitInfo info = list.get(0);
+            ApplicationExitInfo info = lastMainExit();
+            if (info == null) return false;
             if (info.getTimestamp() < since - 5000) return false;
             int reason = info.getReason();
             return reason == ApplicationExitInfo.REASON_USER_REQUESTED || reason == ApplicationExitInfo.REASON_USER_STOPPED;
@@ -507,10 +532,8 @@ public final class MemoryWatch {
     private static String systemReason() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null;
         try {
-            ActivityManager am = (ActivityManager) App.get().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(App.get().getPackageName(), 0, 1);
-            if (list == null || list.isEmpty()) return null;
-            ApplicationExitInfo info = list.get(0);
+            ApplicationExitInfo info = lastMainExit();
+            if (info == null) return null;
             if (System.currentTimeMillis() - info.getTimestamp() > FRESH) return null;
             switch (info.getReason()) {
                 case ApplicationExitInfo.REASON_LOW_MEMORY:
