@@ -13,6 +13,14 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
+        <!-- 把當下的站點＋線路加入最愛／移除（Favorites）。 -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/favorite"
+            style="@style/Control"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/favorite_add" />
+
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/episodes"
             style="@style/Control"

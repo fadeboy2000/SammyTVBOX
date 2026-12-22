@@ -77,6 +77,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
     protected void initView() {
         binding.decode.setText(parent.control.action.decode.getText());
         binding.ending.setText(parent.control.action.ending.getText());
+        binding.favorite.setText(parent.control.action.favorite.getText());
         binding.opening.setText(parent.control.action.opening.getText());
         binding.repeat.setSelected(parent.control.action.repeat.isSelected());
         binding.timer.setSelected(Timer.get().isRunning());
@@ -102,6 +103,7 @@ public class ControlDialog extends BaseBottomSheetDialog implements ParseAdapter
         binding.chapter.setOnClickListener(v -> dismiss(parent.control.action.chapter));
         binding.repeat.setOnClickListener(v -> active(binding.repeat, parent.control.action.repeat));
         binding.decode.setOnClickListener(v -> click(binding.decode, parent.control.action.decode));
+        binding.favorite.setOnClickListener(v -> click(binding.favorite, parent.control.action.favorite));
         binding.ending.setOnClickListener(v -> click(binding.ending, parent.control.action.ending));
         binding.opening.setOnClickListener(v -> click(binding.opening, parent.control.action.opening));
         binding.player.setOnLongClickListener(v -> longClick(binding.player, parent.control.action.player));

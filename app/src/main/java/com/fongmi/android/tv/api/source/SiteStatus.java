@@ -98,7 +98,12 @@ public final class SiteStatus {
      * 首頁讀得到 20、首頁速度 20、分類 ≥2 個 15、有影片 20、詳情有播放網址 15。
      */
     static void evaluate(Site site) {
-        score(site, false);
+        // 上次閃退後的第一次爬蟲首頁會被故意跳過，那次不能算站點連不上
+        boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
+        int score = score(site, false);
+        // 30 分以下 = 首頁讀得到但沒東西（見 scoreOnce），和連不上一樣算失敗
+        if (score > 30) Favorites.siteOk(site);
+        else if (!skipped) Favorites.siteFail(site);
     }
 
     /**
@@ -279,6 +284,8 @@ public final class SiteStatus {
             if (site == null || site.isEmpty()) return false;
             // 需要「設成略過」的雲盤（設定 → 雲盤帳號）的站點也藏起來
             if (CloudAccount.isSkippedSite(site)) return true;
+            // 最愛站點不因檢測分數低而隱藏；真的連不上時由 Favorites 移除
+            if (Favorites.isFavorite(site)) return false;
             String depot = depot();
             if (TextUtils.isEmpty(depot)) return false;
             synchronized (SiteStatus.class) {
@@ -346,7 +353,8 @@ public final class SiteStatus {
 
     private static void probe(String depot, String key) {
         List<Site> sites = new ArrayList<>();
-        for (Site site : VodConfig.get().getSites()) {
+        // 最愛站點先測：站點太多時一輪測不完，最愛一定要測到
+        for (Site site : Favorites.sortSites(VodConfig.get().getSites())) {
             sites.add(site);
             if (sites.size() >= MAX_PROBE) break;
         }
@@ -567,13 +575,13 @@ public final class SiteStatus {
         return (server < 0 ? "" : "　伺服器" + server) + (self < 0 ? "" : "　自測" + self);
     }
 
-    /** 換站點清單排序：伺服器評分高的在前，沒有伺服器分數的排在後面（維持原順序）。 */
+    /** 換站點清單排序：最愛站點最前面，其餘伺服器評分高的在前，沒有伺服器分數的排在後面（維持原順序）。 */
     public static List<Site> sortByServer(List<Site> sites) {
         List<Site> items = new ArrayList<>(sites);
         Map<String, Integer> score = new HashMap<>();
         for (Site site : items) score.put(site.getKey(), serverScore(site));
         items.sort((a, b) -> Integer.compare(score.get(b.getKey()), score.get(a.getKey())));
-        return items;
+        return Favorites.sortSites(items);
     }
 
     /* ---------- 自主測試分數（Prefers site_selftest：id → [分數, 時間]） ---------- */

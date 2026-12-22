@@ -6,10 +6,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterCollectBinding;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.ViewHolder> {
@@ -25,9 +27,23 @@ public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.View
         void onItemClick(int position, Collect item);
     }
 
-    public void add(List<Vod> items) {
+    /** 併進「全部」；最愛站點的結果放最前面。 */
+    public void add(List<Vod> items, boolean first) {
         if (getItemCount() == 0) return;
-        getItem(0).getList().addAll(items);
+        if (first) getItem(0).getList().addAll(0, items);
+        else getItem(0).getList().addAll(items);
+    }
+
+    /** 新的站點：最愛站點接在「全部」和其他最愛站點後面，其餘排最後。 */
+    public void addSite(Collect item) {
+        List<Collect> current = new ArrayList<>(getItems());
+        int index = current.size();
+        if (Favorites.isFavorite(item.getSite())) {
+            index = Math.min(1, current.size());
+            while (index < current.size() && Favorites.isFavorite(current.get(index).getSite())) index++;
+        }
+        current.add(index, item);
+        setItems(current);
     }
 
     public int getPosition() {
@@ -55,7 +71,11 @@ public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.View
         Collect item = getItem(position);
         holder.binding.text.setSelected(item.isSelected());
         holder.binding.text.setText(item.getSite().getName());
-        holder.binding.text.setOnClickListener(v -> listener.onItemClick(position, item));
+        holder.binding.text.setOnClickListener(v -> {
+            // 最愛站點會插到前面，位置要在按下時才取
+            int current = holder.getBindingAdapterPosition();
+            if (current != RecyclerView.NO_POSITION) listener.onItemClick(current, item);
+        });
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {

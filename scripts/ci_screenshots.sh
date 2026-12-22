@@ -223,6 +223,42 @@ if [ "$FLAVOR" = "leanback" ]; then
   fi
 fi
 
+# 最愛站點＋線路：播放中按「加入最愛」→ 搜尋時這個站點（故意比較慢）要排最前面 → 再按一次移除
+if [ "$FLAVOR" = "leanback" ]; then
+  fav_text() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'id/favorite"' | grep -o ' text="[^"]*"'; }
+  open_control() { for i in 1 2 3 4; do [ -n "$(fav_text)" ] && return 0; key KEYCODE_DPAD_DOWN; sleep 1; done; return 1; }
+  press_favorite() {
+    # 從換站點往右數：換站點、下集、上集、加入最愛（控制列每次打開焦點在「下集」）
+    for i in 1 2 3 4 5 6; do focus_now | grep -q 'id/favorite' && break; key KEYCODE_DPAD_RIGHT; done
+    echo "favorite focus: $(focus_now)" | tee -a "$OUT/favorite-check.txt"
+    key KEYCODE_DPAD_CENTER
+  }
+  ensure_front before-favorite
+  if tap_text '\(推荐影片 2\|推薦影片 2\|分类[0-9]* 2\|分類[0-9]* 2\)' fav-home && key KEYCODE_DPAD_CENTER; then
+    sleep 12
+    shot 12-fav-playing 1
+    open_control && echo "before: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
+    press_favorite
+    shot 12-fav-added 1
+    open_control; echo "after add: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
+    curl -s --max-time 10 -d "do=search" --data-urlencode "word=测试" http://127.0.0.1:9978/action || true
+    sleep 3
+    shot 12-fav-search-early 0
+    sleep 12
+    shot 12-fav-search 1
+    adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | grep -o 'text="CI[^"]*"' | head -8 | tee -a "$OUT/favorite-check.txt"
+    echo "search page: $(resumed)" | tee -a "$OUT/favorite-check.txt"
+    key KEYCODE_BACK; sleep 3
+    echo "back: $(resumed)" | tee -a "$OUT/favorite-check.txt"
+    if resumed | grep -q VideoActivity; then
+      open_control; press_favorite; sleep 1
+      open_control; echo "after remove: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
+      shot 12-fav-removed 1
+    fi
+  fi
+  for i in 1 2 3 4; do resumed | grep -q HomeActivity && break; key KEYCODE_BACK; sleep 2; done
+fi
+
 if [ -n "${CONFIG_URL:-}" ]; then
   adb forward tcp:9978 tcp:9978
   curl -s --max-time 10 -d "do=setting" --data-urlencode "text=$CONFIG_URL" http://127.0.0.1:9978/action || true

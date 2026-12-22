@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.api.SiteApi;
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
@@ -175,7 +176,16 @@ public class SiteViewModel extends ViewModel {
         @Override
         public Result call() throws Exception {
             if (quick && !site.isQuickSearch()) return Result.empty();
-            return SiteApi.searchContent(site, keyword, quick, page);
+            try {
+                Result result = SiteApi.searchContent(site, keyword, quick, page);
+                if (!result.getList().isEmpty()) Favorites.siteOk(site);
+                return result;
+            } catch (Exception e) {
+                // 取消搜尋（換關鍵字、離開頁面）會中斷執行緒，不算站點連不上
+                boolean canceled = Thread.currentThread().isInterrupted() || e instanceof InterruptedException || "Canceled".equals(e.getMessage()) || "interrupted".equals(e.getMessage());
+                if (!canceled) Favorites.siteFail(site);
+                throw e;
+            }
         }
     }
 

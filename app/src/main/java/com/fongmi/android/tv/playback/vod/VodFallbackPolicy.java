@@ -10,6 +10,7 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.ResUtil;
 
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.api.source.SourceHealth;
 import com.fongmi.android.tv.api.source.SourceManager;
 import com.fongmi.android.tv.api.source.SourceSetting;
@@ -120,6 +121,10 @@ class VodFallbackPolicy {
     private boolean manualSearch;
     /** 兜底结算任务：见 {@link #SEARCH_BACKSTOP_MS}。 */
     private final Runnable searchBackstop = () -> settleSearch("兜底超时");
+    /** 先回來的不是最愛站點時，從搜尋開始最多等最愛站點這麼久，再用先回來的。 */
+    private static final long FAVORITE_GRACE_MS = 3000L;
+    private long searchStart;
+    private final Runnable favoriteGrace = () -> switchToFound(false);
 
     /**
      * 手动换源（双端「换源」按钮 / 错误页「重试」）：清空本轮记录重新找一遍。
@@ -161,7 +166,8 @@ class VodFallbackPolicy {
         state.setSearchKeyword(keyword);
         // ⚠ 先撤上一轮残留的兜底再排新的：顺序链会连着搜好几次，
         // 定时器叠加会让上一轮的结算在本轮中途到点，凭空多换一次源。
-        App.removeCallbacks(searchBackstop);
+        App.removeCallbacks(searchBackstop, favoriteGrace);
+        searchStart = System.currentTimeMillis();
         App.post(searchBackstop, SEARCH_BACKSTOP_MS);
         // ⚠ quick 必须是 false：SearchTask 里 `if (quick && !site.isQuickSearch()) return Result.empty()`，
         // 只有配了 quickSearch=1 的站源才真的去搜，其余一律空结果 ——
@@ -182,7 +188,7 @@ class VodFallbackPolicy {
 
     /** 页面销毁 / 会话重置时撤掉兜底定时器并让本轮结算失效，避免在死掉的 Activity 上弹提示。 */
     void cancelSearch() {
-        App.removeCallbacks(searchBackstop);
+        App.removeCallbacks(searchBackstop, favoriteGrace);
         searchRound++;
         manualSearch = false;
     }
@@ -205,12 +211,25 @@ class VodFallbackPolicy {
         items.removeIf(this::mismatch);
         if (items.isEmpty()) return;   // 这个站源没匹配上：忽略，等其它站源
         state.addSources(items);       // 累加，绝不覆盖
+        switchToFound(true);
+    }
+
+    /** 用目前找到的候選換站點；wait = true 時先等一下還沒回來的最愛站點。 */
+    private void switchToFound(boolean wait) {
+        if (host.isHostFinishing() || !state.hasSources()) return;
+        if (!manualSearch && controller.hasPlaybackStarted()) return;
         // 已有线路正在起播（还没判成败）：只入池，别打断它 —— 但手動按了換站點就是要換，不能被擋住
         if (!manualSearch && controller.isPlayPending()) return;
         if (searchConsumed) return;    // 本轮搜索已经换过一次源了
+        long left = searchStart + FAVORITE_GRACE_MS - System.currentTimeMillis();
+        if (wait && left > 0 && !Favorites.isFavorite(state.getSources().get(0).getSiteKey()) && hasOtherFavorite()) {
+            App.removeCallbacks(favoriteGrace);
+            App.post(favoriteGrace, left);
+            return;
+        }
         searchConsumed = true;
         searchSettled = true;          // 换了源 = 本轮已结算，后续结果只入池
-        App.removeCallbacks(searchBackstop);
+        App.removeCallbacks(searchBackstop, favoriteGrace);
         nextSource();
     }
 
@@ -232,7 +251,7 @@ class VodFallbackPolicy {
         searchSettled = true;
         searchConsumed = true;
         manualSearch = false;
-        App.removeCallbacks(searchBackstop);
+        App.removeCallbacks(searchBackstop, favoriteGrace);
         if (state.hasSources()) {
             nextSource();
             return;
@@ -388,8 +407,17 @@ class VodFallbackPolicy {
      */
     private List<Site> getSearchableSites() {
         List<Site> sites = new ArrayList<>();
-        for (Site site : VodConfig.get().getSites()) if (site.isSearchable()) sites.add(site);
+        for (Site site : Favorites.sortSites(VodConfig.get().getSites())) if (site.isSearchable()) sites.add(site);
         return sites;
+    }
+
+    /** 除了正在用的站點，還有沒有會參與搜尋的最愛站點。 */
+    private boolean hasOtherFavorite() {
+        for (Site site : getSearchableSites()) {
+            if (!Favorites.isFavorite(site)) return false;   // 最愛都排在最前面
+            if (!site.getKey().equals(host.getVodKey())) return true;
+        }
+        return false;
     }
 
     /**

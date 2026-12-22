@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.databinding.AdapterTypeBinding;
 
@@ -20,9 +21,20 @@ public class CollectAdapter extends RecyclerView.Adapter<CollectAdapter.ViewHold
         mItems = new ArrayList<>();
     }
 
+    /** 最愛站點接在「全部」和其他最愛站點後面，其餘排最後。 */
     public void add(Collect item) {
-        mItems.add(item);
-        notifyItemInserted(mItems.size() - 1);
+        int index = mItems.size();
+        if (Favorites.isFavorite(item.getSite())) {
+            index = Math.min(1, mItems.size());
+            while (index < mItems.size() && Favorites.isFavorite(mItems.get(index).getSite())) index++;
+        }
+        mItems.add(index, item);
+        notifyItemInserted(index);
+    }
+
+    public int indexOf(Collect item) {
+        for (int i = 0; i < mItems.size(); i++) if (mItems.get(i) == item) return i;
+        return -1;
     }
 
     public void clear() {

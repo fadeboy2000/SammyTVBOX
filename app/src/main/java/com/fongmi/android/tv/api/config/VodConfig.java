@@ -170,6 +170,7 @@ public class VodConfig extends BaseConfig {
             if (quietResult == QUIET_SAME) lastUnchanged = true;
             if (quietResult == QUIET_SKIP) loadDirect(config);
             if (!inDepot) SourceManager.get().onLoaded(this.config);
+            if (!inDepot) com.fongmi.android.tv.api.source.Favorites.onConfigLoaded(this.config.getUrl(), getRawSites());
         } catch (Throwable e) {
             // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
             if (inDepot || isCanceled(e) || config.isEmpty()) throw e;

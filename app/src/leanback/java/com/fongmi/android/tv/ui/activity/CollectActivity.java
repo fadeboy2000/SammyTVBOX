@@ -3,7 +3,6 @@ package com.fongmi.android.tv.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -11,11 +10,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
+import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import com.fongmi.android.tv.App;
@@ -37,7 +37,9 @@ import com.google.gson.reflect.TypeToken;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CollectActivity extends BaseActivity {
 
@@ -46,6 +48,7 @@ public class CollectActivity extends BaseActivity {
     private SiteViewModel mViewModel;
     private List<Site> mSites;
     private boolean mWaited;
+    private boolean mInserting;
     private View mOldView;
 
     public static void start(Activity activity, String keyword) {
@@ -99,6 +102,8 @@ public class CollectActivity extends BaseActivity {
         mBinding.pager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(int position) {
+                // 前面插入最愛站點的分頁：頁碼變了但畫面沒換，不能把焦點從影片上搶走
+                if (mInserting) return;
                 mBinding.recycler.setSelectedPosition(position);
                 mBinding.recycler.requestFocus();
             }
@@ -131,7 +136,9 @@ public class CollectActivity extends BaseActivity {
             if (result.getList().isEmpty()) return;
             getFragment().addVideo(result.getList());
             mAdapter.add(Collect.create(result.getList()));
+            mInserting = true;
             mBinding.pager.getAdapter().notifyDataSetChanged();
+            mInserting = false;
         });
         // b106：標題列顯示「搜尋中 n／總數 站」或「已搜尋完畢」
         mViewModel.getSearchProgress().observe(this, this::showProgress);
@@ -218,16 +225,19 @@ public class CollectActivity extends BaseActivity {
         super.onBackInvoked();
     }
 
-    class PageAdapter extends FragmentStatePagerAdapter {
+    /**
+     * 分頁跟著 {@link Collect} 走，不跟著位置走：最愛站點的分頁會插到前面，
+     * FragmentStatePagerAdapter 以位置記 fragment，中間插入後會顯示到別的站點。
+     */
+    class PageAdapter extends PagerAdapter {
 
-        public PageAdapter(@NonNull FragmentManager fm) {
-            super(fm);
-        }
+        private final Map<Collect, Fragment> fragments = new IdentityHashMap<>();
+        private final FragmentManager fm;
+        private FragmentTransaction transaction;
+        private Fragment primary;
 
-        @NonNull
-        @Override
-        public Fragment getItem(int position) {
-            return CollectFragment.newInstance(getKeyword(), mAdapter.get(position));
+        PageAdapter(@NonNull FragmentManager fm) {
+            this.fm = fm;
         }
 
         @Override
@@ -235,18 +245,59 @@ public class CollectActivity extends BaseActivity {
             return mAdapter.getItemCount();
         }
 
+        @NonNull
+        @Override
+        public Object instantiateItem(@NonNull ViewGroup container, int position) {
+            Collect item = mAdapter.get(position);
+            Fragment fragment = fragments.get(item);
+            if (fragment != null) return fragment;
+            fragment = CollectFragment.newInstance(getKeyword(), item);
+            fragment.setMenuVisibility(false);
+            fragment.setUserVisibleHint(false);
+            fragments.put(item, fragment);
+            if (transaction == null) transaction = fm.beginTransaction();
+            transaction.add(container.getId(), fragment);
+            return fragment;
+        }
+
+        @Override
+        public int getItemPosition(@NonNull Object object) {
+            for (Map.Entry<Collect, Fragment> entry : fragments.entrySet()) {
+                if (entry.getValue() != object) continue;
+                int index = mAdapter.indexOf(entry.getKey());
+                return index < 0 ? POSITION_NONE : index;
+            }
+            return POSITION_NONE;
+        }
+
+        @Override
+        public void setPrimaryItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
+            Fragment fragment = (Fragment) object;
+            if (fragment == primary) return;
+            if (primary != null) {
+                primary.setMenuVisibility(false);
+                primary.setUserVisibleHint(false);
+            }
+            fragment.setMenuVisibility(true);
+            fragment.setUserVisibleHint(true);
+            primary = fragment;
+        }
+
+        @Override
+        public void finishUpdate(@NonNull ViewGroup container) {
+            if (transaction == null) return;
+            FragmentTransaction current = transaction;
+            transaction = null;
+            current.commitNowAllowingStateLoss();
+        }
+
+        @Override
+        public boolean isViewFromObject(@NonNull View view, @NonNull Object object) {
+            return ((Fragment) object).getView() == view;
+        }
+
         @Override
         public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-        }
-
-        @Nullable
-        @Override
-        public Parcelable saveState() {
-            return null;
-        }
-
-        @Override
-        public void restoreState(@Nullable Parcelable state, @Nullable ClassLoader loader) {
         }
     }
 }
