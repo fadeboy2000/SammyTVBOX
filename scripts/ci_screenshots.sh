@@ -263,6 +263,26 @@ if [ "$FLAVOR" = "leanback" ]; then
       shot 12-fav-4-again 0
       key KEYCODE_DPAD_CENTER
       shot 12-fav-5-removed 0
+      # 片頭／片尾按鈕：測試影片 5 分鐘，開頭 3 分鐘內按 ▲ 會直接選中「片頭」
+      sleep 10
+      key KEYCODE_DPAD_UP
+      shot 13-skip-1-button 0
+      key KEYCODE_DPAD_UP
+      shot 13-skip-2-up-unset 0
+      key KEYCODE_DPAD_CENTER
+      shot 13-skip-3-set 0
+      key KEYCODE_DPAD_CENTER
+      shot 13-skip-4-cleared 0
+      key KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER
+      shot 13-skip-5-ending-denied 0
+      key KEYCODE_DPAD_LEFT KEYCODE_DPAD_CENTER
+      shot 13-skip-6-set-again 0
+      # 換到下一集：要從剛才設定的片頭時間開始播
+      sleep 10
+      key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
+      sleep 8
+      key KEYCODE_DPAD_UP
+      shot 13-skip-7-next-episode 0
     fi
   fi
   go_home

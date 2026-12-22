@@ -105,6 +105,7 @@ import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PiP;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.SkipMark;
 import com.fongmi.android.tv.utils.Sniffer;
 import com.fongmi.android.tv.utils.Timer;
 import com.fongmi.android.tv.utils.Traffic;
@@ -758,8 +759,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mHistory = history;
         // 新一次详情页会话：清空底图去重键（与电视端同款），保证二次进入仍会加载底图。
         mArtworkUrl = null;
-        mBinding.control.action.opening.setText(history.getOpening() <= 0 ? getString(R.string.play_op) : Util.timeMs(history.getOpening()));
-        mBinding.control.action.ending.setText(history.getEnding() <= 0 ? getString(R.string.play_ed) : Util.timeMs(history.getEnding()));
+        mBinding.control.action.opening.setText(SkipMark.openingLabel(history.getOpening()));
+        mBinding.control.action.ending.setText(SkipMark.endingLabel(history.getEnding()));
         player().setSpeed(SpeedSetting.getPlayback());
         setScale(getScale());
     }
@@ -1109,40 +1110,58 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setR1Callback();
     }
 
+    /** 沒設定過：記住現在的位置；已經設定：再按一次就清除。每種結果都有提示。 */
     private void onEnding() {
+        setR1Callback();
         long position = player().getPosition();
         long duration = player().getDuration();
-        if (player().canSetEnding(position, duration)) setEnding(duration - position);
-        setR1Callback();
+        if (mHistory == null) Notify.show(R.string.play_skip_not_ready);
+        else if (mHistory.getEnding() > 0) onEndingReset();
+        else if (!player().canSetEnding(position, duration)) SkipMark.showEndingDenied(duration);
+        else {
+            setEnding(duration - position);
+            SkipMark.showEndingSet(mHistory.getEnding());
+        }
     }
 
     private boolean onEndingReset() {
         setR1Callback();
-        setEnding(0);
+        boolean marked = mHistory != null && mHistory.getEnding() > 0;
+        if (marked) setEnding(0);
+        Notify.show(marked ? R.string.play_ed_clear : R.string.play_ed_none);
         return true;
     }
 
     private void setEnding(long ending) {
         mVod.setEnding(ending);
-        mBinding.control.action.ending.setText(ending <= 0 ? getString(R.string.play_ed) : Util.timeMs(mHistory.getEnding()));
+        mBinding.control.action.ending.setText(SkipMark.endingLabel(ending));
     }
 
+    /** 沒設定過：記住現在的位置；已經設定：再按一次就清除。每種結果都有提示。 */
     private void onOpening() {
+        setR1Callback();
         long position = player().getPosition();
         long duration = player().getDuration();
-        if (player().canSetOpening(position, duration)) setOpening(position);
-        setR1Callback();
+        if (mHistory == null) Notify.show(R.string.play_skip_not_ready);
+        else if (mHistory.getOpening() > 0) onOpeningReset();
+        else if (!player().canSetOpening(position, duration)) SkipMark.showOpeningDenied(duration);
+        else {
+            setOpening(position);
+            SkipMark.showOpeningSet(mHistory.getOpening());
+        }
     }
 
     private boolean onOpeningReset() {
         setR1Callback();
-        setOpening(0);
+        boolean marked = mHistory != null && mHistory.getOpening() > 0;
+        if (marked) setOpening(0);
+        Notify.show(marked ? R.string.play_op_clear : R.string.play_op_none);
         return true;
     }
 
     private void setOpening(long opening) {
         mVod.setOpening(opening);
-        mBinding.control.action.opening.setText(opening <= 0 ? getString(R.string.play_op) : Util.timeMs(mHistory.getOpening()));
+        mBinding.control.action.opening.setText(SkipMark.openingLabel(opening));
     }
 
     private void onEpisodes() {

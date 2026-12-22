@@ -258,6 +258,15 @@
     <string name="favorite_removed">已從最愛移除：%1$s・%2$s</string>
     <string name="favorite_expired">最愛「%1$s」已經很久連不上，自動移除</string>
     <string name="favorite_not_ready">線路還沒載入，請稍後再試</string>
+    <string name="play_op_set">已設定片頭 %1$s，之後每集自動跳過\n再按一次可清除</string>
+    <string name="play_ed_set">已設定片尾，最後 %1$s 自動換下一集\n再按一次可清除</string>
+    <string name="play_op_clear">已清除片頭設定，不再自動跳過</string>
+    <string name="play_ed_clear">已清除片尾設定，會播到最後</string>
+    <string name="play_op_none">還沒設定片頭，片頭結束時按一下就會記住</string>
+    <string name="play_ed_none">還沒設定片尾，片尾開始時按一下就會記住</string>
+    <string name="play_op_denied">片頭只能在影片開頭 %1$d 分鐘內設定</string>
+    <string name="play_ed_denied">片尾只能在影片最後 %1$d 分鐘內設定</string>
+    <string name="play_skip_not_ready">影片還沒載入好，請稍後再試</string>
     <string name="play_reconnect">播放中斷，正在原線路重新連線…</string>
     <string name="error_play_no_data">%1$d 秒內幾乎沒有收到影片資料</string>
     <string name="error_play_too_slow">等了 %1$d 秒仍無法開始播放</string>
