@@ -143,13 +143,39 @@ final class SpiderMap {
         return gen;
     }
 
+    /** token 那一代裡這個鍵目前的站點（不建立、不更新使用時間）；那一代已退役或 token 無效時回傳 null。 */
+    Spider peek(String key, Object token) {
+        if (key == null || !(token instanceof Gen)) return null;
+        return ((Gen) token).map.get(key);
+    }
+
     /**
-     * 只在「目前這一代」仍是 token 那一代時才摘下站點。換倉後舊代已整代退役、會自己釋放，
-     * 這裡就不動新倉的同鍵站點。
+     * 只從 token 那一代摘下「預期的那個實例」（issue 13 b127 複審 P1）。
+     *
+     * <p>以前先檢查 gen == token 再呼叫 remove(key)：檢查通過後若暫停、換倉、新倉建了同鍵站點，
+     * 恢復後摘掉的是新倉的物件。現在整段在 token 那一代的鎖內進行：退役（retire 也鎖同一個物件）
+     * 之後一律不動（整代會自己釋放，避免重複 destroy）；同一代裡被換成別的實例也不動。</p>
+     *
+     * @param expected 要摘下的實例；null 表示不核對實例（只限定世代）
      */
+    Spider remove(String key, Object token, Spider expected) {
+        if (key == null || !(token instanceof Gen)) return null;
+        Gen target = (Gen) token;
+        synchronized (target) {
+            if (target.retired || target.released) return null;
+            Object lock = target.locks.computeIfAbsent(key, k -> new Object());
+            synchronized (lock) {
+                Spider current = target.map.get(key);
+                if (current == null || (expected != null && current != expected)) return null;
+                if (!target.map.remove(key, current)) return null;
+                target.lastUse.remove(key);
+                return current;
+            }
+        }
+    }
+
     Spider remove(String key, Object token) {
-        if (key == null || token == null || gen != token) return null;
-        return remove(key);
+        return remove(key, token, null);
     }
 
     /** 立刻從目前這一代摘下指定站點（不 destroy）。 */
