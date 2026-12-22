@@ -252,6 +252,12 @@
     <string name="play_switch_site">正在切換站源至「<xliff:g name="name">%s</xliff:g>」</string>
     <string name="play_switch_flag_reason">%1$s，換到線路「%2$s」</string>
     <string name="play_switch_site_reason">%1$s，換到站點「%2$s」</string>
+    <string name="favorite_add">♡ 加入最愛</string>
+    <string name="favorite_remove">♥ 移除最愛</string>
+    <string name="favorite_added">已加入最愛：%1$s・%2$s，以後優先使用</string>
+    <string name="favorite_removed">已從最愛移除：%1$s・%2$s</string>
+    <string name="favorite_expired">最愛「%1$s」已經很久連不上，自動移除</string>
+    <string name="favorite_not_ready">線路還沒載入，請稍後再試</string>
     <string name="play_reconnect">播放中斷，正在原線路重新連線…</string>
     <string name="error_play_no_data">%1$d 秒內幾乎沒有收到影片資料</string>
     <string name="error_play_too_slow">等了 %1$d 秒仍無法開始播放</string>

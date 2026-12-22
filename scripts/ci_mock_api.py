@@ -5,14 +5,20 @@ GET /empty                 → 空白站點（沒有分類也沒有影片）
 GET /hollow                → 有分類但分類裡都沒有影片的站點
 GET /api?filter=true       → 首頁：分類 + 篩選（年份 31 個值）+ 推薦
 GET /api?t=..&pg=..        → 分類列表
-GET /api?wd=..             → 搜尋
+GET /api?wd=..             → 搜尋（故意慢 2.5 秒：測「最愛站點」晚回來也排最前面）
+GET /api2                  → 第二個有內容的站點，搜尋立刻回來
+GET /v/*.mp4               → 測試影片 ci/test.mp4（支援 Range）
 """
 import json
+import os
+import re
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 PORT = 8765
 HOST = "http://10.0.2.2:%d" % PORT
+VIDEO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ci", "test.mp4")
 
 
 def vods(prefix, n, remark="HD"):
@@ -34,27 +40,51 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _video(self):
+        with open(VIDEO, "rb") as f:
+            data = f.read()
+        start, end = 0, len(data) - 1
+        m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")
+        if m:
+            start = min(int(m.group(1)), end)
+            end = min(int(m.group(2)), end) if m.group(2) else end
+        self.send_response(206 if m else 200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        if m:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, len(data)))
+        self.send_header("Content-Length", str(end - start + 1))
+        self.end_headers()
+        self.wfile.write(data[start:end + 1])
+
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path.endswith(".mp4"):
+            return self._video()
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/list.json":  # 倉口清單（healthy.json 格式），給自主測試用
             return self._send({"urls": [{"name": "CI倉口", "url": HOST + "/config.json"}]})
         if url.path == "/config.json":
             return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_hollow", "name": "CI空分類站", "type": 4, "api": HOST + "/hollow", "searchable": 1, "quickSearch": 1},
-                                         {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1}]})
+                                         {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1},
+                                         {"key": "ci_mock2", "name": "CI第二站", "type": 4, "api": HOST + "/api2", "searchable": 1, "quickSearch": 1}]})
         if url.path == "/empty":
             return self._send({"list": []})
         if url.path == "/hollow":  # 有分類（像「綜合配置」）但每個分類都沒有影片
             if "filter" in q:
                 return self._send({"class": [{"type_id": "c1", "type_name": "综合配置"}, {"type_id": "c2", "type_name": "网盘配置"}], "list": []})
             return self._send({"list": [], "page": 1, "pagecount": 1})
+        if "play" in q:  # 播放網址直接就是影片，不用解析
+            return self._send({"parse": 0, "url": q["play"]})
         if "ids" in q:
             vid = q["ids"].split(",")[0]
             return self._send({"list": [{"vod_id": vid, "vod_name": vid.replace("-", " ") + " 第一季", "vod_pic": "", "vod_remarks": "全3集",
-                                         "vod_content": "CI 测试影片", "vod_play_from": "测试线路",
-                                         "vod_play_url": "第1集$%s/v/1.mp4#第2集$%s/v/2.mp4#第3集$%s/v/3.mp4" % (HOST, HOST, HOST)}]})
+                                         "vod_content": "CI 测试影片", "vod_play_from": "测试线路$$$备用线路",
+                                         "vod_play_url": "$$$".join("#".join("第%d集$%s/v/%s%d.mp4" % (n, HOST, line, n) for n in (1, 2, 3)) for line in ("a", "b"))}]})
         if "wd" in q:
+            if url.path == "/api":
+                time.sleep(2.5)
             return self._send({"list": vods(q["wd"], 12, "1080P"), "page": 1, "pagecount": 1})
         if "t" in q:
             return self._send({"list": vods("分类%s" % q["t"], 24), "page": int(q.get("pg", 1)), "pagecount": 3})

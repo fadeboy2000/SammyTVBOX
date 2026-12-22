@@ -99,7 +99,7 @@ public final class HomePicker {
             Map<Future<Result>, Integer> index = new HashMap<>();
             for (int i = 0; i < candidates.size(); i++) {
                 Site site = candidates.get(i);
-                index.put(done.submit(() -> SiteStatus.homeContent(site)), i);
+                index.put(done.submit(() -> com.fongmi.android.tv.api.remote.SpiderRemote.inBackground(() -> SiteStatus.homeContent(site))), i);
             }
             Result[] results = new Result[candidates.size()];
             boolean[] finished = new boolean[candidates.size()];

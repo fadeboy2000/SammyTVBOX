@@ -74,9 +74,27 @@ public final class ProblemLog {
     private static final ArrayDeque<String> events = new ArrayDeque<>();
     /** 有任何代碼打開詳細記錄時才收集 {@link #event}。 */
     private static volatile boolean eventsOn;
-    private static JsonObject control;
+    private static volatile JsonObject control;
+    /**
+     * 排隊中（還沒寫成檔）的問題數。b127 複審 issue 13 P1：上傳卡住時大量回報會堆在佇列裡。
+     * 入列前就限制數量與長度，超過的只計數（{@link #dropped}），寫進下一份記錄。
+     */
+    private static final java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.concurrent.atomic.AtomicInteger dropped = new java.util.concurrent.atomic.AtomicInteger();
+    private static final int MAX_PENDING_SEVERE = 32;
+    private static final int MAX_PENDING_MINOR = 16;
+    /** 附加內容上限：嚴重問題 32K 字元（夠放原生崩潰的當事執行緒堆疊），輕微 4K。最壞約 32 × 32K。 */
+    private static final int MAX_TEXT_SEVERE = 32_000;
+    private static final int MAX_TEXT_MINOR = 4_000;
+    private static final int MAX_FIELD_CHARS = 500;
 
-    private static final Pattern SECRET = Pattern.compile("(?i)(\\b(?:password|passwd|pwd|pass|token|access_token|refresh_token|cookie|authorization|auth|secret|sign|signature|key|apikey|api_key|sid|session)[\"']?\\s*[=:]\\s*[\"']?)([^&\\s\"',;}]+)");
+    /**
+     * 名稱裡含這些字的欄位，值一律遮掉（b127 複審：補上前綴名稱如 userToken、網址編碼 %3D、巢狀 {...}、換行）。
+     * 寧可多遮。
+     */
+    private static final Pattern SECRET = Pattern.compile("(?i)([\\w.-]*(?:password|passwd|pwd|pass|token|cookie|authorization|auth|secret|sign|signature|key|sid|session|ticket|credential)[\\w.-]*[\"']?\\s*(?:[=:]|%3D|%3A)\\s*[\"']?)(\\{[^}]*\\}|\\[[^\\]]*\\]|[^&\\s\"',;}]+)");
+    /** 網址裡的帳號密碼：scheme://user:pass@host */
+    private static final Pattern USERINFO = Pattern.compile("(?i)([a-z][a-z0-9+.-]*://)[^/\\s:@]+:[^/\\s@]+@");
     private static final Pattern BEARER = Pattern.compile("(?i)(bearer|basic)\\s+[A-Za-z0-9._~+/=-]{8,}");
 
     private ProblemLog() {
@@ -99,20 +117,54 @@ public final class ProblemLog {
      * @param fields 成對的「名稱, 值」，例如 "site", key, "msg", msg
      */
     public static void report(String code, Throwable error, String... fields) {
+        if (!admit(code)) return;
         long time = System.currentTimeMillis();
         String page = pageName();
+        String[] clean = cleanFields(fields);
         try {
-            worker.execute(() -> handle(code, time, page, error, null, fields));
-        } catch (Throwable ignored) {
+            worker.execute(() -> run(code, time, page, error, null, clean));
+        } catch (Throwable e) {
+            pending.decrementAndGet();
         }
     }
 
     /** 同 {@link #report}，但直接附上一段已經寫好的內容（例如上次閃退留下的 fatal.txt）。 */
     public static void reportText(String code, String text, String... fields) {
+        if (!admit(code)) return;
         long time = System.currentTimeMillis();
+        String clean = text == null ? null : scrub(clip(text, ErrorCode.get(code).isSevere() ? MAX_TEXT_SEVERE : MAX_TEXT_MINOR));
+        String[] cleanFields = cleanFields(fields);
         try {
-            worker.execute(() -> handle(code, time, "", null, text, fields));
-        } catch (Throwable ignored) {
+            worker.execute(() -> run(code, time, "", null, clean, cleanFields));
+        } catch (Throwable e) {
+            pending.decrementAndGet();
+        }
+    }
+
+    /** 入列前的關卡：嚴重問題最多排 32 筆、輕微 16 筆，超過只計數。 */
+    private static boolean admit(String code) {
+        int limit = ErrorCode.get(code).isSevere() ? MAX_PENDING_SEVERE : MAX_PENDING_MINOR;
+        if (pending.incrementAndGet() > limit) {
+            pending.decrementAndGet();
+            dropped.incrementAndGet();
+            return false;
+        }
+        return true;
+    }
+
+    /** 入列前先截短、遮罩（不讓未遮罩的值停在佇列或寫進設定檔）。 */
+    private static String[] cleanFields(String[] fields) {
+        if (fields == null) return null;
+        String[] out = new String[fields.length];
+        for (int i = 0; i < fields.length; i++) out[i] = fields[i] == null ? "null" : scrub(clip(fields[i], MAX_FIELD_CHARS));
+        return out;
+    }
+
+    private static void run(String code, long time, String page, Throwable error, String text, String[] fields) {
+        try {
+            handle(code, time, page, error, text, fields);
+        } finally {
+            pending.decrementAndGet();
         }
     }
 
@@ -173,7 +225,7 @@ public final class ProblemLog {
         String ev = eventsText();
         if (!ev.isEmpty()) sb.append("\n--- events ---\n").append(ev);
         if (logcat) sb.append("\n--- logcat (W+) ---\n").append(logcat());
-        String name = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date(time)) + "-" + entry.code;
+        String name = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date(time)) + "-" + entry.code + "-" + uid() + "-" + BuildConfig.VERSION_NAME;
         save(name, sb);
     }
 
@@ -191,10 +243,10 @@ public final class ProblemLog {
             JsonObject samples = digest.has("samples") ? digest.getAsJsonObject("samples") : new JsonObject();
             for (Map.Entry<String, JsonElement> item : counts.entrySet()) {
                 String code = item.getKey();
-                sb.append('\n').append(code).append(" ").append(ErrorCode.get(code).name).append(" × ").append(item.getValue().getAsInt()).append('\n');
+                sb.append('\n').append(code).append(" ").append(ErrorCode.get(code.replace("(重複)", "")).name).append(" × ").append(item.getValue().getAsInt()).append('\n');
                 if (samples.has(code)) for (JsonElement s : samples.getAsJsonArray(code)) sb.append("  - ").append(s.getAsString()).append('\n');
             }
-            save(new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + "-DIGEST", sb);
+            save(new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + "-DIGEST-" + uid() + "-" + BuildConfig.VERSION_NAME, sb);
             Prefers.put(KEY_DIGEST, "{}");
         } catch (Throwable ignored) {
         }
@@ -251,6 +303,8 @@ public final class ProblemLog {
         sb.append("build: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(") ").append(BuildConfig.FLAVOR).append('\n');
         sb.append("device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" / Android ").append(Build.VERSION.RELEASE).append(" (").append(Build.VERSION.SDK_INT).append(") / ").append(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?").append(" / id ").append(deviceId()).append('\n');
         sb.append("time: ").append(stamp(time)).append('\n');
+        int lost = dropped.getAndSet(0);
+        if (lost > 0) sb.append("dropped: ").append(lost).append(" (排隊太多，沒記到的問題數)\n");
         try {
             String depot = com.fongmi.android.tv.api.config.VodConfig.getDesc();
             if (depot != null && !depot.isEmpty()) sb.append("depot: ").append(depot).append('\n');
@@ -469,6 +523,11 @@ public final class ProblemLog {
         }
     }
 
+    /** 每份記錄的唯一識別（同一秒、同一代碼的兩個問題不會互蓋；重送時沿用檔名）。 */
+    private static String uid() {
+        return Integer.toHexString(0x10000 | new java.util.Random().nextInt(0x10000)).substring(1);
+    }
+
     static String stamp(long time) {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(new Date(time));
     }
@@ -482,6 +541,7 @@ public final class ProblemLog {
     static String scrub(String text) {
         if (text == null) return "";
         String out = SECRET.matcher(text).replaceAll("$1***");
+        out = USERINFO.matcher(out).replaceAll("$1***@");
         return BEARER.matcher(out).replaceAll("$1 ***");
     }
 }

@@ -47,6 +47,8 @@ public final class SiteStatus {
     private static final String KEY_LOCAL = "site_status_local";
     private static final String KEY_REMOTE = "site_status_remote";
     private static final String KEY_PROBE = "site_status_probe4_";
+    private static final long RETRY_BASE = 30 * 60 * 1000L;
+    private static final long RETRY_MAX = 6 * 60 * 60 * 1000L;
     private static final int EMPTY_STREAK = 1;
     private static final long EXPIRE = TimeUnit.DAYS.toMillis(7);
     private static final long PROBE_INTERVAL = TimeUnit.HOURS.toMillis(24);
@@ -96,7 +98,12 @@ public final class SiteStatus {
      * 首頁讀得到 20、首頁速度 20、分類 ≥2 個 15、有影片 20、詳情有播放網址 15。
      */
     static void evaluate(Site site) {
-        score(site, false);
+        // 上次閃退後的第一次爬蟲首頁會被故意跳過，那次不能算站點連不上
+        boolean skipped = site.getType() != null && site.getType() == 3 && Prefers.getBoolean("crash");
+        int score = score(site, false);
+        // 30 分以下 = 首頁讀得到但沒東西（見 scoreOnce），和連不上一樣算失敗
+        if (score > 30) Favorites.siteOk(site);
+        else if (!skipped) Favorites.siteFail(site);
     }
 
     /**
@@ -114,10 +121,14 @@ public final class SiteStatus {
         Object[] tokens = loader.tokens();
         if (!selfTest) com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(true);
         try {
-            return scoreOnce(site, selfTest);
+            // 站點的首頁／分類／詳情都在站點程序裡測（站點崩潰不會關掉整個 App）
+            return com.fongmi.android.tv.api.remote.SpiderRemote.inBackground(() -> scoreOnce(site, selfTest));
+        } catch (Exception e) {
+            return selfTest ? 0 : -1;
         } finally {
             com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(false);
-            if (!loaded) loader.release(site, tokens);
+            // 只放掉這次檢測建起來的那個實例（issue 13 b127 複審 P1：在鎖內核對世代與實例）
+            if (!loaded) loader.release(site, tokens, loader.peek(site, tokens));
         }
     }
 
@@ -273,6 +284,8 @@ public final class SiteStatus {
             if (site == null || site.isEmpty()) return false;
             // 需要「設成略過」的雲盤（設定 → 雲盤帳號）的站點也藏起來
             if (CloudAccount.isSkippedSite(site)) return true;
+            // 最愛站點不因檢測分數低而隱藏；真的連不上時由 Favorites 移除
+            if (Favorites.isFavorite(site)) return false;
             String depot = depot();
             if (TextUtils.isEmpty(depot)) return false;
             synchronized (SiteStatus.class) {
@@ -328,6 +341,8 @@ public final class SiteStatus {
         if (TextUtils.isEmpty(depot)) return;
         String key = KEY_PROBE + depot.hashCode();
         if (System.currentTimeMillis() - Prefers.getLong(key, 0) < PROBE_INTERVAL) return;
+        // issue 13 b127 複審 P1：沒跑完的那一輪不寫完成時間，改用有限退避（30 分鐘起，每次加倍，最多 6 小時）再補測
+        if (System.currentTimeMillis() < Prefers.getLong(key + "_retry", 0)) return;
         if (!probing.compareAndSet(false, true)) return;
         try {
             probe(depot, key);
@@ -338,11 +353,27 @@ public final class SiteStatus {
 
     private static void probe(String depot, String key) {
         List<Site> sites = new ArrayList<>();
-        for (Site site : VodConfig.get().getSites()) {
+        // 最愛站點先測：站點太多時一輪測不完，最愛一定要測到
+        for (Site site : Favorites.sortSites(VodConfig.get().getSites())) {
             sites.add(site);
             if (sites.size() >= MAX_PROBE) break;
         }
         if (sites.isEmpty()) return;
+        // 上一輪沒跑完時已完成的站，這一輪不再重測（只補未完成的）
+        Set<String> done = new HashSet<>();
+        // 已完成清單超過一個檢測週期就作廢（整輪重測）
+        String doneText = System.currentTimeMillis() - Prefers.getLong(key + "_done_at", 0) < PROBE_INTERVAL ? Prefers.getString(key + "_done", "") : "";
+        if (!TextUtils.isEmpty(doneText)) java.util.Collections.addAll(done, doneText.split("\n"));
+        // 新的一輪：記下這一輪開始的時間
+        if (TextUtils.isEmpty(doneText)) Prefers.put(key + "_done_at", System.currentTimeMillis());
+        Set<String> finished = java.util.Collections.synchronizedSet(new HashSet<>(done));
+        List<Site> todo = new ArrayList<>();
+        for (Site site : sites) if (!done.contains(site.getKey())) todo.add(site);
+        if (todo.isEmpty()) {
+            markProbeComplete(key);
+            return;
+        }
+        sites = todo;
         ExecutorService pool = Executors.newFixedThreadPool(2);
         final long[] probeDeadline = {SystemClock.elapsedRealtime() + PROBE_DEADLINE};
         try {
@@ -352,7 +383,11 @@ public final class SiteStatus {
                 if (!depot.equals(depot())) return null;
                 // 待機中不再測（這一輪不算完成，亮屏後下次再測）
                 if (!com.fongmi.android.tv.utils.MemoryWatch.isInteractive()) return null;
-                if (SpiderGuard.isBlocked(site)) return null;
+                // 被擋下的站點是刻意不測，算這一站已處理
+                if (SpiderGuard.isBlocked(site)) {
+                    finished.add(site.getKey());
+                    return null;
+                }
                 // 待回收的站點太多（清理卡住或還在寬限期）就先等，不再建新的（issue 13 P1）；等到截止就放棄這一站
                 while (com.fongmi.android.tv.api.loader.BaseLoader.pendingRelease() > com.fongmi.android.tv.api.loader.BaseLoader.PENDING_BUDGET
                         || com.fongmi.android.tv.utils.ThreadWatch.count() > com.fongmi.android.tv.utils.ThreadWatch.HIGH) {
@@ -362,6 +397,7 @@ public final class SiteStatus {
                 SpiderGuard.begin(site);
                 try {
                     evaluate(site);
+                    finished.add(site.getKey());
                 } finally {
                     SpiderGuard.end(site);
                 }
@@ -388,10 +424,42 @@ public final class SiteStatus {
                 } catch (Throwable ignored) {
                 }
             }
-            if (complete) Prefers.put(key, System.currentTimeMillis());
+            // 「每個站都真的評估過」才算完成：以前等待超時、待回收過多而 0 站評估也會寫入完成，下次延後 24 小時
+            if (complete) {
+                synchronized (finished) {
+                    for (Site site : sites) if (!finished.contains(site.getKey())) {
+                        complete = false;
+                        break;
+                    }
+                }
+            }
+            if (complete) markProbeComplete(key);
+            else markProbePartial(key, finished);
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    private static void markProbeComplete(String key) {
+        Prefers.put(key, System.currentTimeMillis());
+        Prefers.put(key + "_done", "");
+        Prefers.put(key + "_retry", 0L);
+        Prefers.put(key + "_fails", 0);
+    }
+
+    private static void markProbePartial(String key, Set<String> finished) {
+        StringBuilder sb = new StringBuilder();
+        synchronized (finished) {
+            for (String k : finished) {
+                if (sb.length() > 0) sb.append('\n');
+                sb.append(k);
+            }
+        }
+        Prefers.put(key + "_done", sb.toString());
+        int fails = Math.min(Prefers.getInt(key + "_fails", 0) + 1, 8);
+        Prefers.put(key + "_fails", fails);
+        long backoff = Math.min(RETRY_BASE << (fails - 1), RETRY_MAX);
+        Prefers.put(key + "_retry", System.currentTimeMillis() + backoff);
     }
 
     private static Map<String, long[]> local() {
@@ -507,13 +575,13 @@ public final class SiteStatus {
         return (server < 0 ? "" : "　伺服器" + server) + (self < 0 ? "" : "　自測" + self);
     }
 
-    /** 換站點清單排序：伺服器評分高的在前，沒有伺服器分數的排在後面（維持原順序）。 */
+    /** 換站點清單排序：最愛站點最前面，其餘伺服器評分高的在前，沒有伺服器分數的排在後面（維持原順序）。 */
     public static List<Site> sortByServer(List<Site> sites) {
         List<Site> items = new ArrayList<>(sites);
         Map<String, Integer> score = new HashMap<>();
         for (Site site : items) score.put(site.getKey(), serverScore(site));
         items.sort((a, b) -> Integer.compare(score.get(b.getKey()), score.get(a.getKey())));
-        return items;
+        return Favorites.sortSites(items);
     }
 
     /* ---------- 自主測試分數（Prefers site_selftest：id → [分數, 時間]） ---------- */

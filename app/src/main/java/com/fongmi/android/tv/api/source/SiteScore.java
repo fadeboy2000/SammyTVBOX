@@ -89,10 +89,10 @@ public class SiteScore {
         return score < 0 ? NEUTRAL : score;
     }
 
-    /** 顯示在站點名稱後面，例如「★86」；沒有紀錄回傳空字串。 */
+    /** 顯示在站點名稱後面，例如「♥ ★86」（♥ = 最愛站點）；都沒有回傳空字串。 */
     public static String label(String siteKey) {
         int score = get(siteKey);
-        return score < 0 ? "" : " ★" + score;
+        return (Favorites.isFavorite(siteKey) ? " ♥" : "") + (score < 0 ? "" : " ★" + score);
     }
 
     private static double clamp(double v) {

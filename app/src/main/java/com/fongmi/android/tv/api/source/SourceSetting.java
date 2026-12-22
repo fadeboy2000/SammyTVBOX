@@ -21,7 +21,11 @@ public class SourceSetting {
     private static final String KEY_CATALOGS = "source_auto_catalogs";
     private static final String KEY_PROXY = "source_auto_github_proxy";
     private static final String KEY_LAST_CHECK = "source_auto_last_check";
-    private static final String KEY_DEPOT_FALLBACK = "source_depot_fallback";
+    /**
+     * 「播放失敗換倉口」開關。2026-12 起預設改為關閉；換新的 key（_v2）讓舊版存過「開」的裝置也一併回到關閉，
+     * 之後使用者自己打開就照他的。舊 key「source_depot_fallback」不再讀取。
+     */
+    private static final String KEY_DEPOT_FALLBACK = "source_depot_fallback_v2";
 
     public static boolean isEnabled() {
         return Prefers.getBoolean(KEY_ENABLED, true);
@@ -31,9 +35,9 @@ public class SourceSetting {
         Prefers.put(KEY_ENABLED, enabled);
     }
 
-    /** 播放時目前倉口找不到影片，是否自動換到下一個可用倉口再搜（與自動換站點各自獨立）。 */
+    /** 播放時目前倉口找不到影片，是否自動換到下一個可用倉口再搜（與自動換站點各自獨立）。預設關閉。 */
     public static boolean isDepotFallback() {
-        return Prefers.getBoolean(KEY_DEPOT_FALLBACK, true);
+        return Prefers.getBoolean(KEY_DEPOT_FALLBACK, false);
     }
 
     public static void putDepotFallback(boolean enabled) {

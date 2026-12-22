@@ -45,6 +45,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.DanmakuApi;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.bean.Danmaku;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
@@ -371,6 +372,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.action.audio.setOnClickListener(this::onTrack);
         mBinding.control.action.video.setOnClickListener(this::onTrack);
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
+        mBinding.control.action.favorite.setOnClickListener(view -> onFavorite());
         mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
         mBinding.control.action.reset.setOnClickListener(view -> onReset());
         mBinding.control.action.replay.setOnClickListener(view -> onReplay());
@@ -702,6 +704,29 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     public void renderFlagSelection(Flag item) {
         notifyItemChanged(mBinding.flag, mFlagAdapter);
         scrollToPosition(mBinding.flag, mFlagAdapter.getPosition());
+        updateFavorite();
+    }
+
+    private Flag getCurrentFlag() {
+        return mFlagAdapter.getItemCount() == 0 ? null : mFlagAdapter.get(mFlagAdapter.getPosition());
+    }
+
+    /** 把當下的站點＋線路加入最愛；已經是最愛就移除。 */
+    private void onFavorite() {
+        Flag flag = getCurrentFlag();
+        Site site = getSite();
+        if (flag == null || site.isEmpty()) {
+            Notify.show(R.string.favorite_not_ready);
+            return;
+        }
+        boolean added = Favorites.toggle(site, flag);
+        Notify.show(getString(added ? R.string.favorite_added : R.string.favorite_removed, site.getName(), flag.getShow()));
+        updateFavorite();
+    }
+
+    private void updateFavorite() {
+        boolean favorite = Favorites.isFavorite(getSite(), getCurrentFlag());
+        mBinding.control.action.favorite.setText(favorite ? R.string.favorite_remove : R.string.favorite_add);
     }
 
     @Override

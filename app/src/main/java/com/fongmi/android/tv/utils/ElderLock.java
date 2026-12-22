@@ -154,7 +154,8 @@ public class ElderLock {
         List<Site> all = new ArrayList<>();
         Site preferred = preferredSite();
         if (preferred != null) all.add(preferred);
-        for (Site site : VodConfig.get().getSites()) {
+        // 最愛站點先搜（Mina 2026-12-22）
+        for (Site site : com.fongmi.android.tv.api.source.Favorites.sortSites(VodConfig.get().getSites())) {
             if (!site.isSearchable()) continue;
             if (preferred != null && preferred.getKey().equals(site.getKey())) continue;
             all.add(site);

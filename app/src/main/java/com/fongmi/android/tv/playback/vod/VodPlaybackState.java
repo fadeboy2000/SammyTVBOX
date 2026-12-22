@@ -3,6 +3,8 @@ package com.fongmi.android.tv.playback.vod;
 import androidx.annotation.Nullable;
 import androidx.media3.common.MediaMetadata;
 
+import com.fongmi.android.tv.api.source.Favorites;
+import com.fongmi.android.tv.api.source.SiteScore;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.bean.History;
@@ -100,8 +102,12 @@ public class VodPlaybackState {
             if (item == null || contains(item)) continue;
             sources.add(item);
         }
-        // 有实际播放评分的站点按分数高的先换（没有分数的视为 50 分，排序稳定）
-        sources.sort((a, b) -> Integer.compare(com.fongmi.android.tv.api.source.SiteScore.rank(b.getSiteKey()), com.fongmi.android.tv.api.source.SiteScore.rank(a.getSiteKey())));
+        // 最愛站點最先；其餘有实际播放评分的站点按分数高的先换（没有分数的视为 50 分，排序稳定）
+        sources.sort((a, b) -> Integer.compare(rank(b), rank(a)));
+    }
+
+    private static int rank(Vod item) {
+        return (Favorites.isFavorite(item.getSiteKey()) ? 1000 : 0) + SiteScore.rank(item.getSiteKey());
     }
 
     private boolean contains(Vod item) {

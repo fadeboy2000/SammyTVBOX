@@ -38,6 +38,15 @@
             android:layout_marginEnd="@dimen/ag_space_2"
             android:text="@string/play_prev" />
 
+        <!-- 把當下的站點＋線路加入最愛／移除（Favorites）。 -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/favorite"
+            style="@style/Control"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ag_space_2"
+            android:text="@string/favorite_add" />
+
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/parse"
             style="@style/Control"

@@ -1478,6 +1478,28 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 两个瞬时标记必须先消费再判断：若门控提前 return，标记会残留到下一次冷启动，误伤直达。
         if (consumeBackHome()) return;
         if (consumeInternalRecreate()) return;
+        // 2026-12-21（Mina：按電源鍵待機後程式就沒了）：小米盒子待機時會把前景程式強制關掉，App 攔不住。
+        // 能做的是醒來重開時回到剛才的頁面：上次是待機中被關、當時在看點播／直播 ⇒ 直接回去（不看續播開關）。
+        String restore = com.fongmi.android.tv.utils.MemoryWatch.consumeRestorePage();
+        if ("LiveActivity".equals(restore)) {
+            mBootTarget = BootTarget.LIVE;
+            awaitBootDirect();
+            return;
+        }
+        if ("VideoActivity".equals(restore)) {
+            List<History> items = History.getCurrent();
+            if (!items.isEmpty() && !TextUtils.isEmpty(items.get(0).getVodId())) {
+                mBootDirect = items.get(0);
+                mBootTarget = BootTarget.VOD;
+                awaitBootDirect();
+                return;
+            }
+            // 配置還沒好、查不到歷史：等配置就緒再補判（recheckPendingHistory 不看續播開關）
+            if (VodConfig.get().getSites().isEmpty()) {
+                pendingHistoryCheck = true;
+                return;
+            }
+        }
         // R125（P0）：**直播分支必须排在「点播续播关闭」早退之前**。
         //   两个开关在设置页是互斥的（见 ElderSettingsActivity#setBootLive / #setAutoResume），
         //   「直播直达开」必然意味着「点播续播关」—— 而旧代码把 !isAutoResume() 的早退放在前面，

@@ -182,9 +182,24 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
 
     private void setCollect(Result result) {
         if (result == null || result.getList().isEmpty()) return;
-        if (mCollectAdapter.getPosition() == 0) mSearchAdapter.addAll(result.getList());
-        mCollectAdapter.add(Collect.create(result.getList()));
-        mCollectAdapter.add(result.getList());
+        boolean favorite = com.fongmi.android.tv.api.source.Favorites.isFavorite(result.getVod().getSiteKey());
+        if (mCollectAdapter.getPosition() == 0) addToAll(result.getList(), favorite);
+        mCollectAdapter.add(result.getList(), favorite);
+        mCollectAdapter.addSite(Collect.create(result.getList()));
+    }
+
+    /** 「全部」頁：最愛站點的結果插到最上面；使用者還停在頂端時跟著回到頂端，已往下捲就不動。 */
+    private void addToAll(List<Vod> items, boolean first) {
+        if (!first) {
+            mSearchAdapter.addAll(items);
+            return;
+        }
+        boolean top = !mBinding.recycler.canScrollVertically(-1);
+        List<Vod> current = new java.util.ArrayList<>(items);
+        current.addAll(mSearchAdapter.getItems());
+        mSearchAdapter.setItems(current, () -> {
+            if (top) mBinding.recycler.scrollToPosition(0);
+        });
     }
 
     private void setSearch(Result result) {

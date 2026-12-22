@@ -6,6 +6,7 @@ import androidx.media3.common.MediaMetadata;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.bean.Flag;
 import com.fongmi.android.tv.bean.History;
@@ -173,6 +174,7 @@ public class VodPlaybackController {
             App.post(startWatchdog, START_TIMEOUT_MS);
             return;
         }
+        recordLineFailure();
         // ⚠ 文案只描述「发生了什么」，不带「正在尝试…」这类过程性措辞 ——
         // 这条消息一路传到顺序链的终点才展示，那时已经不再尝试，写着「正在尝试」会自相矛盾。
         if (!transferring) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
@@ -216,6 +218,7 @@ public class VodPlaybackController {
         long now = rxBytes();
         long kbps = now >= 0 && requestRxBytes >= 0 ? (now - requestRxBytes) / 1024L * 1000L / ms : -1L;
         com.fongmi.android.tv.api.source.SiteScore.success(host.getVodKey(), ms, kbps);
+        if (state.hasFlags()) Favorites.lineOk(host.getSite(), state.getFlag());
         com.fongmi.android.tv.utils.problem.ProblemLog.event("play ok site=" + host.getVodKey() + " ms=" + ms);
         // 記下正在播放的站點：播放中程式被關掉時，下次啟動知道是哪個站點（見 MemoryWatch）
         com.fongmi.android.tv.utils.MemoryWatch.setPlaying(host.getVodKey());
@@ -451,7 +454,13 @@ public class VodPlaybackController {
     /** 播放器回報錯誤（onError）。已經看到畫面後才斷：先原地重連，見 {@link #MAX_RECONNECTS}。 */
     public void playbackError(String msg) {
         if (started && tryReconnect()) return;
+        if (!started) recordLineFailure();
         fail(msg);
+    }
+
+    /** 最愛線路起播失敗（畫質太低、播到一半斷線不算），長期都失敗時由 Favorites 移除。 */
+    private void recordLineFailure() {
+        if (state.hasFlags()) Favorites.lineFail(host.getSite(), state.getFlag());
     }
 
     private void resetReconnects() {
@@ -665,7 +674,9 @@ public class VodPlaybackController {
     private History applyDetail(Vod item) {
         item.checkPic(host.getVodPic());
         item.checkName(host.getVodName());
-        List<Flag> flags = item.getFlags();
+        // 最愛線路排前面：第一次播放先試它，失敗換線路也先輪到它
+        List<Flag> flags = Favorites.sortFlags(host.getSite(), item.getFlags());
+        item.setFlags(flags);
         state.setFlags(flags);
         History history = historyPolicy.findOrCreate(host.getHistoryKey(), host.getVodMark(), item);
         state.setHistory(history);

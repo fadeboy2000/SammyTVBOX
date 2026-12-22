@@ -42,12 +42,18 @@ public final class ErrorCode {
     public static final String APP_ANR = "E106";
     /** 執行緒開太多（pthread_create 失敗），已攔下沒閃退。 */
     public static final String THREAD_LIMIT = "E107";
+    /** 程式在前景（或剛熄屏）時被強制停止：多半是電視盒待機時的清理（小米盒子），不是使用者在設定裡停的。 */
+    public static final String FORCE_STOPPED_FG = "E108";
+    /** 熄屏時本程式在前景，醒來 20 秒後程式還活著卻沒回到畫面上（被移到後面或頁面被結束）。附頁面流水帳。 */
+    public static final String WAKE_NOT_FRONT = "E109";
 
     // ---- E2xx 站點程式 ---------------------------------------------------------------------------
     /** 站點在自己的背景執行緒出錯，已攔下（App 沒關掉）。 */
     public static final String SPIDER_ERROR = "E201";
     /** 站點讓程式被關掉，已記點（累積兩次會暫停使用 7 天）。 */
     public static final String SPIDER_STRIKE = "E202";
+    /** 搜尋用的站點程序（:spider）被站點弄掛（主程式沒事，已記點）。 */
+    public static final String SPIDER_PROCESS_DIED = "E203";
 
     // ---- E3xx 播放 -------------------------------------------------------------------------------
     /** 點播：換線路、換站點、換倉口都試過還是播不了。 */
@@ -76,8 +82,11 @@ public final class ErrorCode {
         add(KILLED_STANDBY, SEVERE, "待機中被關");
         add(APP_ANR, SEVERE, "程式沒有回應被關");
         add(THREAD_LIMIT, SEVERE, "執行緒太多（已攔下）");
+        add(FORCE_STOPPED_FG, SEVERE, "前景時被強制停止（電視盒待機清理）");
+        add(WAKE_NOT_FRONT, SEVERE, "待機醒來後沒回到本程式");
         add(SPIDER_ERROR, MINOR, "站點背景錯誤（已攔下）");
         add(SPIDER_STRIKE, MINOR, "站點讓程式被關，已記點");
+        add(SPIDER_PROCESS_DIED, MINOR, "搜尋站點程序被站點弄掛（主程式沒事）");
         add(VOD_ALL_FAILED, MINOR, "點播全部線路都失敗");
         add(VOD_KILLED_PLAYING, MINOR, "播放中程式被關");
         add(LIVE_FAILED, MINOR, "直播播放失敗");

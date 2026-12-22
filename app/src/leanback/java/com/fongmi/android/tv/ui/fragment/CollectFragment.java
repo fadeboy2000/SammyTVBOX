@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.ItemBridgeAdapter;
@@ -15,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.Product;
+import com.fongmi.android.tv.api.source.Favorites;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.FragmentTypeBinding;
@@ -39,6 +41,9 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
     private FragmentTypeBinding mBinding;
     private ArrayObjectAdapter mAdapter;
     private ArrayObjectAdapter mLast;
+    /** 「全部」頁最上面的最愛站點結果：幾列、最後一列（還沒排滿時接著排）。 */
+    private ArrayObjectAdapter mFavoriteLast;
+    private int mFavoriteRows;
     private CustomScroller mScroller;
     private SiteViewModel mViewModel;
     /** 搜索结果行 Presenter：页面级复用，避免每翻一页多堆一个（见 {@link #vodPresenter}）。 */
@@ -124,7 +129,9 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         List<Vod> playable = new ArrayList<>();
         // 最低解析度：備註標明低於設定的結果不列（沒標的照列）
         for (Vod item : items) if (!item.isFolder() && com.fongmi.android.tv.api.source.MinQuality.allow(item)) playable.add(item);
-        if (checkLastSize(playable) || getActivity() == null || getActivity().isFinishing()) return;
+        if (getActivity() == null || getActivity().isFinishing()) return;
+        if (isAll()) addFavorites(playable);
+        if (checkLastSize(playable)) return;
         List<ListRow> rows = new ArrayList<>();
         mShown.addAll(playable);
         // ⚠ presenter 页面级复用（2026-10-27）：原来每翻一页就 new 一个，翻得越多堆得越多。
@@ -135,6 +142,37 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
             rows.add(new ListRow(mLast));
         }
         mAdapter.addAll(mAdapter.size(), rows);
+    }
+
+    private boolean isAll() {
+        return mCollect != null && "all".equals(mCollect.getSite().getKey());
+    }
+
+    /** 「全部」頁：最愛站點的結果自成一區排在最上面（從 items 取走），晚回來的也一樣。 */
+    private void addFavorites(List<Vod> items) {
+        List<Vod> favorites = new ArrayList<>();
+        for (Vod item : items) if (Favorites.isFavorite(item.getSiteKey())) favorites.add(item);
+        if (favorites.isEmpty()) return;
+        // Vod 只用 id 判斷相同，不同站點的 id 會撞號，所以照站點移除
+        items.removeIf(item -> Favorites.isFavorite(item.getSiteKey()));
+        mShown.addAll(favorites);
+        int column = TextList.column();
+        int room = mFavoriteLast == null ? 0 : Math.min(Math.max(0, column - mFavoriteLast.size()), favorites.size());
+        if (room > 0) mFavoriteLast.addAll(mFavoriteLast.size(), favorites.subList(0, room));
+        List<ListRow> rows = new ArrayList<>();
+        for (List<Vod> part : Lists.partition(favorites.subList(room, favorites.size()), column)) {
+            mFavoriteLast = new ArrayObjectAdapter(vodPresenter());
+            mFavoriteLast.addAll(0, part);
+            rows.add(new ListRow(mFavoriteLast));
+        }
+        if (rows.isEmpty()) return;
+        mAdapter.addAll(mFavoriteRows, rows);
+        mFavoriteRows += rows.size();
+        // 還沒開始選影片就回到最上面；已經在選就不動，焦點留在原本那部。
+        // 要等這次插入排版完：排版前選取位置還是 0，設成 0 沒有作用，之後會被推到插入的列下面
+        OneShotPreDrawListener.add(mBinding.recycler, () -> {
+            if (!mBinding.recycler.hasFocus()) mBinding.recycler.setSelectedPosition(0);
+        });
     }
 
     /** 搜索结果行 Presenter（懒建一次）。封面尺寸在创建 holder 时按当前档位重算，跨页复用安全。 */
@@ -152,6 +190,8 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         List<Vod> items = new ArrayList<>(mShown);
         mShown.clear();
         mLast = null;
+        mFavoriteLast = null;
+        mFavoriteRows = 0;
         mAdapter.clear();
         addVideo(items);
     }

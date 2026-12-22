@@ -87,3 +87,6 @@
 -keep class com.google.zxing.qrcode.QRCodeReader { *; }
 -keep class com.google.zxing.qrcode.QRCodeWriter { *; }
 -keep class com.google.zxing.qrcode.decoder.ErrorCorrectionLevel { *; }
+
+# 最愛站點與線路：Gson 反射存取這幾個巢狀類別（同上，不在 bean.** 的 keep 範圍內）
+-keep class com.fongmi.android.tv.api.source.Favorites$* { *; }

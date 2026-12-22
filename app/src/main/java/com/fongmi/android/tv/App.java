@@ -96,6 +96,14 @@ public class App extends Application implements Application.ActivityLifecycleCal
         for (Runnable r : runnable) get().handler.removeCallbacks(r);
     }
 
+    /** 站點程序不寫主程式的預設設定檔（見 SpiderProcess#prefs）。 */
+    @Override
+    public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+        android.content.SharedPreferences real = super.getSharedPreferences(name, mode);
+        if (!com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) return real;
+        return com.fongmi.android.tv.api.remote.SpiderProcess.prefs(getBaseContext(), name, real);
+    }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
@@ -107,6 +115,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onCreate() {
         super.onCreate();
+        // 搜尋站點用的獨立程序：只準備站點要用的東西，其他啟動工作（檢查倉口、上傳記錄……）都不做
+        if (com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) {
+            Init.set(this);
+            com.fongmi.android.tv.api.remote.SpiderProcess.onCreate(this);
+            return;
+        }
         Notify.createChannel();
         registerActivityLifecycleCallbacks(this);
         // R124：记下「本次进程是在开机后多久启动的」。开机阶段的判据（默认桌面被系统用 HOME 拉起、
@@ -116,6 +130,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 問題記錄（錯誤代碼表）要比 MemoryWatch 早：它會回報上次閃退／被關掉
         com.fongmi.android.tv.utils.problem.ProblemLog.init();
         // 先看上一次是不是在前景被關掉（記憶體不足／站點），再交給 SpiderGuard 記點
+        com.fongmi.android.tv.utils.LifeTrace.add("process start");
         com.fongmi.android.tv.utils.MemoryWatch.onProcessStart();
         com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
         // 站點在自己的背景執行緒出錯（例如缺原生函式庫）時只結束那條執行緒，不讓整個 App 關掉
@@ -156,6 +171,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     BootSession.onScreenOff();
+                    com.fongmi.android.tv.utils.LifeTrace.add("screen off, inFront=" + BootSession.screenOffInFront());
                     // 2026-12-20（Mina：按電源鍵待機後程式不見了，首頁、設定頁都一樣）：
                     // 待機時程式越大越容易被系統收掉；這裡先把能放的都放掉（閒置站點、圖片快取、預載），
                     // 背景檢測也會在待機期間暫停（見 isInteractive）。
@@ -182,6 +198,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     BootSession.onScreenOn();
+                    com.fongmi.android.tv.utils.LifeTrace.add("screen on");
                     com.fongmi.android.tv.utils.MemoryWatch.onScreenOn();
                     // R156：标准版**不做「待机唤醒拉起」**。
                     //   本树没有 HOME 角色、没有开机广播拉起，是「手动打开」形态（拉起能力只属于功能版）；
@@ -215,6 +232,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
         if (activity != activity()) this.activity = activity;
+        com.fongmi.android.tv.utils.LifeTrace.activity(activity, "resumed");
         // R137（F2）：全应用前台/后台时刻 —— 熄屏快照据此泛化为「熄屏时本应用任意页面前台」，
         // 修复「熄屏时停在直播/点播页 + 进程被杀 → 唤醒后不算唤醒 → 直达失效」的缺口。
         BootSession.onSelfVisible();
@@ -231,16 +249,19 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onActivityPaused(@NonNull Activity activity) {
         if (activity == activity()) this.activity = null;
+        com.fongmi.android.tv.utils.LifeTrace.activity(activity, "paused");
         BootSession.onSelfHidden();
         com.fongmi.android.tv.utils.MemoryWatch.onActivityPaused();
     }
 
     @Override
     public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
+        com.fongmi.android.tv.utils.LifeTrace.activity(activity, savedInstanceState == null ? "created" : "created(restored)");
     }
 
     @Override
     public void onActivityDestroyed(@NonNull Activity activity) {
+        com.fongmi.android.tv.utils.LifeTrace.activity(activity, "destroyed");
     }
 
     @Override
@@ -249,10 +270,12 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityStarted(@NonNull Activity activity) {
+        com.fongmi.android.tv.utils.LifeTrace.activity(activity, "started");
     }
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
+        com.fongmi.android.tv.utils.LifeTrace.activity(activity, "stopped");
     }
 
     /**
@@ -270,6 +293,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        com.fongmi.android.tv.utils.LifeTrace.add("trimMemory " + level);
         // 記憶體吃緊：先放掉閒置的站點程式（每個 JS / Python 站點都各佔一份引擎）
         try {
             com.fongmi.android.tv.utils.MemoryWatch.onTrimMemory(level);
