@@ -243,7 +243,7 @@ public final class ProblemLog {
             JsonObject samples = digest.has("samples") ? digest.getAsJsonObject("samples") : new JsonObject();
             for (Map.Entry<String, JsonElement> item : counts.entrySet()) {
                 String code = item.getKey();
-                sb.append('\n').append(code).append(" ").append(ErrorCode.get(code).name).append(" × ").append(item.getValue().getAsInt()).append('\n');
+                sb.append('\n').append(code).append(" ").append(ErrorCode.get(code.replace("(重複)", "")).name).append(" × ").append(item.getValue().getAsInt()).append('\n');
                 if (samples.has(code)) for (JsonElement s : samples.getAsJsonArray(code)) sb.append("  - ").append(s.getAsString()).append('\n');
             }
             save(new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + "-DIGEST-" + uid() + "-" + BuildConfig.VERSION_NAME, sb);
