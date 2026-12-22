@@ -85,15 +85,14 @@ public class SpiderService extends Service {
                     String api = data.readString();
                     String ext = SpiderProcess.readBig(data);
                     String jar = data.readString();
-                    String keyword = data.readString();
-                    boolean quick = data.readInt() == 1;
-                    String page = data.readString();
+                    String op = data.readString();
+                    String args = SpiderProcess.readBig(data);
                     IBinder callback = data.readStrongBinder();
                     Site site = Site.get(key, name);
                     site.setApi(api);
                     site.setExt(ext == null ? "" : ext);
                     site.setJar(jar);
-                    running.put(id, executor.submit(() -> search(id, site, keyword, quick, page, callback)));
+                    running.put(id, executor.submit(() -> call(id, site, op, args, callback)));
                     return true;
                 case CANCEL:
                     Future<?> future = running.remove(data.readInt());
@@ -105,12 +104,11 @@ public class SpiderService extends Service {
         }
     }
 
-    private void search(int id, Site site, String keyword, boolean quick, String page, IBinder callback) {
+    private void call(int id, Site site, String op, String args, IBinder callback) {
         boolean ok = false;
         String text;
         try {
-            Spider spider = site.spider();
-            text = "1".equals(page) ? spider.searchContent(keyword, quick) : spider.searchContent(keyword, quick, page);
+            text = run(site.spider(), op, JsonParser.parseString(args).getAsJsonObject());
             ok = true;
         } catch (Throwable e) {
             text = e.getClass().getName() + ": " + e.getMessage();
@@ -129,6 +127,33 @@ public class SpiderService extends Service {
             Log.w(TAG, "reply", e);
         } finally {
             data.recycle();
+        }
+    }
+
+    /** 站點程序能做的事：搜尋、背景檢測用的首頁／分類／詳情。播放（playerContent）一律留在主程式。 */
+    private static String run(Spider spider, String op, JsonObject args) throws Exception {
+        switch (op) {
+            case SpiderRemote.OP_SEARCH: {
+                String keyword = args.get("keyword").getAsString();
+                boolean quick = args.get("quick").getAsBoolean();
+                String page = args.get("page").getAsString();
+                return "1".equals(page) ? spider.searchContent(keyword, quick) : spider.searchContent(keyword, quick, page);
+            }
+            case SpiderRemote.OP_HOME: {
+                JsonObject out = new JsonObject();
+                out.addProperty("home", spider.homeContent(true));
+                out.addProperty("video", spider.homeVideoContent());
+                return out.toString();
+            }
+            case SpiderRemote.OP_CATEGORY: {
+                java.util.HashMap<String, String> extend = new java.util.HashMap<>();
+                if (args.has("extend")) for (Map.Entry<String, JsonElement> e : args.getAsJsonObject("extend").entrySet()) extend.put(e.getKey(), e.getValue().getAsString());
+                return spider.categoryContent(args.get("tid").getAsString(), args.get("page").getAsString(), args.get("filter").getAsBoolean(), extend);
+            }
+            case SpiderRemote.OP_DETAIL:
+                return spider.detailContent(java.util.Collections.singletonList(args.get("id").getAsString()));
+            default:
+                throw new IllegalArgumentException("unknown op " + op);
         }
     }
 

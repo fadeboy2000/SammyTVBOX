@@ -45,13 +45,20 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class SpiderRemote {
 
     private static final String TAG = "SpiderRemote";
-    private static final long CONNECT_WAIT = 10_000;
+    private static final long CONNECT_WAIT = 20_000;
     private static final long CALL_LIMIT = 150_000;
     private static final long IDLE = 3 * 60_000;
     /** 連續這麼多次叫不起站點程序，就先在主程式裡跑（例如系統不讓開新程序）。 */
     private static final int MAX_BIND_FAIL = 3;
 
+    static final String OP_SEARCH = "search";
+    static final String OP_HOME = "home";
+    static final String OP_CATEGORY = "category";
+    static final String OP_DETAIL = "detail";
+
     private static final SpiderRemote INSTANCE = new SpiderRemote();
+    /** 背景檢測／挑首頁站點時設定：這條執行緒上的首頁、分類、詳情也交給站點程序。 */
+    private static final ThreadLocal<Boolean> BACKGROUND = new ThreadLocal<>();
 
     private final Object lock = new Object();
     private final Map<Integer, Call> pending = new ConcurrentHashMap<>();
@@ -64,6 +71,7 @@ public final class SpiderRemote {
     private int pid;
     private int setupGen = -1;
     private int bindFails;
+    private volatile boolean everConnected;
     private boolean expectDeath;
     private volatile long lastUse;
 
@@ -77,9 +85,28 @@ public final class SpiderRemote {
         return INSTANCE;
     }
 
-    /** 搜尋要不要交給站點程序：站點程序自己、或一直叫不起來時就在原地跑。 */
+    /**
+     * 要不要交給站點程序。站點程序自己不再轉；從來沒叫起來過、連續失敗才在主程式裡跑
+     * （b133：站點程序剛被弄掛、系統延後重開時退回主程式跑，結果主程式又被站點弄掛）。
+     */
     public boolean enabled() {
-        return !SpiderProcess.isSpider() && bindFails < MAX_BIND_FAIL;
+        return !SpiderProcess.isSpider() && (everConnected || bindFails < MAX_BIND_FAIL);
+    }
+
+    /** 這條執行緒上的首頁／分類／詳情是不是背景檢測（要交給站點程序）。 */
+    public boolean background() {
+        return Boolean.TRUE.equals(BACKGROUND.get()) && enabled();
+    }
+
+    /** 包住一段背景檢測：期間這條執行緒上的站點首頁／分類／詳情都在站點程序裡跑。 */
+    public static <T> T inBackground(java.util.concurrent.Callable<T> task) throws Exception {
+        Boolean old = BACKGROUND.get();
+        BACKGROUND.set(true);
+        try {
+            return task.call();
+        } finally {
+            BACKGROUND.set(old);
+        }
     }
 
     /** 倉口載入時記下連線規則（headers / proxy / hosts），站點程序下一次搜尋前會同步過去。 */
@@ -108,9 +135,48 @@ public final class SpiderRemote {
      */
     @Nullable
     public String search(@NonNull Site site, @NonNull String keyword, boolean quick, @NonNull String page) throws Exception {
+        JsonObject args = new JsonObject();
+        args.addProperty("keyword", keyword);
+        args.addProperty("quick", quick);
+        args.addProperty("page", page);
+        return call(site, OP_SEARCH, args);
+    }
+
+    /** 首頁：回傳 {home, video}（兩段站點原始文字）。 */
+    @Nullable
+    public JsonObject home(@NonNull Site site) throws Exception {
+        String text = call(site, OP_HOME, new JsonObject());
+        return text == null ? null : com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+    }
+
+    @Nullable
+    public String category(@NonNull Site site, String tid, String page, boolean filter, Map<String, String> extend) throws Exception {
+        JsonObject args = new JsonObject();
+        args.addProperty("tid", tid);
+        args.addProperty("page", page);
+        args.addProperty("filter", filter);
+        JsonObject ext = new JsonObject();
+        if (extend != null) for (Map.Entry<String, String> e : extend.entrySet()) ext.addProperty(e.getKey(), e.getValue());
+        args.add("extend", ext);
+        return call(site, OP_CATEGORY, args);
+    }
+
+    @Nullable
+    public String detail(@NonNull Site site, String id) throws Exception {
+        JsonObject args = new JsonObject();
+        args.addProperty("id", id);
+        return call(site, OP_DETAIL, args);
+    }
+
+    @Nullable
+    private String call(@NonNull Site site, @NonNull String op, @NonNull JsonObject args) throws Exception {
         lastUse = SystemClock.elapsedRealtime();
         IBinder binder = connect();
-        if (binder == null) return null;
+        if (binder == null) {
+            // 站點程序曾經能用：這次只是還沒重開好，這個站點這次算失敗，不要退回主程式跑
+            if (everConnected) throw new DiedException();
+            return null;
+        }
         Call call = new Call(SpiderGuard.idOf(site));
         int id = ids.incrementAndGet();
         pending.put(id, call);
@@ -123,9 +189,8 @@ public final class SpiderRemote {
             data.writeString(site.getApi());
             SpiderProcess.writeBig(data, site.getExt(), SpiderProcess.dir(App.get()));
             data.writeString(site.getJar());
-            data.writeString(keyword);
-            data.writeInt(quick ? 1 : 0);
-            data.writeString(page);
+            data.writeString(op);
+            SpiderProcess.writeBig(data, args.toString(), SpiderProcess.dir(App.get()));
             data.writeStrongBinder(callback);
             binder.transact(SpiderService.SEARCH, data, null, IBinder.FLAG_ONEWAY);
         } catch (android.os.DeadObjectException e) {
@@ -205,6 +270,7 @@ public final class SpiderRemote {
                     service = binder;
                     setupGen = -1;
                     bindFails = 0;
+                    everConnected = true;
                     lock.notifyAll();
                 }
             }
@@ -265,10 +331,23 @@ public final class SpiderRemote {
         boolean expected;
         int deadPid;
         synchronized (lock) {
-            if (service == binder) service = null;
             expected = expectDeath;
             expectDeath = false;
             deadPid = pid;
+            if (service == binder) {
+                service = null;
+                // 解除舊的綁定、下次重新綁：系統對「崩潰過的服務」會延後重開（越來越久），重新綁定會馬上開
+                ServiceConnection conn = connection;
+                connection = null;
+                pid = 0;
+                App.removeCallbacks(idleCheck);
+                if (conn != null) {
+                    try {
+                        App.get().unbindService(conn);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
         }
         Set<String> suspects = new LinkedHashSet<>();
         List<Call> calls = new ArrayList<>(pending.values());

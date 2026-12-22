@@ -114,7 +114,10 @@ public final class SiteStatus {
         Object[] tokens = loader.tokens();
         if (!selfTest) com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(true);
         try {
-            return scoreOnce(site, selfTest);
+            // 站點的首頁／分類／詳情都在站點程序裡測（站點崩潰不會關掉整個 App）
+            return com.fongmi.android.tv.api.remote.SpiderRemote.inBackground(() -> scoreOnce(site, selfTest));
+        } catch (Exception e) {
+            return selfTest ? 0 : -1;
         } finally {
             com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(false);
             if (!loaded) loader.release(site, tokens);
