@@ -236,9 +236,11 @@ fi
 if [ "$FLAVOR" = "leanback" ]; then
   # 播放中 uiautomator 讀不到畫面，所以照固定順序按鍵、用截圖確認。
   # 按 ▼ 叫出控制列，焦點在「下集」，往右兩格（上集 → 加入最愛）
-  go_home() { for i in 1 2 3 4 5; do resumed | grep -q HomeActivity && return 0; key KEYCODE_BACK; sleep 2; done; ensure_front fav-go-home; }
+  # 首頁是從桌面圖示的別名（.LauncherJapan）啟動，resumed 讀到的是空字串；只有還在 App 的內頁才按返回，免得退到桌面
+  go_home() { for i in 1 2 3 4 5; do resumed | grep -qE 'VideoActivity|CollectActivity|SearchActivity' || break; key KEYCODE_BACK; sleep 2; done; ensure_front fav-go-home; }
   go_home
-  if tap_text '\(推荐影片 2\|推薦影片 2\|分类[0-9]* 2\|分類[0-9]* 2\)' fav-home; then
+  # 上一段看過的影片在「最近觀看」；沒有就點推薦
+  if tap_text '推薦影片 1 第一季' fav-home || tap_text '推薦影片 2' fav-home; then
     # 點一下有時只移焦點：沒打開就再按確定，打開了才往下測
     for i in 1 2 3 4; do sleep 3; resumed | grep -q VideoActivity && break; key KEYCODE_DPAD_CENTER; done
     echo "opened: $(resumed)" | tee -a "$OUT/favorite-check.txt"
