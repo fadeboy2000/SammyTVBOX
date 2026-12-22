@@ -243,11 +243,25 @@ public class BaseLoader {
      * 新倉同鍵的站點不會被舊檢測摘掉；舊倉的站點已隨整代退役釋放。tokens 為 null 時照舊按鍵值清。
      */
     public void release(Site site, Object[] tokens) {
+        release(site, tokens, null);
+    }
+
+    /** tokens 那一代裡這個站點目前的實例（不建立）。檢測結束時先記下，再交給 {@link #release(Site, Object[], Spider)} 核對。 */
+    public Spider peek(Site site, Object[] tokens) {
+        String api = site.getApi();
+        if (tokens == null || TextUtils.isEmpty(api)) return null;
+        if (isPy(api)) return pyLoader.peek(site.getKey(), tokens[1]);
+        if (isJs(api)) return jsLoader.peek(site.getKey(), tokens[0]);
+        return null;
+    }
+
+    /** 同上，但只摘下 expected 這個實例（同一代裡已被換成別的實例就不動）。expected 為 null 時不核對實例。 */
+    public void release(Site site, Object[] tokens, Spider expected) {
         String api = site.getApi();
         if (TextUtils.isEmpty(api) || isHomeKey(site.getKey())) return;
         Spider spider = null;
-        if (isPy(api)) spider = tokens == null ? pyLoader.remove(site.getKey()) : pyLoader.remove(site.getKey(), tokens[1]);
-        else if (isJs(api)) spider = tokens == null ? jsLoader.remove(site.getKey()) : jsLoader.remove(site.getKey(), tokens[0]);
+        if (isPy(api)) spider = tokens == null ? pyLoader.remove(site.getKey()) : pyLoader.remove(site.getKey(), tokens[1], expected);
+        else if (isJs(api)) spider = tokens == null ? jsLoader.remove(site.getKey()) : jsLoader.remove(site.getKey(), tokens[0], expected);
         // JAR 站點不個別釋放（見 trim）
         if (spider != null) destroyLater(java.util.Collections.singletonList(spider));
     }

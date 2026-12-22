@@ -64,6 +64,14 @@ public final class SpiderProcess {
 
     /** 站點程序啟動：只準備站點會用到的網路設定，其餘都不做。 */
     public static void onCreate(Context context) {
+        // 站點會開 WebView：兩個程序共用同一個 WebView 資料夾會直接閃退（b133 E203，crbug 558377）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                android.webkit.WebView.setDataDirectorySuffix("spider");
+            } catch (Throwable e) {
+                Log.w(TAG, "webview suffix", e);
+            }
+        }
         try {
             OkHttp.dns().setDoh(() -> Doh.objectFrom(com.fongmi.android.tv.setting.Setting.getDoh()));
         } catch (Throwable e) {

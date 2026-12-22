@@ -333,33 +333,38 @@ public final class MemoryWatch {
         file.delete();
         JsonObject last = JsonParser.parseString(text).getAsJsonObject();
         long age = System.currentTimeMillis() - last.get("time").getAsLong();
-        // 待機中被關掉：最後一筆紀錄是「螢幕關著」，而且這段期間沒有正常結束。待機可能很久，所以不看 FRESH，看一天內。
+        if (age < 0 || age > FATAL_FRESH) return;
+        boolean fg = last.has("fg") && last.get("fg").getAsBoolean();
         boolean standby = last.has("standbyFg") && last.get("standbyFg").getAsBoolean();
-        if (standby && age >= 0 && age < FATAL_FRESH && pendingFatal == null) {
+        String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
+        // issue 13 b127 複審 P2：待機和前景共用同一個退出過濾。先看系統記錄的上次結束是不是「強制停止」
+        // （reason 10／11），是的話兩條路都不當成「被系統殺掉」：
+        //   • 當時在前景（或熄屏那一刻在前景）：小米盒子按電源鍵當下就把前景程式強制停止（b129 E108，
+        //     連熄屏通知都還沒送出），記 E108，開啟時回到剛才的頁面；「待機」字樣只在有熄屏證據時才說。
+        //   • 不在前景：使用者自己去設定裡停的（CI 的 am force-stop 也是），不提示也不上傳。
+        if (forceStoppedSince(last.get("time").getAsLong())) {
+            if (!fg && !standby) {
+                appendLog(time + " stopped by user");
+                return;
+            }
+            restorePage = pageOf(last);
+            appendLog(time + " force-stopped in foreground standby=" + standby + " desc=" + systemDescription() + " last=" + text);
+            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "kind", standby ? "standby" : "fg-no-screen-off", "lastPage", restorePage);
+            String hint = restoreHint(restorePage);
+            if (standby) pendingNotice = "剛才待機時程式被關閉了" + hint;
+            else if (!hint.isEmpty()) pendingNotice = "上次程式被盒子關閉" + hint;
+            return;
+        }
+        // 待機中被關掉：熄屏那一刻在前景，而且這段期間沒有正常結束。待機可能很久，所以不看 FRESH，看一天內。
+        if (standby && pendingFatal == null) {
             String reason = systemReason();
-            String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
             appendLog(time + " killed in standby reason=" + reason + " last=" + text);
             com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_STANDBY, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "reason", String.valueOf(reason));
             restorePage = pageOf(last);
             pendingNotice = "剛才待機時程式被系統關閉" + (last.has("avail") ? "（當時剩 " + last.get("avail").getAsLong() + "MB，程式用 " + (last.has("pss") ? last.get("pss").getAsLong() + "MB" : "?") + "）" : "") + restoreHint(restorePage);
             return;
         }
-        // 2026-12-22（Mina：按電源鍵後程式被關，醒來是小米桌面；b129 E108 紀錄）：小米盒子是在按電源鍵的當下、
-        // 連「螢幕關閉」通知都還沒送出就把前景程式強制停止，所以沒有熄屏紀錄，而且待機可能很久（超過 FRESH）。
-        // 只要上次最後一筆是在前景、而系統記錄的上次結束是強制停止（一天內），就在開啟時回到剛才的頁面。
-        // 提示文字只在有待機證據時才說「待機」，避免手動強制停止被誤報（96710b8）。
-        if (age >= 0 && age < FATAL_FRESH && last.get("fg").getAsBoolean() && forceStoppedSince(last.get("time").getAsLong())) {
-            boolean standbyEvidence = last.has("standbyFg") && last.get("standbyFg").getAsBoolean();
-            restorePage = pageOf(last);
-            String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
-            appendLog(time + " force-stopped in foreground standby=" + standbyEvidence + " desc=" + systemDescription() + " last=" + text);
-            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "kind", standbyEvidence ? "standby" : "fg-no-screen-off", "lastPage", restorePage);
-            String hint = restoreHint(restorePage);
-            if (standbyEvidence) pendingNotice = "剛才待機時程式被關閉了" + hint;
-            else if (!hint.isEmpty()) pendingNotice = "上次程式被盒子關閉" + hint;
-            return;
-        }
-        if (age < 0 || age > FRESH || !last.get("fg").getAsBoolean()) return;
+        if (age > FRESH || !fg) return;
         String reason = systemReason();
         long avail = last.has("avail") ? last.get("avail").getAsLong() : -1;
         boolean lowNow = last.has("low") && last.get("low").getAsBoolean();
@@ -369,35 +374,21 @@ public final class MemoryWatch {
         else if (lowNow || (avail >= 0 && avail < LOW_AVAIL_MB)) kind = "memory?";
         else if (inflight) kind = "spider?";
         else kind = "unknown";
-        // 強制停止，但當時程式在前景（或剛熄屏）：不是使用者去設定裡停的（那時程式不會在前景），
-        // 而是電視盒待機時把前景程式強制關掉（小米盒子會這樣）。記成 E108、提示，並在開啟時回到剛才的頁面。
-        boolean stopped = kind.equals("reason10") || kind.equals("reason11");
-        // 2026-12-21（Mina：手動強制停止後重開也顯示「待機時被關閉」）：只看「在前景」會把手動強制停止
-        // （例如盒子的清理鍵，程式不一定先暫停）也算進來。改成必須有待機證據：熄屏那一刻本程式在前景
-        // （熄屏紀錄已改成當場寫入，被關之前一定寫得進去）。
-        if (stopped && last.has("standbyFg") && last.get("standbyFg").getAsBoolean()) {
-            restorePage = pageOf(last);
-            appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " force-stopped in foreground reason=" + kind + " desc=" + systemDescription() + " last=" + text);
-            com.fongmi.android.tv.utils.problem.ProblemLog.reportText(com.fongmi.android.tv.utils.problem.ErrorCode.FORCE_STOPPED_FG, "last heartbeat: " + text + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text(), "kind", kind, "lastPage", restorePage);
-            pendingNotice = "剛才待機時程式被關閉了" + restoreHint(restorePage);
-            return;
-        }
-        // 使用者自己強制停止（設定→應用程式→強制停止、CI 的 am force-stop）：不是問題，不提示也不上傳
-        if (stopped) {
-            appendLog(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + " stopped by user reason=" + kind);
+        // 強制停止已在上面處理；這裡保險再擋一次（systemReason 與 forceStoppedSince 時間窗不同）
+        if (kind.equals("reason10") || kind.equals("reason11")) {
+            appendLog(time + " stopped by user reason=" + kind);
             return;
         }
         // 只有系統明確說是記憶體不足才算（推測的「memory?」不算），避免把站點的錯誤一律當成被連累
         lastDeathMemory = kind.equals("memory");
-        // 播放中被關掉：記到正在播放的站點頭上（兩筆失敗，讓評分明顯下降）
+        // 系統原因和站點歸因分開（issue 13 b127 複審 P2）：記憶體不足、訊號（含 signal(9) 被系統殺）、ANR、
+        // 不明原因都是系統層面的，不扣站點分；只有可能是站點造成的（native／crash／站點執行中）才算一次嫌疑，
+        // 同一站 24 小時內第二次才扣分（一次 failure，不再一次扣兩筆）。
         String lastPageName = last.has("page") ? last.get("page").getAsString() : "";
         String play = last.has("playing") && isPlayerPage(lastPageName) ? last.get("playing").getAsString() : null;
-        if (play != null && !play.isEmpty()) {
-            com.fongmi.android.tv.api.source.SiteScore.failure(play);
-            com.fongmi.android.tv.api.source.SiteScore.failure(play);
-        }
-        String time = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date());
-        appendLog(time + " killed=" + kind + " inflight=" + inflight + " last=" + text);
+        boolean penalized = false;
+        if (play != null && !play.isEmpty() && siteSuspect(kind)) penalized = strike(play);
+        appendLog(time + " killed=" + kind + " inflight=" + inflight + " penalized=" + penalized + " last=" + text);
         String code = kind.equals("memory") ? com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_MEMORY : kind.equals("anr") ? com.fongmi.android.tv.utils.problem.ErrorCode.APP_ANR : com.fongmi.android.tv.utils.problem.ErrorCode.KILLED_FOREGROUND;
         String inflightText = "";
         try {
@@ -406,9 +397,30 @@ public final class MemoryWatch {
         } catch (Throwable ignored) {
         }
         com.fongmi.android.tv.utils.problem.ProblemLog.reportText(code, "last heartbeat: " + text + (inflightText.isEmpty() ? "" : "\nspiders in flight: " + inflightText) + "\nsystem desc: " + systemDescription() + "\n\nlife trace:\n" + LifeTrace.text() + systemTrace(),
-                "kind", kind, "lastPage", last.has("page") ? last.get("page").getAsString() : "", "playing", play == null ? "" : play);
+                "kind", kind, "lastPage", last.has("page") ? last.get("page").getAsString() : "", "playing", play == null ? "" : play, "penalized", String.valueOf(penalized));
         if (play != null && !play.isEmpty()) com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.VOD_KILLED_PLAYING, null, "site", play, "kind", kind);
-        pendingNotice = notice(kind, avail) + (play != null && !play.isEmpty() ? siteName(play) : "");
+        pendingNotice = notice(kind, avail) + (penalized ? siteName(play) : "");
+    }
+
+    private static final long STRIKE_WINDOW = 24 * 60 * 60 * 1000L;
+
+    /** 這種結束原因可能是站點造成的嗎？系統層面的原因（記憶體、訊號、ANR、不明）一律不算。 */
+    private static boolean siteSuspect(String kind) {
+        return kind.equals("native") || kind.equals("crash") || kind.equals("exit") || kind.equals("spider?");
+    }
+
+    /** 記一次嫌疑；同一站 24 小時內已有一次 ⇒ 扣分一次並清掉紀錄，回傳 true。 */
+    private static boolean strike(String site) {
+        String key = "kill_strike_" + site;
+        long now = System.currentTimeMillis();
+        long prev = com.github.catvod.utils.Prefers.getLong(key, 0);
+        if (prev > 0 && now - prev < STRIKE_WINDOW) {
+            com.github.catvod.utils.Prefers.remove(key);
+            com.fongmi.android.tv.api.source.SiteScore.failure(site);
+            return true;
+        }
+        com.github.catvod.utils.Prefers.put(key, now);
+        return false;
     }
 
     private static String firstLine(String text) {
