@@ -110,9 +110,19 @@ public class CloudAccount {
         Prefers.put(KEY_PREFIX + key, o.toString());
     }
 
-    public void saveCookie(String cookie) {
+    /** 存好後讀回來比對，回傳是不是一字不差（夸克的 Cookie 有幾千字，不能默默少一截）。 */
+    public boolean saveCookie(String cookie) {
+        String text = cookie == null ? "" : cookie.trim();
+        putCookie(encrypt(text));
+        if (text.equals(getCookie())) return true;
+        // 這台機器的 Keystore 加得了密卻解不開：改用跟加密失敗時一樣的編碼存法
+        putCookie(encode(text));
+        return text.equals(getCookie());
+    }
+
+    private void putCookie(String value) {
         JsonObject o = read();
-        o.addProperty("c", encrypt(cookie == null ? "" : cookie.trim()));
+        o.addProperty("c", value);
         o.addProperty("skip", false);
         Prefers.put(KEY_PREFIX + key, o.toString());
     }
@@ -189,8 +199,12 @@ public class CloudAccount {
             return "k1:" + Base64.encodeToString(out, Base64.NO_WRAP);
         } catch (Throwable e) {
             // 少數機型 Keystore 壞掉：退回只做編碼（仍不明文寫在設定檔裡）
-            return "b1:" + Base64.encodeToString(plain.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+            return encode(plain);
         }
+    }
+
+    private static String encode(String plain) {
+        return "b1:" + Base64.encodeToString(plain.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
     }
 
     private static String decrypt(String value) {

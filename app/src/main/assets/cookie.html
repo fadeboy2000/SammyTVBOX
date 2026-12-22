@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <title>傳送 Cookie 到電視</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <style>
+        :root { --bg: #f6f7f9; --card: #fff; --text: #1b1d22; --sub: #5c626e; --line: #c9ced8; --main: #2f5fd0; --ok: #1c7c3c; --bad: #b3261e; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #15171c; --card: #20232a; --text: #f1f2f5; --sub: #a9afbb; --line: #434853; --main: #3d6fe0; --ok: #6fd08c; --bad: #ff8a80; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px 20px; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
+        main { max-width: 560px; margin: 0 auto; }
+        h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.35; }
+        p { margin: 0 0 16px; color: var(--sub); }
+        textarea { display: block; width: 100%; height: 38vh; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: 16px/1.5 ui-monospace, monospace; word-break: break-all; resize: vertical; }
+        .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0 16px; color: var(--sub); }
+        .file { color: var(--main); padding: 8px 0; text-decoration: underline; cursor: pointer; }
+        .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .file:focus-within { outline: 2px solid var(--main); }
+        button { width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: var(--main); color: #fff; font: 600 18px system-ui, sans-serif; }
+        button:disabled { opacity: .45; }
+        #result { margin: 16px 0 0; font-weight: 600; white-space: pre-line; }
+        #result.ok { color: var(--ok); }
+        #result.bad { color: var(--bad); }
+        [data-state=ready] .expired, [data-state=expired] .ready { display: none; }
+    </style>
+</head>
+
+<body data-state="{{state}}">
+    <main class="expired">
+        <h1>這個頁面已經失效</h1>
+        <p>請在電視上打開「設定 → 雲盤帳號」，選雲盤，再選「用手機傳送 Cookie」，然後重新掃 QR 碼。</p>
+    </main>
+    <main class="ready">
+        <h1>{{name}} Cookie</h1>
+        <p>整串貼上後按「傳送」，沒有字數上限。</p>
+        <textarea id="text" aria-label="{{name}} Cookie" placeholder="在這裡長按，選「貼上」" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="row">
+            <span id="count">0 字</span>
+            <label class="file">從文字檔讀取<input id="file" type="file" accept=".txt,text/plain"></label>
+        </div>
+        <button id="send" type="button" disabled>傳送到電視</button>
+        <div id="result" role="status"></div>
+    </main>
+    <script>
+        var text = document.getElementById('text'), send = document.getElementById('send'), result = document.getElementById('result');
+        var code = new URLSearchParams(location.search).get('c') || '';
+
+        function show(message, type) { result.textContent = message; result.className = type || ''; }
+
+        function changed() {
+            document.getElementById('count').textContent = text.value.length.toLocaleString() + ' 字';
+            send.disabled = !text.value.trim();
+            show('');
+        }
+
+        // 電視的連線逾時很短，Wi-Fi 不穩時自動重送，最多 3 次
+        async function post(body, left) {
+            try {
+                var res = await fetch('/cookie', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body });
+                if (res.ok || res.status === 403 || left <= 1) return { ok: res.ok, text: await res.text() };
+            } catch (e) {
+                if (left <= 1) return { ok: false, text: '連不到電視。請確認手機和電視連同一個 Wi-Fi，而且電視還停在 QR 碼畫面。' };
+            }
+            await new Promise(function (r) { setTimeout(r, 600); });
+            return post(body, left - 1);
+        }
+
+        text.addEventListener('input', changed);
+        document.getElementById('file').addEventListener('change', async function () {
+            if (this.files[0]) text.value = await this.files[0].text();
+            this.value = '';
+            changed();
+        });
+        send.addEventListener('click', async function () {
+            var value = text.value;
+            send.disabled = true;
+            show('傳送中…');
+            var res = await post('c=' + encodeURIComponent(code) + '&len=' + value.length + '&text=' + encodeURIComponent(value), 3);
+            send.disabled = false;
+            if (res.ok) show('✓ 電視已收到並存好，共 ' + Number(res.text).toLocaleString() + ' 字', 'ok');
+            else show(res.text, 'bad');
+        });
+        changed();
+    </script>
+</body>
+
+</html>
