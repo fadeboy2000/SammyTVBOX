@@ -116,7 +116,10 @@ public final class SiteStatus {
         Object[] tokens = loader.tokens();
         if (!selfTest) com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(true);
         try {
-            return scoreOnce(site, selfTest);
+            // 站點的首頁／分類／詳情都在站點程序裡測（站點崩潰不會關掉整個 App）
+            return com.fongmi.android.tv.api.remote.SpiderRemote.inBackground(() -> scoreOnce(site, selfTest));
+        } catch (Exception e) {
+            return selfTest ? 0 : -1;
         } finally {
             com.fongmi.android.tv.api.loader.BaseLoader.setQuiet(false);
             // 只放掉這次檢測建起來的那個實例（issue 13 b127 複審 P1：在鎖內核對世代與實例）

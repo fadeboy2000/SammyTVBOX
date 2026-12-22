@@ -50,6 +50,20 @@ public final class SpiderGuard {
         return site.getKey() + "#" + Integer.toHexString(body.hashCode());
     }
 
+    /** 給站點程序（:spider）用的站點身分，和這裡記點用的一樣。 */
+    public static String idOf(Site site) {
+        return id(site);
+    }
+
+    /**
+     * 站點程序被弄掛（2026-12-22 起搜尋在 :spider 程序裡跑）：當時在跑的站點各記一次；
+     * 只有一個在跑就直接記兩次（暫停 7 天）。主程式沒事，所以不必等下次啟動。
+     */
+    public static void strikeSuspects(java.util.Set<String> ids) {
+        if (ids == null || ids.isEmpty()) return;
+        strike(new java.util.LinkedHashSet<>(ids));
+    }
+
     /** 程式啟動時呼叫一次：把上次死掉時還在跑的站點記下來。 */
     public static void onProcessStart() {
         try {
