@@ -197,6 +197,15 @@ if [ "$FLAVOR" = "leanback" ]; then
     sleep 5
     echo "detail: $(resumed)" | tee "$OUT/nav-check.txt"
     shot 10-nav-detail 1
+    # 影片會自動全螢幕播放：先暫停（播放中畫面一直變，uiautomator 讀不到），再按返回退出全螢幕，直到看得到「重新搜尋」
+    key KEYCODE_DPAD_CENTER; sleep 6
+    for i in 1 2 3; do
+      adb shell rm -f /sdcard/f.xml; adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
+      adb shell cat /sdcard/f.xml 2>/dev/null | grep -q 'id/research' && break
+      resumed | grep -q VideoActivity || break
+      key KEYCODE_BACK; sleep 2
+    done
+    shot 10-nav-window 1
     # 上鍵要能一列一列回到線路與換站點（Mina 2026-12-14）
     focus_now() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'focused="true"' | grep -o 'text="[^"]*"\|resource-id="[^"]*"' | tr '\n' ' '; }
     for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN; sleep 1; echo "down$i: $(focus_now)" | tee -a "$OUT/nav-check.txt"; done
@@ -225,39 +234,33 @@ fi
 
 # 最愛站點＋線路：播放中按「加入最愛」→ 搜尋時這個站點（故意比較慢）要排最前面 → 再按一次移除
 if [ "$FLAVOR" = "leanback" ]; then
-  fav_text() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'id/favorite"' | grep -o ' text="[^"]*"'; }
-  open_control() { for i in 1 2 3 4; do [ -n "$(fav_text)" ] && return 0; key KEYCODE_DPAD_DOWN; sleep 1; done; return 1; }
-  press_favorite() {
-    # 從換站點往右數：換站點、下集、上集、加入最愛（控制列每次打開焦點在「下集」）
-    for i in 1 2 3 4 5 6; do focus_now | grep -q 'id/favorite' && break; key KEYCODE_DPAD_RIGHT; done
-    echo "favorite focus: $(focus_now)" | tee -a "$OUT/favorite-check.txt"
-    key KEYCODE_DPAD_CENTER
-  }
-  ensure_front before-favorite
+  # 播放中 uiautomator 讀不到畫面，所以照固定順序按鍵、用截圖確認。
+  # 按 ▼ 叫出控制列，焦點在「下集」，往右兩格（上集 → 加入最愛）
+  go_home() { for i in 1 2 3 4 5; do resumed | grep -q HomeActivity && return 0; key KEYCODE_BACK; sleep 2; done; ensure_front fav-go-home; }
+  go_home
   if tap_text '\(推荐影片 2\|推薦影片 2\|分类[0-9]* 2\|分類[0-9]* 2\)' fav-home && key KEYCODE_DPAD_CENTER; then
     sleep 12
-    shot 12-fav-playing 1
-    open_control || echo "control not opened" | tee -a "$OUT/favorite-check.txt"
-    echo "before: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
-    press_favorite
-    shot 12-fav-added 1
-    open_control; echo "after add: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
+    shot 12-fav-1-button 0
+    key KEYCODE_DPAD_CENTER
+    shot 12-fav-2-added 0
     curl -s --max-time 10 -d "do=search" --data-urlencode "word=测试" http://127.0.0.1:9978/action || true
-    sleep 3
-    shot 12-fav-search-early 0
-    sleep 12
-    shot 12-fav-search 1
-    adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | grep -o 'text="CI[^"]*"' | head -8 | tee -a "$OUT/favorite-check.txt"
+    sleep 15
+    shot 12-fav-3-search 1
+    # CI測試站搜尋故意慢 2.5 秒，加入最愛後仍要排在 CI第二站 前面
+    adb shell rm -f /sdcard/f.xml; adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | grep -o 'text="CI[^"]*"' | head -4 | tee -a "$OUT/favorite-check.txt"
     echo "search page: $(resumed)" | tee -a "$OUT/favorite-check.txt"
     for i in 1 2 3; do key KEYCODE_BACK; sleep 3; resumed | grep -q VideoActivity && break; done
     echo "back: $(resumed)" | tee -a "$OUT/favorite-check.txt"
     if resumed | grep -q VideoActivity; then
-      open_control; press_favorite; sleep 1
-      open_control; echo "after remove: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
-      shot 12-fav-removed 1
+      sleep 6
+      key KEYCODE_DPAD_DOWN
+      shot 12-fav-4-again 0
+      key KEYCODE_DPAD_CENTER
+      shot 12-fav-5-removed 0
     fi
   fi
-  for i in 1 2 3 4; do resumed | grep -q HomeActivity && break; key KEYCODE_BACK; sleep 2; done
+  go_home
 fi
 
 if [ -n "${CONFIG_URL:-}" ]; then
