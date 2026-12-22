@@ -258,6 +258,15 @@
     <string name="favorite_removed">已從最愛移除：%1$s・%2$s</string>
     <string name="favorite_expired">最愛「%1$s」已經很久連不上，自動移除</string>
     <string name="favorite_not_ready">線路還沒載入，請稍後再試</string>
+    <string name="play_op_set">已設定片頭 %1$s，之後每集自動跳過\n再按一次可清除</string>
+    <string name="play_ed_set">已設定片尾，最後 %1$s 自動換下一集\n再按一次可清除</string>
+    <string name="play_op_clear">已清除片頭設定，不再自動跳過</string>
+    <string name="play_ed_clear">已清除片尾設定，會播到最後</string>
+    <string name="play_op_none">還沒設定片頭，片頭結束時按一下就會記住</string>
+    <string name="play_ed_none">還沒設定片尾，片尾開始時按一下就會記住</string>
+    <string name="play_op_denied">片頭只能在影片開頭 %1$d 分鐘內設定</string>
+    <string name="play_ed_denied">片尾只能在影片最後 %1$d 分鐘內設定</string>
+    <string name="play_skip_not_ready">影片還沒載入好，請稍後再試</string>
     <string name="play_reconnect">播放中斷，正在原線路重新連線…</string>
     <string name="error_play_no_data">%1$d 秒內幾乎沒有收到影片資料</string>
     <string name="error_play_too_slow">等了 %1$d 秒仍無法開始播放</string>
@@ -1961,7 +1970,10 @@
     <string name="cloud_status_account">帳號 %s</string>
     <string name="cloud_status_cookie">已填 Cookie</string>
     <string name="cloud_fill_account">填帳號、密碼</string>
-    <string name="cloud_fill_cookie">填 Cookie</string>
+    <string name="cloud_phone_cookie">用手機傳送 Cookie（掃 QR 碼，不限字數）</string>
+    <string name="cloud_phone_hint">1. 手機連上跟這台機器同一個 Wi-Fi\n2. 用手機相機掃 QR 碼\n3. 貼上 Cookie，按「傳送到電視」\n\n掃不到就在手機瀏覽器輸入：\n%s</string>
+    <string name="cloud_phone_done">✓ 已收到 %1$s Cookie，共 %2$d 字，已經存好。\n\n可以按「返回」了。</string>
+    <string name="cloud_fill_cookie">在這裡直接輸入 Cookie</string>
     <string name="cloud_skip">沒有帳號，略過</string>
     <string name="cloud_clear">清除</string>
     <string name="cloud_back">返回</string>

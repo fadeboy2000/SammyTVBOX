@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -13,15 +14,22 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.CloudAccount;
+import com.fongmi.android.tv.server.Server;
+import com.fongmi.android.tv.server.process.CookiePush;
 import com.fongmi.android.tv.utils.CloudLoginWatcher;
 import com.github.catvod.utils.Prefers;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,13 +37,14 @@ import java.util.List;
 /**
  * 設定 → 雲盤帳號。
  *
- * <p>最上面一列是「自動關掉站點跳出的視窗」開關；下面每個雲盤一列，按 OK 選：填帳號密碼／填 Cookie／沒有帳號，略過／清除。
+ * <p>最上面一列是「自動關掉站點跳出的視窗」開關；下面每個雲盤一列，按 OK 選：填帳號密碼／用手機傳送 Cookie／填 Cookie／沒有帳號，略過／清除。
  * 輸入的內容原樣保存（不做簡體轉換），密碼和 Cookie 加密存在這台機器上。</p>
  */
 public class CloudAccountActivity extends Activity {
 
     private LinearLayout list;
     private TextView toggle;
+    private AlertDialog phoneDialog;
     private final List<TextView> rows = new ArrayList<>();
 
     public static void start(Context context) {
@@ -134,11 +143,12 @@ public class CloudAccountActivity extends Activity {
     }
 
     private void choose(CloudAccount account) {
-        String[] items = {getString(R.string.cloud_fill_account), getString(R.string.cloud_fill_cookie), getString(R.string.cloud_skip), getString(R.string.cloud_clear)};
+        String[] items = {getString(R.string.cloud_fill_account), getString(R.string.cloud_phone_cookie), getString(R.string.cloud_fill_cookie), getString(R.string.cloud_skip), getString(R.string.cloud_clear)};
         new AlertDialog.Builder(this).setTitle(account.getName()).setItems(items, (dialog, which) -> {
             if (which == 0) inputAccount(account);
-            else if (which == 1) inputCookie(account);
-            else if (which == 2) account.skip();
+            else if (which == 1) phoneCookie(account);
+            else if (which == 2) inputCookie(account);
+            else if (which == 3) account.skip();
             else account.clear();
             refresh();
         }).setNegativeButton(R.string.cloud_back, null).show();
@@ -166,6 +176,55 @@ public class CloudAccountActivity extends Activity {
             if (!u.isEmpty() && !p.isEmpty()) account.save(u, p);
             refresh();
         }).setNegativeButton(R.string.cloud_back, null).show();
+    }
+
+    /** 顯示 QR 碼，等手機把 Cookie 傳過來；關掉視窗就停止接收。 */
+    private void phoneCookie(CloudAccount account) {
+        Server.get().start();
+        TextView info = text("", 18, Color.WHITE);
+        String url = Server.get().getAddress(false) + CookiePush.open(account, length -> {
+            info.setText(getString(R.string.cloud_phone_done, account.getName(), length));
+            info.setTextColor(0xFF7BD88F);
+            refresh();
+        });
+        info.setText(getString(R.string.cloud_phone_hint, url));
+        boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(dp(24), dp(12), dp(24), 0);
+        ImageView code = new ImageView(this);
+        code.setImageBitmap(qrCode(url, dp(200)));
+        code.setContentDescription(url);
+        box.addView(code, new LinearLayout.LayoutParams(dp(200), dp(200)));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(wide ? 0 : LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, wide ? 1 : 0);
+        if (wide) params.setMarginStart(dp(24));
+        else params.topMargin = dp(16);
+        box.addView(info, params);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(box);
+        AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(account.getName() + " Cookie").setView(scroll).setNegativeButton(R.string.cloud_back, null).create();
+        dialog.setOnDismissListener(d -> CookiePush.close());
+        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        dialog.show();
+        phoneDialog = dialog;
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (phoneDialog != null) phoneDialog.dismiss();
+        super.onDestroy();
+    }
+
+    private Bitmap qrCode(String text, int size) {
+        try {
+            BitMatrix matrix = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size);
+            int[] pixels = new int[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) pixels[y * size + x] = matrix.get(x, y) ? Color.BLACK : Color.WHITE;
+            return Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888);
+        } catch (Exception e) {
+            return null; // 畫不出來時旁邊還有網址可以手動輸入
+        }
     }
 
     private void inputCookie(CloudAccount account) {

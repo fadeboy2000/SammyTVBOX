@@ -86,6 +86,7 @@ import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.SkipMark;
 import com.fongmi.android.tv.utils.SoundFx;
 import com.fongmi.android.tv.utils.TouchGridAlign;
 import com.fongmi.android.tv.utils.Sniffer;
@@ -739,8 +740,8 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public void renderHistory(History history) {
         mHistory = history;
-        mBinding.control.action.opening.setText(history.getOpening() <= 0 ? getString(R.string.play_op) : Util.timeMs(history.getOpening()));
-        mBinding.control.action.ending.setText(history.getEnding() <= 0 ? getString(R.string.play_ed) : Util.timeMs(history.getEnding()));
+        mBinding.control.action.opening.setText(SkipMark.openingLabel(history.getOpening()));
+        mBinding.control.action.ending.setText(SkipMark.endingLabel(history.getEnding()));
         player().setSpeed(SpeedSetting.getPlayback());
         setScale(getScale());
     }
@@ -1250,57 +1251,84 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         mVod.refresh();
     }
 
+    /** 沒設定過：記住現在的位置；已經設定：再按一次就清除。每種結果都有提示。 */
     private void onOpening() {
         long position = player().getPosition();
         long duration = player().getDuration();
-        if (player().canSetOpening(position, duration)) setOpening(position);
+        if (mHistory == null) Notify.show(R.string.play_skip_not_ready);
+        else if (mHistory.getOpening() > 0) onOpeningReset();
+        else if (!player().canSetOpening(position, duration)) SkipMark.showOpeningDenied(duration);
+        else {
+            setOpening(position);
+            SkipMark.showOpeningSet(mHistory.getOpening());
+        }
     }
 
     private void onOpeningAdd() {
-        // 详情一直没加载出来时 mHistory 仍为 null；控制条能呼出、按钮也能聚焦 ⇒ 必须判空。
-        if (mHistory == null) return;
-        setOpening(Math.max(0, Math.max(0, mHistory.getOpening()) + 1000));
+        adjustOpening(1000);
     }
 
     private void onOpeningSub() {
-        if (mHistory == null) return;
-        setOpening(Math.max(0, Math.max(0, mHistory.getOpening()) - 1000));
+        adjustOpening(-1000);
+    }
+
+    /** ▲▼ 微調一秒；還沒設定時不能調，免得叫出控制列時多按一下 ▲ 就默默存成 0:01。 */
+    private void adjustOpening(long offset) {
+        if (mHistory == null || mHistory.getOpening() <= 0) Notify.show(R.string.play_op_none);
+        else if (mHistory.getOpening() + offset <= 0) onOpeningReset();
+        else setOpening(mHistory.getOpening() + offset);
     }
 
     private boolean onOpeningReset() {
-        setOpening(0);
+        boolean marked = mHistory != null && mHistory.getOpening() > 0;
+        if (marked) setOpening(0);
+        Notify.show(marked ? R.string.play_op_clear : R.string.play_op_none);
         return true;
     }
 
     private void setOpening(long opening) {
         mVod.setOpening(opening);
-        mBinding.control.action.opening.setText(opening <= 0 ? getString(R.string.play_op) : Util.timeMs(mHistory.getOpening()));
+        mBinding.control.action.opening.setText(SkipMark.openingLabel(opening));
     }
 
+    /** 沒設定過：記住現在的位置；已經設定：再按一次就清除。每種結果都有提示。 */
     private void onEnding() {
         long position = player().getPosition();
         long duration = player().getDuration();
-        if (player().canSetEnding(position, duration)) setEnding(duration - position);
+        if (mHistory == null) Notify.show(R.string.play_skip_not_ready);
+        else if (mHistory.getEnding() > 0) onEndingReset();
+        else if (!player().canSetEnding(position, duration)) SkipMark.showEndingDenied(duration);
+        else {
+            setEnding(duration - position);
+            SkipMark.showEndingSet(mHistory.getEnding());
+        }
     }
 
     private void onEndingAdd() {
-        if (mHistory == null) return;
-        setEnding(Math.max(0, Math.max(0, mHistory.getEnding()) + 1000));
+        adjustEnding(1000);
     }
 
     private void onEndingSub() {
-        if (mHistory == null) return;
-        setEnding(Math.max(0, Math.max(0, mHistory.getEnding()) - 1000));
+        adjustEnding(-1000);
+    }
+
+    /** ▲▼ 微調一秒；還沒設定時不能調，免得叫出控制列時多按一下 ▲ 就默默存成 0:01。 */
+    private void adjustEnding(long offset) {
+        if (mHistory == null || mHistory.getEnding() <= 0) Notify.show(R.string.play_ed_none);
+        else if (mHistory.getEnding() + offset <= 0) onEndingReset();
+        else setEnding(mHistory.getEnding() + offset);
     }
 
     private boolean onEndingReset() {
-        setEnding(0);
+        boolean marked = mHistory != null && mHistory.getEnding() > 0;
+        if (marked) setEnding(0);
+        Notify.show(marked ? R.string.play_ed_clear : R.string.play_ed_none);
         return true;
     }
 
     private void setEnding(long ending) {
         mVod.setEnding(ending);
-        mBinding.control.action.ending.setText(ending <= 0 ? getString(R.string.play_ed) : Util.timeMs(mHistory.getEnding()));
+        mBinding.control.action.ending.setText(SkipMark.endingLabel(ending));
     }
 
     private void onPlayer() {

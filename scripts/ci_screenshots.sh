@@ -263,6 +263,26 @@ if [ "$FLAVOR" = "leanback" ]; then
       shot 12-fav-4-again 0
       key KEYCODE_DPAD_CENTER
       shot 12-fav-5-removed 0
+      # 片頭／片尾按鈕：測試影片 5 分鐘，開頭 3 分鐘內按 ▲ 會直接選中「片頭」
+      sleep 10
+      key KEYCODE_DPAD_UP
+      shot 13-skip-1-button 0
+      key KEYCODE_DPAD_UP
+      shot 13-skip-2-up-unset 0
+      key KEYCODE_DPAD_CENTER
+      shot 13-skip-3-set 0
+      key KEYCODE_DPAD_CENTER
+      shot 13-skip-4-cleared 0
+      key KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER
+      shot 13-skip-5-ending-denied 0
+      key KEYCODE_DPAD_LEFT KEYCODE_DPAD_CENTER
+      shot 13-skip-6-set-again 0
+      # 換到下一集：要從剛才設定的片頭時間開始播
+      sleep 10
+      key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
+      sleep 8
+      key KEYCODE_DPAD_UP
+      shot 13-skip-7-next-episode 0
     fi
   fi
   go_home
@@ -299,6 +319,26 @@ if [ "$FLAVOR" = "leanback" ]; then
     shot 10-cloud-menu 2
     key KEYCODE_BACK
     sleep 1
+    # 用手機傳送長 Cookie：夸克（第 3 個雲盤）→ 選單第 2 項 → 從畫面讀網址 → 送 9000 字 → 電視要顯示收到 9000 字
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
+    sleep 1
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
+    shot 14-cookie-1-qr 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cookie-qr.xml" >/dev/null 2>&1
+    CCODE=$(grep -o 'cookie?c=[0-9]\{6\}' "$OUT/cookie-qr.xml" | head -1 | cut -d= -f2)
+    CTEXT=$(python3 -c "print(('__pus=ab+/%3D&x; '*600)[:9000-1]+'z', end='')")
+    {
+      echo "code: $CCODE"
+      echo "page: $(curl -s --max-time 10 "http://127.0.0.1:9978/cookie?c=$CCODE" | grep -c '夸克網盤 Cookie')"
+      echo "wrong code: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=x" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:9978/cookie)"
+      echo "truncated: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=9001" --data-urlencode "text=$CTEXT" http://127.0.0.1:9978/cookie)"
+      echo "saved (expect 9000): $(curl -s --max-time 10 -d "c=$CCODE" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:9978/cookie)"
+    } | tee "$OUT/cookie-check.txt"
+    shot 14-cookie-2-done 2
+    key KEYCODE_BACK
+    sleep 1
+    echo "after close: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=1" -d "text=a" http://127.0.0.1:9978/cookie)" | tee -a "$OUT/cookie-check.txt"
+    shot 14-cookie-3-list 1
     key KEYCODE_BACK
     sleep 2
   fi

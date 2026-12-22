@@ -298,6 +298,8 @@ public class CloudLoginWatcher {
         EditText edit = null;
         for (TextView t : texts) if (t instanceof EditText && t.isShown()) { edit = (EditText) t; break; }
         if (edit == null) return;
+        // 站點的輸入框可能設了字數上限，會把長 Cookie 截斷
+        edit.setFilters(new android.text.InputFilter[0]);
         edit.setText(account.getCookie());
         for (String label : new String[]{"确定", "確定", "保存", "确认", "確認", "OK", "提交"}) {
             View button = find(texts, label);
