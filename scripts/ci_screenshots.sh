@@ -339,6 +339,15 @@ if [ "$FLAVOR" = "leanback" ]; then
     sleep 1
     echo "after close: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=1" -d "text=a" http://127.0.0.1:9978/cookie)" | tee -a "$OUT/cookie-check.txt"
     shot 14-cookie-3-list 1
+    # 最後一列 B 站：選單只有 Cookie、沒有帳號密碼，第一項就是用手機傳送
+    key KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN
+    shot 14-cookie-4-bili-row 1
+    key KEYCODE_DPAD_CENTER
+    shot 14-cookie-5-bili-menu 1
+    key KEYCODE_DPAD_CENTER
+    shot 14-cookie-6-bili-qr 2
+    key KEYCODE_BACK
+    sleep 1
     key KEYCODE_BACK
     sleep 2
   fi

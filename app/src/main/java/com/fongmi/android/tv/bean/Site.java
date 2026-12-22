@@ -332,7 +332,7 @@ public class Site implements Parcelable {
     }
 
     public Spider spider() {
-        return BaseLoader.get().getSpider(getKey(), getApi(), getExt(), getJar());
+        return BaseLoader.get().getSpider(getKey(), getApi(), com.fongmi.android.tv.api.source.CloudAccount.applyCookie(getApi(), getExt()), getJar());
     }
 
     public void save() {

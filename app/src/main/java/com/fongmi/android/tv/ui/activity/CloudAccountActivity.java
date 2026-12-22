@@ -32,6 +32,7 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -144,7 +145,9 @@ public class CloudAccountActivity extends Activity {
 
     private void choose(CloudAccount account) {
         String[] items = {getString(R.string.cloud_fill_account), getString(R.string.cloud_phone_cookie), getString(R.string.cloud_fill_cookie), getString(R.string.cloud_skip), getString(R.string.cloud_clear)};
-        new AlertDialog.Builder(this).setTitle(account.getName()).setItems(items, (dialog, which) -> {
+        int first = account.isCookieOnly() ? 1 : 0;
+        new AlertDialog.Builder(this).setTitle(account.getName()).setItems(Arrays.copyOfRange(items, first, items.length), (dialog, index) -> {
+            int which = index + first;
             if (which == 0) inputAccount(account);
             else if (which == 1) phoneCookie(account);
             else if (which == 2) inputCookie(account);

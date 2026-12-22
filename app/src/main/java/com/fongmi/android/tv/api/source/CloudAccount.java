@@ -40,7 +40,8 @@ public class CloudAccount {
             new CloudAccount("baidu", "百度網盤", "百度", "baidu"),
             new CloudAccount("ali", "阿里雲盤", "阿里", "aliyun", "alipan"),
             new CloudAccount("yidong", "移動雲盤", "移动", "移動", "139", "caiyun"),
-            new CloudAccount("pan123", "123雲盤", "123")
+            new CloudAccount("pan123", "123雲盤", "123"),
+            new CloudAccount("bili", "B 站（嗶哩嗶哩）", "哔哩", "嗶哩", "bili", "b站")
     );
 
     private static final String KEY_PREFIX = "cloud_account_";
@@ -62,6 +63,34 @@ public class CloudAccount {
 
     public String getName() {
         return name;
+    }
+
+    private boolean isBili() {
+        return key.equals("bili");
+    }
+
+    /** 只能用 Cookie 登入，沒有帳號密碼可填。 */
+    public boolean isCookieOnly() {
+        return isBili();
+    }
+
+    /**
+     * B 站站點的 Cookie 不是跳視窗問，而是寫在站點設定的 ext.cookie：有存 B 站 Cookie 就換成使用者自己的。
+     * 只改本來就有 cookie 欄位的 csp_Bili* 站點，其他站點的設定原樣傳回。
+     */
+    public static String applyCookie(String api, String ext) {
+        try {
+            if (!api.startsWith("csp_Bili") || !ext.startsWith("{")) return ext;
+            JsonObject o = JsonParser.parseString(ext).getAsJsonObject();
+            if (!o.has("cookie")) return ext;
+            for (CloudAccount a : ALL) {
+                if (!a.isBili() || !a.hasCookie()) continue;
+                o.addProperty("cookie", a.getCookie());
+                return o.toString();
+            }
+        } catch (Throwable ignored) {
+        }
+        return ext;
     }
 
     private JsonObject read() {
@@ -142,6 +171,7 @@ public class CloudAccount {
         if (TextUtils.isEmpty(title)) return false;
         String t = title.toLowerCase(Locale.ROOT);
         String head = words[0].toLowerCase(Locale.ROOT);
+        if (isBili()) for (String word : words) if (t.contains(word)) return true;
         return t.contains(head) || (key.equals("pan123") && t.contains("123"));
     }
 
