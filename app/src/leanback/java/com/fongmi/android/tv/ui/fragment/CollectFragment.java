@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.ItemBridgeAdapter;
@@ -167,8 +168,11 @@ public class CollectFragment extends BaseFragment implements CustomScroller.Call
         if (rows.isEmpty()) return;
         mAdapter.addAll(mFavoriteRows, rows);
         mFavoriteRows += rows.size();
-        // 還沒開始選影片就回到最上面；已經在選就不動，焦點留在原本那部
-        if (!mBinding.recycler.hasFocus()) mBinding.recycler.setSelectedPosition(0);
+        // 還沒開始選影片就回到最上面；已經在選就不動，焦點留在原本那部。
+        // 要等這次插入排版完：排版前選取位置還是 0，設成 0 沒有作用，之後會被推到插入的列下面
+        OneShotPreDrawListener.add(mBinding.recycler, () -> {
+            if (!mBinding.recycler.hasFocus()) mBinding.recycler.setSelectedPosition(0);
+        });
     }
 
     /** 搜索结果行 Presenter（懒建一次）。封面尺寸在创建 holder 时按当前档位重算，跨页复用安全。 */
