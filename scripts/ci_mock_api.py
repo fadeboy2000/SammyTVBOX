@@ -75,6 +75,8 @@ class Handler(BaseHTTPRequestHandler):
             if "filter" in q:
                 return self._send({"class": [{"type_id": "c1", "type_name": "综合配置"}, {"type_id": "c2", "type_name": "网盘配置"}], "list": []})
             return self._send({"list": [], "page": 1, "pagecount": 1})
+        if "play" in q:  # 播放網址直接就是影片，不用解析
+            return self._send({"parse": 0, "url": q["play"]})
         if "ids" in q:
             vid = q["ids"].split(",")[0]
             return self._send({"list": [{"vod_id": vid, "vod_name": vid.replace("-", " ") + " 第一季", "vod_pic": "", "vod_remarks": "全3集",

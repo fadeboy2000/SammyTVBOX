@@ -237,7 +237,8 @@ if [ "$FLAVOR" = "leanback" ]; then
   if tap_text '\(推荐影片 2\|推薦影片 2\|分类[0-9]* 2\|分類[0-9]* 2\)' fav-home && key KEYCODE_DPAD_CENTER; then
     sleep 12
     shot 12-fav-playing 1
-    open_control && echo "before: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
+    open_control || echo "control not opened" | tee -a "$OUT/favorite-check.txt"
+    echo "before: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
     press_favorite
     shot 12-fav-added 1
     open_control; echo "after add: $(fav_text)" | tee -a "$OUT/favorite-check.txt"
@@ -248,7 +249,7 @@ if [ "$FLAVOR" = "leanback" ]; then
     shot 12-fav-search 1
     adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | grep -o 'text="CI[^"]*"' | head -8 | tee -a "$OUT/favorite-check.txt"
     echo "search page: $(resumed)" | tee -a "$OUT/favorite-check.txt"
-    key KEYCODE_BACK; sleep 3
+    for i in 1 2 3; do key KEYCODE_BACK; sleep 3; resumed | grep -q VideoActivity && break; done
     echo "back: $(resumed)" | tee -a "$OUT/favorite-check.txt"
     if resumed | grep -q VideoActivity; then
       open_control; press_favorite; sleep 1
