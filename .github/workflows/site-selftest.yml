@@ -17,8 +17,8 @@ on:
   workflow_dispatch:
     inputs:
       per_part:
-        description: "每台模擬器測幾個倉口"
-        default: "6"
+        description: "每台模擬器測幾個倉口（auto = 平均分完全部倉口）"
+        default: "auto"
       minutes:
         description: "每台最多跑幾分鐘"
         default: "300"
@@ -64,7 +64,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash scripts/ci_selftest.sh ${{ matrix.part }} ${{ github.event.inputs.per_part || (github.event_name == 'push' && '6') || '6' }} ${{ github.event.inputs.minutes || (github.event_name == 'push' && '60') || '300' }}
+          script: bash scripts/ci_selftest.sh ${{ matrix.part }} ${{ github.event.inputs.per_part || (github.event_name == 'push' && '6') || 'auto' }} ${{ github.event.inputs.minutes || (github.event_name == 'push' && '60') || '300' }}
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -52,13 +52,31 @@ public class SiteApi {
         return type == 0 ? "videolist" : "detail";
     }
 
+    /** 首頁／分類／詳情要不要交給站點程序：背景檢測，或這個站點曾經在主程式裡讓整個程式關掉。 */
+    private static boolean remote(Site site) {
+        com.fongmi.android.tv.api.remote.SpiderRemote remote = com.fongmi.android.tv.api.remote.SpiderRemote.get();
+        return remote.background() || remote.enabled() && com.fongmi.android.tv.api.source.SpiderGuard.isIsolated(site);
+    }
+
+    /** 在主程式裡跑站點：前後登記，程式整個被關掉時下次啟動就知道是誰（SpiderGuard）。 */
+    private static <T> T guarded(Site site, java.util.concurrent.Callable<T> task) throws Exception {
+        if (com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) return task.call();
+        String id = com.fongmi.android.tv.api.source.SpiderGuard.homeId(site);
+        com.fongmi.android.tv.api.source.SpiderGuard.begin(id);
+        try {
+            return task.call();
+        } finally {
+            com.fongmi.android.tv.api.source.SpiderGuard.endLater(id);
+        }
+    }
+
     @NonNull
     public static Result homeContent(@NonNull Site site) throws Exception {
         if (isSpider(site)) {
             boolean crash = Prefers.getBoolean("crash");
             String home = null, video = null;
             // 背景檢測／挑首頁站點：交給站點程序跑，站點崩潰不會關掉整個 App（2026-12-22）
-            if (!crash && com.fongmi.android.tv.api.remote.SpiderRemote.get().background()) {
+            if (!crash && remote(site)) {
                 com.google.gson.JsonObject out = com.fongmi.android.tv.api.remote.SpiderRemote.get().home(site);
                 if (out != null) {
                     home = out.has("home") && !out.get("home").isJsonNull() ? out.get("home").getAsString() : "";
@@ -66,9 +84,12 @@ public class SiteApi {
                 }
             }
             if (home == null) {
-                Spider spider = site.recent().spider();
-                home = crash ? "" : spider.homeContent(true);
-                video = crash ? "" : spider.homeVideoContent();
+                String[] texts = guarded(site, () -> {
+                    Spider spider = site.recent().spider();
+                    return crash ? new String[]{"", ""} : new String[]{spider.homeContent(true), spider.homeVideoContent()};
+                });
+                home = texts[0];
+                video = texts[1];
             }
             Prefers.put("crash", false);
             SpiderDebug.log("home", home);
@@ -103,8 +124,8 @@ public class SiteApi {
         SpiderDebug.log("category", "key=%s,tid=%s,page=%s,filter=%s,extend=%s", key, tid, page, filter, extend);
         Site site = VodConfig.get().getSite(key);
         if (isSpider(site)) {
-            String categoryContent = com.fongmi.android.tv.api.remote.SpiderRemote.get().background() ? com.fongmi.android.tv.api.remote.SpiderRemote.get().category(site, tid, page, filter, extend) : null;
-            if (categoryContent == null) categoryContent = site.recent().spider().categoryContent(tid, page, filter, extend);
+            String categoryContent = remote(site) ? com.fongmi.android.tv.api.remote.SpiderRemote.get().category(site, tid, page, filter, extend) : null;
+            if (categoryContent == null) categoryContent = guarded(site, () -> site.recent().spider().categoryContent(tid, page, filter, extend));
             SpiderDebug.log("category", categoryContent);
             return Result.fromJson(categoryContent);
         } else {
@@ -134,8 +155,8 @@ public class SiteApi {
             Source.get().parse(vod.setFlags());
             return Result.vod(vod);
         } else if (isSpider(site)) {
-            String detailContent = com.fongmi.android.tv.api.remote.SpiderRemote.get().background() ? com.fongmi.android.tv.api.remote.SpiderRemote.get().detail(site, id) : null;
-            if (detailContent == null) detailContent = site.recent().spider().detailContent(Arrays.asList(id));
+            String detailContent = remote(site) ? com.fongmi.android.tv.api.remote.SpiderRemote.get().detail(site, id) : null;
+            if (detailContent == null) detailContent = guarded(site, () -> site.recent().spider().detailContent(Arrays.asList(id)));
             SpiderDebug.log("detail", detailContent);
             Result result = Result.fromJson(detailContent);
             Source.get().parse(result.getVod().setFlags());

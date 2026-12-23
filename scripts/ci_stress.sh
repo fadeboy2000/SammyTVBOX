@@ -57,12 +57,18 @@ death() {
 
 launch
 END=$(( $(date +%s) + MINUTES * 60 ))
-LAST=""; SAME=0
+LAST=""; SAME=0; AWAY=0
 while [ "$(date +%s)" -lt "$END" ]; do
   sleep 10
   adb shell ls "$DIR/stress.done" >/dev/null 2>&1 && { echo "driver done"; break; }
   if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then
     death "process gone"; adb shell am force-stop "$PKG"; sleep 1; launch; continue
+  fi
+  # 程式還活著但不在畫面上（被關掉後系統只重開了背景服務，或按返回離開了）：連續兩次就重新打開
+  if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG"; then AWAY=0; else AWAY=$((AWAY + 1)); fi
+  if [ "$AWAY" -ge 2 ]; then
+    { echo "=== $(date -u +%H:%M:%S) not in front"; adb shell tail -2 "$DIR/stress.jsonl"; adb shell dumpsys activity activities | grep -E "ResumedActivity"; } >> "$OUT/away.txt" 2>&1
+    launch; AWAY=0
   fi
   # 3 分鐘沒有任何新紀錄 = 整個卡死
   NOW=$(adb shell stat -c %s "$DIR/stress.jsonl" 2>/dev/null | tr -d '\r')

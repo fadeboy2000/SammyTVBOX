@@ -64,9 +64,12 @@ public class BaseLoader {
         old.add(pyLoader.detach());
         old.add(jsLoader.detach());
         Task.execute(() -> {
+            jarLoader.trimKept();
             for (java.util.Collection<Spider> group : old) {
                 for (Spider spider : group) {
                     try {
+                        // 載入器還留著（換回來會沿用）：站點物件直接丟掉，不收共用資料
+                        if (JarLoader.isKept(spider)) continue;
                         spider.destroy();
                     } catch (Throwable e) {
                         e.printStackTrace();

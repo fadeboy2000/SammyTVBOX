@@ -80,6 +80,7 @@ public class VodConfig extends BaseConfig {
     }
 
     public static void load(Config config, Callback callback) {
+        get().invalidateRound();
         get().clear().config(config).load(callback);
     }
 
@@ -169,11 +170,12 @@ public class VodConfig extends BaseConfig {
             int quietResult = quiet ? loadQuiet(config) : QUIET_SKIP;
             if (quietResult == QUIET_SAME) lastUnchanged = true;
             if (quietResult == QUIET_SKIP) loadDirect(config);
-            if (!inDepot) SourceManager.get().onLoaded(this.config);
-            if (!inDepot) com.fongmi.android.tv.api.source.Favorites.onConfigLoaded(this.config.getUrl(), getRawSites());
+            checkRound();
+            if (!inDepot()) SourceManager.get().onLoaded(this.config);
+            if (!inDepot()) com.fongmi.android.tv.api.source.Favorites.onConfigLoaded(this.config.getUrl(), getRawSites());
         } catch (Throwable e) {
             // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
-            if (inDepot || isCanceled(e) || config.isEmpty()) throw e;
+            if (inDepot() || isCanceled(e) || config.isEmpty() || isStale()) throw e;
             SourceManager.get().onLoadFailed(config, e);
             if (SourceSetting.isEnabled() && !com.fongmi.android.tv.api.source.SelfTest.isRunning() && failover(config)) return;
             // b104：記憶體裡還有上一份可用配置（例如冷啟動快取的 A，排定切到 B 但 B 失敗）時，
@@ -208,8 +210,9 @@ public class VodConfig extends BaseConfig {
             if (!object.has("urls")) markApplied(config, json);
             return QUIET_CHANGED;
         }
+        checkRound();
         initList(object);
-        BaseLoader.get().parseJar(Json.safeString(object, "spider"), true);
+        loadSpider(Json.safeString(object, "spider"));
         return QUIET_SAME;
     }
 
@@ -229,8 +232,10 @@ public class VodConfig extends BaseConfig {
         validate(config, object, backup);
         // 這輪已被新一輪載入取代（換倉、手動刷新）就不提交，舊結果不能蓋掉新的
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException("config load replaced");
+        checkRound();
         if (clearFirst) clear();
         checkJson(config, object);
+        checkRound();
         // 沒解析出任何站點的結果不寫快取，免得下次冷啟動用空倉蓋掉上一份可用的
         if (!getRawSites().isEmpty()) saveCache(config, json);
         if (!object.has("urls")) markApplied(config, json);
@@ -250,7 +255,7 @@ public class VodConfig extends BaseConfig {
         if (countSites(object) > 0) return;
         boolean liveOnly = !Json.isEmpty(object, "lives");
         boolean hadSites = config != null && countSites(config.getJson()) > 0;
-        if (backup || inDepot || hadSites || !liveOnly) throw new Exception("Config has no sites");
+        if (backup || inDepot() || hadSites || !liveOnly) throw new Exception("Config has no sites");
     }
 
     private static int countSites(String json) {
@@ -389,13 +394,20 @@ public class VodConfig extends BaseConfig {
             // ⛔ 普通配置必须清掉 depot 标记：否则「先导 depot、再导普通配置」时指纹仍沿用
             // 旧 depot 的 URL ⇒ 两份配置的站源选择互相串味。
             // 但不能在 depot 递归加载子配置时清（那条路径正需要保留），所以用 inDepot 区分。
-            if (!inDepot) SiteVisibility.setDepotUrl(null);
+            if (!inDepot()) SiteVisibility.setDepotUrl(null);
             parseConfig(config, object);
         }
     }
 
-    /** depot 递归加载子配置期间为 true：此时不得清空 depotUrl（见 checkJson）。 */
-    private boolean inDepot;
+    /**
+     * depot 递归加载子配置期间为 true：此时不得清空 depotUrl（见 checkJson）。
+     * 每條執行緒各自一份：連續換倉時，被取代的那一輪收尾不能把新一輪的標記清掉。
+     */
+    private final ThreadLocal<Boolean> depotRound = new ThreadLocal<>();
+
+    private boolean inDepot() {
+        return Boolean.TRUE.equals(depotRound.get());
+    }
 
     private void parseDepot(Config config, JsonObject object) throws Throwable {
         // depot 多源集合按「导入时这份配置的 URL」整体共用一份站源选择：
@@ -411,7 +423,7 @@ public class VodConfig extends BaseConfig {
         }
         // 自動倉口：有檢測資料時，分數高的子倉優先嘗試
         configs = SourceManager.get().sortByScore(configs);
-        inDepot = true;
+        depotRound.set(true);
         Throwable lastError = null;
         boolean found = false;
         try {
@@ -419,6 +431,7 @@ public class VodConfig extends BaseConfig {
             //   （网络/格式/空站点）就整体失败 ⇒ 首页 sites 为空 ⇒ 「首次导入多仓后一直转圈」。
             //   现在依次试，直到某个子仓真的解析出站点；全部失败才把最后一个异常抛出去。
             for (Config item : configs) {
+                checkRound();
                 try {
                     load(this.config = item);
                     if (!getRawSites().isEmpty()) {
@@ -427,6 +440,7 @@ public class VodConfig extends BaseConfig {
                         break;
                     }
                 } catch (Throwable e) {
+                    if (isStale()) throw e;
                     lastError = e;
                 }
             }
@@ -436,10 +450,10 @@ public class VodConfig extends BaseConfig {
             if (!found) throw new Exception("Depot has no sites");
         } catch (Throwable e) {
             // b104：整個多倉失敗 → 停用設定的桶指回原本那份
-            SiteVisibility.setDepotUrl(previousDepot);
+            if (!isStale()) SiteVisibility.setDepotUrl(previousDepot);
             throw e;
         } finally {
-            inDepot = false;
+            depotRound.remove();
         }
         // ⚠ 2026-10-16 审计修复（P1）：findOne 按 time DESC 取「当前配置」，而 Config.create()
         // 新建的子行 time=0。原先子行的激活时间戳全靠 saveCache() 的 update() 顺手补上——
@@ -450,11 +464,13 @@ public class VodConfig extends BaseConfig {
         Config.delete(config.getUrl(), VOD);
     }
 
-    private void parseConfig(Config config, JsonObject object) {
+    private void parseConfig(Config config, JsonObject object) throws Exception {
+        checkRound();
         initList(object);
         initLive(config, object);
         initWall(config, object);
         initSite(config, object);
+        checkRound();
         initParse(config, object);
         config.setLogo(Json.safeString(object, "logo"));
         config.setAssrt(Json.safeString(object, "assrt"));
@@ -498,17 +514,32 @@ public class VodConfig extends BaseConfig {
         if (sync) WallConfig.get().config(temp.update());
     }
 
-    private void initSite(Config config, JsonObject object) {
+    /** 倉口共用的 jar。曾經一載入就讓整個程式關掉的先不載（它的站點改在站點程序裡跑），不然每次開程式都閃退。 */
+    private void loadSpider(String spider) throws Exception {
+        if (com.fongmi.android.tv.api.source.SpiderGuard.isJarBlocked(spider)) return;
+        BaseLoader.get().parseJar(spider, false);
+        // 下載 jar 可能很久：這段期間又換了倉口就不要再動「目前使用的 jar」
+        checkRound();
+        BaseLoader.get().parseJar(spider, true);
+    }
+
+    private final Object commit = new Object();
+
+    private void initSite(Config config, JsonObject object) throws Exception {
         String spider = Json.safeString(object, "spider");
         // ⚠ 2026-10-16 审计修复（P1）：离线解析（loadFromCache）时跳过 parseJar ——
         // JarLoader.parseJar 在 jar 未缓存/md5 变化时会**同步下载整个 spider jar**
         // （可达数十 MB、OkHttp 30s 超时），调用链顶端是 HomeActivity#initView 主线程 ⇒ ANR。
         // 内存态重建不需要 Spider 可用，后台 load() 刷新时（offlineParsing=false）会正常装载。
-        if (!offlineParsing) BaseLoader.get().parseJar(spider, true);
-        setSites(Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new)));
+        if (!offlineParsing) loadSpider(spider);
+        List<Site> parsed = Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new));
         Map<String, Site> items = Site.findAll().stream().collect(Collectors.toMap(Site::getKey, Function.identity()));
-        getRawSites().forEach(site -> site.sync(items.get(site.getKey())));
-        setHome(config, findHome(config), false);
+        parsed.forEach(site -> site.sync(items.get(site.getKey())));
+        synchronized (commit) {
+            checkRound();
+            setSites(parsed);
+            setHome(config, findHome(config), false);
+        }
     }
 
     private void initParse(Config config, JsonObject object) {

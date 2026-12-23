@@ -233,6 +233,7 @@ final class SpiderMap {
         com.fongmi.android.tv.utils.Task.execute(() -> {
             for (Spider spider : spiders) {
                 try {
+                    if (JarLoader.isKept(spider)) continue;
                     spider.destroy();
                 } catch (Throwable e) {
                     e.printStackTrace();

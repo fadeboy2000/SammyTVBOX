@@ -76,8 +76,11 @@ public final class SpiderGuard {
             // 程式是因為記憶體不足被系統關掉的：當時在跑的站點是被連累，不記點（以前會把無辜的站點停用 7 天）
             if (com.fongmi.android.tv.utils.MemoryWatch.lastDeathWasMemory()) return;
             JsonObject object = JsonParser.parseString(text).getAsJsonObject();
-            if (object.size() == 0) return;
-            strike(object.keySet());
+            java.util.Set<String> keys = new java.util.LinkedHashSet<>(object.keySet());
+            // 首頁／jar 的紀錄：系統明確說是別的原因（強制停止、訊號 9、沒有回應）就不算
+            if (!com.fongmi.android.tv.utils.MemoryWatch.lastExitMaybeSpider()) keys.removeIf(key -> key.startsWith(HOME) || key.startsWith(JAR));
+            if (keys.isEmpty()) return;
+            strike(keys);
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -132,9 +135,45 @@ public final class SpiderGuard {
         Prefers.put(KEY, all.toString());
     }
 
+    // ---- 主程式裡跑的首頁／分類／詳情與 jar 啟動（2026-12-24 壓力測試） ------------------------------
+    // 「目前站點」的首頁在主程式裡跑，站點在原生層崩潰就整個程式關掉；重新打開又載入同一個站點，等於一直閃退。
+    // 現在一樣先登記：上次是它讓程式關掉的，之後它的首頁／分類／詳情改到站點程序（:spider）裡跑，
+    // 再崩潰也只是這一頁載入失敗；倉口的 jar 也一樣，啟動時就讓程式關掉的不再一開程式就載入。
+
+    private static final String HOME = "home:";
+    private static final String JAR = "jar:";
+
+    public static String homeId(Site site) {
+        String id = id(site);
+        return id.isEmpty() ? "" : HOME + id;
+    }
+
+    /** @param key {@code JarLoader} 用的鍵（jar 網址的 md5） */
+    public static String jarId(String key) {
+        return JAR + key;
+    }
+
+    /** 這個站點（或它的 jar）曾在主程式裡讓程式關掉：改到站點程序裡跑。 */
+    public static boolean isIsolated(Site site) {
+        if (site == null || com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) return false;
+        return isBlockedId(homeId(site)) || isBlockedId(jarId(com.github.catvod.utils.Crypto.md5(site.getJar())));
+    }
+
+    public static boolean isJarBlocked(String jar) {
+        return isBlockedId(jarId(com.github.catvod.utils.Crypto.md5(jar)));
+    }
+
+    /** 結束登記，但多留幾秒：有些站點是回傳之後才在自己的執行緒裡讓程式關掉。 */
+    public static void endLater(String key) {
+        App.post(() -> com.fongmi.android.tv.utils.Task.execute(() -> end(key)), 3000);
+    }
+
     /** 這個站點最近讓程式關掉過兩次（或單獨一次），搜尋時先略過。 */
-    public static synchronized boolean isBlocked(Site site) {
-        String key = id(site);
+    public static boolean isBlocked(Site site) {
+        return isBlockedId(id(site));
+    }
+
+    private static synchronized boolean isBlockedId(String key) {
         if (key.isEmpty()) return false;
         JsonObject all = load();
         if (!all.has(key)) return false;
@@ -144,7 +183,14 @@ public final class SpiderGuard {
     }
 
     public static void begin(Site site) {
-        String key = id(site);
+        begin(id(site));
+    }
+
+    public static void end(Site site) {
+        end(id(site));
+    }
+
+    public static void begin(String key) {
         if (key.isEmpty()) return;
         synchronized (INFLIGHT) {
             int[] count = INFLIGHT.get(key);
@@ -157,8 +203,7 @@ public final class SpiderGuard {
         }
     }
 
-    public static void end(Site site) {
-        String key = id(site);
+    public static void end(String key) {
         if (key.isEmpty()) return;
         synchronized (INFLIGHT) {
             int[] count = INFLIGHT.get(key);

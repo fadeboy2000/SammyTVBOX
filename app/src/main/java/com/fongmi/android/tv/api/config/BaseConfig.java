@@ -84,6 +84,31 @@ abstract class BaseConfig {
         return future != null && !future.isDone();
     }
 
+    /** 這條執行緒正在跑哪一輪載入；不是由 {@link #loadConfig} 進來的（例如讀快取）沒有值。 */
+    private final ThreadLocal<Integer> round = new ThreadLocal<>();
+
+    /** 這條執行緒跑的載入已經被新一輪取代。 */
+    protected boolean isStale() {
+        Integer id = round.get();
+        return id != null && id != taskId.get();
+    }
+
+    /**
+     * 套用任何結果之前呼叫：已被新一輪取代就中止。
+     * 只靠執行緒中斷不夠——下載 jar 的程式庫或站點可能把中斷吃掉，舊的一輪繼續跑完，
+     * 連續換倉口時就會把舊倉的站點蓋到新倉上（網址是新的、站點是舊的）。
+     */
+    protected void checkRound() throws InterruptedIOException {
+        if (isStale()) throw new InterruptedIOException("Canceled");
+    }
+
+    /** 作廢目前這一輪（馬上要載入另一份配置）。 */
+    protected void invalidateRound() {
+        taskId.incrementAndGet();
+        Future<?> current = future;
+        if (current != null && !current.isDone()) current.cancel(true);
+    }
+
     public void load(Callback callback) {
         int id = taskId.incrementAndGet();
         if (future != null && !future.isDone()) future.cancel(true);
@@ -93,6 +118,8 @@ abstract class BaseConfig {
 
     protected void loadConfig(int id, Config config, Callback callback) {
         try {
+            round.set(id);
+            if (isStale()) return;
             Server.get().start();
             OkHttp.cancel(getTag());
             if (skipWhenEmpty() && TextUtils.isEmpty(config.getUrl())) {
@@ -117,6 +144,7 @@ abstract class BaseConfig {
                 App.post(() -> callback.error(Notify.getError(R.string.error_config_get, e)));
             }
         } finally {
+            round.remove();
             if (taskId.get() == id) postEvent();
         }
     }

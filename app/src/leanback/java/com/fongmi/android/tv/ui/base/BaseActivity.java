@@ -92,6 +92,12 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        com.fongmi.android.tv.utils.StateGuard.trim(outState);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         // 字号档位 / 图片尺寸在别处（长辈设置页）切换后，回到前台的页面重建以应用新的全局倍率 / 新列数。

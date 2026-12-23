@@ -61,7 +61,9 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     }
 
     private String getKeyword() {
-        return getArguments().getString("keyword");
+        String text = getArguments() == null ? null : getArguments().getString("keyword");
+        // 沒帶關鍵字直接打開搜尋頁時是 null（2026-12-24 壓力測試：手機版閃退）
+        return text == null ? "" : text;
     }
 
     private boolean empty() {

@@ -441,12 +441,16 @@ public final class StressTest {
     /** 按返回鍵回到首頁；按 8 次還回不去就記下來並直接打開首頁。 */
     private static void backHome() throws Exception {
         for (int i = 0; i < 8; i++) {
+            // 換頁中途沒有任何頁面在最前面：等它換完，不然這一下返回鍵會按到首頁而離開程式
+            for (int j = 0; j < 25 && top().isEmpty(); j++) SystemClock.sleep(200);
             if ("HomeActivity".equals(top())) return;
             key(4);
             SystemClock.sleep(700);
         }
         if ("HomeActivity".equals(top())) return;
-        write("stuck", top(), object("step", now));
+        JsonObject info = object("step", now);
+        info.addProperty("windows", onMain(com.fongmi.android.tv.utils.CloudLoginWatcher::describe));
+        write("stuck", top(), info);
         open(intent("HomeActivity").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
         waitActivity("HomeActivity", 10_000);
     }
