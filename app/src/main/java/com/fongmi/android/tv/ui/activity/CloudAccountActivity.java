@@ -23,9 +23,9 @@ import android.widget.TextView;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.CloudAccount;
-import com.fongmi.android.tv.server.Server;
-import com.fongmi.android.tv.server.process.CookiePush;
+import com.fongmi.android.tv.server.CookiePush;
 import com.fongmi.android.tv.utils.CloudLoginWatcher;
+import com.fongmi.android.tv.utils.Notify;
 import com.github.catvod.utils.Prefers;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
@@ -183,14 +183,35 @@ public class CloudAccountActivity extends Activity {
 
     /** 顯示 QR 碼，等手機把 Cookie 傳過來；關掉視窗就停止接收。 */
     private void phoneCookie(CloudAccount account) {
-        Server.get().start();
         TextView info = text("", 18, Color.WHITE);
-        String url = Server.get().getAddress(false) + CookiePush.open(account, length -> {
-            info.setText(getString(R.string.cloud_phone_done, account.getName(), length));
-            info.setTextColor(0xFF7BD88F);
-            refresh();
+        CookiePush server = CookiePush.open(account, new CookiePush.Listener() {
+            @Override
+            public void onConnected() {
+                info.setText(R.string.cloud_phone_connected);
+                info.setTextColor(0xFF8FB4FF);
+            }
+
+            @Override
+            public void onSaved(int length) {
+                info.setText(getString(R.string.cloud_phone_done, account.getName(), length));
+                info.setTextColor(0xFF7BD88F);
+                refresh();
+            }
+
+            @Override
+            public void onUnreachable() {
+                info.setText(R.string.cloud_phone_unreachable);
+                info.setTextColor(0xFFFF8A80);
+            }
         });
-        info.setText(getString(R.string.cloud_phone_hint, url));
+        List<String> urls = server == null ? new ArrayList<>() : server.getUrls();
+        if (urls.isEmpty()) {
+            if (server != null) server.close();
+            Notify.show(R.string.cloud_phone_unreachable);
+            return;
+        }
+        String url = urls.get(0);
+        info.setText(getString(R.string.cloud_phone_hint, TextUtils.join("\n", urls)));
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
@@ -207,7 +228,7 @@ public class CloudAccountActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(account.getName() + " Cookie").setView(scroll).setNegativeButton(R.string.cloud_back, null).create();
-        dialog.setOnDismissListener(d -> CookiePush.close());
+        dialog.setOnDismissListener(d -> server.close());
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         dialog.show();
         phoneDialog = dialog;

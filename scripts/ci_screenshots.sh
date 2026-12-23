@@ -326,18 +326,26 @@ if [ "$FLAVOR" = "leanback" ]; then
     shot 14-cookie-1-qr 2
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cookie-qr.xml" >/dev/null 2>&1
     CCODE=$(grep -o 'cookie?c=[0-9]\{6\}' "$OUT/cookie-qr.xml" | head -1 | cut -d= -f2)
+    CPORT=$(grep -o ':[0-9]*/cookie?c=' "$OUT/cookie-qr.xml" | head -1 | tr -dc '0-9')
+    adb forward "tcp:$CPORT" "tcp:$CPORT"
+    # redir 走模擬器的網路卡（不是機器內部的 127.0.0.1），跟手機從 Wi-Fi 連進來一樣
+    adb emu redir add "tcp:18866:$CPORT"
     CTEXT=$(python3 -c "print(('__pus=ab+/%3D&x; '*600)[:9000-1]+'z', end='')")
     {
       echo "code: $CCODE"
-      echo "page: $(curl -s --max-time 10 "http://127.0.0.1:9978/cookie?c=$CCODE" | grep -c '夸克網盤 Cookie')"
-      echo "wrong code: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=x" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:9978/cookie)"
-      echo "truncated: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=9001" --data-urlencode "text=$CTEXT" http://127.0.0.1:9978/cookie)"
-      echo "saved (expect 9000): $(curl -s --max-time 10 -d "c=$CCODE" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:9978/cookie)"
+      echo "from network card: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:18866/cookie?c=$CCODE")"
+      adb exec-out screencap -p > "$OUT/14-cookie-1b-connected.png"
+      # 手機先連上、隔 3 秒才送出要求也要能開（舊版 0.5 秒就斷線）
+      echo "slow phone: $( (sleep 3; printf 'GET /cookie?c=%s HTTP/1.1\r\nHost: tv\r\nConnection: close\r\n\r\n' "$CCODE"; sleep 2) | timeout 12 nc 127.0.0.1 18866 | head -1)"
+      echo "page: $(curl -s --max-time 10 "http://127.0.0.1:$CPORT/cookie?c=$CCODE" | grep -c '夸克網盤 Cookie')"
+      echo "wrong code: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=x" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:$CPORT/cookie)"
+      echo "truncated: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=9001" --data-urlencode "text=$CTEXT" http://127.0.0.1:$CPORT/cookie)"
+      echo "saved (expect 9000): $(curl -s --max-time 10 -d "c=$CCODE" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:$CPORT/cookie)"
     } | tee "$OUT/cookie-check.txt"
     shot 14-cookie-2-done 2
     key KEYCODE_BACK
     sleep 1
-    echo "after close: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=1" -d "text=a" http://127.0.0.1:9978/cookie)" | tee -a "$OUT/cookie-check.txt"
+    echo "after close: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' -d "c=$CCODE" -d "len=1" -d "text=a" http://127.0.0.1:$CPORT/cookie)" | tee -a "$OUT/cookie-check.txt"
     shot 14-cookie-3-list 1
     # 最後一列 B 站：選單只有 Cookie、沒有帳號密碼，第一項就是用手機傳送
     key KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN
