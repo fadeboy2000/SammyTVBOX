@@ -1961,7 +1961,7 @@
     <string name="self_test_stopped">已停止：測了 %1$d 個站點，隱藏 %2$d 個。\n\n按任何鍵離開</string>
     <string name="self_test_none">目前沒有可以測試的倉口。\n\n按任何鍵離開</string>
     <string name="cloud_account">雲盤帳號</string>
-    <string name="cloud_account_hint">有些站點會跳出「XX雲盤登錄」或要你輸入 Cookie 的視窗。在這裡填一次就會永遠記住，之後自動幫你填好。\n沒有帳號的雲盤選「沒有帳號，略過」：它的登入視窗會自動關掉，需要它的站點也不再出現在「換站點」清單。\n密碼和 Cookie 會加密存在這台機器上。</string>
+    <string name="cloud_account_hint">有些站點會跳出「XX雲盤登錄」或要你輸入 Cookie 的視窗。在這裡填一次就會永遠記住，之後自動幫你填好。\n沒有帳號的雲盤選「沒有帳號，略過」：它的登入視窗會自動關掉，需要它的站點也不再出現在「換站點」清單。\n密碼和 Cookie 會加密存在這台機器上；B 站的 Cookie 會另外交給 B 站站點使用。</string>
     <string name="cloud_auto_close">自動關掉站點跳出的視窗（登入、匯入、關注列表…）：%s</string>
     <string name="cloud_on">開</string>
     <string name="cloud_off">關</string>
@@ -1969,9 +1969,15 @@
     <string name="cloud_status_skip">略過（沒有帳號）</string>
     <string name="cloud_status_account">帳號 %s</string>
     <string name="cloud_status_cookie">已填 Cookie</string>
+    <string name="cloud_bili_ok">，登入有效（%s）</string>
+    <string name="cloud_bili_vip">，登入有效（%s，大會員）</string>
+    <string name="cloud_bili_expired">，但 B 站說沒有登入：Cookie 已經過期或不完整，請重新傳送</string>
+    <string name="cloud_bili_incomplete">，但少了 SESSDATA 這一段，無法登入，請重新複製整串 Cookie</string>
     <string name="cloud_fill_account">填帳號、密碼</string>
     <string name="cloud_phone_cookie">用手機傳送 Cookie（掃 QR 碼，不限字數）</string>
-    <string name="cloud_phone_hint">1. 手機連上跟這台機器同一個 Wi-Fi\n2. 用手機相機掃 QR 碼\n3. 貼上 Cookie，按「傳送到電視」\n\n掃不到就在手機瀏覽器輸入：\n%s</string>
+    <string name="cloud_phone_hint">1. 手機連上跟這台機器同一個 Wi-Fi\n2. 用手機相機掃 QR 碼\n3. 貼上 Cookie，按「傳送到電視」\n\n掃了打不開：關掉手機的 VPN，用手機瀏覽器（iPhone 用 Safari）直接輸入\n%s</string>
+    <string name="cloud_phone_connected">✓ 手機已經連上。\n\n請在手機上貼上 Cookie，再按「傳送到電視」。</string>
+    <string name="cloud_phone_unreachable">這台機器目前沒有可用的區域網路，手機連不進來。請檢查網路連線，再重新打開這個畫面。</string>
     <string name="cloud_phone_done">✓ 已收到 %1$s Cookie，共 %2$d 字，已經存好。\n\n可以按「返回」了。</string>
     <string name="cloud_fill_cookie">在這裡直接輸入 Cookie</string>
     <string name="cloud_skip">沒有帳號，略過</string>

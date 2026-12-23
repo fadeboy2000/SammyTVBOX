@@ -99,6 +99,11 @@ public class BaseLoader {
         trim(false);
     }
 
+    /** 帳號換了：符合的 JAR 站點下次使用時重新建立，不必重開 App。可能要等站點建立完，在背景呼叫。 */
+    public void forget(java.util.function.Predicate<String> api) {
+        for (Site site : new ArrayList<>(VodConfig.get().getSites())) if (isCsp(site.getApi()) && api.test(site.getApi())) jarLoader.forget(site.getKey(), site.getJar());
+    }
+
     public Spider getSpider(String key) {
         Site site = VodConfig.get().getSite(key);
         Live live = LiveConfig.get().getLive(key);

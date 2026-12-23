@@ -66,6 +66,11 @@ public class JarLoader {
         return spiders.has(Crypto.md5(jar) + key);
     }
 
+    /** 摘下一個站點，下次使用時重新建立。同 jar 的站點共用靜態資源，所以不 destroy()。 */
+    void forget(String key, String jar) {
+        spiders.remove(Crypto.md5(jar) + key);
+    }
+
     public void setRecent(String recent) {
         this.recent = recent;
     }

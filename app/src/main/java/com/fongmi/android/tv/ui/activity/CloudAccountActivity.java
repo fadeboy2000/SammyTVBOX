@@ -21,17 +21,20 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.CloudAccount;
-import com.fongmi.android.tv.server.Server;
-import com.fongmi.android.tv.server.process.CookiePush;
+import com.fongmi.android.tv.server.CookiePush;
 import com.fongmi.android.tv.utils.CloudLoginWatcher;
+import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.utils.Prefers;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -91,6 +94,7 @@ public class CloudAccountActivity extends Activity {
         }
         refresh();
         toggle.requestFocus();
+        checkCookie(this::refresh);
     }
 
     private TextView text(String value, int sp, int color) {
@@ -138,13 +142,25 @@ public class CloudAccountActivity extends Activity {
         if (a.isSkipped()) return getString(R.string.cloud_status_skip);
         List<String> parts = new ArrayList<>();
         if (a.hasAccount()) parts.add(getString(R.string.cloud_status_account, a.getUser()));
-        if (a.hasCookie()) parts.add(getString(R.string.cloud_status_cookie));
+        if (a.hasCookie()) parts.add(getString(R.string.cloud_status_cookie) + a.getCookieStatus());
         return parts.isEmpty() ? getString(R.string.cloud_status_none) : TextUtils.join("、", parts);
+    }
+
+    /** 在背景確認已存的 Cookie 還能不能登入，好了再更新畫面。 */
+    private void checkCookie(Runnable done) {
+        Task.execute(() -> {
+            for (CloudAccount account : CloudAccount.ALL) if (account.hasCookie()) account.checkCookie();
+            App.post(() -> {
+                if (!isFinishing() && !isDestroyed()) done.run();
+            });
+        });
     }
 
     private void choose(CloudAccount account) {
         String[] items = {getString(R.string.cloud_fill_account), getString(R.string.cloud_phone_cookie), getString(R.string.cloud_fill_cookie), getString(R.string.cloud_skip), getString(R.string.cloud_clear)};
-        new AlertDialog.Builder(this).setTitle(account.getName()).setItems(items, (dialog, which) -> {
+        int first = account.isCookieOnly() ? 1 : 0;
+        new AlertDialog.Builder(this).setTitle(account.getName()).setItems(Arrays.copyOfRange(items, first, items.length), (dialog, index) -> {
+            int which = index + first;
             if (which == 0) inputAccount(account);
             else if (which == 1) phoneCookie(account);
             else if (which == 2) inputCookie(account);
@@ -180,14 +196,39 @@ public class CloudAccountActivity extends Activity {
 
     /** 顯示 QR 碼，等手機把 Cookie 傳過來；關掉視窗就停止接收。 */
     private void phoneCookie(CloudAccount account) {
-        Server.get().start();
         TextView info = text("", 18, Color.WHITE);
-        String url = Server.get().getAddress(false) + CookiePush.open(account, length -> {
-            info.setText(getString(R.string.cloud_phone_done, account.getName(), length));
-            info.setTextColor(0xFF7BD88F);
-            refresh();
+        CookiePush server = CookiePush.open(account, new CookiePush.Listener() {
+            @Override
+            public void onConnected() {
+                info.setText(R.string.cloud_phone_connected);
+                info.setTextColor(0xFF8FB4FF);
+            }
+
+            @Override
+            public void onSaved(int length) {
+                info.setText(getString(R.string.cloud_phone_done, account.getName(), length));
+                info.setTextColor(0xFF7BD88F);
+                refresh();
+                checkCookie(() -> {
+                    refresh();
+                    if (!account.getCookieStatus().isEmpty()) info.setText(getString(R.string.cloud_phone_done, account.getName(), length) + "\n\n" + account.getCookieStatus().substring(1));
+                });
+            }
+
+            @Override
+            public void onUnreachable() {
+                info.setText(R.string.cloud_phone_unreachable);
+                info.setTextColor(0xFFFF8A80);
+            }
         });
-        info.setText(getString(R.string.cloud_phone_hint, url));
+        List<String> urls = server == null ? new ArrayList<>() : server.getUrls();
+        if (urls.isEmpty()) {
+            if (server != null) server.close();
+            Notify.show(R.string.cloud_phone_unreachable);
+            return;
+        }
+        String url = urls.get(0);
+        info.setText(getString(R.string.cloud_phone_hint, TextUtils.join("\n", urls)));
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
@@ -204,7 +245,7 @@ public class CloudAccountActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(account.getName() + " Cookie").setView(scroll).setNegativeButton(R.string.cloud_back, null).create();
-        dialog.setOnDismissListener(d -> CookiePush.close());
+        dialog.setOnDismissListener(d -> server.close());
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         dialog.show();
         phoneDialog = dialog;
@@ -237,6 +278,7 @@ public class CloudAccountActivity extends Activity {
             String c = cookie.getText().toString().trim();
             if (!c.isEmpty()) account.saveCookie(c);
             refresh();
+            checkCookie(this::refresh);
         }).setNegativeButton(R.string.cloud_back, null).show();
     }
 }

@@ -40,7 +40,8 @@ public class CloudAccount {
             new CloudAccount("baidu", "百度網盤", "百度", "baidu"),
             new CloudAccount("ali", "阿里雲盤", "阿里", "aliyun", "alipan"),
             new CloudAccount("yidong", "移動雲盤", "移动", "移動", "139", "caiyun"),
-            new CloudAccount("pan123", "123雲盤", "123")
+            new CloudAccount("pan123", "123雲盤", "123"),
+            new CloudAccount("bili", "B 站（嗶哩嗶哩）", "哔哩", "嗶哩", "bili", "b站")
     );
 
     private static final String KEY_PREFIX = "cloud_account_";
@@ -62,6 +63,39 @@ public class CloudAccount {
 
     public String getName() {
         return name;
+    }
+
+    private boolean isBili() {
+        return key.equals("bili");
+    }
+
+    /** 只能用 Cookie 登入，沒有帳號密碼可填。 */
+    public boolean isCookieOnly() {
+        return isBili();
+    }
+
+    static CloudAccount bili() {
+        for (CloudAccount a : ALL) if (a.isBili()) return a;
+        throw new IllegalStateException();
+    }
+
+    /** 建立站點前呼叫：B 站站點帶上使用者存的 Cookie（{@link BiliCookie}），其他站點的設定原樣傳回。 */
+    public static String applyCookie(String api, String ext) {
+        try {
+            return BiliCookie.isBili(api) ? BiliCookie.applyExt(ext) : ext;
+        } catch (Throwable e) {
+            return ext;
+        }
+    }
+
+    /** 已存 Cookie 的檢查結果（目前只有 B 站）；沒有就是空字串。 */
+    public String getCookieStatus() {
+        return isBili() ? BiliCookie.getStatus() : "";
+    }
+
+    /** 重新確認 Cookie 還能不能登入。會連網，要在背景呼叫。 */
+    public void checkCookie() {
+        if (isBili()) BiliCookie.check();
     }
 
     private JsonObject read() {
@@ -113,6 +147,13 @@ public class CloudAccount {
     /** 存好後讀回來比對，回傳是不是一字不差（夸克的 Cookie 有幾千字，不能默默少一截）。 */
     public boolean saveCookie(String cookie) {
         String text = cookie == null ? "" : cookie.trim();
+        if (isBili()) text = BiliCookie.normalize(text);
+        boolean saved = storeCookie(text);
+        if (isBili()) BiliCookie.changed();
+        return saved;
+    }
+
+    private boolean storeCookie(String text) {
         putCookie(encrypt(text));
         if (text.equals(getCookie())) return true;
         // 這台機器的 Keystore 加得了密卻解不開：改用跟加密失敗時一樣的編碼存法
@@ -131,10 +172,12 @@ public class CloudAccount {
         JsonObject o = new JsonObject();
         o.addProperty("skip", true);
         Prefers.put(KEY_PREFIX + key, o.toString());
+        if (isBili()) BiliCookie.changed();
     }
 
     public void clear() {
         Prefers.remove(KEY_PREFIX + key);
+        if (isBili()) BiliCookie.changed();
     }
 
     /** 登入框標題（例如「天翼云盘登录」）是不是這個雲盤的。 */
@@ -142,6 +185,7 @@ public class CloudAccount {
         if (TextUtils.isEmpty(title)) return false;
         String t = title.toLowerCase(Locale.ROOT);
         String head = words[0].toLowerCase(Locale.ROOT);
+        if (isBili()) for (String word : words) if (t.contains(word)) return true;
         return t.contains(head) || (key.equals("pan123") && t.contains("123"));
     }
 
