@@ -163,9 +163,9 @@ public final class SpiderGuard {
         return isBlockedId(jarId(com.github.catvod.utils.Crypto.md5(jar)));
     }
 
-    /** 結束登記，但多留幾秒：有些站點是回傳之後才在自己的執行緒裡讓程式關掉。 */
+    /** 結束登記，但多留 15 秒：有些站點是回傳之後才在自己的執行緒裡讓程式關掉（壓力測試看到 5～7 秒後）。 */
     public static void endLater(String key) {
-        App.post(() -> com.fongmi.android.tv.utils.Task.execute(() -> end(key)), 3000);
+        App.post(() -> com.fongmi.android.tv.utils.Task.execute(() -> end(key)), 15_000);
     }
 
     /** 這個站點最近讓程式關掉過兩次（或單獨一次），搜尋時先略過。 */

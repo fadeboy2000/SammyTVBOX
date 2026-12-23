@@ -274,7 +274,8 @@ public class LiveConfig extends BaseConfig {
     private void initLive(Config config, JsonObject object, boolean allowLoader) {
         String spider = Json.safeString(object, "spider");
         // 离线态跳过：见 parse(JsonObject, boolean) 的说明（同步下载 jar ⇒ 主线程 ANR）
-        if (allowLoader) BaseLoader.get().parseJar(spider, false);
+        // 曾經一載入就讓程式關掉的 jar 也略過：點播那邊略過、這裡又載入，還是一開程式就閃退
+        if (allowLoader && !com.fongmi.android.tv.api.source.SpiderGuard.isJarBlocked(spider)) BaseLoader.get().parseJar(spider, false);
         setLives(Json.safeListElement(object, "lives").stream().map(e -> Live.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new)));
         Map<String, Live> items = Live.findAll().stream().collect(Collectors.toMap(Live::getName, Function.identity()));
         getLives().forEach(live -> live.sync(items.get(live.getName())));
