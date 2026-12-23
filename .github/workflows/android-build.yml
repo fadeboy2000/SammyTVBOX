@@ -13,6 +13,10 @@ on:
         description: "截圖前要載入的點播配置網址（選填）"
         required: false
         default: ""
+      stress:
+        description: "編完後跑操作壓力測試（全部倉口與站點，約 1 小時）；填 1 才跑"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -136,7 +140,8 @@ jobs:
           fi
 
       - name: Publish update releases
-        if: steps.base.outputs.publish == 'true'
+        # 提交說明含 [不發版] ⇒ 只編譯、測試，不發自動更新版本（壓力測試還在改的時候用）
+        if: steps.base.outputs.publish == 'true' && !contains(github.event.head_commit.message || '', '[不發版]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -223,3 +228,46 @@ jobs:
           git add -A
           git commit -m "Screenshots for ${GITHUB_SHA::7}"
           git push -f origin HEAD:screenshots
+
+  # 操作壓力測試：提交說明含 [壓力測試]，或手動執行時 stress 填 1。
+  # 0~15：電視版，每台 4 個倉口 + 總倉口的一段站點；16、17：手機版；18、19：電視版長時間亂按。
+  stress:
+    needs: build
+    if: contains(github.event.head_commit.message || '', '[壓力測試]') || github.event.inputs.stress == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Stress
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: ${{ (matrix.part == 16 || matrix.part == 17) && 'pixel_6' || 'tv_1080p' }}
+          disable-animations: true
+          script: bash scripts/ci_stress.sh ${{ matrix.part }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-${{ matrix.part }}
+          path: stress/
+          if-no-files-found: ignore

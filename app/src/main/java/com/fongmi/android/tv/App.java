@@ -149,6 +149,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         }, "db-warmup").start();
         com.fongmi.android.tv.api.source.SourceManager.get().start();
         com.fongmi.android.tv.utils.problem.ProblemUpload.start();
+        // 只有 CI 模擬器設了系統屬性才會動（操作壓力測試）
+        com.fongmi.android.tv.api.source.StressTest.maybeStart();
     }
 
     /**
