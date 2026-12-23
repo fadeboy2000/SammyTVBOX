@@ -74,23 +74,28 @@ public class CloudAccount {
         return isBili();
     }
 
-    /**
-     * B 站站點的 Cookie 不是跳視窗問，而是寫在站點設定的 ext.cookie：有存 B 站 Cookie 就換成使用者自己的。
-     * 只改本來就有 cookie 欄位的 csp_Bili* 站點，其他站點的設定原樣傳回。
-     */
+    static CloudAccount bili() {
+        for (CloudAccount a : ALL) if (a.isBili()) return a;
+        throw new IllegalStateException();
+    }
+
+    /** 建立站點前呼叫：B 站站點帶上使用者存的 Cookie（{@link BiliCookie}），其他站點的設定原樣傳回。 */
     public static String applyCookie(String api, String ext) {
         try {
-            if (!api.startsWith("csp_Bili") || !ext.startsWith("{")) return ext;
-            JsonObject o = JsonParser.parseString(ext).getAsJsonObject();
-            if (!o.has("cookie")) return ext;
-            for (CloudAccount a : ALL) {
-                if (!a.isBili() || !a.hasCookie()) continue;
-                o.addProperty("cookie", a.getCookie());
-                return o.toString();
-            }
-        } catch (Throwable ignored) {
+            return BiliCookie.isBili(api) ? BiliCookie.applyExt(ext) : ext;
+        } catch (Throwable e) {
+            return ext;
         }
-        return ext;
+    }
+
+    /** 已存 Cookie 的檢查結果（目前只有 B 站）；沒有就是空字串。 */
+    public String getCookieStatus() {
+        return isBili() ? BiliCookie.getStatus() : "";
+    }
+
+    /** 重新確認 Cookie 還能不能登入。會連網，要在背景呼叫。 */
+    public void checkCookie() {
+        if (isBili()) BiliCookie.check();
     }
 
     private JsonObject read() {
@@ -142,6 +147,13 @@ public class CloudAccount {
     /** 存好後讀回來比對，回傳是不是一字不差（夸克的 Cookie 有幾千字，不能默默少一截）。 */
     public boolean saveCookie(String cookie) {
         String text = cookie == null ? "" : cookie.trim();
+        if (isBili()) text = BiliCookie.normalize(text);
+        boolean saved = storeCookie(text);
+        if (isBili()) BiliCookie.changed();
+        return saved;
+    }
+
+    private boolean storeCookie(String text) {
         putCookie(encrypt(text));
         if (text.equals(getCookie())) return true;
         // 這台機器的 Keystore 加得了密卻解不開：改用跟加密失敗時一樣的編碼存法
@@ -160,10 +172,12 @@ public class CloudAccount {
         JsonObject o = new JsonObject();
         o.addProperty("skip", true);
         Prefers.put(KEY_PREFIX + key, o.toString());
+        if (isBili()) BiliCookie.changed();
     }
 
     public void clear() {
         Prefers.remove(KEY_PREFIX + key);
+        if (isBili()) BiliCookie.changed();
     }
 
     /** 登入框標題（例如「天翼云盘登录」）是不是這個雲盤的。 */

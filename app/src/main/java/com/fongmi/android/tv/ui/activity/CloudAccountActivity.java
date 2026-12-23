@@ -21,11 +21,13 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.CloudAccount;
 import com.fongmi.android.tv.server.CookiePush;
 import com.fongmi.android.tv.utils.CloudLoginWatcher;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.utils.Prefers;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
@@ -92,6 +94,7 @@ public class CloudAccountActivity extends Activity {
         }
         refresh();
         toggle.requestFocus();
+        checkCookie(this::refresh);
     }
 
     private TextView text(String value, int sp, int color) {
@@ -139,8 +142,18 @@ public class CloudAccountActivity extends Activity {
         if (a.isSkipped()) return getString(R.string.cloud_status_skip);
         List<String> parts = new ArrayList<>();
         if (a.hasAccount()) parts.add(getString(R.string.cloud_status_account, a.getUser()));
-        if (a.hasCookie()) parts.add(getString(R.string.cloud_status_cookie));
+        if (a.hasCookie()) parts.add(getString(R.string.cloud_status_cookie) + a.getCookieStatus());
         return parts.isEmpty() ? getString(R.string.cloud_status_none) : TextUtils.join("、", parts);
+    }
+
+    /** 在背景確認已存的 Cookie 還能不能登入，好了再更新畫面。 */
+    private void checkCookie(Runnable done) {
+        Task.execute(() -> {
+            for (CloudAccount account : CloudAccount.ALL) if (account.hasCookie()) account.checkCookie();
+            App.post(() -> {
+                if (!isFinishing() && !isDestroyed()) done.run();
+            });
+        });
     }
 
     private void choose(CloudAccount account) {
@@ -196,6 +209,10 @@ public class CloudAccountActivity extends Activity {
                 info.setText(getString(R.string.cloud_phone_done, account.getName(), length));
                 info.setTextColor(0xFF7BD88F);
                 refresh();
+                checkCookie(() -> {
+                    refresh();
+                    if (!account.getCookieStatus().isEmpty()) info.setText(getString(R.string.cloud_phone_done, account.getName(), length) + "\n\n" + account.getCookieStatus().substring(1));
+                });
             }
 
             @Override
@@ -261,6 +278,7 @@ public class CloudAccountActivity extends Activity {
             String c = cookie.getText().toString().trim();
             if (!c.isEmpty()) account.saveCookie(c);
             refresh();
+            checkCookie(this::refresh);
         }).setNegativeButton(R.string.cloud_back, null).show();
     }
 }

@@ -354,8 +354,27 @@ if [ "$FLAVOR" = "leanback" ]; then
     shot 14-cookie-5-bili-menu 1
     key KEYCODE_DPAD_CENTER
     shot 14-cookie-6-bili-qr 2
+    # 送一串假的 B 站 Cookie：要寫進 B 站站點會讀的三個檔案，電視要說這串不能登入；清除後三個檔案要消失
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/cookie-qr.xml" >/dev/null 2>&1
+    CCODE=$(grep -o 'cookie?c=[0-9]\{6\}' "$OUT/cookie-qr.xml" | head -1 | cut -d= -f2)
+    CPORT=$(grep -o ':[0-9]*/cookie?c=' "$OUT/cookie-qr.xml" | head -1 | tr -dc '0-9')
+    adb forward "tcp:$CPORT" "tcp:$CPORT"
+    CTEXT="SESSDATA=ci-fake%2C1%2Cfake; bili_jct=ci-fake; DedeUserID=1"
+    bili_files() {
+      echo "$1: cache=$(adb shell run-as com.fongmi.android.tv cat cache/bilibili_user 2>/dev/null | grep -c SESSDATA) TV=$(adb shell cat /sdcard/TV/.bilibili 2>/dev/null | grep -c SESSDATA) TVData=$(adb shell cat /sdcard/TVData/cookie/.bilibili 2>/dev/null | grep -c SESSDATA)"
+    }
+    {
+      echo "bili saved (expect ${#CTEXT}): $(curl -s --max-time 10 -d "c=$CCODE" -d "len=${#CTEXT}" --data-urlencode "text=$CTEXT" http://127.0.0.1:$CPORT/cookie)"
+      sleep 12
+      bili_files "bili files after save (expect 1 1 1)"
+    } | tee -a "$OUT/cookie-check.txt"
+    shot 14-cookie-7-bili-done 1
     key KEYCODE_BACK
-    sleep 1
+    shot 14-cookie-8-bili-status 1
+    key KEYCODE_DPAD_CENTER KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_CENTER
+    sleep 3
+    bili_files "bili files after clear (expect 0 0 0)" | tee -a "$OUT/cookie-check.txt"
+    shot 14-cookie-9-bili-clear 1
     key KEYCODE_BACK
     sleep 2
   fi
