@@ -112,7 +112,7 @@ abstract class BaseConfig {
     public void load(Callback callback) {
         int id = taskId.incrementAndGet();
         if (future != null && !future.isDone()) future.cancel(true);
-        future = Task.submit(() -> loadConfig(id, config, callback));
+        future = Task.submitConfig(() -> loadConfig(id, config, callback));
         callback.start();
     }
 

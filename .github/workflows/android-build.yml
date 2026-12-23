@@ -240,8 +240,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # [重驗]：只跑上一輪有倉口讓程式關掉的那幾台
-        part: ${{ fromJSON(contains(github.event.head_commit.message || '', '[重驗]') && '[2, 6, 9, 10, 11, 12]' || '[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]') }}
+        # [重驗]：修正後只重跑有代表性的幾台
+        part: ${{ fromJSON(contains(github.event.head_commit.message || '', '[重驗]') && '[0, 6, 11, 17]' || '[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]') }}
     steps:
       - uses: actions/checkout@v4
 

@@ -190,7 +190,15 @@ public final class StressTest {
                 latch.countDown();
             }
         }));
-        latch.await(120, TimeUnit.SECONDS);
+        if (!latch.await(120, TimeUnit.SECONDS)) {
+            StringBuilder stacks = new StringBuilder();
+            for (java.util.Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+                if (!e.getKey().getName().startsWith("pool-") || stacks.length() > 12_000) continue;
+                stacks.append("## ").append(e.getKey().getName()).append('\n');
+                for (int i = 0; i < Math.min(14, e.getValue().length); i++) stacks.append(e.getValue()[i]).append('\n');
+            }
+            write("threads", url, object("stack", stacks.toString()));
+        }
         SystemClock.sleep(1500);
         return error.get();
     }
