@@ -3,6 +3,7 @@ name: Search stress test (emulator)
 # 搜尋反覆測試（scripts/ci_search.sh）。和編譯流程分開，之後再推送也不會把跑到一半的測試取消。
 # 提交說明含 [搜尋短測]：總倉口 10 個片名各 30 輪 + 20 個倉口各 10 個片名 1 輪（約 1.5 小時）
 # 提交說明含 [搜尋操作測]：搜尋還在跑就按方向鍵、開影片、返回改搜、程式中途被關掉（約 1.5 小時）
+# 提交說明含 [干擾測試]：同樣的步驟，過程中隨機斷網、待機、按首頁鍵、記憶體不足、搜尋程序被關掉（記憶體只給 1.5GB）
 # 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
 on:
   push:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    if: contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -41,6 +42,11 @@ jobs:
               jobs = [{"name": f"busy-merged-{w}", "args": f"-1 {w} 1 15 130 busy"} for w in range(10)]
               jobs += [{"name": f"busy-depot{d}", "args": f"{d} 0 10 1 90 busy"} for d in (4, 8, 15, 18, 19)]
               jobs += [{"name": f"depot{d}", "args": f"{d} 0 10 2 120"} for d in (9, 13, 16, 20, 21)]
+          if "[干擾測試]" in os.environ["MESSAGE"]:
+              jobs = [{"name": f"chaos-merged-{w}", "args": f"-1 {w} 1 25 200 mix chaos", "ram": "1536M"} for w in range(10)]
+              jobs += [{"name": f"chaos-depot{d}", "args": f"{d} 0 10 6 200 mix chaos", "ram": "1536M"} for d in range(1, 20, 2)]
+              # 長測時倉口回傳亂碼、沒跑完的部分補跑
+              jobs.append({"name": "depot2-3b", "args": "2 3 3 30 320 mix"})
           print("matrix=" + json.dumps(jobs))
           PY
 
@@ -109,6 +115,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: tv_1080p
+          ram-size: ${{ matrix.job.ram || '2048M' }}
           disable-animations: true
           script: bash scripts/ci_search.sh ${{ matrix.job.args }}
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 搜尋反覆測試：搜尋 → 等全部站點跑完 → 方向鍵來回瀏覽 → 打開一部確認能播。
-# 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘> [busy]
+# 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘> [busy|mix] [chaos]
 # 結果：search/stress.jsonl（每輪一行，issues 為空 = 順利）、search/deaths.txt、search/hang-*.png
 set -u
 MINUTES=$5
@@ -37,7 +37,24 @@ death() {
   } >> "$OUT/deaths.txt" 2>&1
 }
 
+# 干擾：每隔 40～100 秒隨機來一次平常會遇到的狀況。紀錄在 chaos.txt，方便和每輪結果對時間
+chaos() {
+  sleep 120
+  while sleep $((40 + RANDOM % 60)); do
+    case $((RANDOM % 6)) in
+      0) WHAT="斷網 20 秒"; adb shell "svc wifi disable; svc data disable"; sleep 20; adb shell "svc wifi enable; svc data enable";;
+      1) WHAT="待機 8 秒"; adb shell input keyevent 223; sleep 8; adb shell "input keyevent 224; wm dismiss-keyguard";;
+      2) WHAT="按首頁鍵再打開"; adb shell input keyevent 3; sleep 6; launch;;
+      3) WHAT="系統說記憶體不足"; adb shell am send-trim-memory "$PKG" RUNNING_CRITICAL;;
+      4) WHAT="搜尋程序被關掉"; adb shell "run-as $PKG sh -c 'kill -9 \$(pidof $PKG:spider)'";;
+      5) WHAT="網路很慢 30 秒"; adb emu network speed edge; sleep 30; adb emu network speed full;;
+    esac >/dev/null 2>&1
+    echo "$(date +%s) $WHAT" >> "$OUT/chaos.txt"
+  done
+}
+
 launch
+[ "${7:-}" = "chaos" ] && { chaos & }
 END=$(( $(date +%s) + MINUTES * 60 ))
 LAST=""; SAME=0; AWAY=0
 while [ "$(date +%s)" -lt "$END" ]; do
@@ -69,6 +86,7 @@ adb pull "$DIR/stress.jsonl" "$OUT/stress.jsonl" >/dev/null 2>&1
 adb exec-out screencap -p > "$OUT/end.png"
 adb shell run-as "$PKG" cat files/exit_log.txt > "$OUT/exit_log.txt" 2>/dev/null
 adb shell run-as "$PKG" cat files/last_crash.txt > "$OUT/last_crash.txt" 2>/dev/null
+kill %2 2>/dev/null
 gzip -f "$OUT/logcat.txt"
 grep -c '"kind":"round".*"ev":"end"\|"ev":"end".*"kind":"round"' "$OUT/stress.jsonl"
 exit 0
