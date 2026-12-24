@@ -478,7 +478,20 @@ public final class StressTest {
         SystemClock.sleep(250);
     }
 
+    /** 最近按過的鍵，發生事情時一起記下來。 */
+    private static final java.util.Deque<Integer> keys = new java.util.concurrent.ConcurrentLinkedDeque<>();
+
+    /** 測試時記下一件值得注意的事（平常什麼都不做）。 */
+    public static void event(String name) {
+        if (log == null) return;
+        JsonObject out = object("step", now);
+        out.addProperty("keys", keys.toString());
+        write("event", name, out);
+    }
+
     static void send(int code) {
+        keys.addLast(code);
+        if (keys.size() > 15) keys.pollFirst();
         try {
             input.sendKeyDownUpSync(code);
         } catch (Throwable ignored) {

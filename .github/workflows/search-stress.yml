@@ -38,10 +38,9 @@ jobs:
               else:
                   jobs.append({"name": f"depot{d}", "args": f"{d} 0 10 1 90"})
           if "[搜尋操作測]" in os.environ["MESSAGE"]:
-              jobs = [{"name": f"busy-merged-{w}", "args": f"-1 {w} 1 12 120 busy"} for w in range(10)]
+              jobs = [{"name": f"busy-merged-{w}", "args": f"-1 {w} 1 15 130 busy"} for w in range(10)]
               jobs += [{"name": f"busy-depot{d}", "args": f"{d} 0 10 1 90 busy"} for d in (4, 8, 15, 18, 19)]
-              # 備用倉口：先確認載得到，用來替補連不到的倉口
-              jobs += [{"name": f"depot{d}", "args": f"{d} 0 10 1 90"} for d in range(20, 26)]
+              jobs += [{"name": f"depot{d}", "args": f"{d} 0 10 2 120"} for d in (9, 13, 16, 20, 21)]
           print("matrix=" + json.dumps(jobs))
           PY
 
