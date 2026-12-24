@@ -226,7 +226,7 @@ final class SearchStress {
             return null;
         });
         if (!StressTest.waitActivity("CollectActivity", 10_000)) {
-            issues.add("結果頁打不開");
+            issues.add("結果頁打不開：" + StressTest.top() + " " + StressTest.onMain(SearchStress::screenText) + " " + StressTest.takeNotes());
             return false;
         }
         return true;

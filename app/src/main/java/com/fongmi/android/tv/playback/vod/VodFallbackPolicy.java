@@ -373,6 +373,8 @@ class VodFallbackPolicy {
             nextSource();
             return;
         }
+        // 找其他站點可能要二、三十秒，先說一聲，不要只有轉圈
+        Notify.show(R.string.detail_switch_searching);
         search(host.getVodName());
     }
 

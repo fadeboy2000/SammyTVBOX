@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public class Task {
 
     private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-    private static final ListeningExecutorService executor = MoreExecutors.listeningDecorator(new ElasticPool(5, 21, scheduler));
+    private static final ListeningExecutorService executor = MoreExecutors.listeningDecorator(new ElasticPool(5, 31, scheduler));
     private static final ListeningExecutorService largeExecutor = MoreExecutors.listeningDecorator(new ElasticPool(20, 32, scheduler));
     /** 載入倉口／直播設定專用：不和站點的工作排隊，站點卡住時也一定能換倉口。 */
     private static final ListeningExecutorService configExecutor = MoreExecutors.listeningDecorator(Executors.newCachedThreadPool());

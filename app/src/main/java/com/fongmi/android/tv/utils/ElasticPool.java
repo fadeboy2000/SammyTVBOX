@@ -48,7 +48,9 @@ final class ElasticPool extends ThreadPoolExecutor {
             if (getCorePoolSize() > base) setCorePoolSize(base);
             return;
         }
-        int size = getCorePoolSize();
+        // 已經卡住的執行緒比基本數量多時，從實際忙碌的數量往上加；只從基本數量慢慢加的話，
+        // 每次都要等十幾秒才真的多出一條（2026-12-24 反覆測試：打開影片一直轉圈）
+        int size = Math.max(getCorePoolSize(), getActiveCount());
         if (getCompletedTaskCount() == done && size < limit) {
             android.util.Log.w("ElasticPool", "all " + size + " threads busy, queue=" + getQueue().size());
             setCorePoolSize(Math.min(limit, size + STEP));
