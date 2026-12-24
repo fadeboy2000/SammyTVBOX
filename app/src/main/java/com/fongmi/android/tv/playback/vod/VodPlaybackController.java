@@ -41,11 +41,19 @@ public class VodPlaybackController {
      * <ul>
      *   <li>每 15 秒看一次：這 15 秒內收到的資料 &lt; 100KB ⇒ 視為「沒有資料」，換；</li>
      *   <li>≥ 100KB ⇒ 「慢但在動」，再等 15 秒；</li>
+     *   <li>第二個 15 秒起要平均每秒 40KB 以上才繼續等（2026-12-24 反覆測試：同一個站點每秒只來 15KB，
+     *       永遠放不出來，卻等滿 90 秒才換）；</li>
      *   <li>一直有資料但仍沒畫面：起播總共收到 &lt; 2MB 最多等 90 秒，≥ 2MB（明顯順暢）最多等 150 秒。</li>
      * </ul>
      * 播放器本身的起播逾時（{@code PlayerManager}）也改成同一套規則，不會再在有資料時 15 秒硬切。
      */
-    static final long TRANSFER_MIN_BYTES = 100 * 1024L;
+    private static final long TRANSFER_MIN_BYTES = 100 * 1024L;
+    private static final long TRANSFER_MIN_RATE = 40 * 1024L;
+
+    /** 這段時間收到的資料夠不夠多、值得繼續等。first = 起播後的第一段（連線、解析也算在內，標準放寬）。 */
+    public static boolean worthWaiting(long bytes, long windowMs, boolean first) {
+        return bytes >= (first ? TRANSFER_MIN_BYTES : TRANSFER_MIN_RATE * windowMs / 1000);
+    }
     /** 有零星傳輸時的總上限。 */
     private static final long START_MAX_WAIT_MS = 90000L;
     /** 起播期間已收超過此量（順暢在傳）時的總上限。 */
@@ -167,7 +175,7 @@ public class VodPlaybackController {
         // 規則見 TRANSFER_MIN_BYTES 上方說明
         long now = rxBytes();
         long elapsed = System.currentTimeMillis() - playRequestTime;
-        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && now - watchdogRxBytes >= TRANSFER_MIN_BYTES;
+        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && worthWaiting(now - watchdogRxBytes, START_TIMEOUT_MS, elapsed < START_TIMEOUT_MS * 3 / 2);
         boolean flowing = now >= 0 && requestRxBytes >= 0 && now - requestRxBytes >= FLOWING_BYTES;
         long cap = flowing ? START_MAX_WAIT_FLOWING_MS : START_MAX_WAIT_MS;
         if (transferring && elapsed < cap) {
