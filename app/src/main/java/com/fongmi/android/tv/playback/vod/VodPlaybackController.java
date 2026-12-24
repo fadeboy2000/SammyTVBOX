@@ -186,7 +186,7 @@ public class VodPlaybackController {
         recordLineFailure();
         // ⚠ 文案只描述「发生了什么」，不带「正在尝试…」这类过程性措辞 ——
         // 这条消息一路传到顺序链的终点才展示，那时已经不再尝试，写着「正在尝试」会自相矛盾。
-        if (!transferring) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
+        if (now < 0 || now - watchdogRxBytes < TRANSFER_MIN_BYTES) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
         else fail(ResUtil.getString(R.string.error_play_too_slow, elapsed / 1000));
     }
 
