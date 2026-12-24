@@ -217,16 +217,20 @@ final class SearchStress {
         if (!"SearchActivity".equals(StressTest.top())) StressTest.open(StressTest.intent("SearchActivity"));
         if (!StressTest.waitActivity("SearchActivity", 10_000)) issues.add("搜尋頁打不開");
         SystemClock.sleep(600);
-        StressTest.onMain(() -> {
+        String typed = StressTest.onMain(() -> {
             Activity activity = App.activity();
             if (activity != null && find(activity, "keyword") instanceof TextView text) {
                 text.setText(word);
                 text.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+                return "已輸入 " + text.getText();
             }
-            return null;
+            return "沒輸入 " + activity;
         });
         if (!StressTest.waitActivity("CollectActivity", 10_000)) {
-            issues.add("結果頁打不開：" + StressTest.top() + " " + StressTest.onMain(SearchStress::screenText) + " " + StressTest.takeNotes());
+            issues.add("結果頁打不開：" + StressTest.top() + " " + typed + " " + StressTest.takeNotes());
+            // 頁面開關的順序：看搜尋頁是不是中途又被換掉
+            String trace = com.fongmi.android.tv.utils.LifeTrace.text();
+            StressTest.write("trace", word, StressTest.object("text", trace.substring(Math.max(0, trace.length() - 1500))));
             return false;
         }
         return true;
