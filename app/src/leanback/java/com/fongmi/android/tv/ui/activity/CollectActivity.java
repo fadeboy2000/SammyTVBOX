@@ -209,6 +209,7 @@ public class CollectActivity extends BaseActivity {
             });
             return;
         }
+        com.fongmi.android.tv.utils.SearchResume.begin(getKeyword());
         mAdapter.add(Collect.all());
         mBinding.pager.getAdapter().notifyDataSetChanged();
         mBinding.result.setText(getString(R.string.collect_result_running, getKeyword(), 0, mSites.size()));
@@ -234,6 +235,12 @@ public class CollectActivity extends BaseActivity {
     protected void onBackInvoked() {
         mViewModel.stopSearch();
         super.onBackInvoked();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (isFinishing()) com.fongmi.android.tv.utils.SearchResume.end();
+        super.onDestroy();
     }
 
     /**

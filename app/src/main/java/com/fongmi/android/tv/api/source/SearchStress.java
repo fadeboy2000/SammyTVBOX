@@ -150,7 +150,12 @@ final class SearchStress {
         JsonArray issues = new JsonArray();
         out.add("issues", issues);
         long start = SystemClock.elapsedRealtime();
-        while (SystemClock.elapsedRealtime() - start < 30_000 && StressTest.top().isEmpty()) SystemClock.sleep(500);
+        String first = "";
+        while (SystemClock.elapsedRealtime() - start < 30_000 && !"CollectActivity".equals(StressTest.top())) {
+            if (first.isEmpty()) first = StressTest.top();
+            SystemClock.sleep(200);
+        }
+        out.addProperty("first", first);
         out.addProperty("page", StressTest.top());
         out.addProperty("backMs", SystemClock.elapsedRealtime() - start);
         if (!"CollectActivity".equals(StressTest.top())) issues.add("程式被關掉後沒有回到結果頁：" + StressTest.top());

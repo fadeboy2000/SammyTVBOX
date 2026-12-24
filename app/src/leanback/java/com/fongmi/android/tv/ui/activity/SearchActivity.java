@@ -76,6 +76,17 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         setRecyclerView();
         checkKeyword();
         onSearch();
+        if (savedInstanceState != null && empty()) resumeSearch();
+    }
+
+    /** 搜尋到一半程式被關掉，系統只重建了這一頁：用剛才的片名接著搜（見 SearchResume）。 */
+    private void resumeSearch() {
+        String keyword = com.fongmi.android.tv.utils.SearchResume.take();
+        if (keyword.isEmpty()) return;
+        setKeyword(keyword);
+        if (!com.fongmi.android.tv.utils.SearchResume.allowAuto()) return;
+        Notify.show(getString(R.string.search_resume, keyword));
+        onSearch();
     }
 
     @Override
