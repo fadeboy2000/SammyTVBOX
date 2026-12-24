@@ -177,12 +177,35 @@ public class VodConfig extends BaseConfig {
             // depot 子仓逐个尝试期间不做 failover：那条路径自己会换下一个子仓
             if (inDepot() || isCanceled(e) || config.isEmpty() || isStale()) throw e;
             SourceManager.get().onLoadFailed(config, e);
+            if (!isLoaded() && loadLast(config)) return;
             if (SourceSetting.isEnabled() && !com.fongmi.android.tv.api.source.SelfTest.isRunning() && failover(config)) return;
             // b104：記憶體裡還有上一份可用配置（例如冷啟動快取的 A，排定切到 B 但 B 失敗）時，
             //       config 指回那一份，畫面上的站點和倉口名稱才對得上；沒有可用配置才停在失敗的這一份。
             Config keep = applied;
             this.config = isLoaded() && keep != null ? keep : config;
             throw e;
+        }
+    }
+
+    /**
+     * 換倉口／重新載入時會先清空，這時倉口剛好暫時抓不到（逾時、回傳亂碼）就變成一個站點都沒有
+     * （2026-12-24 反覆測試）。這個倉口以前成功載入過就先用上次的內容，下次再更新。
+     */
+    private boolean loadLast(Config config) throws Throwable {
+        Config item = Config.find(config.getUrl(), VOD);
+        if (item == null || countSites(item.getJson()) == 0) return false;
+        try {
+            checkRound();
+            checkJson(config, Json.parse(item.getJson()).getAsJsonObject());
+            checkRound();
+            if (!isLoaded()) return false;
+            markApplied(config, item.getJson());
+            App.post(() -> Notify.show(R.string.source_use_last));
+            return true;
+        } catch (Throwable e) {
+            if (isCanceled(e) || isStale()) throw e;
+            e.printStackTrace();
+            return false;
         }
     }
 
