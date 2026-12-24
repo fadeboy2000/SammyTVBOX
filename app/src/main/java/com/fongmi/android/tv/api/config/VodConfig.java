@@ -42,6 +42,8 @@ public class VodConfig extends BaseConfig {
     private String wall;
     /** 离线解析标记（loadFromCache 置位）：initSite 据此跳过 parseJar，防主线程同步下载 jar ⇒ ANR。 */
     private boolean offlineParsing;
+    /** 正在用上次存的內容（見 {@link #loadLast}）：網路可能整個不通，站點程式下載不到也要先把站點列出來。 */
+    private volatile boolean usingLast;
     private Parse parse;
     private List<Doh> doh;
     private List<Rule> rules;
@@ -196,6 +198,7 @@ public class VodConfig extends BaseConfig {
         if (item == null || countSites(item.getJson()) == 0) return false;
         try {
             checkRound();
+            usingLast = true;
             checkJson(config, Json.parse(item.getJson()).getAsJsonObject());
             checkRound();
             if (!isLoaded()) return false;
@@ -206,6 +209,8 @@ public class VodConfig extends BaseConfig {
             if (isCanceled(e) || isStale()) throw e;
             e.printStackTrace();
             return false;
+        } finally {
+            usingLast = false;
         }
     }
 
@@ -554,7 +559,15 @@ public class VodConfig extends BaseConfig {
         // JarLoader.parseJar 在 jar 未缓存/md5 变化时会**同步下载整个 spider jar**
         // （可达数十 MB、OkHttp 30s 超时），调用链顶端是 HomeActivity#initView 主线程 ⇒ ANR。
         // 内存态重建不需要 Spider 可用，后台 load() 刷新时（offlineParsing=false）会正常装载。
-        if (!offlineParsing) loadSpider(spider);
+        if (!offlineParsing) {
+            try {
+                loadSpider(spider);
+            } catch (Exception e) {
+                // 之後打開站點時會再各自下載
+                if (!usingLast || isCanceled(e) || isStale()) throw e;
+                e.printStackTrace();
+            }
+        }
         List<Site> parsed = Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new));
         Map<String, Site> items = Site.findAll().stream().collect(Collectors.toMap(Site::getKey, Function.identity()));
         parsed.forEach(site -> site.sync(items.get(site.getKey())));

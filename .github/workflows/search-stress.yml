@@ -54,6 +54,7 @@ jobs:
               # 長測裡問題最多的倉口 + 總倉口，一小時左右確認修正有效
               jobs = [{"name": f"fix-depot{d}", "args": f"{d} {w} {n} {r} 90 mix"} for d, w, n, r in ((13, 0, 3, 6), (11, 0, 4, 4), (1, 6, 4, 6), (9, 0, 5, 3), (2, 6, 4, 6), (12, 3, 3, 6))]
               jobs += [{"name": f"fix-merged-{w}", "args": f"-1 {w} 1 12 90 mix"} for w in (0, 3, 6, 9)]
+              jobs += [{"name": f"fix-chaos-depot{d}", "args": f"{d} 0 10 3 120 mix chaos", "ram": "1536M"} for d in (1, 7, 17)]
           print("matrix=" + json.dumps(jobs))
           PY
 
