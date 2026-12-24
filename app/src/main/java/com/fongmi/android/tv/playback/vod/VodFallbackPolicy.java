@@ -72,6 +72,17 @@ class VodFallbackPolicy {
     /** 最近一次換線路／換站點的原因（顯示在切換提示上，讓使用者知道為什麼換）；手動換站點時為空。 */
     private String reason = "";
 
+    /**
+     * 同一個站點最多試幾個結果（2026-12-24 反覆測試）：雲盤站點搜一部片會回傳幾十個分享連結，
+     * 以前每個都試一次，每個都說「未掃碼登入」，一直在同一個站點打轉、輪不到別的站點。
+     */
+    private static final int MAX_PER_SITE = 3;
+    private static final java.util.regex.Pattern LOGIN = java.util.regex.Pattern.compile("登[录錄陆陸入]|扫码|掃碼");
+    /** 這部片在各站點失敗幾次；站點說要登入時直接記滿。 */
+    private final java.util.Map<String, Integer> siteFails = new java.util.HashMap<>();
+    /** 有站點說要登入：最後全部失敗時告訴使用者去哪裡登入。 */
+    private boolean needLogin;
+
     VodFallbackPolicy(VodPlaybackController controller, VodPlaybackState state, VodPlaybackHost host, VodDataSource dataSource) {
         this.controller = controller;
         this.state = state;
@@ -150,6 +161,7 @@ class VodFallbackPolicy {
         state.clearSources();
         state.clearFailedIds();
         state.clearTriedFlags();
+        clearSiteFails();
         host.showDetailMessage(ResUtil.getString(R.string.detail_switch_searching));
         search(host.getVodName(), true);
     }
@@ -191,6 +203,23 @@ class VodFallbackPolicy {
         App.removeCallbacks(searchBackstop, favoriteGrace);
         searchRound++;
         manualSearch = false;
+        clearSiteFails();
+    }
+
+    private void clearSiteFails() {
+        siteFails.clear();
+        needLogin = false;
+    }
+
+    /** 目前站點整個失敗（所有線路都試過），記一次；要登入的站點再試其他結果也一樣，直接記滿。 */
+    private void addSiteFail() {
+        boolean login = LOGIN.matcher(reason).find();
+        needLogin |= login;
+        siteFails.merge(host.getVodKey(), login ? MAX_PER_SITE : 1, Integer::sum);
+    }
+
+    private boolean isSiteTried(Vod item) {
+        return siteFails.getOrDefault(item.getSiteKey(), 0) >= MAX_PER_SITE;
     }
 
     /**
@@ -256,7 +285,7 @@ class VodFallbackPolicy {
             nextSource();
             return;
         }
-        String msg = ResUtil.getString(R.string.error_no_matching_source);
+        String msg = ResUtil.getString(needLogin ? R.string.error_need_login : R.string.error_no_matching_source);
         if (tryNextDepot(manual, msg)) return;
         if (manual) host.showDetailMessage(msg);
         else giveUp(msg);
@@ -339,6 +368,7 @@ class VodFallbackPolicy {
             return;
         }
         if (fallbackToNextLine()) return;
+        addSiteFail();
         if (state.hasSources()) {
             nextSource();
             return;
@@ -381,7 +411,7 @@ class VodFallbackPolicy {
         while (state.hasSources()) {
             Vod first = state.getSources().get(0);
             state.removeSource(first);
-            if (!state.hasFailedId(first.getId())) {
+            if (!state.hasFailedId(first.getId()) && !isSiteTried(first)) {
                 item = first;
                 break;
             }
@@ -430,7 +460,7 @@ class VodFallbackPolicy {
      */
     private boolean mismatch(Vod item) {
         if (host.getVodId().equals(item.getId())) return true;
-        if (state.hasFailedId(item.getId())) return true;
+        if (state.hasFailedId(item.getId()) || isSiteTried(item)) return true;
         if (!com.fongmi.android.tv.api.source.MinQuality.allow(item)) return true;   // 備註標明解析度低於設定
         return !sameTitle(item.getName(), state.getSearchKeyword());
     }

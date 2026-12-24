@@ -45,6 +45,8 @@ jobs:
           if "[干擾測試]" in os.environ["MESSAGE"]:
               jobs = [{"name": f"chaos-merged-{w}", "args": f"-1 {w} 1 25 200 mix chaos", "ram": "1536M"} for w in range(10)]
               jobs += [{"name": f"chaos-depot{d}", "args": f"{d} 0 10 6 200 mix chaos", "ram": "1536M"} for d in range(1, 20, 2)]
+              # 放不出來時畫面一片空白、沒有任何提示（長測 158 次）：同樣的片名重現，記下播放器狀態
+              jobs += [{"name": f"blank-depot{d}-{w}", "args": f"{d} {w} {n} 20 200 mix"} for d, w, n in ((1, 6, 4), (2, 6, 4), (0, 0, 3), (4, 0, 3), (16, 0, 3))]
               # 長測時倉口回傳亂碼、沒跑完的部分補跑
               jobs.append({"name": "depot2-3b", "args": "2 3 3 30 320 mix"})
           print("matrix=" + json.dumps(jobs))

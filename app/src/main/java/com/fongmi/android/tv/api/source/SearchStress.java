@@ -340,6 +340,7 @@ final class SearchStress {
         info.addProperty("page", StressTest.top());
         String notes = StressTest.takeNotes();
         if (!played) info.addProperty("notes", notes);
+        if (!played) info.addProperty("player", StressTest.onMain(SearchStress::playerState));
         info.addProperty("screen", StressTest.onMain(SearchStress::screenText));
         out.add("play" + index, info);
         return played;
@@ -359,6 +360,16 @@ final class SearchStress {
         if ("CollectActivity".equals(StressTest.top())) return true;
         issues.add("從播放頁按返回沒有回到搜尋結果：" + StressTest.top());
         return false;
+    }
+
+    /** 放不出來時記下播放器的狀態，才分得出是沒資料、暫停、還是畫面定格。 */
+    private static String playerState() {
+        PlaybackService service = Server.get().getService();
+        PlayerManager player = service == null ? null : service.player();
+        if (player == null || player.getPlayer() == null) return "none";
+        return "state=" + player.getPlaybackState() + " playing=" + player.isPlaying() + " ready=" + player.getPlayer().getPlayWhenReady()
+                + " suppress=" + player.getPlayer().getPlaybackSuppressionReason() + " pos=" + player.getPosition() + "/" + player.getDuration()
+                + " speed=" + player.getSpeed() + " size=" + player.getVideoWidth() + "x" + player.getVideoHeight() + " engine=" + player.getEngine() + " decode=" + player.getDecodeText();
     }
 
     private static long position() throws Exception {

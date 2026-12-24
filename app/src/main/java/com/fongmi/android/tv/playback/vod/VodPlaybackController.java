@@ -65,6 +65,10 @@ public class VodPlaybackController {
      */
     private static final int MAX_RECONNECTS = 2;
     private static final long RECONNECT_WINDOW_MS = 10 * 60 * 1000L;
+    /** 播放位置連續停住幾秒算定格，見 {@link #onPlayTick}。 */
+    private static final int FROZEN_TICKS = 12;
+    private long frozenPosition = C.TIME_UNSET;
+    private int frozenTicks;
     private int reconnects;
     private long reconnectWindowStart;
     /** 開播後重看畫質的時間點：自適應串流常常先從低畫質開始，一次 8 秒就判死會誤換。 */
@@ -589,6 +593,21 @@ public class VodPlaybackController {
         History history = exit ? historyForExit() : currentHistory();
         if (host.isLivePlayback()) historyPolicy.saveVisit(history, exit, time);
         else historyPolicy.saveProgress(history, exit, time, position, duration);
+    }
+
+    /**
+     * 播放中每秒呼叫一次：播放器說正在播、位置卻停住不動（畫面定格、沒有轉圈也沒有錯誤），
+     * 滿 {@link #FROZEN_TICKS} 秒就當成播放中斷，先原地重連、再不行才換線路（2026-12-24 反覆測試）。
+     */
+    public void onPlayTick(boolean playing, long position) {
+        if (!playing || position != frozenPosition) {
+            frozenPosition = playing ? position : C.TIME_UNSET;
+            frozenTicks = 0;
+            return;
+        }
+        if (++frozenTicks < FROZEN_TICKS) return;
+        frozenTicks = 0;
+        playbackError(ResUtil.getString(R.string.error_play_frozen));
     }
 
     public void onTimeChanged(long time, long position, long duration) {
