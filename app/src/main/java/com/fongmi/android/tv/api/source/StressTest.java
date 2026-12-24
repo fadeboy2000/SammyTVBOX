@@ -106,6 +106,12 @@ public final class StressTest {
         readProgress();
         waitActivity("HomeActivity", 60_000);
         SystemClock.sleep(5000);
+        if ("S".equals(args[0])) {
+            SearchStress.run(args, dir);
+            write("done", "", new JsonObject());
+            Files.write(done.toPath(), new byte[0]);
+            return;
+        }
         List<String[]> depots = depots(Integer.parseInt(args[0]), Integer.parseInt(args[1]));
         int perDepot = Integer.parseInt(args[2]);
         for (String[] depot : depots) depot(depot, perDepot, 0);
@@ -174,7 +180,7 @@ public final class StressTest {
         return items;
     }
 
-    private static String load(String url, String name) throws Exception {
+    static String load(String url, String name) throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<String> error = new AtomicReference<>("timeout");
         App.post(() -> VodConfig.load(Config.find(url, name, 0), new Callback() {
@@ -317,7 +323,7 @@ public final class StressTest {
         return out;
     }
 
-    private static String searchText() {
+    static String searchText() {
         Activity activity = App.activity();
         if (activity == null) return "";
         int id = activity.getResources().getIdentifier("result", "id", activity.getPackageName());
@@ -427,13 +433,13 @@ public final class StressTest {
 
     // ---- 工具 -----------------------------------------------------------------------------------
 
-    private static Intent intent(String name) {
+    static Intent intent(String name) {
         Intent intent = new Intent();
         intent.setComponent(new ComponentName(App.get(), UI + name));
         return intent;
     }
 
-    private static void open(Intent intent) {
+    static void open(Intent intent) {
         App.post(() -> {
             try {
                 Activity activity = App.activity();
@@ -447,7 +453,7 @@ public final class StressTest {
     }
 
     /** 按返回鍵回到首頁；按 8 次還回不去就記下來並直接打開首頁。 */
-    private static void backHome() throws Exception {
+    static void backHome() throws Exception {
         for (int i = 0; i < 8; i++) {
             // 換頁中途沒有任何頁面在最前面：等它換完，不然這一下返回鍵會按到首頁而離開程式
             for (int j = 0; j < 25 && top().isEmpty(); j++) SystemClock.sleep(200);
@@ -467,19 +473,27 @@ public final class StressTest {
 
     /** 送一個遙控器按鍵：和真的遙控器一樣送到目前有焦點的視窗（含對話框）；焦點不在自己身上時系統會拒絕，略過。 */
     private static void key(int code) {
+        send(code);
+        SystemClock.sleep(250);
+    }
+
+    static void send(int code) {
         try {
             input.sendKeyDownUpSync(code);
         } catch (Throwable ignored) {
         }
-        SystemClock.sleep(250);
     }
 
-    private static String top() {
+    static void setScope(String value) {
+        scope = value;
+    }
+
+    static String top() {
         Activity activity = App.activity();
         return activity == null ? "" : activity.getClass().getSimpleName();
     }
 
-    private static boolean waitActivity(String name, long wait) {
+    static boolean waitActivity(String name, long wait) {
         long end = SystemClock.elapsedRealtime() + wait;
         while (SystemClock.elapsedRealtime() < end) {
             if (name.equals(top())) return true;
@@ -488,7 +502,7 @@ public final class StressTest {
         return false;
     }
 
-    private static <T> T onMain(Callable<T> callable) throws Exception {
+    static <T> T onMain(Callable<T> callable) throws Exception {
         FutureTask<T> task = new FutureTask<>(callable);
         App.post(task);
         try {
@@ -533,7 +547,7 @@ public final class StressTest {
     // ---- 進度檔 ---------------------------------------------------------------------------------
 
     /** @return true = 這一步這次真的跑了；false = 之前跑過，跳過 */
-    private static boolean step(String kind, String name, Callable<JsonObject> body) {
+    static boolean step(String kind, String name, Callable<JsonObject> body) {
         String key = scope + "|" + kind + "|" + name;
         if (begun.contains(key)) return false;
         now = kind + " " + name;
@@ -580,7 +594,7 @@ public final class StressTest {
         }
     }
 
-    private static JsonObject object(String key, String value) {
+    static JsonObject object(String key, String value) {
         JsonObject object = new JsonObject();
         object.addProperty(key, value);
         return object;
@@ -592,7 +606,7 @@ public final class StressTest {
         return object;
     }
 
-    private static synchronized void write(String event, String name, JsonObject body) {
+    static synchronized void write(String event, String name, JsonObject body) {
         if (log == null) return;
         body.addProperty("ev", event);
         body.addProperty("name", name);

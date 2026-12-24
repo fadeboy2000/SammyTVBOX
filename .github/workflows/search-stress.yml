@@ -1,0 +1,115 @@
+name: Search stress test (emulator)
+
+# 搜尋反覆測試（scripts/ci_search.sh）。和編譯流程分開，之後再推送也不會把跑到一半的測試取消。
+# 提交說明含 [搜尋短測]：總倉口 10 個片名各 30 輪 + 20 個倉口各 10 個片名 1 輪（約 1.5 小時）
+# 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
+on:
+  push:
+    branches: ["claude/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Plan
+        id: plan
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          long = "[搜尋長測]" in os.environ["MESSAGE"]
+          # 總倉口：每台一個片名 30 輪
+          jobs = [{"name": f"merged-{w}", "args": f"-1 {w} 1 30 200"} for w in range(10)]
+          for d in range(20):
+              # 長測一個倉口 300 輪，一台跑不完（上限 6 小時），分三台
+              if long:
+                  jobs += [{"name": f"depot{d}-{w}", "args": f"{d} {w} {n} 30 320"} for w, n in ((0, 3), (3, 3), (6, 4))]
+              else:
+                  jobs.append({"name": f"depot{d}", "args": f"{d} 0 10 1 90"})
+          print("matrix=" + json.dumps(jobs))
+          PY
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/ci/sammytv-ci.jks"
+            echo "keyAlias=ci"
+            echo "storePassword=android"
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "buildPython=$(which python3.10 || which python3)"
+          } > local.properties
+          bash ./gradlew --no-configuration-cache -PciBuild=1 :app:assembleLeanbackDebug
+          mkdir -p apk
+          find app/build/outputs -name "*leanback*arm64*.apk" -exec cp {} apk/ \;
+          ls -la apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk/*.apk
+
+  search:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.build.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Search stress
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          disable-animations: true
+          script: bash scripts/ci_search.sh ${{ matrix.job.args }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-${{ matrix.job.name }}
+          path: search/
+          if-no-files-found: ignore
