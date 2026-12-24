@@ -275,6 +275,7 @@ final class SearchStress {
 
     private static boolean play(JsonObject out, JsonArray issues, String chosen, int index) throws Exception {
         long start = SystemClock.elapsedRealtime();
+        StressTest.takeNotes();
         press(OK, 200);
         if (!StressTest.waitActivity("VideoActivity", 10_000)) {
             issues.add("點了沒打開播放頁：" + chosen);
@@ -295,6 +296,8 @@ final class SearchStress {
         info.addProperty("ms", SystemClock.elapsedRealtime() - start);
         info.addProperty("played", played);
         info.addProperty("page", StressTest.top());
+        String notes = StressTest.takeNotes();
+        if (!played) info.addProperty("notes", notes);
         info.addProperty("screen", StressTest.onMain(SearchStress::screenText));
         out.add("play" + index, info);
         return played;

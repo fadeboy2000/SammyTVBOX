@@ -485,6 +485,20 @@ public final class StressTest {
         }
     }
 
+    /** 測試時記下畫面跳過的提示（換線路、換站點的原因）；平常不記。 */
+    private static StringBuffer notes;
+
+    public static void note(String text) {
+        StringBuffer out = notes;
+        if (out != null && text != null && out.length() < 1500) out.append(text.replace('\n', ' ')).append(" | ");
+    }
+
+    static String takeNotes() {
+        StringBuffer old = notes;
+        notes = new StringBuffer();
+        return old == null ? "" : old.toString();
+    }
+
     static void setScope(String value) {
         scope = value;
     }
