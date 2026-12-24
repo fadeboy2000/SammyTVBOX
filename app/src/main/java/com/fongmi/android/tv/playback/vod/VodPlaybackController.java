@@ -15,6 +15,7 @@ import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.playback.PlaybackResult;
+import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.Collections;
@@ -251,6 +252,8 @@ public class VodPlaybackController {
         // ⚠ 站源 msg 不再在这里无条件 Toast（见 {@link #detailEmpty}）：它作为「最后一次真实错误」
         // 交给回退链，只有真的走不动了才展示一次。成功加载时绝不该弹站源自己的文案。
         if (result.getList().isEmpty()) detailEmpty(result.getMsg());
+        // 站點把別部片的內容回給我們（2026-12-24 反覆測試：點「流浪地球」打開「名偵探柯南」）：當作沒有內容，換下一個站點
+        else if (Setting.isAutoFallback() && VodFallbackPolicy.otherTitle(host.getVodName(), result.getVod().getName())) detailEmpty(ResUtil.getString(R.string.error_other_title));
         else detailLoaded(result.getVod());
     }
 

@@ -445,6 +445,22 @@ class VodFallbackPolicy {
         return normalizeTitle(a).equals(normalizeTitle(b));
     }
 
+    /**
+     * 站點回傳的是不是另一部片。只在非常確定時才回 true：兩邊都至少有兩個中文字，而且一個相同的字都沒有
+     * （繁轉簡後比較；「第幾季」「的」這類字不算）。雲盤資料夾名、英文片名都不會誤判。
+     */
+    static boolean otherTitle(String wanted, String actual) {
+        String a = chineseOnly(wanted);
+        String b = chineseOnly(actual);
+        if (a.length() < 2 || b.length() < 2) return false;
+        for (int i = 0; i < a.length(); i++) if (b.indexOf(a.charAt(i)) >= 0) return false;
+        return true;
+    }
+
+    private static String chineseOnly(String name) {
+        return name == null ? "" : normalizeTitle(name).replaceAll("[^\\u4e00-\\u9fff]|[的之了第季集部]", "");
+    }
+
     private static String normalizeTitle(String name) {
         String text = name;
         try {
