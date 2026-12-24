@@ -2,6 +2,7 @@ name: Search stress test (emulator)
 
 # 搜尋反覆測試（scripts/ci_search.sh）。和編譯流程分開，之後再推送也不會把跑到一半的測試取消。
 # 提交說明含 [搜尋短測]：總倉口 10 個片名各 30 輪 + 20 個倉口各 10 個片名 1 輪（約 1.5 小時）
+# 提交說明含 [搜尋操作測]：搜尋還在跑就按方向鍵、開影片、返回改搜、程式中途被關掉（約 1.5 小時）
 # 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
 on:
   push:
@@ -12,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    if: contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -36,6 +37,11 @@ jobs:
                   jobs += [{"name": f"depot{d}-{w}", "args": f"{d} {w} {n} 30 320"} for w, n in ((0, 3), (3, 3), (6, 4))]
               else:
                   jobs.append({"name": f"depot{d}", "args": f"{d} 0 10 1 90"})
+          if "[搜尋操作測]" in os.environ["MESSAGE"]:
+              jobs = [{"name": f"busy-merged-{w}", "args": f"-1 {w} 1 12 120 busy"} for w in range(10)]
+              jobs += [{"name": f"busy-depot{d}", "args": f"{d} 0 10 1 90 busy"} for d in (4, 8, 15, 18, 19)]
+              # 備用倉口：先確認載得到，用來替補連不到的倉口
+              jobs += [{"name": f"depot{d}", "args": f"{d} 0 10 1 90"} for d in range(20, 26)]
           print("matrix=" + json.dumps(jobs))
           PY
 

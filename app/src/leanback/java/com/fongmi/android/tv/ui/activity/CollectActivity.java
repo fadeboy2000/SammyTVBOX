@@ -75,6 +75,7 @@ public class CollectActivity extends BaseActivity {
         super.onNewIntent(intent);
         getIntent().putExtras(intent);
         mAdapter.clear();
+        removeFragments();
         setPager();
         search();
     }
@@ -85,6 +86,7 @@ public class CollectActivity extends BaseActivity {
         setViewModel();
         saveKeyword();
         setSites();
+        removeFragments();
         setPager();
         search();
     }
@@ -171,6 +173,15 @@ public class CollectActivity extends BaseActivity {
             Site home = VodConfig.get().getHome();
             if (!home.isEmpty()) mSites = Collections.singletonList(home);
         }
+    }
+
+    /** 頁面被系統重建、或換片名重搜時，先前的結果分頁已經沒有對應的站點：移除，不要留在畫面後面。 */
+    private void removeFragments() {
+        FragmentManager manager = getSupportFragmentManager();
+        if (manager.getFragments().isEmpty()) return;
+        FragmentTransaction transaction = manager.beginTransaction();
+        for (Fragment fragment : manager.getFragments()) if (fragment instanceof CollectFragment) transaction.remove(fragment);
+        transaction.commitNowAllowingStateLoss();
     }
 
     private void setPager() {

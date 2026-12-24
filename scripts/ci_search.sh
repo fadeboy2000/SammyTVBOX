@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 搜尋反覆測試：搜尋 → 等全部站點跑完 → 方向鍵來回瀏覽 → 打開一部確認能播。
-# 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘>
+# 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘> [busy]
 # 結果：search/stress.jsonl（每輪一行，issues 為空 = 順利）、search/deaths.txt、search/hang-*.png
 set -u
 MINUTES=$5
@@ -19,7 +19,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell mkdir -p "$DIR"
 adb push scripts/ci_search.json "$DIR/search.json"
 adb shell setprop debug.sammytv.noauto 1
-adb shell "setprop debug.sammytv.stress 'S|$1|$2|$3|$4'"
+adb shell "setprop debug.sammytv.stress 'S|$1|$2|$3|$4|${6:-}'"
 adb logcat -G 8M
 adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F libc|F DEBUG|ANR in|VM exiting|has died|ElasticPool|SpiderRemote|SpiderTrim|lowmemorykiller" > "$OUT/logcat.txt" &
 
@@ -43,7 +43,7 @@ LAST=""; SAME=0; AWAY=0
 while [ "$(date +%s)" -lt "$END" ]; do
   sleep 10
   adb shell ls "$DIR/stress.done" >/dev/null 2>&1 && { echo "driver done"; break; }
-  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then
+  if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ] && sleep 8 && [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then
     death "process gone"; adb shell am force-stop "$PKG"; sleep 1; launch; continue
   fi
   # 模擬器自己的桌面沒有回應時會跳出視窗搶走焦點：關掉它（和 App 無關）

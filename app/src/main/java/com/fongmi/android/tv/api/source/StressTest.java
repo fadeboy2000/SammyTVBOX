@@ -103,8 +103,9 @@ public final class StressTest {
         log = new File(dir, "stress.jsonl");
         File done = new File(dir, "stress.done");
         if (done.exists()) return;
-        readProgress();
-        waitActivity("HomeActivity", 60_000);
+        String last = readProgress();
+        if ("kill".equals(last)) SearchStress.recover();
+        if (!"CollectActivity".equals(top())) waitActivity("HomeActivity", 60_000);
         SystemClock.sleep(5000);
         if ("S".equals(args[0])) {
             SearchStress.run(args, dir);
@@ -574,13 +575,16 @@ public final class StressTest {
         return true;
     }
 
-    private static void readProgress() {
+    /** @return 最後一筆紀錄的種類 */
+    private static String readProgress() {
+        String last = "";
         try {
-            if (!log.exists()) return;
+            if (!log.exists()) return last;
             for (String line : Files.readAllLines(log.toPath())) {
                 try {
                     JsonObject item = JsonParser.parseString(line).getAsJsonObject();
                     String ev = item.get("ev").getAsString();
+                    last = ev;
                     if (ev.equals("reload")) reloads.merge(item.get("name").getAsString(), 1, Integer::sum);
                     if (!ev.equals("begin") && !ev.equals("end")) continue;
                     String key = item.get("scope").getAsString() + "|" + item.get("kind").getAsString() + "|" + item.get("name").getAsString();
@@ -592,6 +596,7 @@ public final class StressTest {
         } catch (Throwable e) {
             e.printStackTrace();
         }
+        return last;
     }
 
     static JsonObject object(String key, String value) {

@@ -24,6 +24,7 @@ import java.util.Random;
  * 搜尋反覆測試（Mina 2026-12-24）：打開搜尋 → 等全部站點跑完 → 方向鍵在結果裡來回瀏覽 → 打開一部確認真的在播，算一輪。
  *
  * <p>由 {@link StressTest} 啟動，系統屬性值：{@code S|倉口序號（-1 = 總倉口）|從第幾個片名|幾個片名|每個片名幾輪}。
+ * 最後可以再加 {@code |busy}：不等搜完，搜尋還在跑就操作（見 {@link #busy}）。
  * 片名與倉口清單放在外部檔案目錄的 search.json（scripts/ci_search.json）。每一輪寫一行結果，issues 為空才算順利。</p>
  */
 final class SearchStress {
@@ -42,6 +43,7 @@ final class SearchStress {
         int from = Integer.parseInt(args[2]);
         int count = Integer.parseInt(args[3]);
         int rounds = Integer.parseInt(args[4]);
+        boolean busy = args.length > 5 && "busy".equals(args[5]);
         JsonObject item = depot < 0 ? null : plan.getAsJsonArray("depots").get(depot).getAsJsonObject();
         String url = item == null ? SourceManager.MERGED_URL : item.get("url").getAsString();
         String name = item == null ? SourceManager.MERGED_NAME : item.get("name").getAsString();
@@ -57,7 +59,10 @@ final class SearchStress {
             for (int w = from; w < Math.min(words.size(), from + count); w++) {
                 String word = words.get(w).getAsString();
                 int seed = r * 100 + w;
-                StressTest.step("round", word + "#" + r, () -> round(word, new Random(seed)));
+                String next = words.get((w + 1) % words.size()).getAsString();
+                int kind = (r + w) % 4;
+                if (busy) StressTest.step("busy" + kind, word + "#" + r, () -> busy(kind, word, next, new Random(seed)));
+                else StressTest.step("round", word + "#" + r, () -> round(word, new Random(seed)));
             }
         }
     }
@@ -68,7 +73,106 @@ final class SearchStress {
         out.add("issues", issues);
         StressTest.backHome();
         // 1. 從搜尋頁輸入片名、按搜尋
-        StressTest.open(StressTest.intent("SearchActivity"));
+        if (!submit(word, issues)) return out;
+        // 2. 等全部站點跑完
+        if (!waitDone(out, issues)) return out;
+        finish(out, issues, random);
+        StressTest.backHome();
+        return out;
+    }
+
+    /**
+     * 搜尋還在跑就操作，更接近平常的用法：
+     * 0 = 一邊搜一邊按方向鍵；1 = 搜到一半就打開影片，看完回來繼續；
+     * 2 = 搜到一半返回，馬上改搜別的片，連續三次；3 = 搜到一半程式被關掉（站點元件弄當機時就是這樣），看系統重開後能不能接著搜。
+     */
+    private static JsonObject busy(int kind, String word, String next, Random random) throws Exception {
+        JsonObject out = new JsonObject();
+        JsonArray issues = new JsonArray();
+        out.add("issues", issues);
+        StressTest.backHome();
+        if (!submit(word, issues)) return out;
+        if (kind == 2) {
+            for (int i = 0; i < 3; i++) {
+                SystemClock.sleep(500 + random.nextInt(6000));
+                mash(random, 5, issues, new int[]{DOWN, RIGHT, UP});
+                press(BACK, 700);
+                if (!"SearchActivity".equals(StressTest.top())) {
+                    issues.add("搜尋中按返回沒有回到搜尋頁：" + StressTest.top());
+                    return out;
+                }
+                if (!submit(i % 2 == 0 ? next : word, issues)) return out;
+            }
+        } else if (kind == 3) {
+            SystemClock.sleep(3000 + random.nextInt(8000));
+            if ("CollectActivity".equals(StressTest.top())) {
+                StressTest.write("kill", word, new JsonObject());
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+            issues.add("還沒關閉就離開了結果頁：" + StressTest.top());
+            return out;
+        } else {
+            // 有第一批結果就開始按
+            for (int i = 0; i < 60 && gridCount() == 0 && !text().contains("已搜尋完畢"); i++) SystemClock.sleep(500);
+            out.addProperty("firstResult", gridCount() > 0);
+            mash(random, 50, issues, new int[]{DOWN, DOWN, RIGHT, RIGHT, LEFT, UP});
+            if (kind == 1 && "CollectActivity".equals(StressTest.top()) && enterGrid()) {
+                out.addProperty("openedAt", text());
+                String chosen = focusName();
+                play(out, issues, chosen, 9);
+                if (!leavePlayer(issues, chosen)) return out;
+                mash(random, 20, issues, new int[]{DOWN, RIGHT, LEFT, UP});
+            }
+        }
+        if (!waitDone(out, issues)) return out;
+        finish(out, issues, random);
+        StressTest.backHome();
+        return out;
+    }
+
+    private static void mash(Random random, int count, JsonArray issues, int[] mix) throws Exception {
+        int lost = 0;
+        for (int i = 0; i < count; i++) {
+            long took = press(mix[random.nextInt(mix.length)], random.nextInt(4) == 0 ? 600 : 100);
+            if (took > 2000) issues.add("搜尋中按鍵反應超過 2 秒：" + took);
+            if (!"CollectActivity".equals(StressTest.top())) {
+                issues.add("搜尋中按方向鍵離開了結果頁：" + StressTest.top());
+                return;
+            }
+            if (focusName().isEmpty()) lost++;
+        }
+        if (lost > 0) issues.add("搜尋中焦點消失 " + lost + " 次");
+    }
+
+    /** 上一次是測試自己把程式關掉的：看系統有沒有回到搜尋結果頁並重新搜完。 */
+    static void recover() throws Exception {
+        JsonObject out = StressTest.object("kind", "killed");
+        JsonArray issues = new JsonArray();
+        out.add("issues", issues);
+        long start = SystemClock.elapsedRealtime();
+        while (SystemClock.elapsedRealtime() - start < 30_000 && StressTest.top().isEmpty()) SystemClock.sleep(500);
+        out.addProperty("page", StressTest.top());
+        out.addProperty("backMs", SystemClock.elapsedRealtime() - start);
+        if (!"CollectActivity".equals(StressTest.top())) issues.add("程式被關掉後沒有回到結果頁：" + StressTest.top());
+        else if (waitDone(out, issues)) finish(out, issues, new Random(1));
+        out.addProperty("pss", 0);
+        out.addProperty("threads", 0);
+        out.addProperty("scope", "");
+        StressTest.write("end", "killed" + System.currentTimeMillis(), out);
+    }
+
+    private static String text() throws Exception {
+        String text = StressTest.onMain(StressTest::searchText);
+        return text == null ? "" : text;
+    }
+
+    private static int gridCount() throws Exception {
+        Integer count = StressTest.onMain(SearchStress::gridItems);
+        return count == null ? 0 : count;
+    }
+
+    private static boolean submit(String word, JsonArray issues) throws Exception {
+        if (!"SearchActivity".equals(StressTest.top())) StressTest.open(StressTest.intent("SearchActivity"));
         if (!StressTest.waitActivity("SearchActivity", 10_000)) issues.add("搜尋頁打不開");
         SystemClock.sleep(600);
         StressTest.onMain(() -> {
@@ -81,30 +185,37 @@ final class SearchStress {
         });
         if (!StressTest.waitActivity("CollectActivity", 10_000)) {
             issues.add("結果頁打不開");
-            return out;
+            return false;
         }
-        // 2. 等全部站點跑完
+        return true;
+    }
+
+    private static boolean waitDone(JsonObject out, JsonArray issues) throws Exception {
         long start = SystemClock.elapsedRealtime();
         String text = "";
         while (SystemClock.elapsedRealtime() - start < SEARCH_LIMIT) {
             SystemClock.sleep(500);
-            text = StressTest.onMain(StressTest::searchText);
-            if (text == null) text = "";
+            text = text();
             if (text.contains("已搜尋完畢") || !"CollectActivity".equals(StressTest.top())) break;
         }
         out.addProperty("result", text);
         out.addProperty("searchMs", SystemClock.elapsedRealtime() - start);
         if (!"CollectActivity".equals(StressTest.top())) {
             issues.add("搜尋中離開了結果頁：" + StressTest.top());
-            return out;
+            return false;
         }
         if (!text.contains("已搜尋完畢")) issues.add("五分鐘還沒搜完");
+        return true;
+    }
+
+    private static void finish(JsonObject out, JsonArray issues, Random random) throws Exception {
+        String text = text();
         // 3. 方向鍵來回瀏覽
         if (!enterGrid()) {
-            boolean empty = text.contains("，0 站有結果") || Boolean.TRUE.equals(StressTest.onMain(() -> gridItems() == 0));
+            boolean empty = text.contains("，0 站有結果") || gridCount() == 0;
             out.addProperty("empty", empty);
             if (!empty) issues.add("按下鍵進不了結果：" + focusName());
-            return out;
+            return;
         }
         browse(random, out, issues);
         // 4. 打開一部確認能播；這部放不出來就像一般人一樣退回去換一部，最多三部
@@ -124,8 +235,6 @@ final class SearchStress {
             }
         }
         if (!out.has("played")) issues.add("三部都放不出來");
-        StressTest.backHome();
-        return out;
     }
 
     /** 上下左右混著按，中間夾幾段連續快按；每按一下都檢查焦點還在不在。 */
