@@ -44,6 +44,7 @@ final class SearchStress {
         int count = Integer.parseInt(args[3]);
         int rounds = Integer.parseInt(args[4]);
         boolean busy = args.length > 5 && "busy".equals(args[5]);
+        boolean mix = args.length > 5 && "mix".equals(args[5]);
         JsonObject item = depot < 0 ? null : plan.getAsJsonArray("depots").get(depot).getAsJsonObject();
         String url = item == null ? SourceManager.MERGED_URL : item.get("url").getAsString();
         String name = item == null ? SourceManager.MERGED_NAME : item.get("name").getAsString();
@@ -60,11 +61,17 @@ final class SearchStress {
                 String word = words.get(w).getAsString();
                 int seed = r * 100 + w;
                 String next = words.get((w + 1) % words.size()).getAsString();
-                int kind = (r + w) % 4;
-                if (busy) StressTest.step("busy" + kind, word + "#" + r, () -> busy(kind, word, next, new Random(seed)));
+                int kind = (r + w) % 5;
+                // mix：六成照原本的步驟，四成混入搜尋中的操作（每種最後一樣會搜完、瀏覽、播放）
+                boolean mixed = mix && random(seed, 10) < 4;
+                if (busy || mixed) StressTest.step("busy" + kind, word + "#" + r, () -> busy(kind, word, next, new Random(seed)));
                 else StressTest.step("round", word + "#" + r, () -> round(word, new Random(seed)));
             }
         }
+    }
+
+    private static int random(int seed, int bound) {
+        return new Random(seed * 31L + 7).nextInt(bound);
     }
 
     private static JsonObject round(String word, Random random) throws Exception {
@@ -84,7 +91,8 @@ final class SearchStress {
     /**
      * 搜尋還在跑就操作，更接近平常的用法：
      * 0 = 一邊搜一邊按方向鍵；1 = 搜到一半就打開影片，看完回來繼續；
-     * 2 = 搜到一半返回，馬上改搜別的片，連續三次；3 = 搜到一半程式被關掉（站點元件弄當機時就是這樣），看系統重開後能不能接著搜。
+     * 2 = 搜到一半返回，馬上改搜別的片，連續三次；3 = 搜到一半程式被關掉（站點元件弄當機時就是這樣），看系統重開後能不能接著搜；
+     * 4 = 搜尋中什麼鍵都亂按一分鐘（方向、確定、返回、選單、切換列表樣式），再重新搜一次。
      */
     private static JsonObject busy(int kind, String word, String next, Random random) throws Exception {
         JsonObject out = new JsonObject();
@@ -96,13 +104,31 @@ final class SearchStress {
             for (int i = 0; i < 3; i++) {
                 SystemClock.sleep(500 + random.nextInt(6000));
                 mash(random, 5, issues, new int[]{DOWN, RIGHT, UP});
-                press(BACK, 700);
+                // 捲到下面時第一下返回是回到最上面，第二下才離開
+                for (int j = 0; j < 3 && "CollectActivity".equals(StressTest.top()); j++) press(BACK, 900);
                 if (!"SearchActivity".equals(StressTest.top())) {
                     issues.add("搜尋中按返回沒有回到搜尋頁：" + StressTest.top());
                     return out;
                 }
                 if (!submit(i % 2 == 0 ? next : word, issues)) return out;
             }
+        } else if (kind == 4) {
+            int[] keys = {DOWN, DOWN, DOWN, RIGHT, RIGHT, LEFT, UP, UP, OK, OK, BACK, 82};
+            StringBuilder trail = new StringBuilder();
+            String page = StressTest.top();
+            for (long end = SystemClock.elapsedRealtime() + 60_000; SystemClock.elapsedRealtime() < end; ) {
+                int code = keys[random.nextInt(keys.length)];
+                long took = press(code, random.nextInt(3) == 0 ? 800 : 120);
+                if (took > 2000) issues.add("亂按時反應超過 2 秒：" + took + " " + StressTest.top());
+                String now = StressTest.top();
+                if (!now.equals(page) && !now.isEmpty() && trail.length() < 600) trail.append(now.replace("Activity", "")).append(' ');
+                if (!now.isEmpty()) page = now;
+                // 到首頁就回搜尋頁繼續，不然下一個返回鍵會離開程式
+                if ("HomeActivity".equals(now) && !submit(word, issues)) return out;
+            }
+            out.addProperty("trail", trail.toString());
+            StressTest.backHome();
+            if (!submit(next, issues)) return out;
         } else if (kind == 3) {
             SystemClock.sleep(3000 + random.nextInt(8000));
             if ("CollectActivity".equals(StressTest.top())) {

@@ -30,11 +30,11 @@ jobs:
           import json, os
           long = "[搜尋長測]" in os.environ["MESSAGE"]
           # 總倉口：每台一個片名 30 輪
-          jobs = [{"name": f"merged-{w}", "args": f"-1 {w} 1 30 200"} for w in range(10)]
+          jobs = [{"name": f"merged-{w}", "args": f"-1 {w} 1 30 200 mix"} for w in range(10)]
           for d in range(20):
               # 長測一個倉口 300 輪，一台跑不完（上限 6 小時），分三台
               if long:
-                  jobs += [{"name": f"depot{d}-{w}", "args": f"{d} {w} {n} 30 320"} for w, n in ((0, 3), (3, 3), (6, 4))]
+                  jobs += [{"name": f"depot{d}-{w}", "args": f"{d} {w} {n} 30 320 mix"} for w, n in ((0, 3), (3, 3), (6, 4))]
               else:
                   jobs.append({"name": f"depot{d}", "args": f"{d} 0 10 1 90"})
           if "[搜尋操作測]" in os.environ["MESSAGE"]:
