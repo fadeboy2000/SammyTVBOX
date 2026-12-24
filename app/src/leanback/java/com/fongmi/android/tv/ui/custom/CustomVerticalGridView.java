@@ -13,6 +13,8 @@ import androidx.leanback.widget.VerticalGridView;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.TouchGridAlign;
 
+import java.util.ArrayList;
+
 /**
  * 分类页与搜索结果页共用的海报网格。
  *
@@ -59,6 +61,21 @@ public class CustomVerticalGridView extends VerticalGridView {
         if (KeyUtil.isBackKey(event)) return moveTop && moveToTop();
         if (isFocused() && rescueFocus()) return true;
         return super.dispatchKeyEvent(event);
+    }
+
+    /** 裡面沒有影片時不接焦點，不然畫面上看不到選到哪裡，方向鍵也沒反應。 */
+    private boolean isBlank() {
+        return getAdapter() == null || getAdapter().getItemCount() == 0;
+    }
+
+    @Override
+    public boolean requestFocus(int direction, Rect previous) {
+        return !isBlank() && super.requestFocus(direction, previous);
+    }
+
+    @Override
+    public void addFocusables(ArrayList<View> views, int direction, int focusableMode) {
+        if (!isBlank()) super.addFocusables(views, direction, focusableMode);
     }
 
     @Override

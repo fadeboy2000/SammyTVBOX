@@ -57,10 +57,10 @@ while [ "$(date +%s)" -lt "$END" ]; do
   esac
   if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG"; then AWAY=0; else AWAY=$((AWAY + 1)); fi
   if [ "$AWAY" -ge 2 ]; then echo "$(date -u +%H:%M:%S) not in front" >> "$OUT/away.txt"; launch; AWAY=0; fi
-  # 7 分鐘沒有新紀錄（一次搜尋最多等 5 分鐘）= 整個卡死
+  # 13 分鐘以上沒有新紀錄（一輪最多搜 5 分鐘 + 放三部各 1.5 分鐘）= 整個卡死
   NOW=$(adb shell stat -c %s "$DIR/stress.jsonl" 2>/dev/null | tr -d '\r')
   if [ "$NOW" = "$LAST" ]; then SAME=$((SAME + 1)); else SAME=0; LAST=$NOW; fi
-  if [ "$SAME" -ge 42 ]; then
+  if [ "$SAME" -ge 80 ]; then
     adb exec-out screencap -p > "$OUT/hang-$(date +%s).png"
     death "no progress"; adb shell am force-stop "$PKG"; sleep 1; launch; SAME=0
   fi

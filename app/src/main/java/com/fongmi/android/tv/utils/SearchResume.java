@@ -14,7 +14,7 @@ public final class SearchResume {
 
     private static final String KEY = "search_resume";
     /** 接著搜以後在這段時間內又被關掉：不再自動搜，只把片名填回去，避免一直循環。 */
-    private static final long LOOP = 10 * 60 * 1000L;
+    private static final long LOOP = 3 * 60 * 1000L;
 
     private SearchResume() {
     }

@@ -192,6 +192,17 @@ final class SearchStress {
         StressTest.write("end", "killed" + System.currentTimeMillis(), out);
     }
 
+    /** 真的離開那一頁了：換頁中途會有一小段沒有任何頁面在最前面，要持續 3 秒才算。 */
+    private static boolean left(String page) {
+        for (int i = 0; i < 6; i++) {
+            String now = StressTest.top();
+            if (page.equals(now)) return false;
+            if (!now.isEmpty()) return true;
+            SystemClock.sleep(500);
+        }
+        return true;
+    }
+
     private static String text() throws Exception {
         String text = StressTest.onMain(StressTest::searchText);
         return text == null ? "" : text;
@@ -227,7 +238,7 @@ final class SearchStress {
         while (SystemClock.elapsedRealtime() - start < SEARCH_LIMIT) {
             SystemClock.sleep(500);
             text = text();
-            if (text.contains("已搜尋完畢") || !"CollectActivity".equals(StressTest.top())) break;
+            if (text.contains("已搜尋完畢") || left("CollectActivity")) break;
         }
         out.addProperty("result", text);
         out.addProperty("searchMs", SystemClock.elapsedRealtime() - start);
@@ -313,7 +324,7 @@ final class SearchStress {
             return false;
         }
         boolean played = false;
-        while (SystemClock.elapsedRealtime() - start < PLAY_LIMIT && "VideoActivity".equals(StressTest.top())) {
+        while (SystemClock.elapsedRealtime() - start < PLAY_LIMIT && !left("VideoActivity")) {
             SystemClock.sleep(500);
             long before = position();
             if (before <= 0) continue;

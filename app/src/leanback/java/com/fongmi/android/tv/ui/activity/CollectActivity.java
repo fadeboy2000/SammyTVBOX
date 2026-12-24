@@ -135,7 +135,8 @@ public class CollectActivity extends BaseActivity {
     private void setViewModel() {
         mViewModel = new ViewModelProvider(this).get(SiteViewModel.class);
         mViewModel.getSearch().observe(this, result -> {
-            if (result.getList().isEmpty()) return;
+            // 只有資料夾、沒有影片可列的站點不開分頁：進去是空白的，方向鍵按下去就沒有反應（2026-12-24 反覆測試）
+            if (CollectFragment.playable(result.getList()).isEmpty()) return;
             getFragment().addVideo(result.getList());
             mAdapter.add(Collect.create(result.getList()));
             mInserting = true;
