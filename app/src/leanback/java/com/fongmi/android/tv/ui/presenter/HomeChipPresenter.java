@@ -87,10 +87,6 @@ public class HomeChipPresenter extends Presenter {
     @Override
     public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item) {
         int label = UiStyle.is(UiStyle.RETRO) ? R.string.home_channel : UiStyle.is(UiStyle.STUDY) ? R.string.home_period : 0;
-        // 頻道列、站點列、分類列共用同一個回收池（CustomRowPresenter），拿到的可能是別列建立的 ViewHolder：
-        // 監聽器每次綁定都換成自己這一列的，否則按「更多…」會跑到分類列去
-        ((ViewHolder) viewHolder).listener = listener;
-        ((ViewHolder) viewHolder).focusListener = focusListener;
         ((ViewHolder) viewHolder).bind(item, selected, label == 0 ? 0 : order.indexOf(item) + 1, label);
     }
 
@@ -98,10 +94,27 @@ public class HomeChipPresenter extends Presenter {
     public void onUnbindViewHolder(Presenter.ViewHolder viewHolder) {
     }
 
+    /**
+     * 頻道列、站點列各用自己的類別：{@code CustomSelector} 依類別配一個 CustomRowPresenter，
+     * 而回收池是「一個 CustomRowPresenter 一個」。共用的話，回收到的 chip 會帶著別列的
+     * 按鍵處理與選中狀態（leanback 用建立它的 presenter 綁定），按「更多…」會變成重新載入推薦。
+     */
+    public static class Channel extends HomeChipPresenter {
+        public Channel(OnClickListener listener) {
+            super(listener, item -> {});
+        }
+    }
+
+    public static class SiteRow extends HomeChipPresenter {
+        public SiteRow(OnClickListener listener) {
+            super(listener, item -> {});
+        }
+    }
+
     static class ViewHolder extends Presenter.ViewHolder implements View.OnClickListener, View.OnFocusChangeListener {
 
-        private OnClickListener listener;
-        private OnFocusListener focusListener;
+        private final OnClickListener listener;
+        private final OnFocusListener focusListener;
 
         ViewHolder(View view, OnClickListener listener, OnFocusListener focusListener) {
             super(view);

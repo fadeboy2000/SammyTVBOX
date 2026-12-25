@@ -138,14 +138,19 @@ public class SitePickDialog extends BaseAlertDialog {
             categories = new SiteCategoryAdapter(items, counts, start, this::onCategory);
             binding.category.setVisibility(View.VISIBLE);
             binding.category.setAdapter(categories);
-            binding.category.scrollToPosition(categories.getSelected());
+            scrollTo(binding.category, categories.getSelected());
         }
         showCategory(start);
     }
 
     private void showCategory(SiteCategory item) {
         adapter.setMerged(SiteCategory.merge(SiteCategory.filter(sites, item), currentKey));
-        binding.recycler.scrollToPosition(Math.max(0, adapter.indexOfCurrent()));
+        scrollTo(binding.recycler, Math.max(0, adapter.indexOfCurrent()));
+    }
+
+    /** 只捲動、不搶焦點（CustomRecyclerView.scrollToPosition 會順便把焦點移過去，選類別時焦點就跳走了）。 */
+    private static void scrollTo(RecyclerView view, int position) {
+        if (view.getLayoutManager() != null) view.getLayoutManager().scrollToPosition(position);
     }
 
     private void onCategory(SiteCategory item, boolean enter) {
@@ -154,11 +159,22 @@ public class SitePickDialog extends BaseAlertDialog {
     }
 
     private void focusRow(RecyclerView view, int position) {
-        view.scrollToPosition(position);
+        scrollTo(view, position);
         view.post(() -> {
             RecyclerView.ViewHolder holder = view.findViewHolderForAdapterPosition(position);
             if (holder != null) holder.itemView.requestFocus();
         });
+    }
+
+    /**
+     * 站點或類別多時直接指定視窗高度。高度交給系統算的話，它用「系統 dp × App 自訂密度」當上限，
+     * 1080p 上只剩一半左右，八個類別只看得到四個。
+     */
+    private void setListHeight() {
+        if (sites.size() <= 6 || getDialog().getWindow() == null) return;
+        android.view.WindowManager.LayoutParams params = getDialog().getWindow().getAttributes();
+        params.height = (int) (getResources().getDisplayMetrics().heightPixels * 0.88f);
+        getDialog().getWindow().setAttributes(params);
     }
 
     @Override
@@ -166,6 +182,7 @@ public class SitePickDialog extends BaseAlertDialog {
         super.onStart();
         if (!LEANBACK || categories == null || getDialog() == null) return;
         setWidth(0.62f);
+        setListHeight();
         // 左右鍵固定在「目前類別」和「站點」之間來回：照系統的找法會跳到同高度的別的類別，清單就跟著換掉
         getDialog().setOnKeyListener((dialog, keyCode, event) -> {
             boolean left = keyCode == KeyEvent.KEYCODE_DPAD_LEFT, right = keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;

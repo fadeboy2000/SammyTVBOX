@@ -837,6 +837,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16, FocusHighlight.ZOOM_FACTOR_NONE), VodPresenter.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16), FuncPresenter.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16), HomeChipPresenter.class);
+        selector.addPresenter(ListRow.class, new CustomRowPresenter(16), HomeChipPresenter.Channel.class);
+        selector.addPresenter(ListRow.class, new CustomRowPresenter(16), HomeChipPresenter.SiteRow.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16, FocusHighlight.ZOOM_FACTOR_NONE, HorizontalGridView.FOCUS_SCROLL_ALIGNED), HistoryPresenter.class);
         TouchGridAlign.attach(mBinding.recycler);
         mBinding.recycler.setAdapter(new ItemBridgeAdapter(mAdapter = new ArrayObjectAdapter(selector)));
@@ -931,8 +933,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         if (!mDecor.hasPanel()) mAdapter.add(mFuncRow);
         mChipRow = new ListRow(mChipAdapter = new ArrayObjectAdapter(mChipPresenter = new HomeChipPresenter(this::onItemClick, this::onItemFocus)));
         mAdapter.add(mChipRow);
-        mChannelRow = new ListRow(mChannelAdapter = new ArrayObjectAdapter(mChannelPresenter = new HomeChipPresenter(this::onChannelClick, item -> {})));
-        mSiteRow = new ListRow(mSiteAdapter = new ArrayObjectAdapter(mSitePresenter = new HomeChipPresenter(this::onSiteClick, item -> {})));
+        mChannelRow = new ListRow(mChannelAdapter = new ArrayObjectAdapter(mChannelPresenter = new HomeChipPresenter.Channel(this::onChannelClick)));
+        mSiteRow = new ListRow(mSiteAdapter = new ArrayObjectAdapter(mSitePresenter = new HomeChipPresenter.SiteRow(this::onSiteClick)));
         buildChips();
     }
 
