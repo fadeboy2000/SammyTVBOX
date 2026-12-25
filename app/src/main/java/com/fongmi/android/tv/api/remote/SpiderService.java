@@ -159,7 +159,7 @@ public class SpiderService extends Service {
     }
 
     /** 站點程式的每一種呼叫都在這裡跑，主程式只收結果。 */
-    private String run(Site site, String op, JsonObject args) throws Exception {
+    private String run(Site site, String op, JsonObject args) throws Throwable {
         if (SpiderRemote.OP_JSON_EXT.equals(op)) {
             java.util.LinkedHashMap<String, String> jxs = new java.util.LinkedHashMap<>(strings(args.getAsJsonObject("jxs")));
             return String.valueOf(BaseLoader.get().jsonExt(text(args, "key"), jxs, text(args, "url")));
