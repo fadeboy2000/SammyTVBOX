@@ -1,6 +1,8 @@
 package com.fongmi.android.tv.api.remote;
 
+import android.os.Parcel;
 import android.os.ParcelFileDescriptor;
+import android.os.Parcelable;
 
 import com.google.gson.JsonObject;
 
@@ -68,13 +70,17 @@ final class SpiderStream {
         return head.toString();
     }
 
-    ParcelFileDescriptor reader() {
-        return reader;
+    /**
+     * 把讀取端交給主程式。這裡不能用 close() 關掉自己手上的讀取端：可靠管線會把那次關閉當成「對方先走了」，
+     * 內容送完時就不再回報「正常結束」，主程式讀到最後會得到 Remote side is dead，整份回應作廢。
+     * PARCELABLE_WRITE_RETURN_VALUE 會在寫入後不留記錄地關掉它。
+     */
+    void handOver(Parcel data) {
+        reader.writeToParcel(data, Parcelable.PARCELABLE_WRITE_RETURN_VALUE);
     }
 
     /** 把內容寫進管線直到寫完，或播放器那端關掉。佔用目前這條執行緒。 */
     void pump() {
-        quiet(reader);
         try {
             if (body != null) {
                 OutputStream out = new java.io.FileOutputStream(writer.getFileDescriptor());

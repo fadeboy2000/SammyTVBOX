@@ -88,6 +88,8 @@ final class SearchStress {
         try {
             for (int i = 0; i < 45 && !focused(); i++) SystemClock.sleep(1000);
             StressTest.write("dialogClosed", "", StressTest.object("focus", String.valueOf(focused())));
+            // 站點代理要能完整傳回內容：站點靠它找到本機伺服器的埠
+            StressTest.write("proxy", "", StressTest.object("ck", com.github.catvod.net.OkHttp.string(com.fongmi.android.tv.server.Server.get().getAddress(true) + "/proxy?do=ck")));
         } catch (Throwable ignored) {
         }
     }

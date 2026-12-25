@@ -144,7 +144,7 @@ public class SpiderService extends Service {
             data.writeInt(ok ? 1 : 0);
             SpiderProcess.writeBig(data, text, dir);
             data.writeInt(stream == null ? 0 : 1);
-            if (stream != null) stream.reader().writeToParcel(data, 0);
+            if (stream != null) stream.handOver(data);
             callback.transact(REPLY, data, null, IBinder.FLAG_ONEWAY);
         } catch (Throwable e) {
             Log.w(TAG, "reply", e);
