@@ -22,6 +22,9 @@ restart_system() {
   adb shell "stop; start"; sleep 5
   until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell pm path "$PKG" >/dev/null 2>&1; do sleep 3; done
   sleep 20
+  # 剛裝好就重開系統，安裝時給的權限可能還沒存檔：再給一次，免得權限視窗蓋住畫面
+  adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow
 }
 APK=$(ls apk/*$FLAVOR*arm64*.apk | head -1)
 adb install -r -g "$APK" || exit 1
@@ -35,6 +38,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 30 ] && { adb root; adb wait-for-device; sleep 3; }
 adb shell mkdir -p "$DIR"
 adb push scripts/ci_search.json "$DIR/search.json"
+[ "$1" = ops ] && adb shell "run-as $PKG sh -c 'mkdir -p files; cat > files/search.json'" < scripts/ci_search.json
 # Android 11 用 adb 建的資料夾，App 自己讀不到：交給 App
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 30 ] && adb shell "chown -R \$(stat -c %u /data/data/$PKG) /data/media/0/Android/data/$PKG; chmod -R 777 /data/media/0/Android/data/$PKG"
 # Android 14 的新返回機制收不到 App 自己送的返回鍵（遙控器與系統送鍵都正常，見 ops back）：測試改用舊機制

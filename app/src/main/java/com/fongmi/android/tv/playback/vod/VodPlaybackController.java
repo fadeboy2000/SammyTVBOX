@@ -506,7 +506,7 @@ public class VodPlaybackController {
         // 位置：onTimeChanged 每秒寫進 history，斷線後 player 位置可能已歸零，所以只在有效時補寫
         long position = host.getPlayerPosition();
         History history = state.getHistory();
-        if (history != null && position > 0) history.setPosition(position);
+        if (history != null && position > 0 && !host.isLivePlayback()) history.setPosition(position);
         com.fongmi.android.tv.utils.Notify.show(R.string.play_reconnect);
         preloader.clear();
         host.stopPlaybackForRefresh();
@@ -615,6 +615,11 @@ public class VodPlaybackController {
         if (++frozenTicks < FROZEN_TICKS) return;
         frozenTicks = 0;
         playbackError(ResUtil.getString(R.string.error_play_frozen));
+    }
+
+    /** 點播站點放的直播：不看位置（會隨時間窗移動，也可能一直一樣），只處理一直轉圈。 */
+    public void onLiveTick(boolean buffering) {
+        onBufferTick(buffering && started, 0);
     }
 
     /**

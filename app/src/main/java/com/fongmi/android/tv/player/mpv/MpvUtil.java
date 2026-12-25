@@ -15,6 +15,7 @@ import com.fongmi.android.tv.setting.DecodeSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.SubtitleSetting;
+import com.fongmi.android.tv.utils.MemoryWatch;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
@@ -55,6 +56,7 @@ public final class MpvUtil {
         File configDir = Path.mpv();
         File cacheDir = Path.mpvCache();
         MpvPlayerConfig.Builder builder = new MpvPlayerConfig.Builder().addConfigDirectory(configDir).addAndroidFontConfig(configDir, cacheDir).addAndroidDefaults(buildAndroidOptions(cacheDir)).addTlsCaFileFromAsset(App.get(), ASSET_CA_FILE, Path.files(ASSET_CA_FILE)).addAndroidSubtitleOptions(App.get(), buildSubtitleOptions());
+        addMemoryLimit(builder);
         addPreloadOptions(builder);
         return builder.build();
     }
@@ -68,6 +70,17 @@ public final class MpvUtil {
 
     private static void setPreferredTextLanguages(MpvPlayer player) {
         player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setPreferredTextLanguages(LangUtil.getPreferredTextLanguages()).build());
+    }
+
+    /**
+     * MPV 內建的緩衝上限是往後 150MB、往前（倒帶用）50MB，全在原生記憶體，盒子上容易整個程式被系統關掉
+     * （2026-12-25 操作測試：用 MPV 播放時主程式升到 500MB 以上）。
+     * 1080p 每秒約 1MB，64MB 仍可緩衝約一分鐘。使用者自己的 mpv.conf 有寫時以它為準。
+     */
+    private static void addMemoryLimit(MpvPlayerConfig.Builder builder) {
+        boolean low = MemoryWatch.isLowRamDevice();
+        builder.addPreInitStringOption("demuxer-max-bytes", low ? "64MiB" : "96MiB");
+        builder.addPreInitStringOption("demuxer-max-back-bytes", low ? "8MiB" : "16MiB");
     }
 
     private static void addPreloadOptions(MpvPlayerConfig.Builder builder) {

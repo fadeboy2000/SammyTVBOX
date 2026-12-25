@@ -1608,10 +1608,16 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     @Override
     public void onTimeChanged(long time) {
-        if (!isOwner() || !player().isVod()) return;
+        if (!isOwner()) return;
+        boolean waiting = isBuffering() && controller().getPlayWhenReady();
+        if (!player().isVod()) {
+            // 點播站點放的直播（體育等）：位置本來就可能不動，只看有沒有一直轉圈
+            mVod.onLiveTick(waiting);
+            return;
+        }
         long position = player().getPosition();
         long duration = player().getDuration();
-        mVod.onPlayTick(player().isPlaying(), isBuffering() && controller().getPlayWhenReady(), position);
+        mVod.onPlayTick(player().isPlaying(), waiting, position);
         if (position < 0 || duration <= 0) return;
         mVod.onTimeChanged(time, position, duration);
     }

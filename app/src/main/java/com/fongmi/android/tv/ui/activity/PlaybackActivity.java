@@ -603,6 +603,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
         mService = ((PlaybackService.LocalBinder) binder).getService();
+        if (mService == null) return;
         mService.addPlayerCallback(mPlayerCallback);
         activateService();
     }

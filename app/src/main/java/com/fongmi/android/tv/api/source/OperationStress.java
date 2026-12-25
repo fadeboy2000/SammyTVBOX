@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit;
  *   <li>{@code history}：看一段離開，再從觀看紀錄接著看，位置要對；</li>
  *   <li>{@code settings}：每個設定頁的每一項都打開、亂按、返回，最後確認影片還能播；</li>
  *   <li>{@code live}：連續換台、換群組、按數字、換線路、控制列、進進出出；</li>
+ *   <li>{@code mpv}：同 player，全程用 MPV 播放器（緩衝在原生記憶體）；</li>
  *   <li>{@code touch}：手機版，隨機點看得到的按鈕、滑動、返回；</li>
  *   <li>{@code bad}：倉口與站點傳回壞掉的內容（scripts/ci_bad_api.py）。</li>
  * </ul>
@@ -65,7 +66,10 @@ final class OperationStress {
     }
 
     static void run(String[] args, File dir) throws Exception {
-        plan = JsonParser.parseString(new String(Files.readAllBytes(new File(dir, "search.json").toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
+        // Android 11 讀不到 adb 放進外部資料夾的檔案，腳本另外放一份在程式自己的資料夾
+        File own = new File(App.get().getFilesDir(), "search.json");
+        File source = own.exists() ? own : new File(dir, "search.json");
+        plan = JsonParser.parseString(new String(Files.readAllBytes(source.toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
         String mode = args[1];
         int depot = Integer.parseInt(args[2]);
         int seed = Integer.parseInt(args[3]);
@@ -83,6 +87,10 @@ final class OperationStress {
                 switch (mode) {
                     case "home" -> home(out, round, random);
                     case "player" -> player(out, random);
+                    case "mpv" -> {
+                        com.fongmi.android.tv.setting.PlayerSetting.putEngine(com.fongmi.android.tv.setting.PlayerSetting.ENGINE_MPV);
+                        player(out, random);
+                    }
                     case "history" -> history(out, random);
                     case "settings" -> settings(out, round, random);
                     case "live" -> live(out, random);
@@ -356,7 +364,7 @@ final class OperationStress {
         StressTest.waitActivity("HistoryActivity", 10_000);
         SystemClock.sleep(1500);
         checkFocus("觀看紀錄");
-        if (random.nextInt(3) == 0) for (int key : new int[]{RIGHT, RIGHT, DOWN, UP, LEFT, LEFT, LEFT}) press(key, 150);
+        if (random.nextInt(3) == 0) for (int key : new int[]{RIGHT, RIGHT, LEFT, LEFT, LEFT}) press(key, 150);
         out.addProperty("picked", focusName());
         press(OK, 1500);
         if (!StressTest.waitActivity(TOP_VIDEO, 15_000)) {

@@ -217,7 +217,9 @@ public final class MemoryWatch {
 
     /** App.onTrimMemory：系統說記憶體不足就先放閒置站點。 */
     public static void onTrimMemory(int level) {
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) BaseLoader.get().trim(true);
+        if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) return;
+        BaseLoader.get().trim(true);
+        if (level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) com.fongmi.android.tv.api.remote.SpiderRemote.trimWeb();
     }
 
     public static boolean isLowRamDevice() {

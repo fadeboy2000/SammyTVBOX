@@ -60,7 +60,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     private final List<PlayerCallback> playerCallbacks = new CopyOnWriteArrayList<>();
     private final MediaClients clients = new MediaClients();
-    private final IBinder binder = new LocalBinder();
+    private final LocalBinder binder = new LocalBinder(this);
 
     private NavigationCallback navigationCallback;
     private MediaLibrarySession session;
@@ -187,11 +187,25 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     public void onDestroy() {
         running = false;
         releaseSession();
+        releaseReferences();
         player.release();
         removeForeground();
         Server.get().setService(null);
         EventBus.getDefault().unregister(this);
         super.onDestroy();
+    }
+
+    /**
+     * 系統會抓著綁定用的 Binder 很久才放（跨程序的參照，要等對方回收），以前整個服務連同播放器都跟著留在記憶體裡：
+     * 2026-12-25 操作測試 40 分鐘留了 7 份。關閉時把參照都斷開，只留下一個空殼。
+     */
+    private void releaseReferences() {
+        binder.service = null;
+        sessionPlayer.removeListener(listener);
+        sessionPlayer = null;
+        navigationCallback = null;
+        playerCallbacks.clear();
+        binding = null;
     }
 
     private void stopAndClear() {
@@ -514,6 +528,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     @Override
     public void onPlayerRebuild(Player newPlayer) {
+        if (sessionPlayer == null) return;
         sessionPlayer.removeListener(listener);
         sessionPlayer = newPlayer;
         sessionPlayer.addListener(listener);
@@ -657,10 +672,18 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     private record ActivityBinding(NavigationCallback owner, Runnable onReplaced) {
     }
 
-    public class LocalBinder extends Binder {
+    public static class LocalBinder extends Binder {
 
+        private volatile PlaybackService service;
+
+        private LocalBinder(PlaybackService service) {
+            this.service = service;
+        }
+
+        /** 服務已經關閉時回傳 null。 */
+        @Nullable
         public PlaybackService getService() {
-            return PlaybackService.this;
+            return service;
         }
     }
 }

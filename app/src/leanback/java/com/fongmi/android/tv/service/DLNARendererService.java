@@ -201,6 +201,7 @@ public class DLNARendererService extends AndroidUpnpServiceImpl implements Servi
             return;
         }
         playbackService = ((PlaybackService.LocalBinder) binder).getService();
+        if (playbackService == null) return;
         playbackService.addPlayerCallback(playerCallback);
         player = playbackService.player();
         avTransportImpl.setPlayerManager(player);
