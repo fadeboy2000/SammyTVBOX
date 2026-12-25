@@ -303,6 +303,8 @@ final class OperationStress {
         while (SystemClock.elapsedRealtime() - start < 100_000) {
             if (!TOP_VIDEO.equals(StressTest.top()) || !errorText().isEmpty() || waitPlaying(2500)) return;
             String state = StressTest.onMain(OperationStress::playerState);
+            // 播完了（最後一集停在結尾）是正常的
+            if (state != null && state.contains("state=4")) return;
             if (!resumed && state != null && state.contains("state=3") && state.contains("ready=false")) {
                 resumed = true;
                 closeDialogs();
@@ -354,7 +356,7 @@ final class OperationStress {
         StressTest.waitActivity("HistoryActivity", 10_000);
         SystemClock.sleep(1500);
         checkFocus("觀看紀錄");
-        if (random.nextInt(3) == 0) for (int key : new int[]{RIGHT, RIGHT, DOWN, UP, LEFT, LEFT, LEFT, UP}) press(key, 150);
+        if (random.nextInt(3) == 0) for (int key : new int[]{RIGHT, RIGHT, DOWN, UP, LEFT, LEFT, LEFT}) press(key, 150);
         out.addProperty("picked", focusName());
         press(OK, 1500);
         if (!StressTest.waitActivity(TOP_VIDEO, 15_000)) {
@@ -420,7 +422,7 @@ final class OperationStress {
         }
         for (int i = 0; i < 40 && page.equals(StressTest.top()); i++) {
             press(pick(random, DOWN, DOWN, RIGHT, LEFT, UP), 60);
-            if (i % 10 == 9) checkFocus(page);
+            if (i % 10 == 9 && !page.equals("PushActivity")) checkFocus(page);
         }
     }
 

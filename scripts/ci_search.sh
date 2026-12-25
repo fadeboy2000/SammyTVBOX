@@ -17,6 +17,12 @@ PKG=com.fongmi.android.tv
 DIR=/sdcard/Android/data/$PKG/files
 OUT=search
 mkdir -p "$OUT"
+restart_system() {
+  adb shell setprop sys.boot_completed 0
+  adb shell "stop; start"; sleep 5
+  until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell pm path "$PKG" >/dev/null 2>&1; do sleep 3; done
+  sleep 20
+}
 APK=$(ls apk/*$FLAVOR*arm64*.apk | head -1)
 adb install -r -g "$APK" || exit 1
 for p in com.google.android.apps.maps com.google.android.youtube com.google.android.apps.photos com.google.android.gm com.google.android.calendar com.android.chrome com.google.android.apps.messaging com.google.android.apps.docs com.google.android.apps.youtube.music com.google.android.videos com.google.android.googlequicksearchbox; do
@@ -29,9 +35,16 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 30 ] && { adb root; adb wait-for-device; sleep 3; }
 adb shell mkdir -p "$DIR"
 adb push scripts/ci_search.json "$DIR/search.json"
+# Android 11 用 adb 建的資料夾，App 自己讀不到：交給 App
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 30 ] && adb shell "chown -R \$(stat -c %u /data/data/$PKG) /data/media/0/Android/data/$PKG; chmod -R 777 /data/media/0/Android/data/$PKG"
+# Android 14 的新返回機制收不到 App 自己送的返回鍵（遙控器與系統送鍵都正常，見 ops back）：測試改用舊機制
+if [ "$1" = ops ] && [ "$2" != back ] && [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 34 ]; then
+  adb root; adb wait-for-device; adb shell setprop persist.wm.debug.predictive_back 0
+  [ "$EXTRA" = forget ] || restart_system
+fi
 adb shell setprop debug.sammytv.noauto 1
 adb shell "setprop debug.sammytv.stress '$VALUE'"
-[ "$EXTRA" = forget ] && { adb root; adb wait-for-device; adb shell settings put global always_finish_activities 1; adb shell "stop; start"; sleep 5; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell pm path "$PKG" >/dev/null 2>&1; do sleep 3; done; sleep 20; }
+[ "$EXTRA" = forget ] && { adb root; adb wait-for-device; adb shell settings put global always_finish_activities 1; restart_system; }
 adb logcat -G 8M
 adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F libc|F DEBUG|ANR in|VM exiting|has died|ElasticPool|SpiderRemote|SpiderService|SpiderScreen|SpiderProcess|SpiderTrim|lowmemorykiller" > "$OUT/logcat.txt" &
 
@@ -90,7 +103,7 @@ crash() {
 # 每分鐘記一次：主程式、:site、:spider 各載入幾個站點的 jar / 原生程式
 maps() {
   while sleep 60; do
-    for WHO in "" :site :spider :retry; do
+    for WHO in "" :site :spider :retry :web; do
       PID=$(adb shell pidof "$PKG$WHO" | tr -d '\r')
       [ -n "$PID" ] && echo "$(date +%s) main$WHO $(adb shell "su 0 cat /proc/$PID/maps" | grep -oE '/data/(data|user/0)/[^ ]*' | grep -E '/cache/jar/|\.so$|/files/.*\.so' | grep -v -i chaquopy | sort -u | tr '\n' ' ' | cut -c1-600)" >> "$OUT/maps.txt"
     done
@@ -100,7 +113,7 @@ maps() {
 # 每分鐘記一次各程序的記憶體（KB）與主程式目前有幾個頁面／畫面元件（只增不減 = 有東西沒放掉）、畫面流暢度。紀錄在 memory.txt
 memory() {
   while sleep 60; do
-    for WHO in "" :site :spider :retry; do
+    for WHO in "" :site :spider :retry :web; do
       PID=$(adb shell pidof "$PKG$WHO" | tr -d '\r')
       [ -n "$PID" ] && echo "$(date +%s) main$WHO $(adb shell dumpsys meminfo "$PID" | tr -d '\r' | awk '/^ *(Java Heap|Native Heap|Code|Stack|Graphics|Private Other|System):/{k=$1$2; sub(/:.*/,"",k); v=$0; sub(/^[^:]*: */,"",v); split(v,a," "); printf "%s=%s ",k,a[1]} /TOTAL PSS:/{printf "PSS=%s ",$3} /Activities:/{for(i=1;i<NF;i++) if($i=="Activities:") printf "Activities=%s ",$(i+1)} /Views:/{for(i=1;i<NF;i++) if($i=="Views:") printf "Views=%s ",$(i+1)}')" >> "$OUT/memory.txt"
     done

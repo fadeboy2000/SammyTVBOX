@@ -185,13 +185,64 @@ public class ParseJob implements ParseCallback {
     private void startWeb(String key, String from, Map<String, String> headers, String url, String click) {
         if (!WebViewUtil.support()) {
             onParseError();
-        } else {
-            App.post(() -> {
-                // 排進主執行緒時這次解析可能已結束（返回 / 換片 / 已成功），結束了就不再建立 WebView。
-                if (done.get()) return;
-                webViews.add(CustomWebView.create(App.get()).start(key, from, headers, url, click, this, !url.contains("player/?url=")));
-            });
+            return;
         }
+        // 網頁元件不在主程式裡開：另一個程序找到網址後回傳，閒置時整個關掉，記憶體才會還
+        ExecutorService pool = infinite;
+        if (pool == null) return;
+        try {
+            pool.execute(() -> remoteWeb(key, from, headers, url, click));
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // 這次解析剛好結束
+        }
+    }
+
+    private void remoteWeb(String key, String from, Map<String, String> headers, String url, String click) {
+        try {
+            if (judges(key, url)) {
+                localWeb(key, from, headers, url, click);
+                return;
+            }
+            JsonObject out = SpiderRemote.web(headers, url, click, detect(url));
+            if (out.has("screen")) {
+                localWeb(key, from, headers, url, click);
+            } else if (out.has("url")) {
+                Map<String, String> map = new HashMap<>();
+                for (Map.Entry<String, JsonElement> entry : out.getAsJsonObject("headers").entrySet()) map.put(entry.getKey(), entry.getValue().getAsString());
+                onParseSuccess(map, out.get("url").getAsString(), from);
+            } else {
+                onParseError();
+            }
+        } catch (InterruptedException ignored) {
+            // 使用者返回或換片
+        } catch (Throwable e) {
+            onParseError();
+        }
+    }
+
+    /** 站點程式要自己判斷哪個網址是影片（很少見）：得一個一個問它，只能在主程式開網頁。 */
+    private boolean judges(String key, String url) throws InterruptedException {
+        try {
+            com.fongmi.android.tv.bean.Site site = VodConfig.get().getSite(key);
+            return !site.isEmpty() && site.getType() == 3 && SpiderRemote.site().sniff(site, url) != null;
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean detect(String url) {
+        return !url.contains("player/?url=");
+    }
+
+    /** 在主程式裡開網頁：要跳視窗給人操作驗證碼時才用。 */
+    private void localWeb(String key, String from, Map<String, String> headers, String url, String click) {
+        App.post(() -> {
+            // 排進主執行緒時這次解析可能已結束（返回 / 換片 / 已成功），結束了就不再建立 WebView。
+            if (done.get()) return;
+            webViews.add(CustomWebView.create(App.get()).start(key, from, headers, url, click, this, detect(url)));
+        });
     }
 
     private Map<String, String> getHeader(JsonObject object) {

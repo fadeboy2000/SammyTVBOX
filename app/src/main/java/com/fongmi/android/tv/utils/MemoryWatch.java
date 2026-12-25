@@ -142,6 +142,7 @@ public final class MemoryWatch {
         try {
             // 搜尋用的站點程序整個關掉（沒有在搜尋時）
             com.fongmi.android.tv.api.remote.SpiderRemote.get().shutdown();
+            com.fongmi.android.tv.api.remote.SpiderRemote.trimWeb();
         } catch (Throwable ignored) {
         }
         try {

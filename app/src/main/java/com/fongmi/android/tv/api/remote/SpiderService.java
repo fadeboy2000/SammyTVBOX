@@ -173,6 +173,7 @@ public class SpiderService extends Service {
             return String.valueOf(BaseLoader.get().jsonExtMix(text(args, "flag"), text(args, "key"), text(args, "name"), jxs, text(args, "url")));
         }
         if (SpiderRemote.OP_TEST_DIALOG.equals(op)) return com.fongmi.android.tv.api.source.StressTest.isEnabled() ? SpiderScreen.testDialog() : "";
+        if (SpiderRemote.OP_WEB.equals(op)) return web(args);
         // 影片代理不帶站點名稱時，找「最近在用的站點」
         if (marksRecent() && !SpiderRemote.OP_SNIFF.equals(op)) site.recent();
         Spider spider = site.spider();
@@ -209,6 +210,55 @@ public class SpiderService extends Service {
                 return spider.manualVideoCheck() ? String.valueOf(spider.isVideoFormat(text(args, "url"))) : "";
             default:
                 throw new IllegalArgumentException("unknown op " + op);
+        }
+    }
+
+    /** 比網頁自己的時限（{@link com.fongmi.android.tv.Constant#TIMEOUT_PARSE_WEB}）長一點，只防它沒有回報。 */
+    private static final long WEB_LIMIT = com.fongmi.android.tv.Constant.TIMEOUT_PARSE_WEB + 15_000;
+
+    private static String web(JsonObject args) throws Exception {
+        List<String> ads = new ArrayList<>();
+        for (JsonElement element : args.getAsJsonArray("ads")) ads.add(element.getAsString());
+        com.fongmi.android.tv.api.config.RuleConfig.get().set(ads, com.fongmi.android.tv.bean.Rule.arrayFrom(args.get("rules")));
+        com.google.common.util.concurrent.SettableFuture<JsonObject> result = com.google.common.util.concurrent.SettableFuture.create();
+        com.fongmi.android.tv.impl.ParseCallback callback = new com.fongmi.android.tv.impl.ParseCallback() {
+            @Override
+            public void onParseSuccess(Map<String, String> headers, String url, String from) {
+                JsonObject out = new JsonObject();
+                out.addProperty("url", url);
+                out.add("headers", com.fongmi.android.tv.App.gson().toJsonTree(headers));
+                result.set(out);
+            }
+
+            @Override
+            public void onParseError() {
+                result.set(new JsonObject());
+            }
+        };
+        java.util.concurrent.atomic.AtomicReference<com.fongmi.android.tv.ui.custom.CustomWebView> view = new java.util.concurrent.atomic.AtomicReference<>();
+        com.fongmi.android.tv.App.post(() -> {
+            if (result.isDone()) return;
+            try {
+                view.set(com.fongmi.android.tv.ui.custom.CustomWebView.create(com.fongmi.android.tv.App.get()).userAgent(text(args, "ua")).onScreen(() -> {
+                    JsonObject out = new JsonObject();
+                    out.addProperty("screen", true);
+                    result.set(out);
+                }));
+                view.get().start("", "", strings(args.getAsJsonObject("headers")), text(args, "url"), text(args, "click"), callback, args.get("detect").getAsBoolean());
+            } catch (Throwable e) {
+                result.setException(e);
+            }
+        });
+        try {
+            return result.get(WEB_LIMIT, java.util.concurrent.TimeUnit.MILLISECONDS).toString();
+        } finally {
+            // 逾時、被取消（使用者返回或換片）也一定要停掉網頁
+            result.cancel(false);
+            com.fongmi.android.tv.App.post(() -> {
+                if (view.get() == null) return;
+                view.get().stop(false);
+                view.get().destroy();
+            });
         }
     }
 

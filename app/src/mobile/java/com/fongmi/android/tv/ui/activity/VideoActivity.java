@@ -1522,7 +1522,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (!isOwner() || !player().isVod()) return;
         long position = player().getPosition();
         long duration = player().getDuration();
-        mVod.onPlayTick(player().isPlaying(), position);
+        mVod.onPlayTick(player().isPlaying(), isBuffering() && controller().getPlayWhenReady(), position);
         if (position < 0 || duration <= 0) return;
         mVod.onTimeChanged(time, position, duration);
     }

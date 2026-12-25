@@ -115,6 +115,8 @@ public class Notify {
             if (get().mDialog != null) get().mDialog.dismiss();
         } catch (Exception ignored) {
         }
+        // 留著它就等於留著整個已經關掉的頁面
+        get().mDialog = null;
     }
 
     private void create(Context context) {
@@ -159,8 +161,18 @@ public class Notify {
         }
     }
 
-    private void makeTextInternal(String text, boolean center) {
+    /** 提示顯示完（最長 3.5 秒）就放掉：它的畫面是用當時那一頁建的，留著會讓整個播放頁（約 13MB）關掉後還占著記憶體。 */
+    private static final long RELEASE_DELAY = 4_000;
+    private final Runnable release = this::release;
+
+    private void release() {
+        App.removeCallbacks(release);
         if (mToast != null) mToast.cancel();
+        mToast = null;
+    }
+
+    private void makeTextInternal(String text, boolean center) {
+        release();
         // 电视版：app 自绘浮层（view_toast.xml 用 sp 字号），用当前 Activity 的 Resources 加载 ——
         // 只有 Activity 的 Resources 应用了「字号档位 × 屏幕补偿」的密度缩放，
         // 提示文字才会随字号档位等比放大。
@@ -198,24 +210,26 @@ public class Notify {
                         tv, Math.round(20 * ratio), Math.round(32 * ratio), 1,
                         android.util.TypedValue.COMPLEX_UNIT_PX);
             }
-            mToast = new Toast(context);
+            mToast = new Toast(App.get());
             mToast.setDuration(Toast.LENGTH_LONG);
             mToast.setView(view);
             // R138：所有提示统一水平垂直居中显示（此前普通提示在底部、仅 center() 走居中，
             // 老人视线焦点在屏幕中部，底部提示易被电视底栏/手机手势条遮挡）。
             mToast.setGravity(Gravity.CENTER, 0, 0);
             mToast.show();
+            App.post(release, RELEASE_DELAY);
         } else {
             Context context = App.activity() != null ? App.activity() : App.get();
             View view = LayoutInflater.from(context).inflate(R.layout.view_toast, null);
             ((TextView) view.findViewById(R.id.text)).setText(text);
-            mToast = new Toast(context);
+            mToast = new Toast(App.get());
             mToast.setDuration(Toast.LENGTH_LONG);
             mToast.setView(view);
             // R138：所有提示统一水平垂直居中显示（此前普通提示在底部、仅 center() 走居中，
             // 老人视线焦点在屏幕中部，底部提示易被电视底栏/手机手势条遮挡）。
             mToast.setGravity(Gravity.CENTER, 0, 0);
             mToast.show();
+            App.post(release, RELEASE_DELAY);
         }
     }
 

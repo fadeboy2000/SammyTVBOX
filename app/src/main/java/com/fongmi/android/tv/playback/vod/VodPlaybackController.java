@@ -69,6 +69,12 @@ public class VodPlaybackController {
     private static final int FROZEN_TICKS = 12;
     private long frozenPosition = C.TIME_UNSET;
     private int frozenTicks;
+    /** 看到畫面後又轉圈：每這麼多秒檢查一次有沒有在收資料；有在收也最多等 {@link #BUFFER_MAX_TICKS} 秒。 */
+    private static final int BUFFER_TICKS = 20;
+    private static final int BUFFER_MAX_TICKS = 100;
+    private long bufferPosition = C.TIME_UNSET;
+    private long bufferRxBytes;
+    private int bufferTicks;
     private int reconnects;
     private long reconnectWindowStart;
     /** 開播後重看畫質的時間點：自適應串流常常先從低畫質開始，一次 8 秒就判死會誤換。 */
@@ -599,7 +605,8 @@ public class VodPlaybackController {
      * 播放中每秒呼叫一次：播放器說正在播、位置卻停住不動（畫面定格、沒有轉圈也沒有錯誤），
      * 滿 {@link #FROZEN_TICKS} 秒就當成播放中斷，先原地重連、再不行才換線路（2026-12-24 反覆測試）。
      */
-    public void onPlayTick(boolean playing, long position) {
+    public void onPlayTick(boolean playing, boolean buffering, long position) {
+        onBufferTick(buffering && started, position);
         if (!playing || position != frozenPosition) {
             frozenPosition = playing ? position : C.TIME_UNSET;
             frozenTicks = 0;
@@ -608,6 +615,26 @@ public class VodPlaybackController {
         if (++frozenTicks < FROZEN_TICKS) return;
         frozenTicks = 0;
         playbackError(ResUtil.getString(R.string.error_play_frozen));
+    }
+
+    /**
+     * 播到一半轉圈、播放器又不報錯（快轉到伺服器不回應的地方最常見）：起播時的監看已經結束，沒有人管就會一直轉下去
+     * （2026-12-25 操作測試：同一個位置轉了好幾分鐘）。幾乎沒收到資料就當成斷線，先原地重連，再不行才換線路。
+     */
+    private void onBufferTick(boolean buffering, long position) {
+        if (!buffering || bufferPosition != position) {
+            bufferPosition = buffering ? position : C.TIME_UNSET;
+            bufferRxBytes = rxBytes();
+            bufferTicks = 0;
+            return;
+        }
+        if (++bufferTicks % BUFFER_TICKS != 0) return;
+        long now = rxBytes();
+        boolean receiving = now >= 0 && bufferRxBytes >= 0 && worthWaiting(now - bufferRxBytes, BUFFER_TICKS * 1000L, true);
+        bufferRxBytes = now;
+        if (receiving && bufferTicks < BUFFER_MAX_TICKS) return;
+        bufferTicks = 0;
+        playbackError(ResUtil.getString(R.string.error_play_no_data, BUFFER_TICKS));
     }
 
     public void onTimeChanged(long time, long position, long duration) {
