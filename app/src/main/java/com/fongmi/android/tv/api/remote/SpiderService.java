@@ -121,6 +121,7 @@ public class SpiderService extends Service {
                 text = stream == null ? "" : stream.head();
             } else {
                 text = run(site, op, object);
+                if (text == null) text = "";
             }
             ok = true;
         } catch (Throwable e) {
@@ -130,6 +131,8 @@ public class SpiderService extends Service {
         } finally {
             running.remove(id);
         }
+        // 只有模擬器測試時記（內容可能很長，平常不記）
+        if (com.fongmi.android.tv.api.source.StressTest.isEnabled() && !SpiderRemote.OP_SEARCH.equals(op)) Log.i(TAG, op + " " + site.getKey() + " ok=" + ok + " in=" + args.substring(0, Math.min(400, args.length())) + " out=" + text.substring(0, Math.min(1200, text.length())));
         if (Thread.currentThread().isInterrupted()) {
             if (stream != null) stream.close();
             return;

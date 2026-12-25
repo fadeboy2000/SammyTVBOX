@@ -23,6 +23,9 @@ adb shell "setprop debug.sammytv.stress 'S|$1|$2|$3|$4|${6:-}'"
 adb logcat -G 8M
 adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F libc|F DEBUG|ANR in|VM exiting|has died|ElasticPool|SpiderRemote|SpiderService|SpiderScreen|SpiderProcess|SpiderTrim|lowmemorykiller" > "$OUT/logcat.txt" &
 
+# 站點程序與播放器的完整記錄（查問題用）
+adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "System.err|SpiderService|ExoPlayer|NanoHTTPD|PlayerManager" | gzip > "$OUT/site.txt.gz" &
+
 launch() {
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
 }

@@ -57,8 +57,8 @@ jobs:
               jobs += [{"name": f"fix-merged-{w}", "args": f"-1 {w} 1 12 90 mix"} for w in (0, 3, 6, 9)]
               jobs += [{"name": f"fix-chaos-depot{d}", "args": f"{d} 0 10 3 120 mix chaos", "ram": "1536M"} for d in (1, 7, 17)]
           if "[重現]" in os.environ["MESSAGE"]:
-              # 程式重開後第一次搜尋，結果頁打不開（liucn 倉口每次都會）
-              jobs = [{"name": f"repro-depot{d}", "args": f"{d} 0 4 4 90 mix"} for d in (11, 5)]
+              # 手邊正在查的問題（換問題就改這一行）
+              jobs = [{"name": f"repro-depot{d}", "args": f"{d} 0 4 1 8 -"} for d in (7, 1)] + [{"name": "repro-merged-0", "args": "-1 0 1 4 12 -"}]
           if "[崩潰測試]" in os.environ["MESSAGE"]:
               # 一半一直弄掛站點程序，一半照常跑（確認搬家後功能沒壞、影片照樣放得出來）
               jobs = [{"name": f"crash-merged-{w}", "args": f"-1 {w} 1 12 60 - crash"} for w in (0, 3, 6)]
