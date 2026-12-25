@@ -25,6 +25,8 @@ done
 adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
+# Android 11 的 shell 讀不到 App 寫的檔案，要用 root 才看得到進度
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 30 ] && { adb root; adb wait-for-device; sleep 3; }
 adb shell mkdir -p "$DIR"
 adb push scripts/ci_search.json "$DIR/search.json"
 adb shell setprop debug.sammytv.noauto 1
@@ -105,6 +107,30 @@ memory() {
     echo "$(date +%s) jank $(adb shell dumpsys gfxinfo "$PKG" reset | tr -d '\r' | grep -E "Total frames rendered|Janky frames:|9[05]th percentile" | head -4 | tr '\n' ' ')" >> "$OUT/memory.txt"
   done
 }
+
+# 返回鍵檢查（ops back）：用系統的送鍵工具（和遙控器走同一條路）看返回鍵離不離得開頁面，新舊兩種返回機制各跑一次
+back() {
+  adb shell am force-stop "$PKG"; launch; sleep 30
+  for PAGE in 1 2; do
+    adb shell am start -n "$PKG/.ui.activity.LiveActivity" >/dev/null 2>&1; sleep 8
+    for N in 0 1 2 3 4 5; do
+      echo "$1 $PAGE back=$N $(adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' | tr -d '\r')" >> "$OUT/back.txt"
+      [ "$N" = 0 ] && adb shell dumpsys window windows | grep -iE "mCurrentFocus|OnBackInvoked" >> "$OUT/back.txt"
+      adb shell input keyevent 4; sleep 2
+    done
+    adb exec-out screencap -p > "$OUT/back-$1-$PAGE.png"
+  done
+}
+if [ "$1" = ops ] && [ "$2" = back ]; then
+  adb shell "setprop debug.sammytv.stress ''"
+  back new
+  adb root; adb wait-for-device; adb shell setprop persist.wm.debug.predictive_back 0
+  adb shell "stop; start"; sleep 5
+  until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell pm path "$PKG" >/dev/null 2>&1; do sleep 3; done; sleep 20
+  adb shell setprop debug.sammytv.noauto 1
+  back old
+  cat "$OUT/back.txt"; kill $(jobs -p) 2>/dev/null; exit 0
+fi
 
 launch
 [ "$EXTRA" = "crash" ] && { crash & }

@@ -11,6 +11,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.SelfTest;
+import com.fongmi.android.tv.api.source.SourceManager;
 import com.fongmi.android.tv.ui.dialog.UpdateProgressDialog;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -73,6 +74,8 @@ public final class AutoUpdate implements UpdateState.Listener {
     /** 首頁 onResume 呼叫。 */
     public static void onHome(Activity activity) {
         home = activity.getClass();
+        // 模擬器壓力測試時不自動更新：安裝視窗會蓋住整個測試
+        if (SourceManager.ciNoAuto()) return;
         if (!listening) {
             listening = true;
             UpdateState.addListener(INSTANCE);

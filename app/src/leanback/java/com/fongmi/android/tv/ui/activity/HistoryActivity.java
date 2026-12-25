@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.Product;
@@ -38,6 +39,7 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
 
     private ActivityHistoryBinding mBinding;
     private HistoryAdapter mAdapter;
+    private boolean mFocused;
 
     public static void start(Activity activity) {
         activity.startActivity(new Intent(activity, HistoryActivity.class));
@@ -92,8 +94,21 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
             }
             App.post(() -> {
                 if (isFinishing() || isDestroyed() || seq != mLoadSeq) return;
-                mAdapter.setItems(items, () -> mBinding.progressLayout.showContent(true, mAdapter.getItemCount()));
+                mAdapter.setItems(items, this::onLoaded);
             });
+        });
+    }
+
+    /** 第一次載入完停在第一部片：以前停在「批次刪除」，一進來按確定就變成刪除模式。使用者已經移動過就不搶。 */
+    private void onLoaded() {
+        mBinding.progressLayout.showContent(true, mAdapter.getItemCount());
+        if (mFocused || mAdapter.getItemCount() == 0) return;
+        mFocused = true;
+        mBinding.recycler.post(() -> {
+            View focus = getCurrentFocus();
+            if (focus != null && focus != mBinding.batch) return;
+            RecyclerView.ViewHolder holder = mBinding.recycler.findViewHolderForAdapterPosition(0);
+            if (holder != null) holder.itemView.requestFocus();
         });
     }
 

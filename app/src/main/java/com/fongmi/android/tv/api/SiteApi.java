@@ -200,7 +200,7 @@ public class SiteApi {
         if (isSpider(site)) {
             String searchContent = SpiderRemote.get().search(site, keyword, quick, page);
             SpiderDebug.log("search", searchContent);
-            Result result = Result.fromJson(searchContent);
+            Result result = Result.fromJson(searchContent).limit(Result.MAX_SEARCH);
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         } else {
@@ -211,7 +211,7 @@ public class SiteApi {
             if (hasPage) params.put("pg", page);
             String searchContent = call(site, params);
             SpiderDebug.log("search", searchContent);
-            Result result = fetchPic(site, Result.fromType(site.getType(), searchContent));
+            Result result = fetchPic(site, Result.fromType(site.getType(), searchContent).limit(Result.MAX_SEARCH));
             for (Vod vod : result.getList()) vod.setSite(site);
             return result;
         }

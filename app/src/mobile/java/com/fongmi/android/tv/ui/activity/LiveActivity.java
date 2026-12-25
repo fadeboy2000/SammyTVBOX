@@ -295,10 +295,13 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
             return;
         }
         mFallbackTried = true;
+        String url = LiveConfig.getUrl();
         com.fongmi.android.tv.api.source.LiveFallback.ensure(new Callback() {
             @Override
             public void success() {
-                Notify.show(R.string.live_fallback);
+                if (isFinishing() || isDestroyed()) return;
+                // 來源沒換（只是頻道清單沒抓到，再試一次）就不要說「已改用」
+                if (!android.text.TextUtils.equals(url, LiveConfig.getUrl())) Notify.show(R.string.live_fallback);
                 setLive(getHome());
             }
 
@@ -943,9 +946,12 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         if (ElderLock.isLiveLocked() && !item.getName().equals(getHome().getName())) return;
         if (item.isSelected()) item.getGroups().clear();
         LiveConfig.get().setHome(item);
-        player().reset();
-        player().clear();
-        player().stop();
+        // 直播清單可能比播放服務先回來（清單在快取裡時一定如此）：服務還沒接上就沒有東西要停，硬呼叫會閃退
+        if (service() != null) {
+            player().reset();
+            player().clear();
+            player().stop();
+        }
         resetAdapter();
         hideControl();
         mLive.reset();

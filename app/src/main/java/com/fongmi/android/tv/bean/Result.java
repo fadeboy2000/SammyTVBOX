@@ -36,6 +36,10 @@ import java.util.Map;
 @Root(name = "rss", strict = false)
 public class Result implements Parcelable {
 
+    /** 一次最多收幾筆（分類、雲盤資料夾）；搜尋另外用比較小的 {@link #MAX_SEARCH}。 */
+    private static final int MAX_LIST = 3000;
+    public static final int MAX_SEARCH = 300;
+
     @Path("class")
     @ElementList(entry = "ty", required = false, inline = true)
     @SerializedName("class")
@@ -358,7 +362,20 @@ public class Result implements Parcelable {
         return this;
     }
 
+    /**
+     * 站點一次傳回的清單上限：正常站點一頁幾十筆，壞掉的站點曾一次丟回上萬筆，
+     * 逐筆比對、排版會讓畫面停住幾十秒（系統會跳「沒有回應」），記憶體也跟著暴增。
+     */
+    public Result limit(int max) {
+        if (list == null) return this;
+        list.removeIf(java.util.Objects::isNull);
+        if (list.size() > max) list = new ArrayList<>(list.subList(0, max));
+        list.forEach(Vod::shorten);
+        return this;
+    }
+
     public Result trans() {
+        limit(MAX_LIST);
         if (Trans.pass()) return this;
         getTypes().forEach(Class::trans);
         getList().forEach(Vod::trans);

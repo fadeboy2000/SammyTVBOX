@@ -466,7 +466,16 @@ public final class StressTest {
         if ("HomeActivity".equals(top())) return;
         JsonObject info = object("step", now);
         info.addProperty("windows", onMain(com.fongmi.android.tv.utils.CloudLoginWatcher::describe));
-        write("stuck", top(), info);
+        // 直接呼叫返回處理：這樣就離得開 = 按鍵沒送到返回處理；還是離不開 = 頁面自己攔住了
+        String before = top();
+        onMain(() -> {
+            if (App.activity() instanceof androidx.activity.ComponentActivity activity) activity.getOnBackPressedDispatcher().onBackPressed();
+            return null;
+        });
+        SystemClock.sleep(1200);
+        info.addProperty("direct", top());
+        write("stuck", before, info);
+        if ("HomeActivity".equals(top())) return;
         open(intent("HomeActivity").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
         waitActivity("HomeActivity", 10_000);
     }

@@ -398,7 +398,8 @@ final class OperationStress {
             return;
         }
         SystemClock.sleep(1000);
-        checkFocus(page);
+        // 推送頁只有一個 QR 碼，本來就沒有可以選的東西
+        if (!page.equals("PushActivity")) checkFocus(page);
         List<String> ids = StressTest.onMain(OperationStress::focusableIds);
         if (ids == null) return;
         out.addProperty("items", ids.size());

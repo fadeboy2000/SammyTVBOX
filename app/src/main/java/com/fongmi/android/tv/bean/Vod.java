@@ -85,6 +85,8 @@ public class Vod implements Parcelable, Diffable<Vod> {
     private List<Flag> vodFlags;
     private Site site;
 
+    private static final int MAX_TEXT = 200;
+
     public Vod() {
     }
 
@@ -132,7 +134,10 @@ public class Vod implements Parcelable, Diffable<Vod> {
     }
 
     public String getName() {
-        return TextUtils.isEmpty(vodName) ? "" : Html.fromHtml(vodName, Html.FROM_HTML_MODE_LEGACY).toString().trim();
+        if (TextUtils.isEmpty(vodName)) return "";
+        // 沒有標籤、跳脫字元與換行時不必跑 HTML 解析（每張卡片、每次比對片名都會呼叫，搜尋結果多時主執行緒會卡住）
+        if (vodName.indexOf('<') < 0 && vodName.indexOf('&') < 0 && vodName.indexOf('\n') < 0) return vodName.trim();
+        return Html.fromHtml(vodName, Html.FROM_HTML_MODE_LEGACY).toString().trim();
     }
 
     public void setName(String vodName) {
@@ -293,6 +298,12 @@ public class Vod implements Parcelable, Diffable<Vod> {
         if (!getFlags().isEmpty()) for (Flag item : getFlags()) item.setEpisodes(item.getUrls());
         else IntStream.range(0, playFlags.length).filter(i -> !playFlags[i].trim().isEmpty() && i < playUrls.length && !TextUtils.isEmpty(playUrls[i])).mapToObj(i -> Flag.create(playFlags[i].trim(), playUrls[i])).forEach(getFlags()::add);
         return this;
+    }
+
+    /** 站點把整段介紹塞進片名或備註時截短：卡片放不下，而且每次排版、比對都要跑完整段文字。 */
+    void shorten() {
+        if (vodName != null && vodName.length() > MAX_TEXT) vodName = vodName.substring(0, MAX_TEXT);
+        if (vodRemarks != null && vodRemarks.length() > MAX_TEXT) vodRemarks = vodRemarks.substring(0, MAX_TEXT);
     }
 
     public Vod trans() {
