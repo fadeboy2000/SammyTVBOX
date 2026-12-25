@@ -139,8 +139,8 @@ public final class SpiderScreen {
         private final Window window;
 
         Stub() {
-            attachBaseContext(App.get());
-            setTheme(App.get().getApplicationInfo().theme);
+            // 主題放在外層：Activity.setTheme() 會去動系統才有的視窗，替身沒有
+            attachBaseContext(new android.view.ContextThemeWrapper(App.get(), App.get().getApplicationInfo().theme));
             window = new Dialog(App.get()).getWindow();
             try {
                 Field field = Activity.class.getDeclaredField("mApplication");
@@ -153,6 +153,11 @@ public final class SpiderScreen {
 
         void attach(IBinder token) {
             window.setWindowManager((WindowManager) App.get().getSystemService(Context.WINDOW_SERVICE), token, "site", true);
+        }
+
+        @Override
+        protected void onApplyThemeResource(android.content.res.Resources.Theme theme, int resid, boolean first) {
+            theme.applyStyle(resid, true);
         }
 
         @Override

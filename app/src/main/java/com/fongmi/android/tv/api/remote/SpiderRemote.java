@@ -38,11 +38,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * 主程式這一端：站點程式一律交給另外的程序跑，主程式自己不載入、不執行任何站點程式（2026-12-25）。
  *
- * <p>有兩個站點程序，互不影響：</p>
+ * <p>站點程序有三個，互不影響：</p>
  * <ul>
  *   <li>{@link #get()}「:spider」：一口氣跑上百個站點的搜尋與背景檢測。</li>
  *   <li>{@link #site()}「:site」：使用者正在看的站點（首頁、分類、詳情、取得播放網址、影片代理、直播）。
  *       搜尋時別的站點出事，不會連累正在看的影片。</li>
+ *   <li>「:retry」：搜尋程序被弄掛時，當時在跑的站點到這裡一個一個重搜。沒事的照樣拿得到結果，
+ *       單獨跑也會掛的才是兇手，才會被暫停；用完就關。</li>
  * </ul>
  *
  * <p>原因：盒子上傳的記錄裡，搜尋或看影片時整個 App 被關掉 15 次，14 次是訊號 11（站點程式在原生層出錯）。
@@ -59,6 +61,7 @@ public final class SpiderRemote {
     private static final long CONNECT_WAIT = 20_000;
     private static final long CALL_LIMIT = 150_000;
     private static final long IDLE = 3 * 60_000;
+    private static final long RETRY_IDLE = 30_000;
     static final String OP_SEARCH = "search";
     static final String OP_HOME = "home";
     static final String OP_CATEGORY = "category";
@@ -73,6 +76,9 @@ public final class SpiderRemote {
     static final String OP_TEST_DIALOG = "testDialog";
 
     private static final SpiderRemote SEARCH = new SpiderRemote(SpiderService.class);
+    private static final SpiderRemote RETRY = new SpiderRemote(RetryService.class);
+    private static final long RETRY_WAIT = 20_000;
+    private static final java.util.concurrent.Semaphore ALONE = new java.util.concurrent.Semaphore(1, true);
     private static final SpiderRemote SITE = new SpiderRemote(SiteService.class);
     /** 背景檢測／挑首頁站點時設定：這條執行緒上的首頁、分類、詳情也交給站點程序。 */
     private static final ThreadLocal<Boolean> BACKGROUND = new ThreadLocal<>();
@@ -196,7 +202,16 @@ public final class SpiderRemote {
         args.addProperty("keyword", keyword);
         args.addProperty("quick", quick);
         args.addProperty("page", page);
-        return call(site, OP_SEARCH, args).text;
+        try {
+            return call(site, OP_SEARCH, args).text;
+        } catch (DiedException e) {
+            if (this == RETRY || !ALONE.tryAcquire(RETRY_WAIT, TimeUnit.MILLISECONDS)) throw e;
+            try {
+                return RETRY.search(site, keyword, quick, page);
+            } finally {
+                ALONE.release();
+            }
+        }
     }
 
     /** 首頁：回傳 {home, video}（兩段站點原始文字）。 */
@@ -456,7 +471,7 @@ public final class SpiderRemote {
             connection = conn;
             SpiderProcess.clean(SpiderProcess.dir(context), 10 * 60_000);
             // 正在看的站點可能自己開了影片代理（播放時不會再發請求過來），所以那個程序不因閒置關掉
-            if (!isSite()) App.post(idleCheck, IDLE);
+            if (!isSite()) App.post(idleCheck, idle());
             return true;
         } catch (Throwable e) {
             Log.w(TAG, "bind", e);
@@ -592,8 +607,9 @@ public final class SpiderRemote {
             boolean memory = "memory".equals(reason);
             Log.w(TAG, "spider process died reason=" + reason + " suspects=" + suspects);
             ProblemLog.report(ErrorCode.SPIDER_PROCESS_DIED, null, "reason", reason, "sites", suspects.toString(), "process", type.getSimpleName());
-            // 正在看的站點不記點：出事也只是這一頁載入失敗，停用它反而讓使用者看不了
-            if (!memory && !isSite()) SpiderGuard.strikeSuspects(suspects);
+            // 一群一起搜時不知道是誰，不記點（以前每個都記，無辜的站點會跟著停用 7 天）；單獨重搜還是掛掉的才記。
+            // 正在看的站點也不記：出事只是這一頁載入失敗，停用它反而讓使用者看不了
+            if (!memory && this == RETRY) SpiderGuard.strikeSuspects(suspects);
         }, "spider-died").start();
     }
 
@@ -623,10 +639,14 @@ public final class SpiderRemote {
         }
     }
 
+    private long idle() {
+        return this == RETRY ? RETRY_IDLE : IDLE;
+    }
+
     private void idleCheck() {
-        if (!pending.isEmpty() || SystemClock.elapsedRealtime() - lastUse < IDLE) {
+        if (!pending.isEmpty() || SystemClock.elapsedRealtime() - lastUse < idle()) {
             synchronized (lock) {
-                if (connection != null) App.post(idleCheck, IDLE);
+                if (connection != null) App.post(idleCheck, idle());
             }
             return;
         }

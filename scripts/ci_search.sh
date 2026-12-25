@@ -67,16 +67,16 @@ crash() {
     [ -n "$PID" ] && adb shell "run-as $PKG kill -SEGV $PID" >/dev/null 2>&1
     sleep 3
     NOWPID=$(mainpid)
-    echo "$(date +%s) $WHO $PID -> $(adb shell pidof "$PKG:$WHO" | tr -d '\r') main=$NOWPID $([ "$NOWPID" = "$FIRST" ] && echo same || echo CHANGED)" >> "$OUT/crash.txt"
+    echo "$(date +%s) $WHO $PID -> $(adb shell pidof "$PKG:$WHO" | tr -d '\r') retry=$(adb shell pidof "$PKG:retry" | tr -d '\r') main=$NOWPID $([ "$NOWPID" = "$FIRST" ] && echo same || echo CHANGED)" >> "$OUT/crash.txt"
     FIRST=$NOWPID
   done
 }
 # 每分鐘記一次：主程式、:site、:spider 各載入幾個站點的 jar / 原生程式
 maps() {
   while sleep 60; do
-    for WHO in "" :site :spider; do
+    for WHO in "" :site :spider :retry; do
       PID=$(adb shell pidof "$PKG$WHO" | tr -d '\r')
-      [ -n "$PID" ] && echo "$(date +%s) main$WHO $(adb shell "run-as $PKG cat /proc/$PID/maps" | grep -oE '/data/(data|user/0)/[^ ]*' | grep -E '/cache/jar/|\.so$|/files/.*\.so' | grep -v -i chaquopy | sort -u | tr '\n' ' ' | cut -c1-600)" >> "$OUT/maps.txt"
+      [ -n "$PID" ] && echo "$(date +%s) main$WHO $(adb shell "su 0 cat /proc/$PID/maps" | grep -oE '/data/(data|user/0)/[^ ]*' | grep -E '/cache/jar/|\.so$|/files/.*\.so' | grep -v -i chaquopy | sort -u | tr '\n' ' ' | cut -c1-600)" >> "$OUT/maps.txt"
     done
   done
 }
@@ -92,9 +92,11 @@ while [ "$(date +%s)" -lt "$END" ]; do
   if [ ! -f "$OUT/dialog.png" ] && adb shell grep -q '\"ev\":\"dialog\"' "$DIR/stress.jsonl" 2>/dev/null; then
     adb exec-out screencap -p > "$OUT/dialog.png"
     adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" > "$OUT/dialog.txt"
-    # 有螢幕鍵盤時第一下返回只收鍵盤
-    adb shell input keyevent 4; sleep 2
+    # 有螢幕鍵盤時第一下返回只收鍵盤；視窗沒開成功就不按，免得影響後面的步驟
+    adb shell grep '\"ev\":\"dialog\"' "$DIR/stress.jsonl" | grep -q '"covered":true' && {
+      adb shell input keyevent 4; sleep 2
     adb shell dumpsys window | grep mCurrentFocus | grep -q ":site\|u0 com.fongmi.android.tv/com.fongmi" || adb shell input keyevent 4
+    }
   fi
   adb shell ls "$DIR/stress.done" >/dev/null 2>&1 && { echo "driver done"; break; }
   if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ] && sleep 8 && [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then

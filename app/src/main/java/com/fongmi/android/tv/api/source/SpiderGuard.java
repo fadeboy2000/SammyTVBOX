@@ -12,13 +12,15 @@ import java.io.File;
  * 常讓站點程序掛掉的站點先略過（Mina 2026-12-14：總倉口搜尋時常跳回首頁、出現「未配置資料來源」）。
  *
  * <p>站點在搜尋時呼叫 System.exit 或在原生層崩潰，Java 層攔不到。2026-12-25 起站點程式只在站點程序裡跑
- * （{@link com.fongmi.android.tv.api.remote.SpiderRemote}），掛掉的只有那個程序；當時在跑的站點各記一次，
- * 只有它一個在跑就直接記兩次，記到 2 次就在搜尋裡略過 7 天，免得每次搜尋都被它打斷。</p>
+ * （{@link com.fongmi.android.tv.api.remote.SpiderRemote}），掛掉的只有那個程序；當時在跑的站點再單獨重搜，
+ * 單獨跑也會掛的才在搜尋裡略過 7 天，免得每次搜尋都被它打斷。</p>
+ *
+ * <p>舊版把當時在跑的站點全部記點，無辜的也被略過，所以換了存檔名稱、從頭記起。</p>
  */
 public final class SpiderGuard {
 
     private static final String FILE = "spider_inflight.json";
-    private static final String KEY = "spider_guard_strikes";
+    private static final String KEY = "spider_guard_strikes2";
     private static final long BLOCK = 7 * 24 * 3600 * 1000L;
     private static JsonObject strikes;
 
@@ -46,8 +48,7 @@ public final class SpiderGuard {
     }
 
     /**
-     * 站點程序被弄掛（2026-12-22 起搜尋在 :spider 程序裡跑）：當時在跑的站點各記一次；
-     * 只有一個在跑就直接記兩次（暫停 7 天）。主程式沒事，所以不必等下次啟動。
+     * 站點單獨跑還是把程序弄掛：直接記兩次（暫停 7 天）。同時有好幾個在跑就各記一次。
      */
     public static void strikeSuspects(java.util.Set<String> ids) {
         if (ids == null || ids.isEmpty()) return;

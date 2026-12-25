@@ -111,6 +111,12 @@
             android:exported="false"
             android:process=":site" />
 
+        <!-- 搜尋程序被弄掛後，單獨重搜當時那幾個站點用的程序，用完就關 -->
+        <service
+            android:name=".api.remote.RetryService"
+            android:exported="false"
+            android:process=":retry" />
+
         <activity
             android:name=".ui.activity.CrashActivity"
             android:process=":error_activity"

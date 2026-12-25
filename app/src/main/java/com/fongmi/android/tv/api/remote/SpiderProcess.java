@@ -35,6 +35,7 @@ public final class SpiderProcess {
 
     public static final String SUFFIX = ":spider";
     public static final String SITE_SUFFIX = ":site";
+    public static final String RETRY_SUFFIX = ":retry";
     /** 超過這個長度的字串改用檔案傳（Binder 一次傳輸上限約 1MB，單向呼叫更小）。 */
     private static final int INLINE = 64 * 1024;
     private static final String TAG = "SpiderProcess";
@@ -61,10 +62,10 @@ public final class SpiderProcess {
         OkHttp.dns().setDoh(() -> Doh.objectFrom(value));
     }
 
-    /** 「site」或「spider」：兩個程序各用各的 WebView 資料夾和設定檔副本。 */
+    /** 「site」「spider」「retry」：每個程序各用各的 WebView 資料夾和設定檔副本。 */
     private static String label() {
         String name = processName();
-        return name != null && name.endsWith(SITE_SUFFIX) ? "site" : "spider";
+        return name == null || !name.contains(":") ? "spider" : name.substring(name.indexOf(':') + 1);
     }
 
     /** 目前是不是在站點程序裡。 */
@@ -72,7 +73,7 @@ public final class SpiderProcess {
         Boolean value = spider;
         if (value != null) return value;
         String name = processName();
-        value = name != null && (name.endsWith(SUFFIX) || name.endsWith(SITE_SUFFIX));
+        value = name != null && (name.endsWith(SUFFIX) || name.endsWith(SITE_SUFFIX) || name.endsWith(RETRY_SUFFIX));
         spider = value;
         return value;
     }
