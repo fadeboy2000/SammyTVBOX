@@ -245,6 +245,8 @@ public class SpiderService extends Service {
             com.github.catvod.Proxy.set(object.get("port").getAsInt());
             SpiderProcess.setTesting(object.get("testing").getAsBoolean());
             SpiderProcess.setDoh(text(object, "doh"));
+            com.fongmi.android.tv.api.source.CloudAccount.restore(object.getAsJsonObject("accounts"));
+            com.github.catvod.utils.Prefers.put(com.fongmi.android.tv.utils.CloudLoginWatcher.KEY_AUTO_CLOSE, object.get("autoClose").getAsBoolean());
             int gen = object.get("gen").getAsInt();
             // 換了倉口：舊倉口的站點清掉（以前搜尋用的程序沒清，不同倉口的同名站點會拿到舊的）
             if (depotGen != -1 && depotGen != gen) BaseLoader.get().clear();

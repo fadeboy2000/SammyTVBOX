@@ -98,6 +98,18 @@ public class CloudAccount {
         if (isBili()) BiliCookie.check();
     }
 
+    /** 給站點程序的一份：那邊的設定檔是啟動時的副本，使用者之後才存的帳號要另外送過去（密碼照樣是加密的）。 */
+    public static JsonObject export() {
+        JsonObject out = new JsonObject();
+        for (CloudAccount account : ALL) out.addProperty(KEY_PREFIX + account.key, Prefers.getString(KEY_PREFIX + account.key));
+        return out;
+    }
+
+    /** 站點程序收到後寫進自己的副本，跳出登入視窗時才填得到最新的帳號。 */
+    public static void restore(JsonObject data) {
+        for (CloudAccount account : ALL) if (data.has(KEY_PREFIX + account.key)) Prefers.put(KEY_PREFIX + account.key, data.get(KEY_PREFIX + account.key).getAsString());
+    }
+
     private JsonObject read() {
         try {
             String text = Prefers.getString(KEY_PREFIX + key);

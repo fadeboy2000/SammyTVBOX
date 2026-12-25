@@ -481,7 +481,9 @@ public final class SpiderRemote {
         }
         String jar = skipJar ? "" : depotJar;
         if (skipJar) extra.clear();
-        String key = netGen.get() + "|" + gen + "|" + port + "|" + testing + "|" + doh + "|" + (isSite() ? jar + "|" + extra : "");
+        JsonObject accounts = com.fongmi.android.tv.api.source.CloudAccount.export();
+        boolean autoClose = com.fongmi.android.tv.utils.CloudLoginWatcher.isAutoClose();
+        String key = accounts + "|" + autoClose + "|" + netGen.get() + "|" + gen + "|" + port + "|" + testing + "|" + doh + "|" + (isSite() ? jar + "|" + extra : "");
         synchronized (lock) {
             if (setupKey.equals(key) && binder == service) return;
         }
@@ -490,6 +492,8 @@ public final class SpiderRemote {
         object.addProperty("port", port);
         object.addProperty("testing", testing);
         object.addProperty("doh", doh);
+        object.addProperty("autoClose", autoClose);
+        object.add("accounts", accounts);
         if (isSite()) {
             object.addProperty("jar", jar);
             JsonArray array = new JsonArray();
