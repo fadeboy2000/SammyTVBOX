@@ -6,6 +6,8 @@ name: Search stress test (emulator)
 # 提交說明含 [干擾測試]：同樣的步驟，過程中隨機斷網、待機、按首頁鍵、記憶體不足、搜尋程序被關掉（記憶體只給 1.5GB）
 # 提交說明含 [修正驗證]：長測裡問題最多的 6 個倉口 + 總倉口（約 1.5 小時）
 # 提交說明含 [崩潰測試]：搜尋→瀏覽→播放的過程中，一直讓站點程序以訊號 11 結束，主程式不能受影響（約 1 小時）
+# 提交說明含 [操作測試]：首頁、播放、觀看紀錄、設定、直播、手機觸控、壞掉的站點內容，不同 Android 版本（約 1.5 小時）
+# 提交說明含 [操作重驗]：同上，只跑手邊正在查的幾台
 # 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
 on:
   push:
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[崩潰測試]') || contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    if: contains(github.event.head_commit.message, '[操作測試]') || contains(github.event.head_commit.message, '[操作重驗]') || contains(github.event.head_commit.message, '[崩潰測試]') || contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -65,6 +67,22 @@ jobs:
               jobs += [{"name": f"crash-depot{d}", "args": f"{d} 0 5 3 60 - crash"} for d in (5, 7, 17)]
               jobs += [{"name": f"plain-merged-{w}", "args": f"-1 {w} 1 12 60 -"} for w in (0, 3, 6, 9)]
               jobs += [{"name": f"plain-depot{d}", "args": f"{d} 0 5 3 60 -"} for d in (1, 5, 7, 12, 17, 19)]
+          def ops(mode, depot, seed, api, extra="", minutes=75):
+              job = {"name": f"ops-{mode}-{depot}-{seed}-api{api}{extra and '-' + extra}", "args": f"ops {mode} {depot} {seed} {minutes} {extra}", "api": api}
+              if mode == "touch":
+                  job["profile"] = "pixel_6"
+              return job
+          if "[操作測試]" in os.environ["MESSAGE"]:
+              jobs = [ops("home", -1, 1, 34), ops("home", -1, 2, 31), ops("home", 7, 3, 34), ops("home", -1, 4, 34, "chaos"), ops("home", -1, 5, 34, "forget")]
+              jobs += [ops("player", -1, s, a) for s, a in ((1, 34), (2, 34), (3, 31), (4, 30))] + [ops("player", 2, 5, 34), ops("player", 17, 6, 34), ops("player", -1, 7, 34, "chaos"), ops("player", -1, 8, 34, "forget")]
+              jobs += [ops("history", -1, 1, 34), ops("history", -1, 2, 31, "forget")]
+              jobs += [ops("settings", -1, 1, 34), ops("settings", -1, 2, 31, "forget")]
+              jobs += [ops("live", -1, 1, 34), ops("live", -1, 2, 31), ops("live", -1, 3, 34, "chaos")]
+              jobs += [ops("touch", -1, 1, 34), ops("touch", -1, 2, 34), ops("touch", -1, 3, 31, "forget")]
+              jobs += [ops("bad", -2, 1, 34), ops("bad", -2, 2, 31, "forget")]
+          if "[操作重驗]" in os.environ["MESSAGE"]:
+              # 手邊正在查的（換問題就改這幾行）
+              jobs = [ops("home", -1, 1, 34, minutes=12)]
           print("matrix=" + json.dumps(jobs))
           PY
 
@@ -93,9 +111,9 @@ jobs:
             echo "sdk.dir=$ANDROID_HOME"
             echo "buildPython=$(which python3.10 || which python3)"
           } > local.properties
-          bash ./gradlew --no-configuration-cache -PciBuild=1 :app:assembleLeanbackDebug
+          bash ./gradlew --no-configuration-cache -PciBuild=1 :app:assembleLeanbackDebug :app:assembleMobileDebug
           mkdir -p apk
-          find app/build/outputs -name "*leanback*arm64*.apk" -exec cp {} apk/ \;
+          find app/build/outputs -name "*arm64*.apk" -exec cp {} apk/ \;
           ls -la apk
 
       - uses: actions/upload-artifact@v4
@@ -129,10 +147,10 @@ jobs:
       - name: Search stress
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
+          api-level: ${{ matrix.job.api || 31 }}
           target: google_apis
           arch: x86_64
-          profile: tv_1080p
+          profile: ${{ matrix.job.profile || 'tv_1080p' }}
           ram-size: ${{ matrix.job.ram || '2048M' }}
           disable-animations: true
           script: bash scripts/ci_search.sh ${{ matrix.job.args }}

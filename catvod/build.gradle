@@ -28,7 +28,6 @@ dependencies {
     api libs.juniversalchardet
     api libs.logger
     api libs.preference
-    api libs.sardine
     api libs.smbj
     api libs.startup
     api libs.zxing.core

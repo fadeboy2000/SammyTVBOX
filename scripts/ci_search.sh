@@ -2,13 +2,22 @@
 # 搜尋反覆測試：搜尋 → 等全部站點跑完 → 方向鍵來回瀏覽 → 打開一部確認能播。
 # 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘> [busy|mix] [chaos|crash]
 # 結果：search/stress.jsonl（每輪一行，issues 為空 = 順利）、search/deaths.txt、search/hang-*.png
+# 操作測試：bash scripts/ci_search.sh ops <模式> <倉口序號> <亂數種子> <幾分鐘> [chaos|crash|forget]（模式見 OperationStress.java）
+#   forget = 系統的「不保留活動」：每離開一頁就把它銷毀，回來時要能從存檔還原（記憶體小的盒子平常就會這樣）
 set -u
-MINUTES=$5
+FLAVOR=leanback
+if [ "$1" = ops ]; then
+  VALUE="O|$2|$3|$4"; MINUTES=$5; EXTRA="${6:-}"; IDLE=60
+  [ "$2" = touch ] && FLAVOR=mobile
+  [ "$2" = bad ] && { python3 scripts/ci_bad_api.py & }
+else
+  VALUE="S|$1|$2|$3|$4|${6:-}"; MINUTES=$5; EXTRA="${7:-}"; IDLE=80
+fi
 PKG=com.fongmi.android.tv
 DIR=/sdcard/Android/data/$PKG/files
 OUT=search
 mkdir -p "$OUT"
-APK=$(ls apk/*leanback*arm64*.apk | head -1)
+APK=$(ls apk/*$FLAVOR*arm64*.apk | head -1)
 adb install -r -g "$APK" || exit 1
 for p in com.google.android.apps.maps com.google.android.youtube com.google.android.apps.photos com.google.android.gm com.google.android.calendar com.android.chrome com.google.android.apps.messaging com.google.android.apps.docs com.google.android.apps.youtube.music com.google.android.videos com.google.android.googlequicksearchbox; do
   adb shell pm disable-user --user 0 "$p" >/dev/null 2>&1 || true
@@ -19,7 +28,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell mkdir -p "$DIR"
 adb push scripts/ci_search.json "$DIR/search.json"
 adb shell setprop debug.sammytv.noauto 1
-adb shell "setprop debug.sammytv.stress 'S|$1|$2|$3|$4|${6:-}'"
+adb shell "setprop debug.sammytv.stress '$VALUE'"
+[ "$EXTRA" = forget ] && { adb root; adb wait-for-device; adb shell settings put global always_finish_activities 1; adb shell "stop; start"; sleep 5; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && adb shell pm path "$PKG" >/dev/null 2>&1; do sleep 3; done; sleep 20; }
 adb logcat -G 8M
 adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F libc|F DEBUG|ANR in|VM exiting|has died|ElasticPool|SpiderRemote|SpiderService|SpiderScreen|SpiderProcess|SpiderTrim|lowmemorykiller" > "$OUT/logcat.txt" &
 
@@ -27,6 +37,7 @@ adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F
 adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "System.err|SpiderService|ExoPlayer|NanoHTTPD|PlayerManager" | gzip > "$OUT/site.txt.gz" &
 
 launch() {
+  [ "$FLAVOR" = mobile ] && { adb shell am start -W -n "$PKG/.ui.activity.HomeActivity" >/dev/null 2>&1; return; }
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
 }
 
@@ -85,9 +96,9 @@ maps() {
 }
 
 launch
-[ "${7:-}" = "crash" ] && { crash & }
+[ "$EXTRA" = "crash" ] && { crash & }
 maps &
-[ "${7:-}" = "chaos" ] && { chaos & }
+[ "$EXTRA" = "chaos" ] && { chaos & }
 END=$(( $(date +%s) + MINUTES * 60 ))
 LAST=""; SAME=0; AWAY=0
 while [ "$(date +%s)" -lt "$END" ]; do
@@ -116,10 +127,10 @@ while [ "$(date +%s)" -lt "$END" ]; do
   esac
   if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG"; then AWAY=0; else AWAY=$((AWAY + 1)); fi
   if [ "$AWAY" -ge 2 ]; then echo "$(date -u +%H:%M:%S) not in front" >> "$OUT/away.txt"; launch; AWAY=0; fi
-  # 13 分鐘以上沒有新紀錄（一輪最多搜 5 分鐘 + 放三部各 1.5 分鐘）= 整個卡死
+  # 13 分鐘（操作測試 10 分鐘）以上沒有新紀錄（一輪最多搜 5 分鐘 + 放三部各 1.5 分鐘）= 整個卡死
   NOW=$(adb shell stat -c %s "$DIR/stress.jsonl" 2>/dev/null | tr -d '\r')
   if [ "$NOW" = "$LAST" ]; then SAME=$((SAME + 1)); else SAME=0; LAST=$NOW; fi
-  if [ "$SAME" -ge 80 ]; then
+  if [ "$SAME" -ge "$IDLE" ]; then
     adb exec-out screencap -p > "$OUT/hang-$(date +%s).png"
     death "no progress"; adb shell am force-stop "$PKG"; sleep 1; launch; SAME=0
   fi

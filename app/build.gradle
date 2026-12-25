@@ -147,14 +147,10 @@ dependencies {
     implementation libs.customactivityoncrash
     implementation libs.eventbus
     implementation libs.flexbox
-    implementation libs.rtmp.client
     implementation libs.material
-    implementation libs.materialdesigncolors
     implementation libs.nanohttpd
-    implementation libs.newpipeextractor
     implementation libs.permissionx
     implementation libs.simple.xml
-    implementation libs.textdrawable
     leanbackImplementation libs.leanback
     // ⛔ 不要加回 AndroidAutoSize（libs.androidautosize）。本项目的密度由 BaseActivity#hackResources
     //    统一接管：density = 屏宽px/1920 × 字号档位 × 大屏补偿。AutoSize 的 InitProvider 会在

@@ -107,8 +107,9 @@ public final class StressTest {
         if ("kill".equals(last)) SearchStress.recover();
         if (!"CollectActivity".equals(top())) waitActivity("HomeActivity", 60_000);
         SystemClock.sleep(5000);
-        if ("S".equals(args[0])) {
-            SearchStress.run(args, dir);
+        if ("S".equals(args[0]) || "O".equals(args[0])) {
+            if ("O".equals(args[0])) OperationStress.run(args, dir);
+            else SearchStress.run(args, dir);
             write("done", "", new JsonObject());
             Files.write(done.toPath(), new byte[0]);
             return;
@@ -253,7 +254,7 @@ public final class StressTest {
     }
 
     /** 目前畫面有沒有看得到的轉圈。 */
-    private static boolean spinning() throws Exception {
+    static boolean spinning() throws Exception {
         return Boolean.TRUE.equals(onMain(() -> {
             Activity activity = App.activity();
             return activity != null && hasProgress(activity.getWindow().getDecorView());
@@ -473,7 +474,7 @@ public final class StressTest {
     private static final android.app.Instrumentation input = new android.app.Instrumentation();
 
     /** 送一個遙控器按鍵：和真的遙控器一樣送到目前有焦點的視窗（含對話框）；焦點不在自己身上時系統會拒絕，略過。 */
-    private static void key(int code) {
+    static void key(int code) {
         send(code);
         SystemClock.sleep(250);
     }
@@ -496,6 +497,43 @@ public final class StressTest {
             input.sendKeyDownUpSync(code);
         } catch (Throwable ignored) {
         }
+    }
+
+    /** 按住不放：和遙控器一樣，先送一次按下，再連續送重複的按下，最後放開。 */
+    static void hold(int code, long ms) {
+        keys.addLast(-code);
+        if (keys.size() > 15) keys.pollFirst();
+        long down = SystemClock.uptimeMillis();
+        try {
+            for (int repeat = 0; repeat == 0 || SystemClock.uptimeMillis() - down < ms; repeat++) {
+                int flags = repeat == 1 ? android.view.KeyEvent.FLAG_LONG_PRESS : 0;
+                input.sendKeySync(new android.view.KeyEvent(down, SystemClock.uptimeMillis(), android.view.KeyEvent.ACTION_DOWN, code, repeat, 0, -1, 0, flags));
+                SystemClock.sleep(repeat == 0 ? 400 : 50);
+            }
+            input.sendKeySync(new android.view.KeyEvent(down, SystemClock.uptimeMillis(), android.view.KeyEvent.ACTION_UP, code, 0));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 手指點一下或滑一下（起點與終點相同就是點）；目前最上面不是自己的視窗時系統會拒絕，略過。 */
+    static void touch(float x1, float y1, float x2, float y2) {
+        long down = SystemClock.uptimeMillis();
+        try {
+            motion(down, android.view.MotionEvent.ACTION_DOWN, x1, y1);
+            if (x1 != x2 || y1 != y2) for (int i = 1; i <= 8; i++) {
+                motion(down, android.view.MotionEvent.ACTION_MOVE, x1 + (x2 - x1) * i / 8, y1 + (y2 - y1) * i / 8);
+                SystemClock.sleep(12);
+            }
+            motion(down, android.view.MotionEvent.ACTION_UP, x2, y2);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void motion(long down, int action, float x, float y) {
+        android.view.MotionEvent event = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+        event.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        input.sendPointerSync(event);
+        event.recycle();
     }
 
     /** 測試時記下畫面跳過的提示（換線路、換站點的原因）；平常不記。 */
