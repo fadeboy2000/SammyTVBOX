@@ -8,6 +8,7 @@ import androidx.collection.ArrayMap;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.remote.SpiderRemote;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
@@ -15,7 +16,6 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.player.extractor.Source;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Sniffer;
-import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Prefers;
@@ -23,7 +23,6 @@ import com.github.catvod.utils.Util;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,44 +51,16 @@ public class SiteApi {
         return type == 0 ? "videolist" : "detail";
     }
 
-    /** 首頁／分類／詳情要不要交給站點程序：背景檢測，或這個站點曾經在主程式裡讓整個程式關掉。 */
-    private static boolean remote(Site site) {
-        com.fongmi.android.tv.api.remote.SpiderRemote remote = com.fongmi.android.tv.api.remote.SpiderRemote.get();
-        return remote.background() || remote.enabled() && com.fongmi.android.tv.api.source.SpiderGuard.isIsolated(site);
-    }
-
-    /** 在主程式裡跑站點：前後登記，程式整個被關掉時下次啟動就知道是誰（SpiderGuard）。 */
-    private static <T> T guarded(Site site, java.util.concurrent.Callable<T> task) throws Exception {
-        if (com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) return task.call();
-        String id = com.fongmi.android.tv.api.source.SpiderGuard.homeId(site);
-        com.fongmi.android.tv.api.source.SpiderGuard.begin(id);
-        try {
-            return task.call();
-        } finally {
-            com.fongmi.android.tv.api.source.SpiderGuard.endLater(id);
-        }
-    }
-
     @NonNull
     public static Result homeContent(@NonNull Site site) throws Exception {
         if (isSpider(site)) {
             boolean crash = Prefers.getBoolean("crash");
-            String home = null, video = null;
-            // 背景檢測／挑首頁站點：交給站點程序跑，站點崩潰不會關掉整個 App（2026-12-22）
-            if (!crash && remote(site)) {
-                com.google.gson.JsonObject out = com.fongmi.android.tv.api.remote.SpiderRemote.get().home(site);
-                if (out != null) {
-                    home = out.has("home") && !out.get("home").isJsonNull() ? out.get("home").getAsString() : "";
-                    video = out.has("video") && !out.get("video").isJsonNull() ? out.get("video").getAsString() : "";
-                }
-            }
-            if (home == null) {
-                String[] texts = guarded(site, () -> {
-                    Spider spider = site.recent().spider();
-                    return crash ? new String[]{"", ""} : new String[]{spider.homeContent(true), spider.homeVideoContent()};
-                });
-                home = texts[0];
-                video = texts[1];
+            String home = "", video = "";
+            // 站點程式一律在站點程序裡跑，站點崩潰不會關掉整個 App（2026-12-25，見 SpiderRemote）
+            if (!crash) {
+                com.google.gson.JsonObject out = SpiderRemote.current().home(site);
+                home = out.has("home") && !out.get("home").isJsonNull() ? out.get("home").getAsString() : "";
+                video = out.has("video") && !out.get("video").isJsonNull() ? out.get("video").getAsString() : "";
             }
             Prefers.put("crash", false);
             SpiderDebug.log("home", home);
@@ -124,8 +95,7 @@ public class SiteApi {
         SpiderDebug.log("category", "key=%s,tid=%s,page=%s,filter=%s,extend=%s", key, tid, page, filter, extend);
         Site site = VodConfig.get().getSite(key);
         if (isSpider(site)) {
-            String categoryContent = remote(site) ? com.fongmi.android.tv.api.remote.SpiderRemote.get().category(site, tid, page, filter, extend) : null;
-            if (categoryContent == null) categoryContent = guarded(site, () -> site.recent().spider().categoryContent(tid, page, filter, extend));
+            String categoryContent = SpiderRemote.current().category(site, tid, page, filter, extend);
             SpiderDebug.log("category", categoryContent);
             return Result.fromJson(categoryContent);
         } else {
@@ -155,8 +125,7 @@ public class SiteApi {
             Source.get().parse(vod.setFlags());
             return Result.vod(vod);
         } else if (isSpider(site)) {
-            String detailContent = remote(site) ? com.fongmi.android.tv.api.remote.SpiderRemote.get().detail(site, id) : null;
-            if (detailContent == null) detailContent = guarded(site, () -> site.recent().spider().detailContent(Arrays.asList(id)));
+            String detailContent = SpiderRemote.current().detail(site, id);
             SpiderDebug.log("detail", detailContent);
             Result result = Result.fromJson(detailContent);
             Source.get().parse(result.getVod().setFlags());
@@ -179,7 +148,7 @@ public class SiteApi {
         Site site = VodConfig.get().getSite(key);
         Source.get().stop();
         if (site.getType() == 3) {
-            String playerContent = site.recent().spider().playerContent(flag, id, VodConfig.get().getFlags());
+            String playerContent = SpiderRemote.site().player(site, flag, id, VodConfig.get().getFlags());
             SpiderDebug.log("player", playerContent);
             Result result = Result.fromJson(playerContent);
             if (result.getFlag().isEmpty()) result.setFlag(flag);
@@ -224,26 +193,12 @@ public class SiteApi {
 
     @NonNull
     public static Result searchContent(@NonNull Site site, @NonNull String keyword, boolean quick, @NonNull String page) throws Exception {
-        // 曾讓程式整個關掉的站點先略過；其餘站點搜尋前後登記，程式死掉時下次啟動就知道是誰（SpiderGuard）
+        // 曾弄掛站點程序兩次的站點先略過 7 天（SpiderGuard）
         if (com.fongmi.android.tv.api.source.SpiderGuard.isBlocked(site)) return Result.empty();
-        com.fongmi.android.tv.api.source.SpiderGuard.begin(site);
-        try {
-            return searchContentInner(site, keyword, quick, page);
-        } finally {
-            com.fongmi.android.tv.api.source.SpiderGuard.end(site);
-        }
-    }
-
-    @NonNull
-    private static Result searchContentInner(@NonNull Site site, @NonNull String keyword, boolean quick, @NonNull String page) throws Exception {
         SpiderDebug.log("search", "site=%s,keyword=%s,quick=%s,page=%s", site.getName(), keyword, quick, page);
         boolean hasPage = !page.equals("1");
         if (isSpider(site)) {
-            // 2026-12-22：站點搜尋改在獨立的站點程序裡跑，站點的原生程式崩潰只會關掉那個程序，
-            // 不會再讓整個 App 被系統關閉（見 api/remote/SpiderProcess）；叫不起來才在這裡跑。
-            String searchContent = null;
-            if (com.fongmi.android.tv.api.remote.SpiderRemote.get().enabled()) searchContent = com.fongmi.android.tv.api.remote.SpiderRemote.get().search(site, keyword, quick, page);
-            if (searchContent == null) searchContent = hasPage ? site.spider().searchContent(keyword, quick, page) : site.spider().searchContent(keyword, quick);
+            String searchContent = SpiderRemote.get().search(site, keyword, quick, page);
             SpiderDebug.log("search", searchContent);
             Result result = Result.fromJson(searchContent);
             for (Vod vod : result.getList()) vod.setSite(site);
@@ -266,7 +221,7 @@ public class SiteApi {
     public static Result action(@NonNull String key, @NonNull String action) throws Exception {
         Site site = VodConfig.get().getSite(key);
         SpiderDebug.log("action", "key=%s,action=%s", key, action);
-        if (site.getType() == 3) return Result.fromJson(site.recent().spider().action(action));
+        if (site.getType() == 3) return Result.fromJson(SpiderRemote.site().action(site, action));
         if (site.getType() == 4) return Result.fromJson(OkHttp.string(action));
         return Result.empty();
     }

@@ -394,13 +394,8 @@ public final class SiteStatus {
                     if (SystemClock.elapsedRealtime() > probeDeadline[0] || !depot.equals(depot())) return null;
                     Thread.sleep(2000);
                 }
-                SpiderGuard.begin(site);
-                try {
-                    evaluate(site);
-                    finished.add(site.getKey());
-                } finally {
-                    SpiderGuard.end(site);
-                }
+                evaluate(site);
+                finished.add(site.getKey());
                 return null;
             }));
             // 整輪共用一個截止時間：以前每個站各等 45 秒，兩條執行緒都卡住時後面排隊的站會一個個再等 45 秒，

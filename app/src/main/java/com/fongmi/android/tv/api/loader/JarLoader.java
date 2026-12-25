@@ -66,13 +66,12 @@ public class JarLoader {
         return spiders.has(Crypto.md5(jar) + key);
     }
 
-    /** 摘下一個站點，下次使用時重新建立。同 jar 的站點共用靜態資源，所以不 destroy()。 */
-    void forget(String key, String jar) {
-        spiders.remove(Crypto.md5(jar) + key);
-    }
-
     public void setRecent(String recent) {
         this.recent = recent;
+    }
+
+    synchronized void setRecentIfNone(String key) {
+        if (recent == null) recent = key;
     }
 
     private void load(String key, File file) {
@@ -119,7 +118,7 @@ public class JarLoader {
             // 另一條執行緒正在啟動同一個 jar：等它做完（最多 20 秒，站點自己卡住時不能連累新倉口）
             locked = kept.lock.tryLock(20, java.util.concurrent.TimeUnit.SECONDS);
             // 上次啟動到一半被換倉中斷的，這次補做
-            if (!kept.started && locked) kept.started = invokeInit(key, kept.loader) && !Thread.currentThread().isInterrupted();
+            if (!kept.started && locked) kept.started = invokeInit(kept.loader) && !Thread.currentThread().isInterrupted();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
@@ -175,11 +174,7 @@ public class JarLoader {
     }
 
     /** @return 啟動完成（jar 沒有啟動程式也算）；丟出錯誤回傳 false，下次換回來再試一次 */
-    private boolean invokeInit(String key, DexClassLoader loader) {
-        // 先登記：jar 一啟動就讓程式關掉的話，下次開程式就不再自動載入它（SpiderGuard）
-        boolean guard = !com.fongmi.android.tv.api.remote.SpiderProcess.isSpider();
-        String id = com.fongmi.android.tv.api.source.SpiderGuard.jarId(key);
-        if (guard) com.fongmi.android.tv.api.source.SpiderGuard.begin(id);
+    private boolean invokeInit(DexClassLoader loader) {
         try {
             Class<?> clz = loader.loadClass("com.github.catvod.spider.Init");
             Method method = clz.getMethod("init", Context.class);
@@ -190,8 +185,6 @@ public class JarLoader {
         } catch (Throwable e) {
             e.printStackTrace();
             return false;
-        } finally {
-            if (guard) com.fongmi.android.tv.api.source.SpiderGuard.endLater(id);
         }
     }
 

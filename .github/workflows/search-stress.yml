@@ -5,6 +5,7 @@ name: Search stress test (emulator)
 # 提交說明含 [搜尋操作測]：搜尋還在跑就按方向鍵、開影片、返回改搜、程式中途被關掉（約 1.5 小時）
 # 提交說明含 [干擾測試]：同樣的步驟，過程中隨機斷網、待機、按首頁鍵、記憶體不足、搜尋程序被關掉（記憶體只給 1.5GB）
 # 提交說明含 [修正驗證]：長測裡問題最多的 6 個倉口 + 總倉口（約 1.5 小時）
+# 提交說明含 [崩潰測試]：搜尋→瀏覽→播放的過程中，一直讓站點程序以訊號 11 結束，主程式不能受影響（約 1 小時）
 # 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
 on:
   push:
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    if: contains(github.event.head_commit.message, '[崩潰測試]') || contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -58,6 +59,12 @@ jobs:
           if "[重現]" in os.environ["MESSAGE"]:
               # 程式重開後第一次搜尋，結果頁打不開（liucn 倉口每次都會）
               jobs = [{"name": f"repro-depot{d}", "args": f"{d} 0 4 4 90 mix"} for d in (11, 5)]
+          if "[崩潰測試]" in os.environ["MESSAGE"]:
+              # 一半一直弄掛站點程序，一半照常跑（確認搬家後功能沒壞、影片照樣放得出來）
+              jobs = [{"name": f"crash-merged-{w}", "args": f"-1 {w} 1 12 60 - crash"} for w in (0, 3, 6)]
+              jobs += [{"name": f"crash-depot{d}", "args": f"{d} 0 5 3 60 - crash"} for d in (5, 7, 17)]
+              jobs += [{"name": f"plain-merged-{w}", "args": f"-1 {w} 1 12 60 -"} for w in (0, 3, 6, 9)]
+              jobs += [{"name": f"plain-depot{d}", "args": f"{d} 0 5 3 60 -"} for d in (1, 5, 7, 12, 17, 19)]
           print("matrix=" + json.dumps(jobs))
           PY
 

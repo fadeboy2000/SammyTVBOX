@@ -79,6 +79,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
         return get().activity;
     }
 
+    /** 站點程序裡沒有真的畫面，由替身頂著（SpiderScreen）。 */
+    public static void setActivity(Activity activity) {
+        get().activity = activity;
+    }
+
     public static void post(Runnable runnable) {
         get().handler.post(runnable);
     }
@@ -102,6 +107,13 @@ public class App extends Application implements Application.ActivityLifecycleCal
         android.content.SharedPreferences real = super.getSharedPreferences(name, mode);
         if (!com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) return real;
         return com.fongmi.android.tv.api.remote.SpiderProcess.prefs(getBaseContext(), name, real);
+    }
+
+    /** 站點程式用這個得知目前畫面；站點程序裡要靠替身通知它。 */
+    @Override
+    public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks callback) {
+        super.registerActivityLifecycleCallbacks(callback);
+        if (com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) com.fongmi.android.tv.api.remote.SpiderScreen.watch(callback);
     }
 
     @Override
@@ -133,6 +145,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         com.fongmi.android.tv.utils.LifeTrace.add("process start");
         com.fongmi.android.tv.utils.MemoryWatch.onProcessStart();
         com.fongmi.android.tv.api.source.SpiderGuard.onProcessStart();
+        // 站點程序先開起來，首頁要用時不必等
+        com.fongmi.android.tv.api.remote.SpiderRemote.site().warm();
         // 站點在自己的背景執行緒出錯（例如缺原生函式庫）時只結束那條執行緒，不讓整個 App 關掉
         com.fongmi.android.tv.api.source.SpiderCrashGuard.install();
         registerScreenOff();
@@ -242,6 +256,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         com.fongmi.android.tv.utils.problem.ProblemLog.event("page " + activity.getClass().getSimpleName());
         // 站點程式跳出的雲盤登入／關注視窗：自動填帳號或關掉（設定 → 雲盤帳號）
         com.fongmi.android.tv.utils.CloudLoginWatcher.start();
+        // 站點視窗要疊在這個畫面上；剛建立的畫面要等系統加好視窗才有識別碼，所以排到這次處理之後
+        post(() -> com.fongmi.android.tv.api.remote.SpiderRemote.site().showOn(activity()));
         // 自主測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測
         if (!(activity instanceof com.fongmi.android.tv.ui.activity.SelfTestActivity) && com.fongmi.android.tv.api.source.SelfTest.shouldResume()) {
             com.fongmi.android.tv.ui.activity.SelfTestActivity.startResume(activity);
@@ -295,6 +311,11 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        if (com.fongmi.android.tv.api.remote.SpiderProcess.isSpider()) {
+            // 站點程序：只放掉閒置的站點，心跳、生命週期紀錄是主程式的
+            if (level >= TRIM_MEMORY_RUNNING_LOW && level != TRIM_MEMORY_UI_HIDDEN) com.fongmi.android.tv.api.loader.BaseLoader.get().trim(true);
+            return;
+        }
         com.fongmi.android.tv.utils.LifeTrace.add("trimMemory " + level);
         // 記憶體吃緊：先放掉閒置的站點程式（每個 JS / Python 站點都各佔一份引擎）
         try {

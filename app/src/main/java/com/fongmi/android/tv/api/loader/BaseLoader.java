@@ -4,6 +4,8 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.remote.SpiderProcess;
+import com.fongmi.android.tv.api.remote.SpiderRemote;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.Task;
@@ -21,6 +23,10 @@ import java.util.Map;
 
 import dalvik.system.DexClassLoader;
 
+/**
+ * 站點程式的載入器。只在站點程序（:site、:spider）裡真的載入；在主程式裡，換倉口、載入 jar、影片代理
+ * 都轉給站點程序，主程式不執行任何站點程式（2026-12-25，見 {@link SpiderRemote}）。
+ */
 public class BaseLoader {
 
     private final JarLoader jarLoader;
@@ -57,6 +63,10 @@ public class BaseLoader {
      * 只有可能很慢的 Spider.destroy() 放到背景，並逐站隔離例外。</p>
      */
     public void clear() {
+        if (!SpiderProcess.isSpider()) {
+            SpiderRemote.clearSites();
+            return;
+        }
         // b102：detach() 只是把整組 Map 換成新的（不等任何鎖）；舊站點的檢視交給背景，
         //       背景跑的時候連「舊任務剛建立完」的站點也會一起 destroy()。
         List<java.util.Collection<Spider>> old = new ArrayList<>();
@@ -80,6 +90,8 @@ public class BaseLoader {
     }
 
     public Spider getSpider(String key, String api, String ext, String jar) {
+        // 主程式絕不載入站點程式：漏改的呼叫寧可沒有內容，也不能讓整個 App 冒險
+        if (!SpiderProcess.isSpider()) return new SpiderNull();
         Spider spider;
         if (isPy(api)) spider = pyLoader.getSpider(key, api, ext);
         else if (isJs(api)) spider = jsLoader.getSpider(key, api, ext, jar);
@@ -102,17 +114,9 @@ public class BaseLoader {
         trim(false);
     }
 
-    /** 帳號換了：符合的 JAR 站點下次使用時重新建立，不必重開 App。可能要等站點建立完，在背景呼叫。 */
-    public void forget(java.util.function.Predicate<String> api) {
-        for (Site site : new ArrayList<>(VodConfig.get().getSites())) if (isCsp(site.getApi()) && api.test(site.getApi())) jarLoader.forget(site.getKey(), site.getJar());
-    }
-
-    public Spider getSpider(String key) {
-        Site site = VodConfig.get().getSite(key);
-        Live live = LiveConfig.get().getLive(key);
-        if (!site.isEmpty()) return site.spider();
-        if (!live.isEmpty()) return live.spider();
-        return new SpiderNull();
+    /** 帳號換了：站點下次使用時重新建立，不必重開 App。 */
+    public void renew() {
+        SpiderRemote.renewSites();
     }
 
     public void setRecent(String key, String api, String jar) {
@@ -123,8 +127,19 @@ public class BaseLoader {
         else if (isCsp(api)) jarLoader.setRecent(Crypto.md5(jar));
     }
 
+    /** 主程式收到的影片代理請求：帶站點名稱就指定站點，沒帶由站點程序找最近在用的。 */
+    public SpiderRemote.Stream remoteProxy(Map<String, String> params) throws Exception {
+        Site site = new Site();
+        if (params.containsKey("siteKey")) {
+            site = VodConfig.get().getSite(params.get("siteKey"));
+            Live live = site.isEmpty() ? LiveConfig.get().getLive(params.get("siteKey")) : null;
+            if (live != null && !live.isEmpty()) site = SpiderRemote.of(live);
+            if (site.isEmpty()) return null;
+        }
+        return SpiderRemote.site().proxy(site, params);
+    }
+
     public Object[] proxy(Map<String, String> params) throws Exception {
-        if (params.containsKey("siteKey")) return getSpider(params.get("siteKey")).proxy(params);
         if ("js".equals(params.get("do"))) return jsLoader.proxy(params);
         if ("py".equals(params.get("do"))) return pyLoader.proxy(params);
         return jarLoader.proxy(params);
@@ -132,9 +147,20 @@ public class BaseLoader {
 
     public void parseJar(String jar, boolean recent) {
         if (TextUtils.isEmpty(jar)) return;
+        if (!SpiderProcess.isSpider()) {
+            SpiderRemote.preload(jar, recent);
+            return;
+        }
         String key = Crypto.md5(jar);
         jarLoader.parseJar(key, jar);
         if (recent) jarLoader.setRecent(key);
+    }
+
+    /** 站點程序裡先載入 jar；倉口的 jar 在還沒打開任何站點時當作「最近在用的」。 */
+    public void preload(String jar, boolean depot) {
+        String key = Crypto.md5(jar);
+        jarLoader.parseJar(key, jar);
+        if (depot) jarLoader.setRecentIfNone(key);
     }
 
     public DexClassLoader dex(String jar) {

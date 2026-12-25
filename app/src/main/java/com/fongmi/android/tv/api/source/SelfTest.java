@@ -517,12 +517,9 @@ public final class SelfTest {
                     inflight.add(key);
                     save.run();
                 }
-                // 同時登記到 SpiderGuard：讓程式關掉的站點之後搜尋也會略過
-                if (key != null) SpiderGuard.begin(site);
                 try {
                     return SiteStatus.score(site, true);
                 } finally {
-                    if (key != null) SpiderGuard.end(site);
                     if (key != null) {
                         inflight.remove(key);
                         doneKeys.add(key);

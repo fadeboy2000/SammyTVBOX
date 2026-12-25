@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 搜尋反覆測試：搜尋 → 等全部站點跑完 → 方向鍵來回瀏覽 → 打開一部確認能播。
-# 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘> [busy|mix] [chaos]
+# 用法：bash scripts/ci_search.sh <倉口序號，-1 = 總倉口> <從第幾個片名> <幾個片名> <每個片名幾輪> <最多幾分鐘> [busy|mix] [chaos|crash]
 # 結果：search/stress.jsonl（每輪一行，issues 為空 = 順利）、search/deaths.txt、search/hang-*.png
 set -u
 MINUTES=$5
@@ -21,7 +21,7 @@ adb push scripts/ci_search.json "$DIR/search.json"
 adb shell setprop debug.sammytv.noauto 1
 adb shell "setprop debug.sammytv.stress 'S|$1|$2|$3|$4|${6:-}'"
 adb logcat -G 8M
-adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F libc|F DEBUG|ANR in|VM exiting|has died|ElasticPool|SpiderRemote|SpiderTrim|lowmemorykiller" > "$OUT/logcat.txt" &
+adb logcat -v threadtime 2>/dev/null | grep --line-buffered -E "AndroidRuntime|F libc|F DEBUG|ANR in|VM exiting|has died|ElasticPool|SpiderRemote|SpiderService|SpiderScreen|SpiderProcess|SpiderTrim|lowmemorykiller" > "$OUT/logcat.txt" &
 
 launch() {
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
@@ -53,12 +53,49 @@ chaos() {
   done
 }
 
+# 崩潰測試：一直讓站點程序以訊號 11 結束（電視盒上站點程式出錯就是這樣），主程式的程序編號從頭到尾不能變。
+# 同時查主程式有沒有載入任何站點程式（/proc/<pid>/maps）。紀錄在 crash.txt、maps.txt
+mainpid() { adb shell pidof "$PKG" | tr -d '\r'; }
+crash() {
+  sleep 60
+  FIRST=$(mainpid); echo "$(date +%s) main=$FIRST" >> "$OUT/crash.txt"
+  N=0
+  while sleep $((10 + RANDOM % 20)); do
+    N=$((N + 1))
+    [ $((N % 3)) = 0 ] && WHO=spider || WHO=site
+    PID=$(adb shell pidof "$PKG:$WHO" | tr -d '\r')
+    [ -n "$PID" ] && adb shell "run-as $PKG kill -SEGV $PID" >/dev/null 2>&1
+    sleep 3
+    NOWPID=$(mainpid)
+    echo "$(date +%s) $WHO $PID -> $(adb shell pidof "$PKG:$WHO" | tr -d '\r') main=$NOWPID $([ "$NOWPID" = "$FIRST" ] && echo same || echo CHANGED)" >> "$OUT/crash.txt"
+    FIRST=$NOWPID
+  done
+}
+# 每分鐘記一次：主程式、:site、:spider 各載入幾個站點的 jar / 原生程式
+maps() {
+  while sleep 60; do
+    for WHO in "" :site :spider; do
+      PID=$(adb shell pidof "$PKG$WHO" | tr -d '\r')
+      [ -n "$PID" ] && echo "$(date +%s) main$WHO $(adb shell "run-as $PKG cat /proc/$PID/maps" | grep -oE '/data/(data|user/0)/[^ ]*' | grep -E '/cache/jar/|\.so$|/files/.*\.so' | grep -v -i chaquopy | sort -u | tr '\n' ' ' | cut -c1-600)" >> "$OUT/maps.txt"
+    done
+  done
+}
+
 launch
+[ "${7:-}" = "crash" ] && { crash & }
+maps &
 [ "${7:-}" = "chaos" ] && { chaos & }
 END=$(( $(date +%s) + MINUTES * 60 ))
 LAST=""; SAME=0; AWAY=0
 while [ "$(date +%s)" -lt "$END" ]; do
   sleep 10
+  if [ ! -f "$OUT/dialog.png" ] && adb shell grep -q '\"ev\":\"dialog\"' "$DIR/stress.jsonl" 2>/dev/null; then
+    adb exec-out screencap -p > "$OUT/dialog.png"
+    adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" > "$OUT/dialog.txt"
+    # 有螢幕鍵盤時第一下返回只收鍵盤
+    adb shell input keyevent 4; sleep 2
+    adb shell dumpsys window | grep mCurrentFocus | grep -q ":site\|u0 com.fongmi.android.tv/com.fongmi" || adb shell input keyevent 4
+  fi
   adb shell ls "$DIR/stress.done" >/dev/null 2>&1 && { echo "driver done"; break; }
   if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ] && sleep 8 && [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then
     death "process gone"; adb shell am force-stop "$PKG"; sleep 1; launch; continue
@@ -86,7 +123,7 @@ adb pull "$DIR/stress.jsonl" "$OUT/stress.jsonl" >/dev/null 2>&1
 adb exec-out screencap -p > "$OUT/end.png"
 adb shell run-as "$PKG" cat files/exit_log.txt > "$OUT/exit_log.txt" 2>/dev/null
 adb shell run-as "$PKG" cat files/last_crash.txt > "$OUT/last_crash.txt" 2>/dev/null
-kill %2 2>/dev/null
+kill $(jobs -p) 2>/dev/null; sleep 1
 gzip -f "$OUT/logcat.txt"
 grep -c '"kind":"round".*"ev":"end"\|"ev":"end".*"kind":"round"' "$OUT/stress.jsonl"
 exit 0

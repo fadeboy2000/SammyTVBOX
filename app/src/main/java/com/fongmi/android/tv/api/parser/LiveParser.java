@@ -69,7 +69,7 @@ public class LiveParser {
     }
 
     private static String getText(Live live) throws Exception {
-        if (!live.getApi().isEmpty()) return live.spider().liveContent(live.getUrl());
+        if (!live.getApi().isEmpty()) return com.fongmi.android.tv.api.remote.SpiderRemote.site().live(live);
         // 直播清單有容量與整體時間上限：超大清單或持續慢速回傳不再無限累積在記憶體裡。
         return OkHttp.string(UrlUtil.convert(live.getUrl()), live.getHeaders(), MAX_LIST_BYTES, LIST_CALL_TIMEOUT);
     }

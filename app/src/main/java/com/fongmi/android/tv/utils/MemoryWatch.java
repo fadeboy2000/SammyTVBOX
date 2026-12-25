@@ -72,17 +72,6 @@ public final class MemoryWatch {
         return lastDeathMemory;
     }
 
-    /**
-     * 上一次程式結束有沒有可能是站點造成的。系統明確說是別的原因（使用者或盒子強制停止、訊號 9、記憶體不足、
-     * 沒有回應……）就回傳 false；舊版系統查不到原因時當成有可能（只影響「改到站點程序裡跑」，沒有副作用）。
-     */
-    public static boolean lastExitMaybeSpider() {
-        String reason = systemReason();
-        if (reason == null) return true;
-        if (reason.equals("native") || reason.equals("crash") || reason.equals("exit")) return true;
-        return reason.startsWith("signal(") && !reason.equals("signal(9)");
-    }
-
     // ---- 待機（2026-12-20，Mina：不管哪一頁，按電源鍵後程式就不正常關閉） -----------------------
 
     private static final String FATAL = "fatal.txt";

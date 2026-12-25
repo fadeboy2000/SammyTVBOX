@@ -86,7 +86,7 @@ public final class ErrorCode {
         add(WAKE_NOT_FRONT, SEVERE, "待機醒來後沒回到本程式");
         add(SPIDER_ERROR, MINOR, "站點背景錯誤（已攔下）");
         add(SPIDER_STRIKE, MINOR, "站點讓程式被關，已記點");
-        add(SPIDER_PROCESS_DIED, MINOR, "搜尋站點程序被站點弄掛（主程式沒事）");
+        add(SPIDER_PROCESS_DIED, MINOR, "站點程序被站點弄掛（主程式沒事）");
         add(VOD_ALL_FAILED, MINOR, "點播全部線路都失敗");
         add(VOD_KILLED_PLAYING, MINOR, "播放中程式被關");
         add(LIVE_FAILED, MINOR, "直播播放失敗");

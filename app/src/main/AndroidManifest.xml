@@ -105,6 +105,12 @@
             android:exported="false"
             android:process=":spider" />
 
+        <!-- 正在看的站點（詳情、取得播放網址、影片代理）用的程序，和搜尋分開 -->
+        <service
+            android:name=".api.remote.SiteService"
+            android:exported="false"
+            android:process=":site" />
+
         <activity
             android:name=".ui.activity.CrashActivity"
             android:process=":error_activity"

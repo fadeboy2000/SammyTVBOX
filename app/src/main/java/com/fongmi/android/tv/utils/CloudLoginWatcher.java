@@ -67,7 +67,9 @@ public class CloudLoginWatcher {
             // 使用者停掉測試、回到首頁打開「換倉口」這類 App 自己的視窗，絕對不能被自動關掉
             android.app.Activity top0 = App.activity();
             boolean appScreen = top0.getClass().getName().startsWith("com.fongmi.android.tv.") && !(top0 instanceof com.fongmi.android.tv.ui.activity.SelfTestActivity);
-            boolean testing = com.fongmi.android.tv.api.source.SelfTest.isActive() && !appScreen;
+            // 站點程序裡的視窗全是站點開的，主程式在測試就一律關
+            boolean remote = com.fongmi.android.tv.api.remote.SpiderProcess.isSpider();
+            boolean testing = remote ? com.fongmi.android.tv.api.remote.SpiderProcess.isTesting() : com.fongmi.android.tv.api.source.SelfTest.isActive() && !appScreen;
             View top = App.activity().getWindow().getDecorView();
             for (View root : windowRoots()) {
                 if (root == null || !root.isShown() || handled.containsKey(root)) continue;

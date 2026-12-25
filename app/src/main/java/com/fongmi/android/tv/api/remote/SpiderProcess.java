@@ -25,12 +25,16 @@ import java.util.Map;
  * 所以把「一口氣跑上百個站點」的搜尋搬到另一個程序：站點弄掛的只會是這個程序，
  * 主畫面、搜尋結果都還在，下一個站點會自動重開程序接著搜。</p>
  *
- * <p>這個程序只做站點的 searchContent，不跑 App.onCreate 裡的其他工作（檢查倉口、上傳記錄、
+ * <p>2026-12-25：正在看的站點（首頁、詳情、取得播放網址、影片代理、直播）也搬到另一個程序「:site」，
+ * 主程式不再執行任何站點程式。</p>
+ *
+ * <p>這兩個程序只跑站點程式，不跑 App.onCreate 裡的其他工作（檢查倉口、上傳記錄、
  * 心跳……），也不寫主程式的設定檔（見 {@link #prefs}）。</p>
  */
 public final class SpiderProcess {
 
     public static final String SUFFIX = ":spider";
+    public static final String SITE_SUFFIX = ":site";
     /** 超過這個長度的字串改用檔案傳（Binder 一次傳輸上限約 1MB，單向呼叫更小）。 */
     private static final int INLINE = 64 * 1024;
     private static final String TAG = "SpiderProcess";
@@ -39,12 +43,36 @@ public final class SpiderProcess {
     private SpiderProcess() {
     }
 
+    /** 主程式正在做自主測試（站點跳出的視窗一律關掉）。 */
+    private static volatile boolean testing;
+    private static volatile String doh;
+
+    static void setTesting(boolean value) {
+        testing = value;
+    }
+
+    public static boolean isTesting() {
+        return testing;
+    }
+
+    static void setDoh(String value) {
+        if (value.equals(doh)) return;
+        doh = value;
+        OkHttp.dns().setDoh(() -> Doh.objectFrom(value));
+    }
+
+    /** 「site」或「spider」：兩個程序各用各的 WebView 資料夾和設定檔副本。 */
+    private static String label() {
+        String name = processName();
+        return name != null && name.endsWith(SITE_SUFFIX) ? "site" : "spider";
+    }
+
     /** 目前是不是在站點程序裡。 */
     public static boolean isSpider() {
         Boolean value = spider;
         if (value != null) return value;
         String name = processName();
-        value = name != null && name.endsWith(SUFFIX);
+        value = name != null && (name.endsWith(SUFFIX) || name.endsWith(SITE_SUFFIX));
         spider = value;
         return value;
     }
@@ -67,7 +95,7 @@ public final class SpiderProcess {
         // 站點會開 WebView：兩個程序共用同一個 WebView 資料夾會直接閃退（b133 E203，crbug 558377）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
-                android.webkit.WebView.setDataDirectorySuffix("spider");
+                android.webkit.WebView.setDataDirectorySuffix(label());
             } catch (Throwable e) {
                 Log.w(TAG, "webview suffix", e);
             }
@@ -77,32 +105,53 @@ public final class SpiderProcess {
         } catch (Throwable e) {
             Log.w(TAG, "doh", e);
         }
-        // 站點自己開的背景執行緒丟出錯誤：只結束那條執行緒；主執行緒出錯才讓這個程序結束（主程式不受影響）
-        Thread main = Looper.getMainLooper().getThread();
-        Thread.UncaughtExceptionHandler original = Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
-            if (thread != main) {
-                Log.w(TAG, "spider thread died: " + thread.getName(), error);
-                return;
-            }
-            if (original != null) original.uncaughtException(thread, error);
-            else android.os.Process.killProcess(android.os.Process.myPid());
-        });
+        // 站點自己開的背景執行緒丟出錯誤：只結束那條執行緒
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> Log.w(TAG, "spider thread died: " + thread.getName(), error));
+        guardMain();
         clean(dir(context), 0);
+    }
+
+    /**
+     * 站點丟到主執行緒的工作出錯（常見：找不到畫面就開視窗）：只丟掉那一件，程序繼續跑，
+     * 不然正在播放的影片代理會跟著斷掉。10 秒內出錯 50 次才當成壞掉、讓程序結束重開。
+     */
+    private static void guardMain() {
+        new android.os.Handler(Looper.getMainLooper()).post(() -> {
+            long start = 0;
+            int count = 0;
+            while (true) {
+                try {
+                    Looper.loop();
+                } catch (Throwable error) {
+                    Log.w(TAG, "spider main error", error);
+                    long now = android.os.SystemClock.elapsedRealtime();
+                    if (now - start > 10_000) {
+                        start = now;
+                        count = 0;
+                    }
+                    if (++count > 50) android.os.Process.killProcess(android.os.Process.myPid());
+                }
+            }
+        });
     }
 
     /**
      * 站點程序不能寫主程式的預設設定檔：SharedPreferences 存檔時是整份覆蓋，
      * 站點程序手上是啟動時讀到的舊內容，一寫就會蓋掉主程式之後改的設定、紀錄。
      * 所以在站點程序裡改用一份「啟動時複製出來」的設定檔，讀得到主程式的設定，寫入只留在副本。
+     *
+     * <p>站點自己存的東西（{@link #SITE_DATA} 開頭，JS 站點的登入資料）例外：「:site」的副本重開後照舊保留，
+     * 「:spider」啟動時也拿那一份，兩邊的登入狀態才一致。</p>
      */
     public static SharedPreferences prefs(Context base, String name, SharedPreferences real) {
         if (!(base.getPackageName() + "_preferences").equals(name)) return real;
         synchronized (SpiderProcess.class) {
-            SharedPreferences shadow = base.getSharedPreferences(name + "_spider", Context.MODE_PRIVATE);
+            SharedPreferences shadow = base.getSharedPreferences(name + "_" + label(), Context.MODE_PRIVATE);
             if (!shadowReady) {
+                Map<String, ?> site = base.getSharedPreferences(name + "_site", Context.MODE_PRIVATE).getAll();
                 SharedPreferences.Editor editor = shadow.edit().clear();
                 for (Map.Entry<String, ?> entry : real.getAll().entrySet()) put(editor, entry.getKey(), entry.getValue());
+                for (Map.Entry<String, ?> entry : site.entrySet()) if (entry.getKey().startsWith(SITE_DATA)) put(editor, entry.getKey(), entry.getValue());
                 editor.commit();
                 shadowReady = true;
             }
@@ -111,6 +160,8 @@ public final class SpiderProcess {
     }
 
     private static boolean shadowReady;
+    /** 和 quickjs 的 Local 用的前綴一致。 */
+    private static final String SITE_DATA = "cache_";
 
     @SuppressWarnings("unchecked")
     private static void put(SharedPreferences.Editor editor, String key, Object value) {

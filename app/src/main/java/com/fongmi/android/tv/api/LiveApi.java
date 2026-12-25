@@ -28,7 +28,7 @@ public class LiveApi {
     private static final long EPG_DAY_TIMEOUT = 8_000;
 
     public static void parse(@NonNull Live item) throws Exception {
-        LiveParser.start(item.recent());
+        LiveParser.start(item);
         item.getGroups().removeIf(Group::isEmpty);
         if (item.getGroups().isEmpty() || item.getGroups().get(0).isKeep()) return;
         item.getGroups().add(0, Group.create(R.string.keep));

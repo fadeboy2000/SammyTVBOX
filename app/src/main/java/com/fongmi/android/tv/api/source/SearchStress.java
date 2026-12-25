@@ -55,6 +55,7 @@ final class SearchStress {
         loaded.addProperty("sites", VodConfig.get().getSites().size());
         StressTest.write("depot", url, loaded);
         if (VodConfig.get().getSites().isEmpty()) return;
+        dialog();
         // 片名輪流搜，和一般人一樣不會連續搜同一個
         for (int r = 0; r < rounds; r++) {
             for (int w = from; w < Math.min(words.size(), from + count); w++) {
@@ -68,6 +69,31 @@ final class SearchStress {
                 else StressTest.step("round", word + "#" + r, () -> round(word, new Random(seed)));
             }
         }
+    }
+
+    /** 站點在自己的程序裡開的視窗，要疊在主程式畫面上、拿得到按鍵、按返回能關掉（返回鍵由 ci_search.sh 送）。 */
+    private static void dialog() {
+        JsonObject out = new JsonObject();
+        try {
+            StressTest.backHome();
+            SystemClock.sleep(1500);
+            out.addProperty("before", focused());
+            out.addProperty("screen", com.fongmi.android.tv.api.remote.SpiderRemote.site().testDialog());
+            SystemClock.sleep(2000);
+            out.addProperty("covered", !focused());
+        } catch (Throwable e) {
+            out.addProperty("error", String.valueOf(e));
+        }
+        StressTest.write("dialog", "", out);
+        try {
+            for (int i = 0; i < 45 && !focused(); i++) SystemClock.sleep(1000);
+            StressTest.write("dialogClosed", "", StressTest.object("focus", String.valueOf(focused())));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean focused() throws Exception {
+        return StressTest.onMain(() -> App.activity() != null && App.activity().getWindow().getDecorView().hasWindowFocus());
     }
 
     private static int random(int seed, int bound) {
