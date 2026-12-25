@@ -987,6 +987,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void onKeep() {
         Keep keep = Keep.find(getHistoryKey());
+        // 影片內容還沒載入（或全部站點都失敗、只剩錯誤文字）時沒有片名可存，按了會讓程式關掉
+        if (keep == null && mHistory == null) {
+            Notify.show(R.string.favorite_not_ready);
+            return;
+        }
         Notify.show(keep != null ? R.string.keep_del : R.string.keep_add);
         if (keep != null) keep.delete();
         else createKeep();

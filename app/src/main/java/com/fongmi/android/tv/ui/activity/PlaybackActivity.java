@@ -560,6 +560,11 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     };
 
     @Override
+    protected boolean restoreDialogs() {
+        return false;
+    }
+
+    @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         configurePlayerView();

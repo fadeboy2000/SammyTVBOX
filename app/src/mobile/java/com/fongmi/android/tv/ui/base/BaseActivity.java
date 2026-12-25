@@ -34,11 +34,19 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected abstract ViewBinding getBinding();
 
+    /**
+     * 頁面被系統回收後重建時，要不要把當時開著的視窗也還原。
+     * 播放頁一律不還原：字幕、倍速這些視窗要有播放器才能開，系統只會用空的參數重建它們，一重建程式就關掉。
+     */
+    protected boolean restoreDialogs() {
+        return true;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         enableEdgeToEdge();
         enableDynamicColor();
-        super.onCreate(savedInstanceState);
+        super.onCreate(restoreDialogs() ? savedInstanceState : null);
         sizeOnCreate = PlayerSetting.getSize();
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);

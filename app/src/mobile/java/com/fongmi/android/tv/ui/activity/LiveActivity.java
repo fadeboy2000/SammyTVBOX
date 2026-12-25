@@ -291,7 +291,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     /** 目前倉口／站點沒有可用直播：改用最近播放成功過的直播源（或有直播的健康倉口）。 */
     private void useFallbackLive(String msg) {
         if (mFallbackTried) {
-            if (msg != null && !msg.isEmpty()) Notify.show(msg);
+            showNoLive(msg);
             return;
         }
         mFallbackTried = true;
@@ -304,9 +304,15 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
             @Override
             public void error(String error) {
-                if (msg != null && !msg.isEmpty()) Notify.show(msg);
+                showNoLive(msg);
             }
         });
+    }
+
+    /** 找不到任何可用的直播：說明原因並停掉轉圈，不然畫面會一直轉、看起來像還在載入。 */
+    private void showNoLive(String msg) {
+        if (isFinishing() || isDestroyed()) return;
+        showError(msg == null || msg.isEmpty() ? getString(R.string.live_none) : msg);
     }
 
     private void getLive() {
