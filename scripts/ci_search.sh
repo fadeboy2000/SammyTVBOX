@@ -95,9 +95,21 @@ maps() {
   done
 }
 
+# 每分鐘記一次各程序的記憶體（KB）與主程式目前有幾個頁面／畫面元件（只增不減 = 有東西沒放掉）、畫面流暢度。紀錄在 memory.txt
+memory() {
+  while sleep 60; do
+    for WHO in "" :site :spider :retry; do
+      PID=$(adb shell pidof "$PKG$WHO" | tr -d '\r')
+      [ -n "$PID" ] && echo "$(date +%s) main$WHO $(adb shell dumpsys meminfo "$PID" | tr -d '\r' | awk '/^ *(Java Heap|Native Heap|Code|Stack|Graphics|Private Other|System):/{k=$1$2; sub(/:.*/,"",k); v=$0; sub(/^[^:]*: */,"",v); split(v,a," "); printf "%s=%s ",k,a[1]} /TOTAL PSS:/{printf "PSS=%s ",$3} /Activities:/{for(i=1;i<NF;i++) if($i=="Activities:") printf "Activities=%s ",$(i+1)} /Views:/{for(i=1;i<NF;i++) if($i=="Views:") printf "Views=%s ",$(i+1)}')" >> "$OUT/memory.txt"
+    done
+    echo "$(date +%s) jank $(adb shell dumpsys gfxinfo "$PKG" reset | tr -d '\r' | grep -E "Total frames rendered|Janky frames:|9[05]th percentile" | head -4 | tr '\n' ' ')" >> "$OUT/memory.txt"
+  done
+}
+
 launch
 [ "$EXTRA" = "crash" ] && { crash & }
 maps &
+memory &
 [ "$EXTRA" = "chaos" ] && { chaos & }
 END=$(( $(date +%s) + MINUTES * 60 ))
 LAST=""; SAME=0; AWAY=0
@@ -135,6 +147,11 @@ while [ "$(date +%s)" -lt "$END" ]; do
     death "no progress"; adb shell am force-stop "$PKG"; sleep 1; launch; SAME=0
   fi
 done
+# 最後一份記憶體內容（先要求回收），查是什麼東西沒放掉
+if [ "$1" = ops ]; then
+  PID=$(adb shell pidof "$PKG" | tr -d '\r')
+  [ -n "$PID" ] && adb shell "am dumpheap -g $PID /data/local/tmp/main.hprof" && sleep 20 && adb pull /data/local/tmp/main.hprof "$OUT/main.hprof" >/dev/null 2>&1 && gzip -f "$OUT/main.hprof"
+fi
 adb pull "$DIR/stress.jsonl" "$OUT/stress.jsonl" >/dev/null 2>&1
 adb exec-out screencap -p > "$OUT/end.png"
 adb shell run-as "$PKG" cat files/exit_log.txt > "$OUT/exit_log.txt" 2>/dev/null
