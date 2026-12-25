@@ -982,6 +982,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
                     if (index >= MAX_CHANNEL_SITES) heads.add(0, heads.remove(index));
                     sites.addAll(heads.subList(0, Math.min(heads.size(), MAX_CHANNEL_SITES)));
                     if (heads.size() > MAX_CHANNEL_SITES) sites.add(getString(R.string.site_more));
+                    // 只有一個站點沒得選：不佔一整列
+                    if (sites.size() < 2) sites.clear();
                 }
             }
             App.post(() -> applyChannels(token, channels, sites, current, home));

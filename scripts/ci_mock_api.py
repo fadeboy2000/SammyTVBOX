@@ -63,8 +63,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._video()
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/list.json":  # 倉口清單（healthy.json 格式），給自主測試用
-            return self._send({"urls": [{"name": "CI倉口", "url": HOST + "/config.json"}]})
+            return self._send({"urls": [{"name": "CI倉口", "url": HOST + "/config.json?small=1"}]})
         if url.path == "/config.json":
+            # 其他類別各一個、兒童站超過 12 個（測「更多…」）；自主測試用 small=1 只測前面 8 個
+            extra = [("短剧", 1), ("动漫", 1), ("直播", 1), ("养生", 1), ("幼儿", 13)]
+            extra = [] if "small" in q else [{"key": "ci_x_%s_%d" % (n, i), "name": "🍉CI%s%d" % (n, i), "type": 4, "api": HOST + "/kids", "searchable": 0} for n, c in extra for i in range(1, c + 1)]
             return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_hollow", "name": "CI空分類站", "type": 4, "api": HOST + "/hollow", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1},
@@ -73,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
                                          {"key": "ci_kids", "name": "🌏CI儿童┃启蒙", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_kids2", "name": "CI儿童启蒙[js]", "type": 4, "api": HOST + "/kids", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_kids3", "name": "🐰CI幼儿拼音", "type": 4, "api": HOST + "/api2", "searchable": 1, "quickSearch": 1},
-                                         {"key": "ci_sport", "name": "🌐CI球通┃体育🌐", "type": 4, "api": HOST + "/sport", "searchable": 1, "quickSearch": 1}]})
+                                         {"key": "ci_sport", "name": "🌐CI球通┃体育🌐", "type": 4, "api": HOST + "/sport", "searchable": 1, "quickSearch": 1}] + extra})
         if url.path == "/empty":
             return self._send({"list": []})
         if url.path == "/hollow":  # 有分類（像「綜合配置」）但每個分類都沒有影片

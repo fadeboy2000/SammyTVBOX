@@ -162,6 +162,9 @@ if [ "$FLAVOR" = "leanback" ]; then
   # 首頁頻道（Mina 2026-12-25）：影片／兒童學習／體育；點一下只移焦點，再按確定才換站
   press_text() { tap_text "$1" "$2" && { sleep 1; key KEYCODE_DPAD_CENTER; }; }
   press_text '[^"]*兒童學習' cat-1 && shot 15-cat-1-kids 20
+  # 站點列往右走到底是「更多…」：打開換站點視窗
+  key KEYCODE_DPAD_DOWN; for i in $(seq 1 13); do key KEYCODE_DPAD_RIGHT; done; shot 15-cat-1b-more 1
+  key KEYCODE_DPAD_CENTER; shot 15-cat-1c-more-dialog 2; key KEYCODE_BACK; sleep 1
   press_text '[^"]*體育' cat-2 && shot 15-cat-2-sport 12
   key KEYCODE_DPAD_CENTER; shot 15-cat-3-dialog 3
   key KEYCODE_DPAD_LEFT; shot 15-cat-4-dialog-left 1
