@@ -15,15 +15,16 @@
     android:paddingBottom="@dimen/ag_space_5">
 
     <!-- 左邊類別、右邊站點；只有一種類別時左邊隱藏 -->
-    <androidx.recyclerview.widget.RecyclerView
+    <com.fongmi.android.tv.ui.custom.CustomRecyclerView
         android:id="@+id/category"
         android:layout_width="0dp"
-        android:layout_height="@dimen/ag_dialog_list_max"
+        android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/ag_space_4"
         android:layout_weight="2"
         android:overScrollMode="never"
         android:visibility="gone"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:maxHeight="@dimen/ag_dialog_site_max" />
 
     <FrameLayout
         android:layout_width="0dp"
@@ -38,7 +39,7 @@
             android:clipToPadding="false"
             android:overScrollMode="never"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            app:maxHeight="@dimen/ag_dialog_list_max" />
+            app:maxHeight="@dimen/ag_dialog_site_max" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/empty"

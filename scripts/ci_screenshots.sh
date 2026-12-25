@@ -160,7 +160,13 @@ if [ "$FLAVOR" = "leanback" ]; then
   sleep 3
   shot 06-mock-home 3
   # 首頁頻道（Mina 2026-12-25）：影片／兒童學習／體育；點一下只移焦點，再按確定才換站
-  press_text() { tap_text "$1" "$2" && { sleep 1; key KEYCODE_DPAD_CENTER; }; }
+  press_text() {
+    tap_text "$1" "$2" || return 1
+    sleep 2
+    # 點一下有時就直接按下去了（那顆已經變成選中）：不要再按，否則會打開換站點視窗
+    adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
+    adb shell cat /sdcard/f.xml | tr '>' '\n' | grep "text=\"$1\"" | grep -q 'selected="true"' || key KEYCODE_DPAD_CENTER
+  }
   press_text '[^"]*兒童學習' cat-1 && shot 15-cat-1-kids 20
   # 站點列往右走到底是「更多…」：打開換站點視窗
   key KEYCODE_DPAD_DOWN; for i in $(seq 1 13); do key KEYCODE_DPAD_RIGHT; done; shot 15-cat-1b-more 1
