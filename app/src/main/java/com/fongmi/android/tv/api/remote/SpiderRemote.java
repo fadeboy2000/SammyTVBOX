@@ -481,6 +481,8 @@ public final class SpiderRemote {
 
     /** 站點程序要先知道的東西變了（連線規則、換倉口、本機伺服器的埠……）就先同步過去，再送請求。 */
     private void setupIfNeeded(IBinder binder) {
+        // 站點的 jar 只在載入那一刻讀一次本機埠：伺服器還沒開就載入，之後組出的影片網址會是 127.0.0.1:-1，整個站點都放不出來
+        if (com.github.catvod.Proxy.getPort() <= 0) com.fongmi.android.tv.server.Server.get().start();
         int port = com.github.catvod.Proxy.getPort();
         String doh = com.fongmi.android.tv.setting.Setting.getDoh();
         boolean testing = com.fongmi.android.tv.api.source.SelfTest.isActive();
