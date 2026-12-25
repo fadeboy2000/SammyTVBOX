@@ -1,17 +1,21 @@
 package com.fongmi.android.tv.ui.dialog;
 
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 
 import androidx.fragment.app.FragmentActivity;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.source.SiteCategory;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.DialogSitePickBinding;
+import com.fongmi.android.tv.ui.adapter.SiteCategoryAdapter;
 import com.fongmi.android.tv.ui.adapter.SiteManageAdapter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -38,10 +42,16 @@ public class SitePickDialog extends BaseAlertDialog {
     public static final String RESULT_KEY = "site_pick";
     public static final String ARG_KEY = "key";
 
+    private static final boolean LEANBACK = "leanback".equals(com.fongmi.android.tv.BuildConfig.FLAVOR);
+
     private DialogSitePickBinding binding;
     private SiteManageAdapter adapter;
     /** 选择模式下标「使用中」的站源 key：锁定页传入当前锁定/生效源；空 = 不标。 */
     private String currentKey;
+    /** 打開時先停在哪一類（{@link SiteCategory} 名稱）；空 = 目前站點那一類。 */
+    private String category;
+    private SiteCategoryAdapter categories;
+    private List<Site> sites;
     private boolean empty;
 
     public static SitePickDialog create() {
@@ -55,8 +65,16 @@ public class SitePickDialog extends BaseAlertDialog {
         return this;
     }
 
+    /** 首頁頻道列「更多」：直接停在那一類。 */
+    public SitePickDialog category(SiteCategory item) {
+        category = item == null ? "" : item.name();
+        persist("category", category);
+        return this;
+    }
+
     @Override
     protected void restoreArguments() {
+        category = persistedString("category", "");
         currentKey = persistedString("currentKey", "");
     }
 
@@ -74,8 +92,7 @@ public class SitePickDialog extends BaseAlertDialog {
     protected MaterialAlertDialogBuilder getBuilder() {
         // ⚠ 空态在这里算：getBuilder() 在 onCreateDialog 里先于 initView() 执行，
         // 按钮是 builder 的一部分，必须在此之前决定加不加「知道了」。
-        List<Site> sites = VodConfig.get().getSites();
-        empty = sites.isEmpty();
+        empty = VodConfig.get().getSites().isEmpty();
 
         MaterialAlertDialogBuilder builder = builder()
                 .setTitle(R.string.site_pick_title)
@@ -97,13 +114,68 @@ public class SitePickDialog extends BaseAlertDialog {
         binding.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recycler.setAdapter(adapter);
         // 首頁空白的站點不列出來（SiteStatus：連續兩次確認是空的才隱藏；使用中的站點一定保留）。
-        adapter.setItems(com.fongmi.android.tv.api.source.SiteStatus.sortByServer(com.fongmi.android.tv.api.source.SiteStatus.visible(VodConfig.get().getSites(), currentKey)));
+        sites = com.fongmi.android.tv.api.source.SiteStatus.sortByServer(com.fongmi.android.tv.api.source.SiteStatus.visible(VodConfig.get().getSites(), currentKey));
+        setCategories();
         // 這個倉口還沒檢查過（或超過 24 小時）就在背景檢查，下次打開清單就會把空站點藏起來。
         com.fongmi.android.tv.api.source.SourceManager.refreshSites();
         binding.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.recycler.setVisibility(empty ? View.GONE : View.VISIBLE);
         // 列表高度不再在这里手算：交给布局里的 CustomRecyclerView + app:maxHeight，
         // 与「历史记录 / 收藏」弹窗同一套规则（内容少就收紧，超过上限才内部滚动）。
+    }
+
+    /** 有兩種以上的類別才分類；同名站點合併成一列。 */
+    private void setCategories() {
+        List<SiteCategory> items = SiteCategory.available(sites);
+        SiteCategory start = null;
+        if (items.size() > 1) {
+            start = SiteCategory.of(VodConfig.get().getSite(currentKey));
+            for (SiteCategory item : items) if (item.name().equals(category)) start = item;
+            if (!items.contains(start)) start = null;
+            int[] counts = new int[items.size() + 1];
+            counts[0] = SiteCategory.merge(sites, currentKey).size();
+            for (int i = 0; i < items.size(); i++) counts[i + 1] = SiteCategory.merge(SiteCategory.filter(sites, items.get(i)), currentKey).size();
+            categories = new SiteCategoryAdapter(items, counts, start, this::onCategory);
+            binding.category.setVisibility(View.VISIBLE);
+            binding.category.setAdapter(categories);
+            binding.category.scrollToPosition(categories.getSelected());
+        }
+        showCategory(start);
+    }
+
+    private void showCategory(SiteCategory item) {
+        adapter.setMerged(SiteCategory.merge(SiteCategory.filter(sites, item), currentKey));
+        binding.recycler.scrollToPosition(Math.max(0, adapter.indexOfCurrent()));
+    }
+
+    private void onCategory(SiteCategory item, boolean enter) {
+        if (!enter || !LEANBACK) showCategory(item);
+        if (enter && LEANBACK) focusRow(binding.recycler, Math.max(0, adapter.indexOfCurrent()));
+    }
+
+    private void focusRow(RecyclerView view, int position) {
+        view.scrollToPosition(position);
+        view.post(() -> {
+            RecyclerView.ViewHolder holder = view.findViewHolderForAdapterPosition(position);
+            if (holder != null) holder.itemView.requestFocus();
+        });
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (!LEANBACK || categories == null || getDialog() == null) return;
+        setWidth(0.62f);
+        // 左右鍵固定在「目前類別」和「站點」之間來回：照系統的找法會跳到同高度的別的類別，清單就跟著換掉
+        getDialog().setOnKeyListener((dialog, keyCode, event) -> {
+            boolean left = keyCode == KeyEvent.KEYCODE_DPAD_LEFT, right = keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
+            if (!left && !right) return false;
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (left && binding.recycler.hasFocus()) focusRow(binding.category, categories.getSelected());
+            else if (right && binding.category.hasFocus()) focusRow(binding.recycler, Math.max(0, adapter.indexOfCurrent()));
+            return true;
+        });
+        if (!binding.recycler.hasFocus() && !binding.category.hasFocus()) focusRow(binding.recycler, Math.max(0, adapter.indexOfCurrent()));
     }
 
     @Override

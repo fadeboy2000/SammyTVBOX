@@ -705,7 +705,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
             return;
         }
         boolean added = Favorites.toggle(site, flag);
-        Notify.show(getString(added ? R.string.favorite_added : R.string.favorite_removed, site.getName(), flag.getShow()));
+        Notify.show(getString(added ? R.string.favorite_added : R.string.favorite_removed, com.fongmi.android.tv.api.source.SiteCategory.cleanName(site), flag.getShow()));
         updateFavorite();
     }
 
@@ -868,7 +868,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         setText(mBinding.year, R.string.detail_year, item.getYear());
         setText(mBinding.area, R.string.detail_area, item.getArea());
         setText(mBinding.type, R.string.detail_type, item.getTypeName());
-        setText(mBinding.site, R.string.detail_site, getSite().getName());
+        setText(mBinding.site, R.string.detail_site, com.fongmi.android.tv.api.source.SiteCategory.cleanName(getSite()));
         setText(mBinding.director, R.string.detail_director, item.getDirector());
         setText(mBinding.actor, R.string.detail_actor, item.getActor());
         setText(mBinding.remark, 0, item.getRemarks());

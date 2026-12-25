@@ -184,7 +184,7 @@ class VodFallbackPolicy {
         // ⚠ quick 必须是 false：SearchTask 里 `if (quick && !site.isQuickSearch()) return Result.empty()`，
         // 只有配了 quickSearch=1 的站源才真的去搜，其余一律空结果 ——
         // 那就是「明明有片却一直提示找不到」。搜索页（CollectActivity）用的也是 false。
-        dataSource.searchContent(getSearchableSites(), keyword, false, () -> onSearchDone(round));
+        dataSource.searchContent(com.fongmi.android.tv.api.source.SiteCategory.searchFirst(getSearchableSites(), VodConfig.get().getSite(host.getVodKey())), keyword, false, () -> onSearchDone(round));
     }
 
     /**

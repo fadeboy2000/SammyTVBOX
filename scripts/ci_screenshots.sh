@@ -159,6 +159,21 @@ if [ "$FLAVOR" = "leanback" ]; then
   key KEYCODE_BACK
   sleep 3
   shot 06-mock-home 3
+  # 首頁頻道（Mina 2026-12-25）：影片／兒童學習／體育；點一下只移焦點，再按確定才換站
+  press_text() { tap_text "$1" "$2" && { sleep 1; key KEYCODE_DPAD_CENTER; }; }
+  press_text '[^"]*兒童學習' cat-1 && shot 15-cat-1-kids 20
+  press_text '[^"]*體育' cat-2 && shot 15-cat-2-sport 12
+  key KEYCODE_DPAD_CENTER; shot 15-cat-3-dialog 3
+  key KEYCODE_DPAD_LEFT; shot 15-cat-4-dialog-left 1
+  key KEYCODE_DPAD_UP; shot 15-cat-5-dialog-up 1
+  key KEYCODE_DPAD_RIGHT; shot 15-cat-6-dialog-right 1
+  key KEYCODE_BACK; sleep 2
+  # 遙控器走法：從頻道列往下到站點列、分類列、影片，再一路往上回來
+  focus_cat() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'focused="true"' | grep -o 'text="[^"]*"\|resource-id="[^"]*"' | tr '\n' ' '; }
+  echo "start: $(focus_cat)" | tee "$OUT/cat-check.txt"
+  for i in 1 2 3 4; do key KEYCODE_DPAD_DOWN; sleep 1; echo "down$i: $(focus_cat)" | tee -a "$OUT/cat-check.txt"; done
+  for i in 1 2 3 4 5; do key KEYCODE_DPAD_UP; sleep 1; echo "up$i: $(focus_cat)" | tee -a "$OUT/cat-check.txt"; done
+  press_text '[^"]*影片' cat-3 && shot 15-cat-7-film 12
 fi
 
 # 篩選面板：找一個有篩選的分類，打開篩選後連按右鍵 20 次，焦點必須還在面板的同一列裡
@@ -254,6 +269,8 @@ if [ "$FLAVOR" = "leanback" ]; then
     shot 12-fav-3-search 1
     # CI測試站搜尋故意慢 2.5 秒，加入最愛後仍要排在 CI第二站 前面
     adb shell rm -f /sdcard/f.xml; adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | grep -o 'text="CI[^"]*"' | head -4 | tee -a "$OUT/favorite-check.txt"
+    # 其他類別（兒童、體育）按了才搜
+    tap_id searchMore cat-search && { sleep 1; adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | grep -q 'id/searchMore' && key KEYCODE_DPAD_CENTER; shot 15-cat-8-search-more 12; }
     echo "search page: $(resumed)" | tee -a "$OUT/favorite-check.txt"
     for i in 1 2 3; do key KEYCODE_BACK; sleep 3; resumed | grep -q VideoActivity && break; done
     echo "back: $(resumed)" | tee -a "$OUT/favorite-check.txt"

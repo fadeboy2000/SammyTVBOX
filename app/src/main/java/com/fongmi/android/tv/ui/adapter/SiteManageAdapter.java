@@ -47,6 +47,8 @@ public class SiteManageAdapter extends RecyclerView.Adapter<SiteManageAdapter.Vi
     private OnToggleListener onToggle;
     private OnPickListener onPick;
     private boolean pickMode;
+    /** 選擇模式：同名站點合併後，每列有幾個來源。 */
+    private java.util.Map<Site, Integer> sources = java.util.Collections.emptyMap();
 
     public void setOnToggleListener(OnToggleListener listener) {
         this.onToggle = listener;
@@ -73,6 +75,17 @@ public class SiteManageAdapter extends RecyclerView.Adapter<SiteManageAdapter.Vi
         items.clear();
         if (sites != null) items.addAll(sites);
         notifyDataSetChanged();
+    }
+
+    /** 選擇模式用：站點 → 同名來源數。 */
+    public void setMerged(java.util.Map<Site, Integer> merged) {
+        sources = merged;
+        setItems(new ArrayList<>(merged.keySet()));
+    }
+
+    public int indexOfCurrent() {
+        for (int i = 0; i < items.size(); i++) if (items.get(i).getKey().equals(currentKey)) return i;
+        return -1;
     }
 
     /** 当前列表里已启用的数量（不是全量）。 */
@@ -124,12 +137,19 @@ public class SiteManageAdapter extends RecyclerView.Adapter<SiteManageAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Site item = items.get(position);
-        holder.binding.text.setText(item.getName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getKey()) + com.fongmi.android.tv.api.source.SiteStatus.scoreLabel(item));
+        // 選擇模式給人看：好認的名稱＋最愛記號；管理模式保留原名與分數
+        if (pickMode) holder.binding.text.setText(com.fongmi.android.tv.api.source.SiteCategory.cleanName(item) + (com.fongmi.android.tv.api.source.Favorites.isFavorite(item) ? " ♥" : ""));
+        else holder.binding.text.setText(item.getName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getKey()) + com.fongmi.android.tv.api.source.SiteStatus.scoreLabel(item));
         if (pickMode) {
             // 选择模式：列表里全是已启用的源，「已开/已关」没有意义；当前正在使用的源
             // 用主色「使用中」标出来，老人一眼知道哪个是正在看的站。
             boolean inUse = !currentKey.isEmpty() && currentKey.equals(item.getKey());
-            holder.binding.state.setVisibility(inUse ? View.VISIBLE : View.GONE);
+            int count = sources.getOrDefault(item, 1);
+            holder.binding.state.setVisibility(inUse || count > 1 ? View.VISIBLE : View.GONE);
+            if (!inUse && count > 1) {
+                holder.binding.state.setText(holder.binding.getRoot().getContext().getString(R.string.site_source_count, count));
+                holder.binding.state.setTextColor(holder.binding.text.getCurrentTextColor());
+            }
             if (inUse) {
                 holder.binding.state.setText(R.string.site_pick_in_use);
                 holder.binding.state.setTextColor(com.google.android.material.color.MaterialColors.getColor(holder.binding.getRoot(), androidx.appcompat.R.attr.colorPrimary));

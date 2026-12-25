@@ -61,7 +61,7 @@ public class CollectAdapter extends RecyclerView.Adapter<CollectAdapter.ViewHold
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Collect item = mItems.get(position);
         holder.binding.getRoot().setOnClickListener(null);
-        holder.binding.text.setText(item.getSite().getName());
+        holder.binding.text.setText(com.fongmi.android.tv.api.source.SiteCategory.cleanName(item.getSite()));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

@@ -28,6 +28,25 @@
             tools:text="@string/collect_result" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/searchMore"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/ag_icon_48"
+            android:layout_marginEnd="@dimen/ag_space_3"
+            android:background="@drawable/selector_item_round"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center"
+            android:nextFocusDown="@id/recycler"
+            android:paddingStart="@dimen/ag_space_4"
+            android:paddingEnd="@dimen/ag_space_4"
+            android:singleLine="true"
+            android:textColor="@color/text"
+            android:textSize="@dimen/ag_text_body"
+            android:visibility="gone"
+            tools:text="@string/search_more_sites"
+            tools:visibility="visible" />
+
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/viewMode"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/ag_icon_48"

@@ -29,6 +29,7 @@ import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.source.SiteCategory;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Cache;
 import com.fongmi.android.tv.bean.Class;
@@ -481,6 +482,19 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private com.fongmi.android.tv.ui.custom.HomeDecor mDecor;
     private ListRow mChipRow;
     private ListRow mHistoryRow;
+    /** 頻道列（影片、短劇、兒童學習、體育…）：按下去才換站；倉口只有一種類別或已鎖定時不顯示。 */
+    private ListRow mChannelRow;
+    private ArrayObjectAdapter mChannelAdapter;
+    private HomeChipPresenter mChannelPresenter;
+    private List<Object> mChannelItems = new ArrayList<>();
+    /** 頻道下面的站點列：影片類站點太多，不顯示（用「換站點」選）。 */
+    private ListRow mSiteRow;
+    private ArrayObjectAdapter mSiteAdapter;
+    private HomeChipPresenter mSitePresenter;
+    private List<Object> mSiteItems = new ArrayList<>();
+    private int mChannelToken;
+    /** {@link #mHomeTypes} 是哪個站點的分類。 */
+    private String mTypesSite = "";
     /**
      * 当前分类的筛选参数（key = {@code Filter.getKey()}，value = {@code Value.getV()}）。
      *
@@ -895,6 +909,11 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             addVideo(mResult = result);
         }
         Cache.clear().put(result);
+        // 讀首頁時站點可能被自動換掉（HomePicker）：頻道與站點的選中狀態跟著更新
+        if (!getHome().getKey().equals(mTypesSite)) {
+            mTypesSite = getHome().getKey();
+            updateChannels();
+        }
         // 推荐内容（homeContent）会携带站源分类 class 列表，用它重建 chips（分类/翻页内容不带 types）。
         // 部分源 homeContent 只返回分类、推荐列表为空，此时也必须采纳 result 的分类，
         // 否则 mResult 仍是空 Result，分类 chips 会丢失（手机版因无条件更新而无此问题）。
@@ -912,6 +931,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         if (!mDecor.hasPanel()) mAdapter.add(mFuncRow);
         mChipRow = new ListRow(mChipAdapter = new ArrayObjectAdapter(mChipPresenter = new HomeChipPresenter(this::onItemClick, this::onItemFocus)));
         mAdapter.add(mChipRow);
+        mChannelRow = new ListRow(mChannelAdapter = new ArrayObjectAdapter(mChannelPresenter = new HomeChipPresenter(this::onChannelClick, item -> {})));
+        mSiteRow = new ListRow(mSiteAdapter = new ArrayObjectAdapter(mSitePresenter = new HomeChipPresenter(this::onSiteClick, item -> {})));
         buildChips();
     }
 
@@ -938,6 +959,91 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             boolean keep = items.contains(mChipSelected);
             selectChip(keep ? mChipSelected : "");
         }
+    }
+
+    // ---------------------------------------------------------------- 首頁頻道（Mina 2026-12-25）
+
+    private static final int MAX_CHANNEL_SITES = 12;
+
+    /** 重算頻道列與站點列。排序要查分數與隱藏紀錄，放背景算，回主執行緒再換列。 */
+    private void updateChannels() {
+        int token = ++mChannelToken;
+        Task.execute(() -> {
+            List<Object> channels = new ArrayList<>();
+            List<Object> sites = new ArrayList<>();
+            com.fongmi.android.tv.bean.Site home = VodConfig.get().getHome();
+            SiteCategory current = SiteCategory.of(home);
+            List<SiteCategory> available = SiteCategory.available(new ArrayList<>(VodConfig.get().getSites()));
+            if (available.size() > 1 && !com.fongmi.android.tv.utils.ElderLock.isLocked()) {
+                channels.addAll(available);
+                if (current != SiteCategory.FILM && home != null) {
+                    List<com.fongmi.android.tv.bean.Site> heads = new ArrayList<>(SiteCategory.merge(SiteCategory.ranked(current, home.getKey()), home.getKey()).keySet());
+                    int index = heads.indexOf(home);
+                    if (index >= MAX_CHANNEL_SITES) heads.add(0, heads.remove(index));
+                    sites.addAll(heads.subList(0, Math.min(heads.size(), MAX_CHANNEL_SITES)));
+                    if (heads.size() > MAX_CHANNEL_SITES) sites.add(getString(R.string.site_more));
+                }
+            }
+            App.post(() -> applyChannels(token, channels, sites, current, home));
+        });
+    }
+
+    private void applyChannels(int token, List<Object> channels, List<Object> sites, SiteCategory current, com.fongmi.android.tv.bean.Site home) {
+        if (token != mChannelToken || isFinishing() || isDestroyed() || mBinding == null) return;
+        if (mBinding.recycler.isComputingLayout()) {
+            mBinding.recycler.post(() -> applyChannels(token, channels, sites, current, home));
+            return;
+        }
+        mChannelPresenter.setSelected(current);
+        mSitePresenter.setSelected(home);
+        mChannelItems = applyChannelItems(mChannelAdapter, mChannelItems, channels);
+        mSiteItems = applyChannelItems(mSiteAdapter, mSiteItems, sites);
+        boolean changed = showRow(mChannelRow, !channels.isEmpty(), mAdapter.indexOf(mFuncRow) + 1);
+        changed |= showRow(mSiteRow, !sites.isEmpty(), mAdapter.indexOf(mChannelRow) + 1);
+        // 頻道列插在最上面：遙控器還沒進到列表時把列表捲回頂端，否則這一列會藏在畫面上方
+        if (changed && (!isFocusInRecycler() || isFocusInFuncRow())) mBinding.recycler.scrollToPosition(0);
+    }
+
+    private List<Object> applyChannelItems(ArrayObjectAdapter adapter, List<Object> old, List<Object> items) {
+        if (!items.equals(old)) adapter.setItems(items, null);
+        else if (adapter.size() > 0) adapter.notifyArrayItemRangeChanged(0, adapter.size());
+        return items;
+    }
+
+    private boolean showRow(ListRow row, boolean show, int position) {
+        int index = mAdapter.indexOf(row);
+        if (show == index >= 0) return false;
+        if (show) mAdapter.add(position, row);
+        else mAdapter.removeItems(index, 1);
+        return true;
+    }
+
+    /** 按頻道：換到這一類上次看的站點（沒有就用排第一的）；已經在這一類就打開站點清單。 */
+    private void onChannelClick(Object item) {
+        bootInteracted = true;
+        if (!(item instanceof SiteCategory category)) return;
+        if (category == SiteCategory.of(VodConfig.get().getHome())) {
+            pickSite(category);
+            return;
+        }
+        com.fongmi.android.tv.bean.Site site = SiteCategory.pick(category);
+        if (site == null) {
+            Notify.show(R.string.site_channel_empty);
+            return;
+        }
+        // 記住現在這個站點（可能是自動挑的），等一下按回來還是同一個
+        SiteCategory.remember(VodConfig.get().getHome());
+        VodConfig.get().setHomeChannel(site);
+    }
+
+    private void onSiteClick(Object item) {
+        bootInteracted = true;
+        if (item instanceof com.fongmi.android.tv.bean.Site site) VodConfig.get().setHome(site);
+        else pickSite(SiteCategory.of(VodConfig.get().getHome()));
+    }
+
+    private void pickSite(SiteCategory category) {
+        com.fongmi.android.tv.ui.dialog.SitePickDialog.create().current(VodConfig.get().getHome().getKey()).category(category).show(this);
     }
 
     // ⛔⛔ 2026-10-29（R99）：原 setTitle() 已整体删除。它的取值链是
@@ -1986,6 +2092,14 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 换源后旧源的 typeId 会撞上新源同名分类，不清就会切回时秒显旧源内容。
         mChipCache.clear();
         mCacheShown = false;
+        // 換了站點：舊站的分類先清掉。體育、直播站常常沒有分類，不清就會留著上一站的，點了讀不到東西
+        String siteKey = getHome().getKey();
+        if (!siteKey.equals(mTypesSite)) {
+            mTypesSite = siteKey;
+            mHomeTypes = new ArrayList<>();
+            buildChips();
+        }
+        updateChannels();
         // 推荐内容直接加载：焦点随后落到「推荐」chip 时不再重复请求（去重键与 loadChip 同一套）
         App.removeCallbacks(mChipRunnable);
         mShownChip = getString(R.string.home_recommend);

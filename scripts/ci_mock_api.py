@@ -68,7 +68,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send({"sites": [{"key": "ci_empty", "name": "CI空白站", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_hollow", "name": "CI空分類站", "type": 4, "api": HOST + "/hollow", "searchable": 1, "quickSearch": 1},
                                          {"key": "ci_mock", "name": "CI测试站", "type": 4, "api": HOST + "/api", "searchable": 1, "quickSearch": 1, "filterable": 1},
-                                         {"key": "ci_mock2", "name": "CI第二站", "type": 4, "api": HOST + "/api2", "searchable": 1, "quickSearch": 1}]})
+                                         {"key": "ci_mock2", "name": "CI第二站", "type": 4, "api": HOST + "/api2", "searchable": 1, "quickSearch": 1},
+                                         # 首頁頻道：同名的兒童站第一個是壞的（要自動換到第二個）；體育站只有影片沒有分類
+                                         {"key": "ci_kids", "name": "🌏CI儿童┃启蒙", "type": 4, "api": HOST + "/empty", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_kids2", "name": "CI儿童启蒙[js]", "type": 4, "api": HOST + "/kids", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_kids3", "name": "🐰CI幼儿拼音", "type": 4, "api": HOST + "/api2", "searchable": 1, "quickSearch": 1},
+                                         {"key": "ci_sport", "name": "🌐CI球通┃体育🌐", "type": 4, "api": HOST + "/sport", "searchable": 1, "quickSearch": 1}]})
         if url.path == "/empty":
             return self._send({"list": []})
         if url.path == "/hollow":  # 有分類（像「綜合配置」）但每個分類都沒有影片
@@ -89,6 +94,10 @@ class Handler(BaseHTTPRequestHandler):
         if "t" in q:
             return self._send({"list": vods("分类%s" % q["t"], 24), "page": int(q.get("pg", 1)), "pagecount": 3})
         if "filter" in q:
+            if url.path == "/sport":
+                return self._send({"list": vods("球賽", 12)})
+            if url.path == "/kids":
+                return self._send({"class": [{"type_id": "k1", "type_name": "儿歌"}, {"type_id": "k2", "type_name": "故事"}], "list": vods("兒歌", 12)})
             return self._send({"class": CLASSES, "filters": FILTERS, "list": vods("推荐影片", 12)})
         return self._send({"list": []})
 

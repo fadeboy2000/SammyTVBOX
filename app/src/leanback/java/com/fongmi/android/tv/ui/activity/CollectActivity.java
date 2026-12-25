@@ -47,6 +47,10 @@ public class CollectActivity extends BaseActivity {
     private CollectAdapter mAdapter;
     private SiteViewModel mViewModel;
     private List<Site> mSites;
+    /** 還沒搜的其他類別站點（兒童、體育、直播、雜項）：按「也搜其他類別」才搜，第一輪完全沒結果就自動搜。 */
+    private List<Site> mRest = Collections.emptyList();
+    private int mBaseTotal;
+    private int mBaseHits;
     private boolean mWaited;
     private boolean mInserting;
     private View mOldView;
@@ -75,6 +79,7 @@ public class CollectActivity extends BaseActivity {
         super.onNewIntent(intent);
         getIntent().putExtras(intent);
         mAdapter.clear();
+        setSites();
         removeFragments();
         setPager();
         search();
@@ -94,6 +99,7 @@ public class CollectActivity extends BaseActivity {
     @Override
     protected void initEvent() {
         updateViewMode();
+        mBinding.searchMore.setOnClickListener(v -> searchMore());
         mBinding.viewMode.setOnClickListener(v -> {
             com.fongmi.android.tv.utils.TextList.toggle();
             updateViewMode();
@@ -149,8 +155,26 @@ public class CollectActivity extends BaseActivity {
 
     private void showProgress(int[] p) {
         if (p == null || p.length < 4 || mBinding == null) return;
-        if (p[3] == 1) mBinding.result.setText(getString(R.string.collect_result_done, getKeyword(), p[1], p[2]));
-        else mBinding.result.setText(getString(R.string.collect_result_running, getKeyword(), p[0], p[1]));
+        if (p[3] == 1) mBinding.result.setText(getString(R.string.collect_result_done, getKeyword(), mBaseTotal + p[1], mBaseHits + p[2]));
+        else mBinding.result.setText(getString(R.string.collect_result_running, getKeyword(), mBaseTotal + p[0], mBaseTotal + p[1]));
+        if (p[3] != 1 || mRest.isEmpty()) return;
+        mBaseTotal = p[1];
+        mBaseHits = p[2];
+        if (p[2] == 0) searchMore();
+        else {
+            mBinding.searchMore.setText(getString(R.string.search_more_sites, mRest.size()));
+            mBinding.searchMore.setVisibility(android.view.View.VISIBLE);
+        }
+    }
+
+    private void searchMore() {
+        if (mRest.isEmpty()) return;
+        List<Site> sites = mRest;
+        mRest = Collections.emptyList();
+        if (mBinding.searchMore.hasFocus()) mBinding.viewMode.requestFocus();
+        mBinding.searchMore.setVisibility(android.view.View.GONE);
+        mBinding.result.setText(getString(R.string.collect_result_running, getKeyword(), mBaseTotal, mBaseTotal + sites.size()));
+        mViewModel.searchAll(sites, getKeyword());
     }
 
     private void saveKeyword() {
@@ -165,7 +189,12 @@ public class CollectActivity extends BaseActivity {
         // 搜索范围与原生一致：始终是「全部可搜索源」。
         // 唯一差别是顺序 —— 数据源已锁定且搜索优先开关开启时，锁定的源被排到首位，
         // 它的结果因「按提交顺序追加」而天然显示在最前面（见 ElderLock#searchSites）。
-        mSites = ElderLock.searchSites();
+        List<Site> all = ElderLock.searchSites();
+        Site current = VodConfig.get().getHome();
+        mSites = com.fongmi.android.tv.api.source.SiteCategory.searchFirst(all, current);
+        mRest = com.fongmi.android.tv.api.source.SiteCategory.searchRest(all, current);
+        mBaseTotal = mBaseHits = 0;
+        mBinding.searchMore.setVisibility(android.view.View.GONE);
         // 兜底（2026-10-15）：整个配置里一个「可搜索」的源都没有时（常见于只导入 index 类源的配置，
         // 这类源通常 searchable:0），把当前首页源也纳入搜索范围。
         // 搜索请求本身与 searchable 无关 —— 它只是「是否允许在搜索结果里勾选」的用户开关，

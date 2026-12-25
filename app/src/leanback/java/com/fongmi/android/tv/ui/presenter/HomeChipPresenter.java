@@ -11,7 +11,9 @@ import android.widget.TextView;
 import androidx.leanback.widget.Presenter;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.source.SiteCategory;
 import com.fongmi.android.tv.bean.Class;
+import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.UiStyle;
 
 import java.util.Collections;
@@ -107,7 +109,7 @@ public class HomeChipPresenter extends Presenter {
 
         void bind(Object item, Object selected, int channel, int labelRes) {
             // 有篩選條件的分類名後面加 ▾：在它上面按 OK 就能篩選
-            String text = item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
+            String text = item instanceof SiteCategory category ? category.getIcon() + " " + category.getLabel() : item instanceof Site site ? SiteCategory.cleanName(site) : item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
             if (channel > 0) {
                 // 復古電視：分類變成「頻道」，上面一行小字「第N台」
                 String label = view.getContext().getString(labelRes, channel);

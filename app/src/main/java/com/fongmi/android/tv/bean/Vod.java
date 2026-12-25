@@ -244,7 +244,7 @@ public class Vod implements Parcelable, Diffable<Vod> {
     }
 
     public String getSiteName() {
-        return getSite() == null ? "" : getSite().getName();
+        return getSite() == null ? "" : com.fongmi.android.tv.api.source.SiteCategory.cleanName(getSite());
     }
 
     public String getSiteKey() {
