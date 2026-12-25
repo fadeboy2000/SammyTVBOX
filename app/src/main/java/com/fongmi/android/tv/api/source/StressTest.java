@@ -82,11 +82,6 @@ public final class StressTest {
         }
     }
 
-    /** 模擬器測試中（系統屬性，站點程序裡也看得到）。 */
-    public static boolean isEnabled() {
-        return !TextUtils.isEmpty(prop());
-    }
-
     /** App 啟動時呼叫；沒有設系統屬性就什麼都不做。 */
     public static void maybeStart() {
         String value = prop();
