@@ -32,6 +32,8 @@ public class MinQuality {
 
     private static final Pattern P_NUM = Pattern.compile("(2160|1440|1080|720|576|540|480|360|240)\\s*[pP]");
 
+    private static final Pattern P_HD = Pattern.compile("\\bHD\\b");
+
     public static int get() {
         int value = Prefers.getInt(KEY, DEFAULT);
         return value < 0 || value >= HEIGHT.length ? DEFAULT : value;
@@ -69,7 +71,7 @@ public class MinQuality {
         if (m.find()) return Integer.parseInt(m.group(1));
         if (t.contains("蓝光") || t.contains("藍光") || t.contains("BD") || t.contains("FHD") || t.contains("超清")) return 1080;
         if (t.contains("TC") || t.contains("TS") || t.contains("枪版") || t.contains("槍版") || t.contains("抢先") || t.contains("搶先") || t.contains("标清") || t.contains("標清")) return 480;
-        if (t.matches(".*\\bHD\\b.*") || t.contains("高清")) return 720;
+        if (P_HD.matcher(t).find() || t.contains("高清")) return 720;
         return -1;
     }
 

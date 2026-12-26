@@ -58,6 +58,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private boolean destroyed;
     private WebResourceResponse empty;
     private WebDialog dialog;
+    private Runnable onScreen;
     private Runnable timer;
     private boolean stopped;
     private boolean detect;
@@ -179,7 +180,22 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
         return urls.add(url);
     }
 
+    /** 網頁要人操作時改叫這個（網頁程序裡開不了視窗）。 */
+    public CustomWebView onScreen(Runnable action) {
+        onScreen = action;
+        return this;
+    }
+
+    public CustomWebView userAgent(String ua) {
+        getSettings().setUserAgentString(ua);
+        return this;
+    }
+
     private void showDialog() {
+        if (onScreen != null) {
+            onScreen.run();
+            return;
+        }
         if (dialog != null || App.activity() == null) return;
         if (getParent() != null) ((ViewGroup) getParent()).removeView(this);
         dialog = WebDialog.create(this).show();
@@ -242,6 +258,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
             childCount++;
             CustomWebView view = CustomWebView.create(App.get());
             view.child = true;
+            view.onScreen(onScreen).userAgent(getSettings().getUserAgentString());
             children.add(view.start(key, from, headers, url, click, cb, false));
         });
     }

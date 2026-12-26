@@ -1903,6 +1903,7 @@
     <string name="source_error_depot">這是多倉列表，請加到目錄地址</string>
     <string name="source_error_sites">沒有任何站點</string>
 
+    <string name="live_none">目前沒有可用的直播頻道，請換一個倉口再試</string>
     <string name="live_fallback">當前倉口沒有可用直播，已改用最近可用的直播源</string>
     <string name="search_view_text">純文字列表</string>
     <string name="search_view_poster">海報模式</string>

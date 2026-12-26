@@ -292,22 +292,31 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
     /** 目前倉口／站點沒有可用直播：改用最近播放成功過的直播源（或有直播的健康倉口）。 */
     private void useFallbackLive(String msg) {
         if (mFallbackTried) {
-            if (msg != null && !msg.isEmpty()) Notify.show(msg);
+            showNoLive(msg);
             return;
         }
         mFallbackTried = true;
+        String url = LiveConfig.getUrl();
         com.fongmi.android.tv.api.source.LiveFallback.ensure(new Callback() {
             @Override
             public void success() {
-                Notify.show(R.string.live_fallback);
+                if (isFinishing() || isDestroyed()) return;
+                // 來源沒換（只是頻道清單沒抓到，再試一次）就不要說「已改用」
+                if (!android.text.TextUtils.equals(url, LiveConfig.getUrl())) Notify.show(R.string.live_fallback);
                 setLive(getHome());
             }
 
             @Override
             public void error(String error) {
-                if (msg != null && !msg.isEmpty()) Notify.show(msg);
+                showNoLive(msg);
             }
         });
+    }
+
+    /** 找不到任何可用的直播：說明原因並停掉轉圈，不然畫面會一直轉、看起來像還在載入。 */
+    private void showNoLive(String msg) {
+        if (isFinishing() || isDestroyed()) return;
+        showError(msg == null || msg.isEmpty() ? getString(R.string.live_none) : msg);
     }
 
     private void getLive() {
@@ -963,9 +972,12 @@ public class LiveActivity extends PlaybackActivity implements GroupAdapter.OnCli
         if (ElderLock.isLiveLocked() && !item.getName().equals(getHome().getName())) return;
         if (item.isSelected()) item.getGroups().clear();
         LiveConfig.get().setHome(item);
-        player().reset();
-        player().clear();
-        player().stop();
+        // 直播清單可能比播放服務先回來（清單在快取裡時一定如此）：服務還沒接上就沒有東西要停，硬呼叫會閃退
+        if (service() != null) {
+            player().reset();
+            player().clear();
+            player().stop();
+        }
         resetAdapter();
         hideControl();
         mLive.reset();

@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +14,7 @@ import androidx.media3.common.C;
 import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
+import androidx.media3.common.SimpleBasePlayer;
 import androidx.media3.session.CommandButton;
 import androidx.media3.session.DefaultMediaNotificationProvider;
 import androidx.media3.session.LibraryResult;
@@ -60,7 +62,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     private final List<PlayerCallback> playerCallbacks = new CopyOnWriteArrayList<>();
     private final MediaClients clients = new MediaClients();
-    private final IBinder binder = new LocalBinder();
+    private final LocalBinder binder = new LocalBinder(this);
 
     private NavigationCallback navigationCallback;
     private MediaLibrarySession session;
@@ -187,11 +189,25 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     public void onDestroy() {
         running = false;
         releaseSession();
+        releaseReferences();
         player.release();
         removeForeground();
         Server.get().setService(null);
         EventBus.getDefault().unregister(this);
         super.onDestroy();
+    }
+
+    /**
+     * 系統會抓著綁定用的 Binder 很久才放（跨程序的參照，要等對方回收），以前整個服務連同播放器都跟著留在記憶體裡：
+     * 2026-12-25 操作測試 40 分鐘留了 7 份。關閉時把參照都斷開，只留下一個空殼。
+     */
+    private void releaseReferences() {
+        binder.service = null;
+        sessionPlayer.removeListener(listener);
+        sessionPlayer = null;
+        navigationCallback = null;
+        playerCallbacks.clear();
+        binding = null;
     }
 
     private void stopAndClear() {
@@ -236,6 +252,8 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     private void releaseSession() {
         if (session == null) return;
+        // 系統的媒體瀏覽連線也會抓著工作階段很久：先換成空的播放器，舊播放器才放得掉
+        session.setPlayer(new EmptyPlayer());
         session.release();
         session = null;
     }
@@ -514,6 +532,7 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     @Override
     public void onPlayerRebuild(Player newPlayer) {
+        if (sessionPlayer == null) return;
         sessionPlayer.removeListener(listener);
         sessionPlayer = newPlayer;
         sessionPlayer.addListener(listener);
@@ -657,10 +676,31 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     private record ActivityBinding(NavigationCallback owner, Runnable onReplaced) {
     }
 
-    public class LocalBinder extends Binder {
+    private static class EmptyPlayer extends SimpleBasePlayer {
 
+        private EmptyPlayer() {
+            super(Looper.getMainLooper());
+        }
+
+        @NonNull
+        @Override
+        protected State getState() {
+            return new State.Builder().build();
+        }
+    }
+
+    public static class LocalBinder extends Binder {
+
+        private volatile PlaybackService service;
+
+        private LocalBinder(PlaybackService service) {
+            this.service = service;
+        }
+
+        /** 服務已經關閉時回傳 null。 */
+        @Nullable
         public PlaybackService getService() {
-            return PlaybackService.this;
+            return service;
         }
     }
 }

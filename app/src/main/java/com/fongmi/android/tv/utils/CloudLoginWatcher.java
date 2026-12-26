@@ -174,7 +174,7 @@ public class CloudLoginWatcher {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<View> windowRoots() throws Exception {
+    public static List<View> windowRoots() throws Exception {
         Class<?> global = Class.forName("android.view.WindowManagerGlobal");
         Object instance = global.getMethod("getInstance").invoke(null);
         Field field = global.getDeclaredField("mViews");

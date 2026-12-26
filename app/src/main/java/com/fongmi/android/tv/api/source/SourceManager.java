@@ -86,7 +86,7 @@ public class SourceManager {
         App.post(sitePeriodic, FIRST_DELAY);
     }
 
-    private static boolean ciNoAuto() {
+    public static boolean ciNoAuto() {
         try {
             Class<?> props = Class.forName("android.os.SystemProperties");
             return "1".equals(props.getMethod("get", String.class).invoke(null, "debug.sammytv.noauto"));

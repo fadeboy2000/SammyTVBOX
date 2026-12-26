@@ -25,6 +25,12 @@ public class RuleConfig {
         return rules;
     }
 
+    /** 網頁程序裡沒有倉口設定，由主程式把規則帶過來。 */
+    public void set(List<String> ads, List<Rule> rules) {
+        this.ads = ads;
+        this.rules = rules;
+    }
+
     void invalidate() {
         dirty = true;
     }

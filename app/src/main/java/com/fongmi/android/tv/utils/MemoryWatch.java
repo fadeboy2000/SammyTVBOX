@@ -142,6 +142,7 @@ public final class MemoryWatch {
         try {
             // 搜尋用的站點程序整個關掉（沒有在搜尋時）
             com.fongmi.android.tv.api.remote.SpiderRemote.get().shutdown();
+            com.fongmi.android.tv.api.remote.SpiderRemote.trimWeb();
         } catch (Throwable ignored) {
         }
         try {
@@ -216,7 +217,9 @@ public final class MemoryWatch {
 
     /** App.onTrimMemory：系統說記憶體不足就先放閒置站點。 */
     public static void onTrimMemory(int level) {
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) BaseLoader.get().trim(true);
+        if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) return;
+        BaseLoader.get().trim(true);
+        if (level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) com.fongmi.android.tv.api.remote.SpiderRemote.trimWeb();
     }
 
     public static boolean isLowRamDevice() {

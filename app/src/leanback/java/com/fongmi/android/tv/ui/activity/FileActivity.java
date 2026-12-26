@@ -67,10 +67,12 @@ public class FileActivity extends BaseActivity implements FileAdapter.OnClickLis
 
     @Override
     protected void onBackInvoked() {
-        if (isRoot()) {
+        // 還沒拿到檔案權限時 dir 是空的；沒有上一層可回就直接離開，不然按返回會閃退
+        File parent = isRoot() || dir == null ? null : dir.getParentFile();
+        if (parent == null) {
             super.onBackInvoked();
         } else {
-            update(dir.getParentFile());
+            update(parent);
         }
     }
 }

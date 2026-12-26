@@ -74,9 +74,13 @@ public final class SpiderRemote {
     static final String OP_JSON_EXT = "jsonExt";
     static final String OP_JSON_MIX = "jsonMix";
     static final String OP_TEST_DIALOG = "testDialog";
+    static final String OP_WEB = "web";
 
     private static final SpiderRemote SEARCH = new SpiderRemote(SpiderService.class);
     private static final SpiderRemote RETRY = new SpiderRemote(RetryService.class);
+    private static final SpiderRemote WEB = new SpiderRemote(WebService.class);
+    /** 換線路、連看幾集時常會連著用：留 90 秒，不必每次重開。 */
+    private static final long WEB_IDLE = 90_000;
     private static final long RETRY_WAIT = 20_000;
     private static final java.util.concurrent.Semaphore ALONE = new java.util.concurrent.Semaphore(1, true);
     private static final SpiderRemote SITE = new SpiderRemote(SiteService.class);
@@ -271,6 +275,29 @@ public final class SpiderRemote {
         args.addProperty("url", url);
         String text = call(site, OP_SNIFF, args).text;
         return text.isEmpty() ? null : Boolean.valueOf(text);
+    }
+
+    /**
+     * 在「:web」程序裡開網頁、等它自己載入影片網址。會一直等到有結果，中斷執行緒就會停掉那個網頁。
+     *
+     * @return {url, headers}；{screen: true} = 網頁要人操作（驗證碼），得在主程式開視窗；空物件 = 找不到
+     */
+    @NonNull
+    public static JsonObject web(Map<String, String> headers, String url, String click, boolean detect) throws Exception {
+        JsonObject args = new JsonObject();
+        args.addProperty("url", url);
+        args.addProperty("click", click);
+        args.addProperty("detect", detect);
+        args.addProperty("ua", com.fongmi.android.tv.setting.Setting.getUa());
+        args.add("headers", App.gson().toJsonTree(headers));
+        args.add("ads", App.gson().toJsonTree(com.fongmi.android.tv.api.config.RuleConfig.get().getAds()));
+        args.add("rules", App.gson().toJsonTree(com.fongmi.android.tv.api.config.RuleConfig.get().getRules()));
+        return com.google.gson.JsonParser.parseString(WEB.call(new Site(), OP_WEB, args).text).getAsJsonObject();
+    }
+
+    /** 記憶體不足時：沒在用就先關掉網頁程序。 */
+    public static void trimWeb() {
+        WEB.shutdown();
     }
 
     @NonNull
@@ -642,7 +669,7 @@ public final class SpiderRemote {
     }
 
     private long idle() {
-        return this == RETRY ? RETRY_IDLE : IDLE;
+        return this == RETRY ? RETRY_IDLE : this == WEB ? WEB_IDLE : IDLE;
     }
 
     private void idleCheck() {

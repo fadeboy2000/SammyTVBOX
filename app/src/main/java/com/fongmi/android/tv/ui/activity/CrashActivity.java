@@ -43,7 +43,8 @@ public class CrashActivity extends BaseActivity {
         // requireNonNull 会再抛一次 NPE，而 CAOC 不拦截 error activity 内的崩溃 ⇒ 退到系统崩溃框。
         mBinding.restart.setOnClickListener(v -> {
             CaocConfig config = CustomActivityOnCrash.getConfigFromIntent(getIntent());
-            if (config == null) {
+            // 沒有記到要重開哪一頁（例如閃退發生在首頁建立之前）時，套件會拿空的類別去開而再閃退一次
+            if (config == null || config.getRestartActivityClass() == null) {
                 Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
                 if (launch != null && launch.getComponent() != null) {
                     startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
