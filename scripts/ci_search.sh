@@ -42,7 +42,7 @@ adb push scripts/ci_search.json "$DIR/search.json"
 # Android 11 用 adb 建的資料夾，App 自己讀不到：交給 App
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 30 ] && adb shell "chown -R \$(stat -c %u /data/data/$PKG) /data/media/0/Android/data/$PKG; chmod -R 777 /data/media/0/Android/data/$PKG"
 # Android 14 的新返回機制收不到 App 自己送的返回鍵（遙控器與系統送鍵都正常，見 ops back）：測試改用舊機制
-if [ "$1" = ops ] && [ "$2" != back ] && [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 34 ]; then
+if [ "$1" = ops ] && [ "$2" != back ] && [ "$2" != remote ] && [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 34 ]; then
   adb root; adb wait-for-device; adb shell setprop persist.wm.debug.predictive_back 0
   [ "$EXTRA" = forget ] || restart_system
 fi
@@ -138,6 +138,33 @@ back() {
     adb exec-out screencap -p > "$OUT/back-$1-$PAGE.png"
   done
 }
+# 遙控器檢查（ops remote）：按鍵全部由系統送（和真的遙控器同一條路），看首頁與各頁亂按時焦點會不會不見、返回鍵回不回得到首頁。
+# App 自己送鍵在 Android 14 不完整，那邊看到的「焦點不見」要用這個確認。紀錄在 remote.txt
+focused() { adb shell dumpsys activity top | tr -d '\r' | grep -A400 "ACTIVITY $PKG/" | grep -cE '\{[0-9a-f]+ .{9} .F'; }
+page() { adb shell dumpsys activity activities | grep -m1 ResumedActivity | grep -oE "$PKG/[^ ]+" | tr -d '\r' | sed 's/LauncherJapan/HomeActivity/'; }
+remote() {
+  adb shell am force-stop "$PKG"; launch; sleep 40
+  END=$(( $(date +%s) + MINUTES * 60 )); N=0; LOST=0; STUCK=0
+  while [ "$(date +%s)" -lt "$END" ]; do
+    N=$((N + 1)); KEYS=""
+    for _ in $(seq $((10 + RANDOM % 30))); do KEYS="$KEYS $(echo 20 20 20 22 22 21 19 19 23 82 | cut -d' ' -f$((1 + RANDOM % 10)))"; done
+    adb shell input keyevent $KEYS; sleep 3
+    WHERE=$(page); F=$(focused)
+    # 還在載入時本來就沒有焦點：再等一下才算
+    for _ in 1 2 3 4; do [ "$F" -gt 0 ] && break; sleep 3; F=$(focused); done
+    [ "$F" = 0 ] && { LOST=$((LOST + 1)); [ "$LOST" -le 8 ] && adb exec-out screencap -p > "$OUT/lost-$N.png"; }
+    B=0; while [ "$B" -lt 8 ] && ! page | grep -q HomeActivity; do adb shell input keyevent 4; sleep 2; B=$((B + 1)); done
+    page | grep -q HomeActivity || { STUCK=$((STUCK + 1)); adb exec-out screencap -p > "$OUT/stuck-$N.png"; adb shell am force-stop "$PKG"; launch; sleep 20; }
+    echo "$N page=$WHERE focus=$F back=$B lost=$LOST stuck=$STUCK keys=$KEYS" >> "$OUT/remote.txt"
+  done
+}
+if [ "$1" = ops ] && [ "$2" = remote ]; then
+  adb shell "setprop debug.sammytv.stress ''"
+  maps & memory &
+  remote
+  tail -1 "$OUT/remote.txt"; kill $(jobs -p) 2>/dev/null; sleep 1; gzip -f "$OUT/logcat.txt"; exit 0
+fi
+
 if [ "$1" = ops ] && [ "$2" = back ]; then
   adb shell "setprop debug.sammytv.stress ''"
   back new

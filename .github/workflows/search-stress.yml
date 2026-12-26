@@ -83,10 +83,8 @@ jobs:
           if "[操作重驗]" in os.environ["MESSAGE"]:
               # 手邊正在查的（換問題就改這幾行）
               jobs = [ops(m, d, s, a, e, 40) for m, d, s, a, e in (
-                  ("home", -1, 1, 34, ""), ("bad", -2, 1, 34, ""), ("live", -1, 1, 34, ""), ("touch", -1, 1, 34, ""),
-                  ("player", -1, 2, 34, ""), ("player", -1, 7, 34, "chaos"), ("player", 2, 5, 34, ""), ("player", -1, 4, 30, ""),
-                  ("player", 17, 6, 31, ""), ("player", 4, 9, 31, ""), ("player", 8, 10, 31, ""), ("player", 15, 11, 34, ""),
-                  ("mpv", -1, 1, 31, ""), ("mpv", 17, 6, 31, ""), ("history", -1, 1, 31, ""), ("settings", -1, 1, 31, ""))]
+                  ("remote", -1, 1, 34, ""), ("remote", -1, 2, 31, ""),
+                  ("player", 17, 6, 31, ""), ("mpv", 17, 6, 31, ""), ("player", 8, 10, 31, ""), ("player", 4, 9, 31, ""))]
           print("matrix=" + json.dumps(jobs))
           PY
 
