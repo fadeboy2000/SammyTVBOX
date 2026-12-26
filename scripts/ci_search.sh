@@ -152,7 +152,7 @@ remote() {
     WHERE=$(page); F=$(focused)
     # 還在載入時本來就沒有焦點：再等一下才算
     for _ in 1 2 3 4; do [ "$F" -gt 0 ] && break; sleep 3; F=$(focused); done
-    [ "$F" = 0 ] && { LOST=$((LOST + 1)); [ "$LOST" -le 8 ] && adb exec-out screencap -p > "$OUT/lost-$N.png"; }
+    [ "$F" = 0 ] && { LOST=$((LOST + 1)); adb shell dumpsys window | grep -m1 mCurrentFocus | sed "s/^/$N lost /" >> "$OUT/remote.txt"; [ "$LOST" -le 8 ] && adb exec-out screencap -p > "$OUT/lost-$N.png"; }
     B=0; while [ "$B" -lt 8 ] && ! page | grep -q HomeActivity; do adb shell input keyevent 4; sleep 2; B=$((B + 1)); done
     page | grep -q HomeActivity || { STUCK=$((STUCK + 1)); adb exec-out screencap -p > "$OUT/stuck-$N.png"; adb shell am force-stop "$PKG"; launch; sleep 20; }
     echo "$N page=$WHERE focus=$F back=$B lost=$LOST stuck=$STUCK keys=$KEYS" >> "$OUT/remote.txt"
