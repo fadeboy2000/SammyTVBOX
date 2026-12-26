@@ -331,8 +331,9 @@ public class Site implements Parcelable {
         return this;
     }
 
+    /** 只在站點程序裡用；主程式要用 {@link com.fongmi.android.tv.api.remote.SpiderRemote}。 */
     public Spider spider() {
-        return BaseLoader.get().getSpider(getKey(), getApi(), com.fongmi.android.tv.api.source.CloudAccount.applyCookie(getApi(), getExt()), getJar());
+        return BaseLoader.get().getSpider(getKey(), getApi(), getExt(), getJar());
     }
 
     public void save() {

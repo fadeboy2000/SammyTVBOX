@@ -21,11 +21,12 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.api.config.RuleConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.api.remote.SpiderRemote;
+import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.impl.ParseCallback;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.dialog.WebDialog;
 import com.fongmi.android.tv.utils.Sniffer;
-import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Util;
 import com.google.common.net.HttpHeaders;
@@ -217,12 +218,16 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
         return false;
     }
 
+    private volatile boolean plainSniff;
+
     private boolean isVideoFormat(String url) {
         try {
             if (!detect && url.equals(this.url)) return false;
-            Spider spider = VodConfig.get().getSite(key).spider();
-            if (spider.manualVideoCheck()) return spider.isVideoFormat(url);
-            return Sniffer.isVideoFormat(url);
+            // 站點自己判斷的只有 type 3；站點說不自己判斷之後就不用每個網址再問一次
+            Site site = plainSniff ? null : VodConfig.get().getSite(key);
+            Boolean video = site == null || site.isEmpty() || site.getType() != 3 ? null : SpiderRemote.site().sniff(site, url);
+            if (video == null) plainSniff = true;
+            return video == null ? Sniffer.isVideoFormat(url) : video;
         } catch (Exception ignored) {
             return Sniffer.isVideoFormat(url);
         }

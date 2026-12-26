@@ -48,6 +48,12 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        com.fongmi.android.tv.utils.StateGuard.trim(outState);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         // 图片尺寸在长辈设置页被切换后，回到前台的页面重建以应用新列数（与电视端 BaseActivity 同机制）。

@@ -105,6 +105,18 @@
             android:exported="false"
             android:process=":spider" />
 
+        <!-- 正在看的站點（詳情、取得播放網址、影片代理）用的程序，和搜尋分開 -->
+        <service
+            android:name=".api.remote.SiteService"
+            android:exported="false"
+            android:process=":site" />
+
+        <!-- 搜尋程序被弄掛後，單獨重搜當時那幾個站點用的程序，用完就關 -->
+        <service
+            android:name=".api.remote.RetryService"
+            android:exported="false"
+            android:process=":retry" />
+
         <activity
             android:name=".ui.activity.CrashActivity"
             android:process=":error_activity"

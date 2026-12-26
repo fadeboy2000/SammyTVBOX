@@ -1,0 +1,145 @@
+name: Search stress test (emulator)
+
+# 搜尋反覆測試（scripts/ci_search.sh）。和編譯流程分開，之後再推送也不會把跑到一半的測試取消。
+# 提交說明含 [搜尋短測]：總倉口 10 個片名各 30 輪 + 20 個倉口各 10 個片名 1 輪（約 1.5 小時）
+# 提交說明含 [搜尋操作測]：搜尋還在跑就按方向鍵、開影片、返回改搜、程式中途被關掉（約 1.5 小時）
+# 提交說明含 [干擾測試]：同樣的步驟，過程中隨機斷網、待機、按首頁鍵、記憶體不足、搜尋程序被關掉（記憶體只給 1.5GB）
+# 提交說明含 [修正驗證]：長測裡問題最多的 6 個倉口 + 總倉口（約 1.5 小時）
+# 提交說明含 [崩潰測試]：搜尋→瀏覽→播放的過程中，一直讓站點程序以訊號 11 結束，主程式不能受影響（約 1 小時）
+# 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
+on:
+  push:
+    branches: ["claude/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[崩潰測試]') || contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Plan
+        id: plan
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          long = "[搜尋長測]" in os.environ["MESSAGE"]
+          # 總倉口：每台一個片名 30 輪
+          jobs = [{"name": f"merged-{w}", "args": f"-1 {w} 1 30 200 mix"} for w in range(10)]
+          for d in range(20):
+              # 長測一個倉口 300 輪，一台跑不完（上限 6 小時），分三台
+              if long:
+                  jobs += [{"name": f"depot{d}-{w}", "args": f"{d} {w} {n} 30 320 mix"} for w, n in ((0, 3), (3, 3), (6, 4))]
+              else:
+                  jobs.append({"name": f"depot{d}", "args": f"{d} 0 10 1 90"})
+          if "[搜尋操作測]" in os.environ["MESSAGE"]:
+              jobs = [{"name": f"busy-merged-{w}", "args": f"-1 {w} 1 15 130 busy"} for w in range(10)]
+              jobs += [{"name": f"busy-depot{d}", "args": f"{d} 0 10 1 90 busy"} for d in (4, 8, 15, 18, 19)]
+              jobs += [{"name": f"depot{d}", "args": f"{d} 0 10 2 120"} for d in (9, 13, 16, 20, 21)]
+          if "[干擾測試]" in os.environ["MESSAGE"]:
+              jobs = [{"name": f"chaos-merged-{w}", "args": f"-1 {w} 1 25 200 mix chaos", "ram": "1536M"} for w in range(10)]
+              jobs += [{"name": f"chaos-depot{d}", "args": f"{d} 0 10 6 200 mix chaos", "ram": "1536M"} for d in range(1, 20, 2)]
+              # 放不出來時畫面一片空白、沒有任何提示（長測 158 次）：同樣的片名重現，記下播放器狀態
+              jobs += [{"name": f"blank-depot{d}-{w}", "args": f"{d} {w} {n} 20 200 mix"} for d, w, n in ((1, 6, 4), (2, 6, 4), (0, 0, 3), (4, 0, 3), (16, 0, 3))]
+              # 長測時倉口回傳亂碼、沒跑完的部分補跑
+              jobs.append({"name": "depot2-3b", "args": "2 3 3 30 320 mix"})
+          if "[修正驗證]" in os.environ["MESSAGE"]:
+              # 長測裡問題最多的倉口 + 總倉口，一小時左右確認修正有效
+              jobs = [{"name": f"fix-depot{d}", "args": f"{d} {w} {n} {r} 90 mix"} for d, w, n, r in ((13, 0, 3, 6), (11, 0, 4, 4), (1, 6, 4, 6), (9, 0, 5, 3), (2, 6, 4, 6), (12, 3, 3, 6))]
+              jobs += [{"name": f"fix-merged-{w}", "args": f"-1 {w} 1 12 90 mix"} for w in (0, 3, 6, 9)]
+              jobs += [{"name": f"fix-chaos-depot{d}", "args": f"{d} 0 10 3 120 mix chaos", "ram": "1536M"} for d in (1, 7, 17)]
+          if "[重現]" in os.environ["MESSAGE"]:
+              # 手邊正在查的問題（換問題就改這一行）
+              jobs = [{"name": f"repro-depot{d}", "args": f"{d} 0 4 1 8 -"} for d in (7, 1)] + [{"name": "repro-merged-0", "args": "-1 0 1 4 12 -"}]
+          if "[崩潰測試]" in os.environ["MESSAGE"]:
+              # 一半一直弄掛站點程序，一半照常跑（確認搬家後功能沒壞、影片照樣放得出來）
+              jobs = [{"name": f"crash-merged-{w}", "args": f"-1 {w} 1 12 60 - crash"} for w in (0, 3, 6)]
+              jobs += [{"name": f"crash-depot{d}", "args": f"{d} 0 5 3 60 - crash"} for d in (5, 7, 17)]
+              jobs += [{"name": f"plain-merged-{w}", "args": f"-1 {w} 1 12 60 -"} for w in (0, 3, 6, 9)]
+              jobs += [{"name": f"plain-depot{d}", "args": f"{d} 0 5 3 60 -"} for d in (1, 5, 7, 12, 17, 19)]
+          print("matrix=" + json.dumps(jobs))
+          PY
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/ci/sammytv-ci.jks"
+            echo "keyAlias=ci"
+            echo "storePassword=android"
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "buildPython=$(which python3.10 || which python3)"
+          } > local.properties
+          bash ./gradlew --no-configuration-cache -PciBuild=1 :app:assembleLeanbackDebug
+          mkdir -p apk
+          find app/build/outputs -name "*leanback*arm64*.apk" -exec cp {} apk/ \;
+          ls -la apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk/*.apk
+
+  search:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.build.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Search stress
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: ${{ matrix.job.ram || '2048M' }}
+          disable-animations: true
+          script: bash scripts/ci_search.sh ${{ matrix.job.args }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-${{ matrix.job.name }}
+          path: search/
+          if-no-files-found: ignore

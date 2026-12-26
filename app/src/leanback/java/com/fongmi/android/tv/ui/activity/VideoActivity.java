@@ -1380,6 +1380,12 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private void showError(String text) {
+        // 影片內容還沒載入就全部失敗：整頁還停在轉圈，錯誤文字被蓋在後面，看起來就是一直轉、
+        // 永遠沒有結果（2026-12-24 反覆測試）。先把頁面內容打開，才看得到訊息。
+        if (mBinding.progressLayout.isProgress()) {
+            mBinding.progressLayout.showContent();
+            mBinding.video.requestFocus();
+        }
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         // 电视端不放可聚焦按钮（会抢播放页的焦点），用「按返回键退出」明确出口；
@@ -1600,6 +1606,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
         if (!isOwner() || !player().isVod()) return;
         long position = player().getPosition();
         long duration = player().getDuration();
+        mVod.onPlayTick(player().isPlaying(), position);
         if (position < 0 || duration <= 0) return;
         mVod.onTimeChanged(time, position, duration);
     }

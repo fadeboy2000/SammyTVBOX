@@ -84,7 +84,7 @@ public class BiliCookie {
         Task.execute(() -> {
             if (TextUtils.isEmpty(get())) delete();
             else write(true);
-            BaseLoader.get().forget(BiliCookie::isBili);
+            BaseLoader.get().renew();
             check();
         });
     }

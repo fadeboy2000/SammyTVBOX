@@ -1254,6 +1254,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void showError(String text) {
+        // 影片內容還沒載入就全部失敗：整頁還停在轉圈，錯誤文字被蓋在後面，看起來就是一直轉、
+        // 永遠沒有結果（2026-12-24 反覆測試）。先把頁面內容打開，才看得到訊息。
+        if (mBinding.progressLayout.isProgress()) {
+            mBinding.progressLayout.showContent();
+        }
         PlaybackAction.hideSpeedHint(mBinding.widget.message);
         mBinding.widget.error.setVisibility(View.VISIBLE);
         // 错误页给一个出口：点一下 = 重试当前源（原来只有一行字，老人只能按返回）
@@ -1512,6 +1517,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (!isOwner() || !player().isVod()) return;
         long position = player().getPosition();
         long duration = player().getDuration();
+        mVod.onPlayTick(player().isPlaying(), position);
         if (position < 0 || duration <= 0) return;
         mVod.onTimeChanged(time, position, duration);
     }

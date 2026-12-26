@@ -66,32 +66,125 @@ public class JarLoader {
         return spiders.has(Crypto.md5(jar) + key);
     }
 
-    /** 摘下一個站點，下次使用時重新建立。同 jar 的站點共用靜態資源，所以不 destroy()。 */
-    void forget(String key, String jar) {
-        spiders.remove(Crypto.md5(jar) + key);
-    }
-
     public void setRecent(String recent) {
         this.recent = recent;
+    }
+
+    synchronized void setRecentIfNone(String key) {
+        if (recent == null) recent = key;
     }
 
     private void load(String key, File file) {
         if (Thread.interrupted()) return;
         if (!Path.exists(file) || !file.setReadOnly()) return;
-        String cachePath = Path.jar().getAbsolutePath();
-        DexClassLoader loader = new DexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.get().getClassLoader());
-        invokeInit(loader);
+        DexClassLoader loader = keep(key, file);
         invokeProxy(key, loader);
         loaders.put(key, loader);
     }
 
-    private void invokeInit(DexClassLoader loader) {
+    // ---- 換倉後保留載入器（2026-12-24 壓力測試） ---------------------------------------------------
+    // 以前每次換倉都把舊的載入器整個丟掉、換回來再重建一份。jar 帶有自己的原生程式（.so）時會出事：
+    //   • 舊載入器被垃圾回收 → 連帶卸載原生程式時整個程式崩潰（模擬器上連續換倉口 11 次有 6 次，電視盒上沒有證實）；
+    //   • 換回同一個倉口時舊的還沒回收 → 新的一份載不進同一個 .so → 那個倉口的站點全部失效。
+    // 現在同一個 jar（內容相同）換回來直接沿用原本那份；帶原生程式的一直留到程式結束。
+
+    private static final class Kept {
+        final DexClassLoader loader;
+        final java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+        volatile boolean started;
+
+        Kept(DexClassLoader loader) {
+            this.loader = loader;
+        }
+    }
+
+    /** 沒有原生程式時，除了使用中的，另外最多留幾份剛換掉的。 */
+    private static final int KEEP_PLAIN = 3;
+    /** jar 鍵 + 內容 md5 → 載入器，最近用過的在最後面。 */
+    private static final LinkedHashMap<String, Kept> KEPT = new LinkedHashMap<>(16, 0.75f, true);
+
+    private DexClassLoader keep(String key, File file) {
+        String id = key + Crypto.md5(file);
+        Kept kept;
+        synchronized (KEPT) {
+            kept = KEPT.get(id);
+            if (kept == null) {
+                String cachePath = Path.jar().getAbsolutePath();
+                KEPT.put(id, kept = new Kept(new DexClassLoader(file.getAbsolutePath(), cachePath, cachePath, App.get().getClassLoader())));
+            }
+        }
+        boolean locked = false;
+        try {
+            // 另一條執行緒正在啟動同一個 jar：等它做完（最多 20 秒，站點自己卡住時不能連累新倉口）
+            locked = kept.lock.tryLock(20, java.util.concurrent.TimeUnit.SECONDS);
+            // 上次啟動到一半被換倉中斷的，這次補做
+            if (!kept.started && locked) kept.started = invokeInit(kept.loader) && !Thread.currentThread().isInterrupted();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            if (locked) kept.lock.unlock();
+        }
+        return kept.loader;
+    }
+
+    /** 換倉後在背景呼叫：沒有任何 jar 載入過原生程式時，才把太久沒用的載入器放掉。 */
+    void trimKept() {
+        boolean nativeLoaded = hasForeignNative();
+        synchronized (KEPT) {
+            if (nativeLoaded) return;
+            java.util.Collection<DexClassLoader> using = loaders.values();
+            int spare = 0;
+            for (Kept kept : KEPT.values()) if (!using.contains(kept.loader)) spare++;
+            java.util.Iterator<Kept> it = KEPT.values().iterator();
+            while (spare > KEEP_PLAIN && it.hasNext()) {
+                Kept kept = it.next();
+                if (using.contains(kept.loader) || kept.lock.isLocked()) continue;
+                it.remove();
+                spare--;
+            }
+        }
+    }
+
+    /** 這個站點的載入器還留著（之後可能沿用）：不能 destroy()，會弄壞同一個 jar 的共用資料。 */
+    static boolean isKept(Spider spider) {
+        ClassLoader loader = spider == null ? null : spider.getClass().getClassLoader();
+        synchronized (KEPT) {
+            for (Kept kept : KEPT.values()) if (kept.loader == loader) return true;
+        }
+        return false;
+    }
+
+    /** 程式裡有沒有「不是系統、也不是 App 自己」的原生程式庫（站點的 jar 自己解出來載入的）。讀不到就當作有。 */
+    private static boolean hasForeignNative() {
+        String own = App.get().getApplicationInfo().nativeLibraryDir;
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader("/proc/self/maps"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                int slash = line.indexOf('/');
+                if (slash < 0) continue;
+                String path = line.substring(slash);
+                if (!path.contains(".so") || !path.startsWith("/data/") && !path.startsWith("/storage/") && !path.startsWith("/mnt/")) continue;
+                if (path.startsWith("/data/app/") || path.startsWith("/data/dalvik-cache/") || own != null && path.startsWith(own) || path.contains("chaquopy")) continue;
+                return true;
+            }
+            return false;
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
+    /** @return 啟動完成（jar 沒有啟動程式也算）；丟出錯誤回傳 false，下次換回來再試一次 */
+    private boolean invokeInit(DexClassLoader loader) {
         try {
             Class<?> clz = loader.loadClass("com.github.catvod.spider.Init");
             Method method = clz.getMethod("init", Context.class);
             method.invoke(clz, App.get());
+            return true;
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            return true;
         } catch (Throwable e) {
             e.printStackTrace();
+            return false;
         }
     }
 

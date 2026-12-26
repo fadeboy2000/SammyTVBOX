@@ -61,6 +61,7 @@ public class Notify {
     }
 
     public static void show(String text) {
+        com.fongmi.android.tv.api.source.StressTest.note(text);
         if (!TextUtils.isEmpty(text)) get().makeText(text);
     }
 

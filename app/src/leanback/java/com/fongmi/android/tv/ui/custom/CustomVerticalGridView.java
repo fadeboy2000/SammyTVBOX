@@ -1,8 +1,10 @@
 package com.fongmi.android.tv.ui.custom;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -10,6 +12,8 @@ import androidx.leanback.widget.VerticalGridView;
 
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.TouchGridAlign;
+
+import java.util.ArrayList;
 
 /**
  * 分类页与搜索结果页共用的海报网格。
@@ -55,7 +59,42 @@ public class CustomVerticalGridView extends VerticalGridView {
     public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
         if (!KeyUtil.isActionDown(event)) return super.dispatchKeyEvent(event);
         if (KeyUtil.isBackKey(event)) return moveTop && moveToTop();
+        if (isFocused() && rescueFocus()) return true;
         return super.dispatchKeyEvent(event);
+    }
+
+    /** 裡面沒有影片時不接焦點，不然畫面上看不到選到哪裡，方向鍵也沒反應。 */
+    private boolean isBlank() {
+        return getAdapter() == null || getAdapter().getItemCount() == 0;
+    }
+
+    @Override
+    public boolean requestFocus(int direction, Rect previous) {
+        return !isBlank() && super.requestFocus(direction, previous);
+    }
+
+    @Override
+    public void addFocusables(ArrayList<View> views, int direction, int focusableMode) {
+        if (!isBlank()) super.addFocusables(views, direction, focusableMode);
+    }
+
+    @Override
+    protected void onFocusChanged(boolean gainFocus, int direction, @Nullable Rect previous) {
+        super.onFocusChanged(gainFocus, direction, previous);
+        if (gainFocus) post(this::rescueFocus);
+    }
+
+    /**
+     * 焦點落在整個網格上、而不是某一部影片（2026-12-24 反覆測試：從播放頁回來後快按方向鍵）：
+     * 畫面上沒有任何一格被選取，方向鍵和確定都沒有反應。把焦點還給目前選取的那一列，沒有就給看得到的第一列。
+     */
+    private boolean rescueFocus() {
+        if (!isFocused() || getChildCount() == 0 || getLayoutManager() == null) return false;
+        View selected = getLayoutManager().findViewByPosition(getSelectedPosition());
+        boolean done = selected != null && selected.requestFocus();
+        for (int i = 0; i < getChildCount() && !done; i++) done = getChildAt(i).requestFocus();
+        com.fongmi.android.tv.api.source.StressTest.event("rescueFocus " + done);
+        return done;
     }
 
     public boolean moveToTop() {

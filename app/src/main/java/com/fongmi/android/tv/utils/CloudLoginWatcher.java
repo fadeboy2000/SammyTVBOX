@@ -37,7 +37,9 @@ public class CloudLoginWatcher {
             // 要你貼 Clash / Sing-Box 訂閱連結的視窗（自主測試會卡在這裡）
             "订阅链接", "訂閱鏈接", "訂閱連結", "Sing-Box", "远程输入", "遠程輸入", "遠端輸入", "扫码或进入网址", "掃碼或進入網址", "点这里直接输入", "點這裏直接輸入", "點這裡直接輸入", "do=input",
             // 「B站未登录 / 去登录 / 不再提醒」這類叫你登入的提示
-            "未登录", "未登錄", "不再提醒", "不再提示", "去登录", "去登錄"};
+            "未登录", "未登錄", "不再提醒", "不再提示", "去登录", "去登錄",
+            // 站點自己的「使用須知／我已同意」：不能按返回關掉，每一頁都擋住遙控器（2026-12-24 壓力測試）
+            "使用须知", "接口仅为测试", "接口僅為測試", "仅供测试", "我已同意", "我已阅读", "同意并继续"};
 
     /** 設定 → 雲盤帳號 → 「自動關掉站點跳出的視窗」，預設開。 */
     public static boolean isAutoClose() {
@@ -47,6 +49,7 @@ public class CloudLoginWatcher {
     private static final Runnable tick = CloudLoginWatcher::tick;
     private static boolean running;
     private static boolean broken;
+    private static int errors;
 
     public static void start() {
         if (running || broken) return;
@@ -64,7 +67,9 @@ public class CloudLoginWatcher {
             // 使用者停掉測試、回到首頁打開「換倉口」這類 App 自己的視窗，絕對不能被自動關掉
             android.app.Activity top0 = App.activity();
             boolean appScreen = top0.getClass().getName().startsWith("com.fongmi.android.tv.") && !(top0 instanceof com.fongmi.android.tv.ui.activity.SelfTestActivity);
-            boolean testing = com.fongmi.android.tv.api.source.SelfTest.isActive() && !appScreen;
+            // 站點程序裡的視窗全是站點開的，主程式在測試就一律關
+            boolean remote = com.fongmi.android.tv.api.remote.SpiderProcess.isSpider();
+            boolean testing = remote ? com.fongmi.android.tv.api.remote.SpiderProcess.isTesting() : com.fongmi.android.tv.api.source.SelfTest.isActive() && !appScreen;
             View top = App.activity().getWindow().getDecorView();
             for (View root : windowRoots()) {
                 if (root == null || !root.isShown() || handled.containsKey(root)) continue;
@@ -76,10 +81,14 @@ public class CloudLoginWatcher {
                 if (testing && !handled.containsKey(root)) testFirst(root);
             }
             if (!testing) seen.clear();
+            errors = 0;
         } catch (Throwable e) {
-            broken = true;
-            running = false;
-            return;
+            // 偶爾一次失敗（視窗剛好在這時關掉）不算；連續 5 次才放棄
+            if (++errors >= 5) {
+                broken = true;
+                running = false;
+                return;
+            }
         }
         App.post(tick, INTERVAL);
     }
@@ -184,7 +193,8 @@ public class CloudLoginWatcher {
         for (TextView t : texts) {
             if (t instanceof EditText) continue;
             String s = String.valueOf(t.getText());
-            for (String word : POPUP) if (s.contains(word)) popup = true;
+            String plain = plain(t);
+            for (String word : POPUP) if (s.contains(word) || plain.contains(word)) popup = true;
             if (s.toLowerCase(java.util.Locale.ROOT).contains("cookie")) cookie = true;
             if (account == null && (s.contains("登录") || s.contains("登錄")) && (s.contains("盘") || s.contains("盤"))) account = CloudAccount.forTitle(s);
         }
@@ -196,7 +206,10 @@ public class CloudLoginWatcher {
                 if (account != null) break;
             }
         }
-        if (account == null && !popup) return;
+        if (account == null && !popup) {
+            allowBack(root, texts);
+            return;
+        }
         handled.put(root, true);
         if (cookie && account != null && !account.isSkipped() && account.hasCookie()) {
             fillCookie(account, texts);
@@ -209,10 +222,42 @@ public class CloudLoginWatcher {
         if ((account != null && account.isSkipped()) || isAutoClose()) close(root, texts);
     }
 
+    /** 字中間常被加空白排版（「我 已 同 意」），比對時拿掉。 */
+    private static String plain(TextView view) {
+        return String.valueOf(view.getText()).replaceAll("[\\s\u00a0\u3000]+", "");
+    }
+
+    /** 站點的視窗第一次看到的時間；已經放行返回鍵的記成 -1。 */
+    private static final Map<View, Long> foreign = Collections.synchronizedMap(new WeakHashMap<>());
+    /** 顯示「載入中」的站點視窗，超過這個時間才讓使用者按返回關掉。 */
+    private static final long LOADING_GRACE = 20_000;
+
+    /**
+     * 不認得的站點視窗不自動關，但至少要能按返回鍵離開：站點常把視窗設成不能取消，
+     * 裡面又沒有遙控器按得到的按鈕，畫面就整個卡住（2026-12-24 壓力測試）。
+     */
+    private static void allowBack(View root, List<TextView> texts) {
+        Long first = foreign.get(root);
+        if (first != null && first < 0) return;
+        android.app.Dialog dialog = dialogOf(root);
+        if (dialog == null) return;
+        String name = dialog.getClass().getName();
+        // App 自己的視窗都是 androidx／material 的；站點用的是系統內建的或自己寫的
+        if (name.startsWith("androidx.") || name.startsWith("com.google.android.material.") || name.startsWith("com.fongmi.")) {
+            foreign.put(root, -1L);
+            return;
+        }
+        long now = android.os.SystemClock.uptimeMillis();
+        if (first == null) foreign.put(root, first = now);
+        if (isLoading(root, texts) && now - first < LOADING_GRACE) return;
+        dialog.setCancelable(true);
+        foreign.put(root, -1L);
+    }
+
     private static void close(View root, List<TextView> texts) {
         hideKeyboard(root);
         // 「选择域名」這種沒有取消鍵的：按「当前」= 維持現在的域名
-        for (String label : new String[]{"不再提醒", "不再提示", "以后再说", "以後再說", "暂不登录", "暫不登錄", "我知道了", "知道了", "取消", "关闭", "關閉", "关 闭", "Cancel", "Close", "当前", "當前"}) {
+        for (String label : new String[]{"不再提醒", "不再提示", "以后再说", "以後再說", "暂不登录", "暫不登錄", "我知道了", "知道了", "取消", "关闭", "關閉", "关 闭", "Cancel", "Close", "当前", "當前", "我已同意", "同意并继续", "我已阅读", "我已阅读并同意", "已同意", "同意"}) {
             View button = find(texts, label);
             if (button != null) {
                 button.performClick();
@@ -245,19 +290,7 @@ public class CloudLoginWatcher {
         if (!root.isAttachedToWindow() || !root.isShown()) return;
         hideKeyboard(root);
         try {
-            Object callback = null;
-            Class<?> type = root.getClass();
-            while (type != null && callback == null) {
-                try {
-                    Field field = type.getDeclaredField("mWindow");
-                    field.setAccessible(true);
-                    Object window = field.get(root);
-                    if (window instanceof android.view.Window) callback = ((android.view.Window) window).getCallback();
-                    break;
-                } catch (NoSuchFieldException e) {
-                    type = type.getSuperclass();
-                }
-            }
+            Object callback = callbackOf(root);
             if (callback instanceof android.app.Activity) return;
             if (callback instanceof android.app.Dialog) {
                 ((android.app.Dialog) callback).dismiss();
@@ -267,6 +300,54 @@ public class CloudLoginWatcher {
             if (wm != null) wm.removeViewImmediate(root);
         } catch (Throwable ignored) {
         }
+    }
+
+    /** 視窗背後的對話框；不是對話框就回傳 null。 */
+    private static android.app.Dialog dialogOf(View root) {
+        try {
+            Object callback = callbackOf(root);
+            return callback instanceof android.app.Dialog ? (android.app.Dialog) callback : null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static Object callbackOf(View root) throws Exception {
+        Class<?> type = root.getClass();
+        while (type != null) {
+            try {
+                Field field = type.getDeclaredField("mWindow");
+                field.setAccessible(true);
+                Object window = field.get(root);
+                return window instanceof android.view.Window ? ((android.view.Window) window).getCallback() : null;
+            } catch (NoSuchFieldException e) {
+                type = type.getSuperclass();
+            }
+        }
+        return null;
+    }
+
+    /** 目前所有視窗的類型與文字（壓力測試卡住時記下來）。 */
+    public static String describe() {
+        StringBuilder out = new StringBuilder();
+        try {
+            for (View root : windowRoots()) {
+                if (root == null) continue;
+                android.app.Dialog dialog = dialogOf(root);
+                android.app.Activity owner = activityOf(root);
+                out.append(root.hasWindowFocus() ? "*" : "-").append(root.isShown() ? "" : "(hidden)")
+                        .append(dialog != null ? dialog.getClass().getName() : root.getClass().getSimpleName())
+                        .append('@').append(owner == null ? "" : owner.getClass().getSimpleName()).append(' ');
+                List<TextView> texts = new ArrayList<>();
+                collect(root, texts);
+                int count = 0;
+                for (TextView t : texts) if (t.isShown() && t.length() > 0 && count++ < 8) out.append(plain(t), 0, Math.min(24, plain(t).length())).append('/');
+                out.append('\n');
+            }
+        } catch (Throwable e) {
+            out.append(e);
+        }
+        return out.toString();
     }
 
     private static void back(View root) {
@@ -313,8 +394,7 @@ public class CloudLoginWatcher {
     private static View find(List<TextView> texts, String label) {
         for (TextView t : texts) {
             if (t instanceof EditText || !t.isShown()) continue;
-            String s = String.valueOf(t.getText()).trim();
-            if (!s.equals(label)) continue;
+            if (!String.valueOf(t.getText()).trim().equals(label) && !plain(t).equals(label)) continue;
             if (t.isClickable() || t.hasOnClickListeners()) return t;
             // 按鈕的字常包在可以按的外框裡（往上找 3 層）
             android.view.ViewParent p = t.getParent();

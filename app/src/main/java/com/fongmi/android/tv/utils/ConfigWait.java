@@ -36,7 +36,27 @@ public final class ConfigWait {
             return;
         }
         Notify.show(R.string.search_wait_config);
-        poll(alive, ready, failed, 0, false);
+        // 先用本機存的上一份配置（2026-12-24 反覆測試：倉口下載太慢，等滿 40 秒後又被送回空白搜尋頁），
+        // 再到背景比對線上內容。已經有人在下載就只等它，不要兩邊同時改寫配置。
+        boolean busy = VodConfig.get().isLoading();
+        if (busy) poll(alive, ready, failed, 0, false);
+        else Task.execute(() -> {
+            boolean cached = false;
+            try {
+                cached = VodConfig.get().loadFromCache();
+            } catch (Throwable e) {
+                e.printStackTrace();
+            }
+            boolean ok = cached;
+            App.post(() -> {
+                if (ok) {
+                    if (!VodConfig.get().isLoading()) VodConfig.get().quietNext().init().load(new Callback());
+                    if (alive.getAsBoolean()) ready.run();
+                } else {
+                    poll(alive, ready, failed, 0, false);
+                }
+            });
+        });
     }
 
     private static void poll(BooleanSupplier alive, Runnable ready, Runnable failed, long waited, boolean kicked) {

@@ -79,7 +79,6 @@ public final class SpiderCrashGuard implements Thread.UncaughtExceptionHandler {
                 swallowed++;
                 log("swallowed spider error on " + thread.getName(), error);
                 com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.SPIDER_ERROR, error, "thread", thread.getName(), "kind", error.getClass().getSimpleName());
-                SpiderGuard.onSpiderError();
                 return; // 只結束這條執行緒；執行緒池會自己補新的
             }
             if (SelfTest.isRunning()) {

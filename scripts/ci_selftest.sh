@@ -4,12 +4,18 @@
 # 結果：out/part-<part>.json（{"depots":{倉口網址:{"scores":{站點key:分數}}}}）
 set -u
 PART=${1:-0}
-PER=${2:-6}
+PER=${2:-auto}
 MINUTES=${3:-300}
-FROM=$((PART * PER))
 PKG=com.fongmi.android.tv
 LIST=https://raw.githubusercontent.com/fadeboy2000/SammyTVBOX/sources/healthy.json
 DIR=/sdcard/Android/data/$PKG/files
+# auto：把目前全部倉口平均分給 10 台（以前固定每台 6 個，超過 60 個倉口時最後幾個永遠測不到）
+if [ "$PER" = auto ]; then
+  COUNT=$(curl -fsSL --retry 3 "$LIST" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d if isinstance(d, list) else d.get("urls") or d.get("depots") or []))' 2>/dev/null)
+  PER=$(( (${COUNT:-70} + 9) / 10 ))
+  [ "$PER" -lt 1 ] && PER=7
+fi
+FROM=$((PART * PER))
 mkdir -p out
 APK=$(ls apk/*.apk | head -1)
 echo "install $APK, depots $FROM..$((FROM + PER - 1))"

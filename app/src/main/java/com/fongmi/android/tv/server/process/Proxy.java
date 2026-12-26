@@ -1,10 +1,10 @@
 package com.fongmi.android.tv.server.process;
 
 import com.fongmi.android.tv.api.loader.BaseLoader;
+import com.fongmi.android.tv.api.remote.SpiderRemote;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.impl.Process;
 
-import java.io.InputStream;
 import java.util.Map;
 import java.util.Objects;
 
@@ -29,19 +29,17 @@ public class Proxy implements Process {
             Map<String, String> params = session.getParms();
             params.putAll(session.getHeaders());
             params.putAll(files);
-            return createResponse(BaseLoader.get().proxy(params));
+            return createResponse(BaseLoader.get().remoteProxy(params));
         } catch (Throwable e) {
             e.printStackTrace();
             return Nano.error(Objects.toString(e.getMessage(), e.toString()));
         }
     }
 
-    private static Response createResponse(Object[] rs) {
-        if (rs == null || rs.length == 0) return Nano.error(INVALID_RESPONSE);
-        if (rs[0] instanceof Response response) return response;
-        if (rs.length < 3) return Nano.error(INVALID_RESPONSE);
-        Response response = NanoHTTPD.newChunkedResponse(toStatus((Integer) rs[0]), (String) rs[1], (InputStream) rs[2]);
-        if (rs.length > 3 && rs[3] != null) for (Map.Entry<String, String> entry : ((Map<String, String>) rs[3]).entrySet()) response.addHeader(entry.getKey(), entry.getValue());
+    private static Response createResponse(SpiderRemote.Stream rs) {
+        if (rs == null) return Nano.error(INVALID_RESPONSE);
+        Response response = rs.length >= 0 ? NanoHTTPD.newFixedLengthResponse(toStatus(rs.code), rs.mime, rs.body, rs.length) : NanoHTTPD.newChunkedResponse(toStatus(rs.code), rs.mime, rs.body);
+        for (Map.Entry<String, String> entry : rs.headers.entrySet()) response.addHeader(entry.getKey(), entry.getValue());
         return response;
     }
 

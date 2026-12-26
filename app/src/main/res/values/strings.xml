@@ -269,6 +269,8 @@
     <string name="play_skip_not_ready">影片還沒載入好，請稍後再試</string>
     <string name="play_reconnect">播放中斷，正在原線路重新連線…</string>
     <string name="error_play_no_data">%1$d 秒內幾乎沒有收到影片資料</string>
+    <string name="error_play_frozen">畫面停住不動</string>
+    <string name="error_need_login">這部片的站點要先登入雲盤（設定 → 雲盤帳號），沒有其他站點可以播放</string>
     <string name="error_play_too_slow">等了 %1$d 秒仍無法開始播放</string>
 
 
@@ -2001,4 +2003,7 @@
     <string name="search_progress_done">已搜尋完畢：共 %1$d 站，%2$d 站有結果</string>
     <string name="collect_result_running">“%1$s” 搜尋中… %2$d／%3$d 站</string>
     <string name="collect_result_done">“%1$s” 已搜尋完畢（%2$d 站，%3$d 站有結果）</string>
+    <string name="source_use_last">倉口暫時連不上，先使用上次的內容</string>
+    <string name="search_resume">剛才搜尋中斷，正在重新搜尋「%1$s」</string>
+    <string name="error_other_title">站點給的是另一部片</string>
 </resources>

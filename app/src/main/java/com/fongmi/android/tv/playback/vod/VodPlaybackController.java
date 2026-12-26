@@ -15,6 +15,7 @@ import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.playback.PlaybackResult;
+import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.Collections;
@@ -40,11 +41,19 @@ public class VodPlaybackController {
      * <ul>
      *   <li>每 15 秒看一次：這 15 秒內收到的資料 &lt; 100KB ⇒ 視為「沒有資料」，換；</li>
      *   <li>≥ 100KB ⇒ 「慢但在動」，再等 15 秒；</li>
+     *   <li>第二個 15 秒起要平均每秒 40KB 以上才繼續等（2026-12-24 反覆測試：同一個站點每秒只來 15KB，
+     *       永遠放不出來，卻等滿 90 秒才換）；</li>
      *   <li>一直有資料但仍沒畫面：起播總共收到 &lt; 2MB 最多等 90 秒，≥ 2MB（明顯順暢）最多等 150 秒。</li>
      * </ul>
      * 播放器本身的起播逾時（{@code PlayerManager}）也改成同一套規則，不會再在有資料時 15 秒硬切。
      */
-    static final long TRANSFER_MIN_BYTES = 100 * 1024L;
+    private static final long TRANSFER_MIN_BYTES = 100 * 1024L;
+    private static final long TRANSFER_MIN_RATE = 40 * 1024L;
+
+    /** 這段時間收到的資料夠不夠多、值得繼續等。first = 起播後的第一段（連線、解析也算在內，標準放寬）。 */
+    public static boolean worthWaiting(long bytes, long windowMs, boolean first) {
+        return bytes >= (first ? TRANSFER_MIN_BYTES : TRANSFER_MIN_RATE * windowMs / 1000);
+    }
     /** 有零星傳輸時的總上限。 */
     private static final long START_MAX_WAIT_MS = 90000L;
     /** 起播期間已收超過此量（順暢在傳）時的總上限。 */
@@ -56,6 +65,10 @@ public class VodPlaybackController {
      */
     private static final int MAX_RECONNECTS = 2;
     private static final long RECONNECT_WINDOW_MS = 10 * 60 * 1000L;
+    /** 播放位置連續停住幾秒算定格，見 {@link #onPlayTick}。 */
+    private static final int FROZEN_TICKS = 12;
+    private long frozenPosition = C.TIME_UNSET;
+    private int frozenTicks;
     private int reconnects;
     private long reconnectWindowStart;
     /** 開播後重看畫質的時間點：自適應串流常常先從低畫質開始，一次 8 秒就判死會誤換。 */
@@ -166,7 +179,7 @@ public class VodPlaybackController {
         // 規則見 TRANSFER_MIN_BYTES 上方說明
         long now = rxBytes();
         long elapsed = System.currentTimeMillis() - playRequestTime;
-        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && now - watchdogRxBytes >= TRANSFER_MIN_BYTES;
+        boolean transferring = now >= 0 && watchdogRxBytes >= 0 && worthWaiting(now - watchdogRxBytes, START_TIMEOUT_MS, elapsed < START_TIMEOUT_MS * 3 / 2);
         boolean flowing = now >= 0 && requestRxBytes >= 0 && now - requestRxBytes >= FLOWING_BYTES;
         long cap = flowing ? START_MAX_WAIT_FLOWING_MS : START_MAX_WAIT_MS;
         if (transferring && elapsed < cap) {
@@ -177,7 +190,7 @@ public class VodPlaybackController {
         recordLineFailure();
         // ⚠ 文案只描述「发生了什么」，不带「正在尝试…」这类过程性措辞 ——
         // 这条消息一路传到顺序链的终点才展示，那时已经不再尝试，写着「正在尝试」会自相矛盾。
-        if (!transferring) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
+        if (now < 0 || now - watchdogRxBytes < TRANSFER_MIN_BYTES) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
         else fail(ResUtil.getString(R.string.error_play_too_slow, elapsed / 1000));
     }
 
@@ -251,6 +264,8 @@ public class VodPlaybackController {
         // ⚠ 站源 msg 不再在这里无条件 Toast（见 {@link #detailEmpty}）：它作为「最后一次真实错误」
         // 交给回退链，只有真的走不动了才展示一次。成功加载时绝不该弹站源自己的文案。
         if (result.getList().isEmpty()) detailEmpty(result.getMsg());
+        // 站點把別部片的內容回給我們（2026-12-24 反覆測試：點「流浪地球」打開「名偵探柯南」）：當作沒有內容，換下一個站點
+        else if (Setting.isAutoFallback() && VodFallbackPolicy.otherTitle(host.getVodName(), result.getVod().getName())) detailEmpty(ResUtil.getString(R.string.error_other_title));
         else detailLoaded(result.getVod());
     }
 
@@ -578,6 +593,21 @@ public class VodPlaybackController {
         History history = exit ? historyForExit() : currentHistory();
         if (host.isLivePlayback()) historyPolicy.saveVisit(history, exit, time);
         else historyPolicy.saveProgress(history, exit, time, position, duration);
+    }
+
+    /**
+     * 播放中每秒呼叫一次：播放器說正在播、位置卻停住不動（畫面定格、沒有轉圈也沒有錯誤），
+     * 滿 {@link #FROZEN_TICKS} 秒就當成播放中斷，先原地重連、再不行才換線路（2026-12-24 反覆測試）。
+     */
+    public void onPlayTick(boolean playing, long position) {
+        if (!playing || position != frozenPosition) {
+            frozenPosition = playing ? position : C.TIME_UNSET;
+            frozenTicks = 0;
+            return;
+        }
+        if (++frozenTicks < FROZEN_TICKS) return;
+        frozenTicks = 0;
+        playbackError(ResUtil.getString(R.string.error_play_frozen));
     }
 
     public void onTimeChanged(long time, long position, long duration) {

@@ -594,13 +594,13 @@ public class PlayerManager implements ParseCallback {
     /**
      * 起播逾時：以前不管有沒有在收資料，時間一到就報錯（站點 timeout，預設 15 秒）——
      * 明明在順暢下載好幾 MB，也會被判失敗而換線路／換站點。
-     * 現在與 {@code VodPlaybackController} 同一套規則：窗內收到 ≥100KB 就再等，
+     * 現在與 {@code VodPlaybackController} 同一套規則：窗內收到的資料夠多就再等（VodPlaybackController.worthWaiting），
      * 總上限 90 秒（起播期間已收 ≥2MB 則 150 秒）。
      */
     private void onPlayTimeout() {
         long now = uidRxBytes();
         long elapsed = System.currentTimeMillis() - timeoutStart;
-        boolean transferring = now >= 0 && timeoutWindowRx >= 0 && now - timeoutWindowRx >= 100 * 1024L;
+        boolean transferring = now >= 0 && timeoutWindowRx >= 0 && com.fongmi.android.tv.playback.vod.VodPlaybackController.worthWaiting(now - timeoutWindowRx, timeoutWindow, elapsed < timeoutWindow * 3 / 2);
         boolean flowing = now >= 0 && timeoutStartRx >= 0 && now - timeoutStartRx >= 2 * 1024 * 1024L;
         long cap = flowing ? 150000L : 90000L;
         if (transferring && elapsed < cap) {
