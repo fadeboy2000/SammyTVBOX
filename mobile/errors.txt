@@ -1,0 +1,115 @@
+16121:12-26 09:36:32.041  2101  2101 E AndroidRuntime: FATAL EXCEPTION: main
+16122-12-26 09:36:32.041  2101  2101 E AndroidRuntime: Process: com.google.android.gm, PID: 2101
+16123-12-26 09:36:32.041  2101  2101 E AndroidRuntime: java.lang.RuntimeException: Unable to get provider com.google.android.libraries.user.profile.photopicker.common.fileprovider.PhotoPickerFileProvider: java.lang.IllegalArgumentException: Couldn't find meta-data for provider with authority com.google.android.gm.photopicker_images
+16124-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7427)
+16125-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread.installContentProviders(ActivityThread.java:6939)
+16126-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6710)
+16127-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread.access$1500(ActivityThread.java:247)
+16128-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2053)
+16129-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+16130-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+16131-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+16132-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7839)
+16133-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+16134-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+16135-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
+16136-12-26 09:36:32.041  2101  2101 E AndroidRuntime: Caused by: java.lang.IllegalArgumentException: Couldn't find meta-data for provider with authority com.google.android.gm.photopicker_images
+16137-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.support.v4.content.FileProvider.b(PG:4)
+16138-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.support.v4.content.FileProvider.attachInfo(PG:4)
+16139-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7422)
+16140-12-26 09:36:32.041  2101  2101 E AndroidRuntime: 	... 11 more
+16141-12-26 09:36:32.045   782   901 W Role    : Cannot get ApplicationInfo for default holder: com.google.android.as
+16142-12-26 09:36:32.266     0     0 I init    : Service 'apexd' (pid 238) exited with status 0 oneshot service took 33.171001 seconds in background
+16143-12-26 09:36:32.269     0     0 I init    : Sending signal 9 to service 'apexd' (pid 238) process group...
+16144-12-26 09:36:32.271     0     0 I libprocessgroup: Successfully killed process cgroup uid 0 pid 238 in 0ms
+16145-12-26 09:36:32.077   956   956 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: CapabilityCallbackManager - MmTelFeature binder is dead. (code: 1)
+16146-12-26 09:36:32.085   521   567 I libprocessgroup: Successfully killed process cgroup uid 10124 pid 1741 in 173ms
+--
+17497:12-26 09:36:34.832  2466  2466 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+17498-12-26 09:36:34.885  1027  1264 W ctxmgr  : [FencePendingIntentCache]Sending CONTEXT_MANAGER_RESTARTED broadcast to com.google.android.apps.wellbeing [CONTEXT service_id=47 ]
+17499-12-26 09:36:34.887  2489  2489 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10102; state: ENABLED
+17500-12-26 09:36:34.922  2466  2466 I BootSession: process start, elapsed=44382, screenOff=0, screenOn=0, withSelf=false
+17501-12-26 09:36:34.927   753   753 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
+17502-12-26 09:36:34.928   753   753 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
+17503-12-26 09:36:34.929   753   753 D AvrcpBrowsablePlayerConnector: Disconnecting com.google.android.youtube
+17504-12-26 09:36:34.931   753   753 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
+17505-12-26 09:36:34.938  1739  2411 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+17506-12-26 09:36:34.938   753   753 I MediaPlayerList: init: Browsable Player list size is 0
+17507-12-26 09:36:34.938   753   753 D MediaPlayerList: Initializing list of current media players
+17508-12-26 09:36:34.949  1027  2453 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+17509-12-26 09:36:34.989   521   738 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10145; state: DISABLED
+17510-12-26 09:36:34.990   521   738 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10145; state: DISABLED
+17511-12-26 09:36:34.990   521   738 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10145; state: DISABLED
+17512-12-26 09:36:34.990   521   738 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10145; state: ENABLED
+17513-12-26 09:36:34.991   521   566 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10145; state: ENABLED
+17514-12-26 09:36:34.993   956   956 D TelephonyProvider: match current APN size:  1
+17515-12-26 09:36:34.993   956   956 D TelephonyProvider: match MNO APN: 1
+17516-12-26 09:36:34.993   956   956 D TelephonyProvider: match carrier id APN: 0
+17517-12-26 09:36:34.994   956   956 D TelephonyProvider: subIdString = 1 subId = 1
+17518-12-26 09:36:34.995  1027  2453 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+17519-12-26 09:36:34.997  2489  2489 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+17520-12-26 09:36:34.998   956   956 D TelephonyProvider: subIdString = 1 subId = 1
+17521-12-26 09:36:34.999   956   956 D TelephonyProvider: subIdString = 1 subId = 1
+17522-12-26 09:36:34.999  1027  2453 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+--
+24238:12-26 09:36:54.117  3363  3363 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+24239-12-26 09:36:54.120  1027  1245 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+24240-12-26 09:36:54.121  1146  3236 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+24241-12-26 09:36:54.121  1146  3236 W Pay     : No account found on the task or the device. Notification task will not be rescheduled. [CONTEXT service_id=198 ]
+24242-12-26 09:36:54.138  1027  2603 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 114 uptime_millis: 114 exec_start_elapsed_seconds: 63 [CONTEXT service_id=218 ]
+24243-12-26 09:36:54.142   521  3405 I CertBlacklister: Certificate blacklist changed, updating...
+24244-12-26 09:36:54.146   521  3406 I CertBlacklister: Certificate blacklist changed, updating...
+24245-12-26 09:36:54.146   521  3405 I CertBlacklister: Certificate blacklist updated
+24246-12-26 09:36:54.147   521  3406 I CertBlacklister: Certificate blacklist updated
+24247-12-26 09:36:54.166  1027  2603 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 39 uptime_millis: 39 exec_start_elapsed_seconds: 63 [CONTEXT service_id=218 ]
+24248-12-26 09:36:54.203   765   765 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}
+24249-12-26 09:36:54.241  3363  3363 I BootSession: process start, elapsed=63642, screenOff=0, screenOn=0, withSelf=false
+24250-12-26 09:36:54.253  1027  2585 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 63 [CONTEXT service_id=218 ]
+24251-12-26 09:36:54.263  1394  1513 W gmg     : Unsupported: feature flag disabled.
+24252-12-26 09:36:54.268  1146  1146 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+24253-12-26 09:36:54.268  1146  1146 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+24254-12-26 09:36:54.283  1277  1277 D CellBroadcastReceiver: onReceive Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+24255-12-26 09:36:54.289   521   940 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10145; state: DISABLED
+24256-12-26 09:36:54.290   521   940 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10145; state: DISABLED
+24257-12-26 09:36:54.290   521   940 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10145; state: DISABLED
+24258-12-26 09:36:54.290   521   940 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10145; state: ENABLED
+24259-12-26 09:36:54.291   521   566 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10145; state: ENABLED
+24260-12-26 09:36:54.296   326   326 D Zygote  : Forked child process 3414
+24261-12-26 09:36:54.296   521   566 I ActivityManager: Start proc 3414:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+24262-12-26 09:36:54.306  3414  3414 I android.tv:sit: Late-enabling -Xcheck:jni
+24263-12-26 09:36:54.317  1277  3418 D CellBroadcastContentProvider: database changed: notifying observers...
+--
+61071:12-26 09:38:04.762  3611  3740 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3740 (spider-remote-4), pid 3611 (droid.tv:spider)
+61072-12-26 09:38:04.798  1739  2137 I A       : SmartDictation: MDD Task: MDD.MAINTENANCE.PERIODIC.GCM.TASK done. Logging Dictation Formatting status.
+61073-12-26 09:38:04.798  1739  2137 I A       : SmartDictation: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+61074-12-26 09:38:04.798  1739  2082 I A       : Refresh account policy.
+61075-12-26 09:38:04.799  1739  2137 I A       : SmartDictation: 0 apa_dictation_formatting groups found. OnDeviceEligible: false
+61076-12-26 09:38:04.805  1739  1739 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_WIFI_CHARGING_TASK.
+61077-12-26 09:38:04.807  1739  5193 E SingleDataFileGroupPop: Failed to add file group 
+61078-12-26 09:38:04.807  1739  5193 E PhFileGroupPop: Failed to add file group 
+61079-12-26 09:38:04.807  1739  5193 E PhFileGroupPop: Failed to add file group 
+61080-12-26 09:38:04.807  1739  5193 E PhFileGroupPop: Failed to add file group 
+61081-12-26 09:38:04.807  1739  5193 E PhFileGroupPop: Failed to add file group 
+61082-12-26 09:38:04.807  1739  5193 E PhFileGroupPop: Failed to add file group 
+61083-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: RuntimeException while executing runnable bv{com.google.android.libraries.mdi.download.i.bs@35446ee} with executor MoreExecutors.directExecutor()
+61084-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ab.b' on a null object reference
+61085-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.libraries.mdi.download.i.bs.ga(SourceFile:2)
+61086-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.common.w.a.bv.run(SourceFile:7)
+61087-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.common.w.a.az.execute(SourceFile:1)
+61088-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.common.w.a.d.i(SourceFile:1)
+61089-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.common.w.a.d.hG(SourceFile:6)
+61090-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.common.w.a.cb.s(SourceFile:1)
+61091-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.libraries.mdi.download.i.bw.b(SourceFile:26)
+61092-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.libraries.mdi.download.fx.n(SourceFile:3)
+61093-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.libraries.mdi.download.fx.q(SourceFile:1)
+61094-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.libraries.mdi.download.fx.g(SourceFile:2)
+61095-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.apps.gsa.staticplugins.ca.d.a(SourceFile:1)
+61096-12-26 09:38:04.807  1739  5193 E com.google.common.w.a.d: 	at com.google.android.libraries.gsa.k.a.i.apply(SourceFile:2)
+12-26 09:36:15.216   822   822 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 09:36:33.849   521   566 I ActivityManager: Start proc 2466:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+12-26 09:36:35.078   521   566 I ActivityManager: Start proc 2547:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+12-26 09:36:53.183   521   566 I ActivityManager: Start proc 3363:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+12-26 09:36:54.296   521   566 I ActivityManager: Start proc 3414:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+12-26 09:36:58.010   521   566 I ActivityManager: Start proc 3611:com.fongmi.android.tv:spider/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SpiderService}
+12-26 09:37:31.363   171   171 I lowmemorykiller: Kill 'com.android.dynsystem:dynsystem' (3256), uid 1000, oom_score_adj 975 to free 67076kB rss, 21720kB swap; reason: device is not responding
+12-26 09:38:08.436   521   566 I ActivityManager: Start proc 5267:com.fongmi.android.tv:spider/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SpiderService}

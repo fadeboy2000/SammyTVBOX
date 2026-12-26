@@ -1,0 +1,17 @@
+detail: ui.activity.VideoActivity
+down1: text="簡介" resource-id="com.fongmi.android.tv:id/content" 
+down2: text="測試線路" resource-id="com.fongmi.android.tv:id/text" 
+down3: text="倒序" resource-id="com.fongmi.android.tv:id/text" 
+down4: text="第1集" resource-id="com.fongmi.android.tv:id/text" 
+down5: text="第1集" resource-id="com.fongmi.android.tv:id/text" 
+down6: text="第1集" resource-id="com.fongmi.android.tv:id/text" 
+up1: text="倒序" resource-id="com.fongmi.android.tv:id/text" 
+up2: text="測試線路" resource-id="com.fongmi.android.tv:id/text" 
+up3: text="換站點" resource-id="com.fongmi.android.tv:id/change" 
+up4: text="" resource-id="com.fongmi.android.tv:id/video" 
+up5: text="" resource-id="com.fongmi.android.tv:id/video" 
+up6: text="" resource-id="com.fongmi.android.tv:id/video" 
+before research: text="重新搜尋" resource-id="com.fongmi.android.tv:id/research" 
+research: ui.activity.CollectActivity
+back from research: ui.activity.VideoActivity
+back from detail: 

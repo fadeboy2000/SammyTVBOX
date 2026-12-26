@@ -1,0 +1,33 @@
+--------- beginning of crash
+12-26 09:38:04.762  3611  3740 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3740 (spider-remote-4), pid 3611 (droid.tv:spider)
+12-26 09:38:07.225  5203  5203 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-26 09:38:07.225  5203  5203 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.220826.008/10564458:userdebug/dev-keys'
+12-26 09:38:07.225  5203  5203 F DEBUG   : Revision: '0'
+12-26 09:38:07.226  5203  5203 F DEBUG   : ABI: 'x86_64'
+12-26 09:38:07.226  5203  5203 F DEBUG   : Timestamp: 2026-12-26 09:38:04.907435562+0000
+12-26 09:38:07.226  5203  5203 F DEBUG   : Process uptime: 0s
+12-26 09:38:07.226  5203  5203 F DEBUG   : Cmdline: com.fongmi.android.tv:spider
+12-26 09:38:07.227  5203  5203 F DEBUG   : pid: 3611, tid: 3740, name: spider-remote-4  >>> com.fongmi.android.tv:spider <<<
+12-26 09:38:07.227  5203  5203 F DEBUG   : uid: 10145
+12-26 09:38:07.227  5203  5203 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-26 09:38:07.227  5203  5203 F DEBUG   : Abort message: 'JNI DETECTED ERROR IN APPLICATION: can't call java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) on null object
+12-26 09:38:07.227  5203  5203 F DEBUG   :     in call to CallObjectMethodA
+12-26 09:38:07.227  5203  5203 F DEBUG   :     from java.lang.Object com.github.catvod.spider.DexNative.getSpider(java.lang.Object, java.lang.String)'
+12-26 09:38:07.227  5203  5203 F DEBUG   :     rax 0000000000000000  rbx 0000000000000e1b  rcx 00007a74227df5cf  rdx 0000000000000006
+12-26 09:38:07.227  5203  5203 F DEBUG   :     r8  00007a719ddfb381  r9  00007a719ddfb381  r10 00007a710d2fe090  r11 0000000000000207
+12-26 09:38:07.227  5203  5203 F DEBUG   :     r12 0000000000000000  r13 0000000000000001  r14 00007a710d2fe088  r15 0000000000000e9c
+12-26 09:38:07.227  5203  5203 F DEBUG   :     rdi 0000000000000e1b  rsi 0000000000000e9c
+12-26 09:38:07.227  5203  5203 F DEBUG   :     rbp 00007a723de1d930  rsp 00007a710d2fe080  rip 00007a74227df5cf
+12-26 09:38:07.228  5203  5203 F DEBUG   : backtrace:
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #00 pc 000000000005e5cf  /apex/com.android.runtime/lib64/bionic/libc.so (abort+191) (BuildId: 5db8d317d3741b337ef046540bbdd0f7)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #01 pc 0000000000822064  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+596) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #02 pc 00000000000194ac  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_3::__invoke(char const*)+60) (BuildId: a5f823bb6cb32d94038f9d5b24374cd9)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #03 pc 0000000000018ac0  /apex/com.android.art/lib64/libbase.so (android::base::LogMessage::~LogMessage()+352) (BuildId: a5f823bb6cb32d94038f9d5b24374cd9)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #04 pc 000000000061c595  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::JniAbort(char const*, char const*)+2741) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #05 pc 000000000061c5f5  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::JniAbortV(char const*, char const*, __va_list_tag*)+85) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #06 pc 000000000060da9f  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::ScopedCheck::AbortF(char const*, ...)+191) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #07 pc 0000000000610d42  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::ScopedCheck::CheckMethodAndSig(art::ScopedObjectAccess&, _jobject*, _jclass*, _jmethodID*, art::Primitive::Type, art::InvokeType)+1426) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.228  5203  5203 F DEBUG   :       #08 pc 00000000006112ea  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::CheckJNI::CallMethodA(char const*, _JNIEnv*, _jobject*, _jclass*, _jmethodID*, jvalue const*, art::Primitive::Type, art::InvokeType)+922) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.229  5203  5203 F DEBUG   :       #09 pc 00000000005fcfee  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::CheckJNI::CallObjectMethodA(_JNIEnv*, _jobject*, _jmethodID*, jvalue const*) (.llvm.6737952066654626722)+30) (BuildId: cfc3de5d1c7b2855effeb77a784fc353)
+12-26 09:38:07.229  5203  5203 F DEBUG   :       #10 pc 00000000001a3d96  /system/lib64/libndk_translation.so (ndk_translation::(anonymous namespace)::DoTrampoline_JNIEnv_CallObjectMethod(void const*, ndk_translation::ProcessState*)+150) (BuildId: 9805a5ea90f28caa52fbba663bbe87b7)
+12-26 09:38:07.229  5203  5203 F DEBUG   :       #11 pc 000000000027d29e  <anonymous:7a7115ab2000>

@@ -1,0 +1,11 @@
+code: 341546
+from network card: 200
+slow phone: HTTP/1.1 200 OK 
+page: 2
+wrong code: 403
+truncated: 400
+saved (expect 9000): 9000
+after close: 000
+bili saved (expect 59): 59
+bili files after save (expect 1 1 1): cache=1 TV=1 TVData=1
+bili files after clear (expect 0 0 0): cache=0 TV=0 TVData=0

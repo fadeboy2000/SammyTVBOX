@@ -1,0 +1,59 @@
+19768:12-26 09:40:40.491  2832  2832 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+19769-12-26 09:40:40.492  1164  2161 D HostConnection: HostConnection::get() New Host Connection established 0x710218928c90, tid 2161
+19770-12-26 09:40:40.494   520  1067 D PackageManager: Clear ephemeral installer activity
+19771-12-26 09:40:40.499  1164  2161 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+19772-12-26 09:40:40.507  1164  2161 D EGL_emulation: eglCreateContext: 0x710218925090: maj 3 min 0 rcv 3
+19773-12-26 09:40:40.509  1164  2161 D EGL_emulation: eglMakeCurrent: 0x710218925090: ver 3 0 (tinfo 0x710431db4100) (first time)
+19774-12-26 09:40:40.512  1164  2161 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+19775-12-26 09:40:40.513  1164  2509 I Icing   : Query from package: com.google.android.gms, component: IpaAppsCorpus, restrict package: com.google.android.gms, start: 0, num: 100
+19776-12-26 09:40:40.521  2406  2426 D HostConnection: createUnique: call
+19777-12-26 09:40:40.523  2406  2426 D HostConnection: HostConnection::get() New Host Connection established 0x710218923650, tid 2426
+19778-12-26 09:40:40.526   961   961 I ImsCallbackAM [0]: Local callback removed: android.telephony.ims.RegistrationManager$RegistrationCallback$RegistrationBinder@ef6f2ae
+19779-12-26 09:40:40.526   961   961 I Telephony: TelecomAccountRegistry: setupAccounts: Found 1 phones.  Attempting to register.
+19780-12-26 09:40:40.526   961   961 I Telephony: TelecomAccountRegistry: setupAccounts: Phone with subscription id 1
+19781-12-26 09:40:40.530  2406  2426 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+19782-12-26 09:40:40.533   172   172 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+19783-12-26 09:40:40.541  2406  2426 D EGL_emulation: eglCreateContext: 0x710218922f90: maj 3 min 0 rcv 3
+19784-12-26 09:40:40.542  1164  2865 I NearbySharing: Runtime state initialization complete. Sharing is enabled. [CONTEXT service_id=194 ]
+19785-12-26 09:40:40.542  2406  2426 D EGL_emulation: eglMakeCurrent: 0x710218922f90: ver 3 0 (tinfo 0x71043d7ec080) (first time)
+19786-12-26 09:40:40.544   961   961 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+19787-12-26 09:40:40.545   961   961 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+19788-12-26 09:40:40.551   961   961 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+19789-12-26 09:40:40.551   961   961 I Telephony:  isRttSupported: false
+19790-12-26 09:40:40.551   961   961 I Telephony:  alwaysAllowWhileRoaming: false
+19791-12-26 09:40:40.551   961   961 I Telephony:  isRoaming: false
+19792-12-26 09:40:40.551   961   961 I Telephony:  isOnWfc: false
+19793-12-26 09:40:40.560   520  1952 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+--
+25453:12-26 09:40:58.568  3794  3794 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+25454-12-26 09:40:58.568  1164  1164 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+25455-12-26 09:40:58.576  1164  1164 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+25456-12-26 09:40:58.584  1164  2330 V Backup  : [MigrateUtil] Clearing migrate temp dir: /data/user/0/com.google.android.gms/files/migrate_dir
+25457-12-26 09:40:58.594  1164  2355 V Backup  : [G1ModuleInitIntentOperation] BbG1 notifications disabled by flag
+25458-12-26 09:40:58.594  1164  2355 V Backup  : [SettingsModuleInit] onInitRuntimeState
+25459-12-26 09:40:58.594  1164  2355 V Backup  : [NoBackupNotification] Disabled, not scheduling
+25460-12-26 09:40:58.597  1164  2330 D Backup  : [MigrateCleaner] D2D transport was not selected, not selecting cloud transport.
+25461-12-26 09:40:58.597  1164  3821 I Authzen : [AuthZenEventHandler] Handling event: android.intent.action.BOOT_COMPLETED
+25462-12-26 09:40:58.601  1164  3821 I Authzen : [TransactionCache] Clearing transaction cache
+25463-12-26 09:40:58.603  1164  2355 V Backup  : [AccountChangedIO] Received intent, action = android.intent.action.BOOT_COMPLETED
+25464-12-26 09:40:58.606  1164  2866 I Backup  : [TargetEnabler] Setting target components to enabled = false
+25465-12-26 09:40:58.608   520  1751 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+25466-12-26 09:40:58.608   520  1751 D PackageManager: Clear ephemeral installer activity
+25467-12-26 09:40:58.609  1164  2866 I Backup  : [TargetEnabler] Enabling D2dMigrateHelperService on non-Pixel on P+
+25468-12-26 09:40:58.609   520   818 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+25469-12-26 09:40:58.609   520   818 D PackageManager: Clear ephemeral installer activity
+25470-12-26 09:40:58.615  1060  1244 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+25471-12-26 09:40:58.615  1060  1244 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):2)
+25472-12-26 09:40:58.615  1060  1244 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@225014047@22.50.14 (190800-499278674):0)
+25473-12-26 09:40:58.655  1164  2866 I Backup  : [SourceEnabler] Setting source components to enabled = true
+25474-12-26 09:40:58.659  1164  2866 V Backup  : [MigrateUtil] Using O+ select transport api
+25475-12-26 09:40:58.659  1164  2355 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+25476-12-26 09:40:58.670  1060  2311 W ChimeraUtils: Module com.google.android.gms.backup_base has empty metadata display_name_string_id
+25477-12-26 09:40:58.671  1164  2866 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.CloudRestoreFlowActivity' to enabled=true
+25478-12-26 09:40:58.673  1164  2866 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.RestoreSessionV0Service' to enabled=true
+12-26 09:40:21.176   835   835 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 09:40:39.534   520   567 I ActivityManager: Start proc 2832:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-26 09:40:40.720   520   567 I ActivityManager: Start proc 2883:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+12-26 09:40:57.556   520   567 I ActivityManager: Start proc 3794:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+12-26 09:40:58.812   520   567 I ActivityManager: Start proc 3837:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+12-26 09:45:29.614   170   170 I lowmemorykiller: Kill 'com.google.android.apps.wellbeing' (1334), uid 10099, oom_score_adj 965 to free 97312kB rss, 20544kB swap; reason: device is not responding
