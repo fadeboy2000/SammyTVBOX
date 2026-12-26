@@ -94,6 +94,7 @@ public class VodPlaybackController {
     private final Runnable startWatchdog = this::onStartTimeout;
     /** 開播後檢查實際解析度（最低解析度設定）；等幾秒讓自適應串流升上去再看。 */
     private final Runnable qualityCheck = this::onQualityCheck;
+    private final Runnable bufferCheck = this::onBufferCheck;
     private static final long QUALITY_CHECK_MS = 8000L;
     /** 看门狗上一次计时起点的 App 已收字节数（TrafficStats），用来判断「这 15 秒内有没有传输」。 */
     private long watchdogRxBytes;
@@ -140,6 +141,7 @@ public class VodPlaybackController {
     public void reset() {
         com.fongmi.android.tv.utils.MemoryWatch.setPlaying(null);
         App.removeCallbacks(qualityCheck);
+        App.removeCallbacks(bufferCheck);
         playRequestTime = 0L;
         started = false;
         cancelStartWatchdog();
@@ -605,8 +607,7 @@ public class VodPlaybackController {
      * 播放中每秒呼叫一次：播放器說正在播、位置卻停住不動（畫面定格、沒有轉圈也沒有錯誤），
      * 滿 {@link #FROZEN_TICKS} 秒就當成播放中斷，先原地重連、再不行才換線路（2026-12-24 反覆測試）。
      */
-    public void onPlayTick(boolean playing, boolean buffering, long position) {
-        onBufferTick(buffering && started, position);
+    public void onPlayTick(boolean playing, long position) {
         if (!playing || position != frozenPosition) {
             frozenPosition = playing ? position : C.TIME_UNSET;
             frozenTicks = 0;
@@ -617,15 +618,26 @@ public class VodPlaybackController {
         playbackError(ResUtil.getString(R.string.error_play_frozen));
     }
 
-    /** 點播站點放的直播：不看位置（會隨時間窗移動，也可能一直一樣），只處理一直轉圈。 */
-    public void onLiveTick(boolean buffering) {
-        onBufferTick(buffering && started, 0);
-    }
-
     /**
      * 播到一半轉圈、播放器又不報錯（快轉到伺服器不回應的地方最常見）：起播時的監看已經結束，沒有人管就會一直轉下去
      * （2026-12-25 操作測試：同一個位置轉了好幾分鐘）。幾乎沒收到資料就當成斷線，先原地重連，再不行才換線路。
+     *
+     * <p>自己計時：播放頁的每秒計時（{@code mClock}）在轉圈時是停掉的，掛在那裡永遠不會執行。</p>
      */
+    public void onBuffering(boolean buffering) {
+        App.removeCallbacks(bufferCheck);
+        bufferPosition = C.TIME_UNSET;
+        if (buffering) App.post(bufferCheck, 1000);
+    }
+
+    private void onBufferCheck() {
+        if (host.isHostFinishing()) return;
+        // 點播站點放的直播（體育等）：位置會隨時間窗移動，不拿來比
+        boolean waiting = started && host.isWaitingForData();
+        onBufferTick(waiting, !waiting || host.isLivePlayback() ? 0 : host.getPlayerPosition());
+        App.post(bufferCheck, 1000);
+    }
+
     private void onBufferTick(boolean buffering, long position) {
         if (!buffering || bufferPosition != position) {
             bufferPosition = buffering ? position : C.TIME_UNSET;

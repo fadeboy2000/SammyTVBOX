@@ -66,6 +66,9 @@ public interface VodPlaybackHost {
 
     boolean canPreloadNext();
 
+    /** 正在轉圈，而且使用者是要播放的（不是暫停中）。 */
+    boolean isWaitingForData();
+
     long getPlayerPosition();
 
     long getPlayerDuration();

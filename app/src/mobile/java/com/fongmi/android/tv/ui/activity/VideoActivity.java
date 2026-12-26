@@ -538,6 +538,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     @Override
+    public boolean isWaitingForData() {
+        return service() != null && isOwner() && isBuffering() && controller().getPlayWhenReady();
+    }
+
+    @Override
     public long getPlayerPosition() {
         return player().getPosition();
     }
@@ -1472,6 +1477,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onStateChanged(int state) {
+        mVod.onBuffering(state == Player.STATE_BUFFERING);
         switch (state) {
             case Player.STATE_BUFFERING:
                 showProgress();
@@ -1519,16 +1525,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onTimeChanged(long time) {
-        if (!isOwner()) return;
-        boolean waiting = isBuffering() && controller().getPlayWhenReady();
-        if (!player().isVod()) {
-            // 點播站點放的直播（體育等）：位置本來就可能不動，只看有沒有一直轉圈
-            mVod.onLiveTick(waiting);
-            return;
-        }
+        if (!isOwner() || !player().isVod()) return;
         long position = player().getPosition();
         long duration = player().getDuration();
-        mVod.onPlayTick(player().isPlaying(), waiting, position);
+        mVod.onPlayTick(player().isPlaying(), position);
         if (position < 0 || duration <= 0) return;
         mVod.onTimeChanged(time, position, duration);
     }

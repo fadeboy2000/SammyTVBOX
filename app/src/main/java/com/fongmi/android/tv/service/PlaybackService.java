@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +14,7 @@ import androidx.media3.common.C;
 import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
+import androidx.media3.common.SimpleBasePlayer;
 import androidx.media3.session.CommandButton;
 import androidx.media3.session.DefaultMediaNotificationProvider;
 import androidx.media3.session.LibraryResult;
@@ -250,6 +252,8 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
 
     private void releaseSession() {
         if (session == null) return;
+        // 系統的媒體瀏覽連線也會抓著工作階段很久：先換成空的播放器，舊播放器才放得掉
+        session.setPlayer(new EmptyPlayer());
         session.release();
         session = null;
     }
@@ -670,6 +674,19 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     }
 
     private record ActivityBinding(NavigationCallback owner, Runnable onReplaced) {
+    }
+
+    private static class EmptyPlayer extends SimpleBasePlayer {
+
+        private EmptyPlayer() {
+            super(Looper.getMainLooper());
+        }
+
+        @NonNull
+        @Override
+        protected State getState() {
+            return new State.Builder().build();
+        }
     }
 
     public static class LocalBinder extends Binder {
