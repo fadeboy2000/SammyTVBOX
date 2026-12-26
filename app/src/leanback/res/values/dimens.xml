@@ -137,6 +137,8 @@
          列表项 64dp：24sp 文字 + 上下 8dp 内边距需要 48dp，写死 40dp 会把文字上下裁掉；
          列表上限 352dp：24sp 字号下一屏放得下 4~5 项，超出滚动，按钮行不会被顶出屏幕。 -->
     <dimen name="ag_dialog_list_max">352dp</dimen>
+    <!-- 換站點視窗：「全部」加七個類別共 8 列，要一次看得完 -->
+    <dimen name="ag_dialog_site_max">640dp</dimen>
     <dimen name="ag_key_size">80dp</dimen>
     <dimen name="ag_func_size">120dp</dimen>
 

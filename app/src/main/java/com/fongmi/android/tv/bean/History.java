@@ -318,7 +318,7 @@ public class History implements Diffable<History> {
     }
 
     public String getSiteName() {
-        return VodConfig.get().getSite(getSiteKey()).getName();
+        return com.fongmi.android.tv.api.source.SiteCategory.cleanName(VodConfig.get().getSite(getSiteKey()));
     }
 
     public String getSiteKey() {

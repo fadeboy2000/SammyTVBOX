@@ -693,6 +693,15 @@ public class VodConfig extends BaseConfig {
     public void setHome(Site site) {
         setHome(getConfig(), site, true);
         com.fongmi.android.tv.api.source.HomePicker.markManual(getConfig().getId());
+        com.fongmi.android.tv.api.source.SiteCategory.remember(site);
+        RefreshEvent.home();
+    }
+
+    /** 首頁頻道（兒童學習、體育…）換站：這個站讀不到內容時，HomePicker 會在同一類裡換下一個。 */
+    public void setHomeChannel(Site site) {
+        setHome(getConfig(), site, true);
+        com.fongmi.android.tv.api.source.HomePicker.markChannel(getConfig().getId());
+        com.fongmi.android.tv.api.source.SiteCategory.remember(site);
         RefreshEvent.home();
     }
 

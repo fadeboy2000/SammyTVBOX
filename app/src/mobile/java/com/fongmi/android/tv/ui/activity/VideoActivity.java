@@ -721,7 +721,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             return;
         }
         boolean added = Favorites.toggle(site, flag);
-        Notify.show(getString(added ? R.string.favorite_added : R.string.favorite_removed, site.getName(), flag.getShow()));
+        Notify.show(getString(added ? R.string.favorite_added : R.string.favorite_removed, com.fongmi.android.tv.api.source.SiteCategory.cleanName(site), flag.getShow()));
         updateFavorite();
     }
 
@@ -856,7 +856,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setText(Vod item) {
-        setText(mBinding.site, R.string.detail_site, getSite().getName());
+        setText(mBinding.site, R.string.detail_site, com.fongmi.android.tv.api.source.SiteCategory.cleanName(getSite()));
         setText(mBinding.director, R.string.detail_director, item.getDirector());
         setText(mBinding.actor, R.string.detail_actor, item.getActor());
         setText(mBinding.content, 0, item.getContent());

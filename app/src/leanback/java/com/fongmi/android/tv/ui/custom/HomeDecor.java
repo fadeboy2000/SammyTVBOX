@@ -612,7 +612,7 @@ public class HomeDecor {
             if (category != null) crumbCategory = category;
             java.util.List<String> parts = new ArrayList<>();
             String depot = com.fongmi.android.tv.api.config.VodConfig.get().getConfig().getName();
-            String site = com.fongmi.android.tv.api.config.VodConfig.get().getHome().getName();
+            String site = com.fongmi.android.tv.api.source.SiteCategory.cleanName(com.fongmi.android.tv.api.config.VodConfig.get().getHome());
             if (!TextUtils.isEmpty(depot)) parts.add(depot);
             if (!TextUtils.isEmpty(site)) parts.add(site);
             if (!TextUtils.isEmpty(crumbCategory)) parts.add(crumbCategory);

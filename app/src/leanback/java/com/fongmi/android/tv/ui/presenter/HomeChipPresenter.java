@@ -11,7 +11,9 @@ import android.widget.TextView;
 import androidx.leanback.widget.Presenter;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.source.SiteCategory;
 import com.fongmi.android.tv.bean.Class;
+import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.UiStyle;
 
 import java.util.Collections;
@@ -92,6 +94,23 @@ public class HomeChipPresenter extends Presenter {
     public void onUnbindViewHolder(Presenter.ViewHolder viewHolder) {
     }
 
+    /**
+     * 頻道列、站點列各用自己的類別：{@code CustomSelector} 依類別配一個 CustomRowPresenter，
+     * 而回收池是「一個 CustomRowPresenter 一個」。共用的話，回收到的 chip 會帶著別列的
+     * 按鍵處理與選中狀態（leanback 用建立它的 presenter 綁定），按「更多…」會變成重新載入推薦。
+     */
+    public static class Channel extends HomeChipPresenter {
+        public Channel(OnClickListener listener) {
+            super(listener, item -> {});
+        }
+    }
+
+    public static class SiteRow extends HomeChipPresenter {
+        public SiteRow(OnClickListener listener) {
+            super(listener, item -> {});
+        }
+    }
+
     static class ViewHolder extends Presenter.ViewHolder implements View.OnClickListener, View.OnFocusChangeListener {
 
         private final OnClickListener listener;
@@ -107,7 +126,7 @@ public class HomeChipPresenter extends Presenter {
 
         void bind(Object item, Object selected, int channel, int labelRes) {
             // 有篩選條件的分類名後面加 ▾：在它上面按 OK 就能篩選
-            String text = item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
+            String text = item instanceof SiteCategory category ? category.getIcon() + " " + category.getLabel() : item instanceof Site site ? SiteCategory.cleanName(site) : item instanceof Class type ? type.getTypeName() + (type.getFilters().isEmpty() ? "" : " ▾") : String.valueOf(item);
             if (channel > 0) {
                 // 復古電視：分類變成「頻道」，上面一行小字「第N台」
                 String label = view.getContext().getString(labelRes, channel);

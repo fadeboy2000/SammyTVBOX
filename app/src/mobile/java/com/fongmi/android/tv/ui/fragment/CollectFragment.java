@@ -127,7 +127,11 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         // ① 搜索范围始终是「全部可搜索源」，锁定与否都不限制范围；
         // ② 差别只在顺序 —— 数据源已锁定且搜索优先开关开启时，锁定的源被排到首位，
         //    它的结果因「按提交顺序追加」而天然显示在最前面（见 ElderLock#searchSites）。
-        mSites = ElderLock.searchSites();
+        // 看劇看片的站點先搜，兒童、體育、直播、雜項排後面（Mina 2026-12-25）
+        List<Site> all = ElderLock.searchSites();
+        Site current = VodConfig.get().getHome();
+        mSites = new java.util.ArrayList<>(com.fongmi.android.tv.api.source.SiteCategory.searchFirst(all, current));
+        mSites.addAll(com.fongmi.android.tv.api.source.SiteCategory.searchRest(all, current));
         // 兜底：整个配置里一个「可搜索」的源都没有时（常见于只导入 index 类源的配置，
         // 这类源通常 searchable:0），把当前首页源也纳入搜索范围 —— 搜索请求本身与
         // searchable 无关，它只是「是否允许在搜索结果里勾选」的用户开关。
@@ -141,7 +145,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         int width = 0;
         int space = ResUtil.dp2px(48);
         int maxWidth = ResUtil.getScreenWidth() / (getCount() + 1) - ResUtil.dp2px(40);
-        for (Site site : mSites) width = Math.max(width, ResUtil.getTextWidth(site.getName(), 14));
+        for (Site site : mSites) width = Math.max(width, ResUtil.getTextWidth(com.fongmi.android.tv.api.source.SiteCategory.cleanName(site), 14));
         int contentWidth = width + space;
         int minWidth = ResUtil.dp2px(120);
         int finalWidth = Math.clamp(contentWidth, minWidth, Math.max(minWidth, maxWidth));

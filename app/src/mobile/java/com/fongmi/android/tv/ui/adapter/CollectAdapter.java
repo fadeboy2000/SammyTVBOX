@@ -70,7 +70,7 @@ public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Collect item = getItem(position);
         holder.binding.text.setSelected(item.isSelected());
-        holder.binding.text.setText(item.getSite().getName());
+        holder.binding.text.setText(com.fongmi.android.tv.api.source.SiteCategory.cleanName(item.getSite()));
         holder.binding.text.setOnClickListener(v -> {
             // 最愛站點會插到前面，位置要在按下時才取
             int current = holder.getBindingAdapterPosition();
