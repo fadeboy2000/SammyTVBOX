@@ -634,6 +634,13 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     protected void onPause() {
         super.onPause();
         if (isRedirect()) pausePlayback();
+        // 2026-12-27 問題記錄（MiTV-MSSP3，Android 9 Mali GPU）：按返回離開播放頁時，mpv 的繪圖執行緒還在
+        // eglSwapBuffers，畫面已被拆掉 → libGLES_mali 空指標，整個 App 被關。離開（finish）時在 onPause 就先停播、
+        // 把畫面從播放器拿掉，不等到 onStop（那時視窗的畫面可能已經銷毀）。
+        if (isFinishing() && !isInPictureInPictureMode()) {
+            if (isOwner()) pausePlayback();
+            detachPlayerView();
+        }
         // 退到后台时让系统正常息屏/锁屏，避免常亮标志残留影响其它界面
         keepScreenOn(false);
     }
