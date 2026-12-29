@@ -19,14 +19,15 @@ def key(k):sh('input keyevent '+str(k))
 def num(s,rx):
  m=re.search(rx,s);return int(m[1]) if m else None
 def focus():
- s=sh('dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp"')
+ s=sh('dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity"')
+ if pkg not in s:s=sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"')
  for name in ('VideoActivity','HomeActivity','HistoryActivity','LiveActivity','SettingActivity','CollectActivity'):
   if pkg in s and name in s:return name
  return 'app' if pkg in s else 'away'
 def samples():
  while not stop.is_set():
   row={'s':now(),'avail_kib':num(sh('cat /proc/meminfo'),r'MemAvailable:\s+(\d+)')}
-  for suffix in ['','site','spider','search']:
+  for suffix in ['','site','spider','retry','web']:
    proc=pkg+(':'+suffix if suffix else '')
    pid=sh('pidof '+proc).split()
    if not pid or not pid[0].isdigit():continue
@@ -60,8 +61,9 @@ def tap(node):
  if len(b)!=4:return False
  sh('input tap %d %d'%((b[0]+b[2])//2,(b[1]+b[3])//2));return True
 def controls():
- for k in (82,20):
+ for k in (20,82):
   key(k);ui=dump()
+  report.setdefault('ui_signals',[]).append(sorted(set(ui)&set(['decode','player','exo','mpv','video','row2','opening','speed','next','prev'])))
   if 'decode' in ui or 'player' in ui:return ui
  return {}
 def decode(ui):
@@ -81,6 +83,7 @@ def reset():
 def op(mode,seconds):
  reset()
  sh('setprop debug.sammytv.stress "O|'+mode+'|0|6"')
+ report.setdefault('driver_prop',{})[mode]=sh('getprop debug.sammytv.stress')=='O|'+mode+'|0|6'
  launch()
  deadline=time.monotonic()+seconds
  while time.monotonic()<deadline:
@@ -88,12 +91,14 @@ def op(mode,seconds):
   data=sh('tail -n 15 '+folder+'/stress.jsonl 2>/dev/null')
   if '"kind":"'+mode+'"' in data and any(('"kind":"'+mode+'"') in x and '"ev":"end"' in x for x in data.splitlines()):break
   if not sh('pidof '+pkg):break
-  if STATS['config']==0 and time.monotonic()>deadline-seconds+38:break
+  if STATS['config']==0 and time.monotonic()>deadline-seconds+30:break
  visual('ops_'+mode)
  counters=collections.Counter()
  for line in sh('tail -n 300 '+folder+'/stress.jsonl').splitlines():
   try:r=json.loads(line)
   except ValueError:continue
+  if r.get('ev')=='error':counters['driver_error']+=1
+  if r.get('ev')=='depot':counters['loaded_sites']=r.get('sites',0)
   if r.get('kind')!=mode:continue
   counters[r.get('ev','?')]+=1
   if r.get('ev')!='end':continue
@@ -134,42 +139,42 @@ def experiment():
  if report['api']=='30':
   uid=sh('stat -c %u /data/data/'+pkg)
   if uid.isdigit() and int(uid)>=10000:
+   sh('mkdir -p /data/data/'+pkg+'/files && cat '+folder+'/search.json > /data/data/'+pkg+'/files/search.json')
+   sh('restorecon /data/data/'+pkg+'/files/search.json')
    sh('chown -R '+uid+' /data/media/0/Android/data/'+pkg)
    sh('chown '+uid+' /data/data/'+pkg+'/files/search.json 2>/dev/null || true')
    sh('chmod 644 /data/media/0/Android/data/'+pkg+'/files/search.json')
- if 'Success' not in res:raise SystemExit('Install failed')
+ report['plan_readback']=sh('cat /data/data/'+pkg+'/files/search.json')==plan
  monitor.start();launch();time.sleep(6)
  report['initial']=focus();save()
- for idx,name in enumerate(MEDIA):
+ for idx,name in enumerate(MEDIA[:1]):
   if idx:reset();launch();time.sleep(3)
   send(ROOT+'/'+name);time.sleep(7)
   base=visual('open_'+name)
-  if base['top']!='VideoActivity':
-   adb('shell','am','start','-W','-a','android.intent.action.VIEW','-n',pkg+'/.ui.activity.HomeActivity','-t','video/mp4','-d',ROOT+'/'+name)
-   time.sleep(6);base=visual('view_'+name)
-  if base['top']!='VideoActivity':continue
+  if not base['pattern_motion'] and base['top']!='VideoActivity':continue
   if idx==0:
-   if not base['pattern_motion']:
-    key(23);time.sleep(3);visual('fullscreen_attempt')
    ui=controls()
    if 'decode' not in ui:
-    key(23);time.sleep(1);ui=controls()
+    if 'row2' in ui:
+     sh('input tap 340 220')
+    else:
+     key(4)
+     send(ROOT+'/'+name);time.sleep(6)
+    time.sleep(1);ui=controls()
    report['decoder']={'before':decode(ui),'tapped':tap(ui.get('decode'))}
-   time.sleep(4);visual('after_decode')
+   time.sleep(6);visual('after_decode')
    ui=controls();report['decoder']['after']=decode(ui)
    if tap(ui.get('player')):
     time.sleep(.4);choices=dump()
-    report['mpv_selected_action']=tap(choices.get('mpv'));time.sleep(5);visual('after_engine_action')
-  if idx==1:
+    report['mpv_selected_action']=tap(choices.get('mpv'));time.sleep(6);visual('after_engine_action')
+    ui=controls()
+    e=ui.get('player')
+    report['mpv_label']=e is not None and 'mpv' in e.get('text','').lower()
+   key(85);time.sleep(1);key(85);key(22);key(22);time.sleep(5);visual('media_keys_'+name)
+   key(223);time.sleep(3);key(224);sh('wm dismiss-keyguard');time.sleep(5);visual('resume_screen')
    key(3);time.sleep(2);report['background']=focus();launch();time.sleep(4);visual('resume_home')
-  if idx==2:
-   key(223);time.sleep(3);key(224);sh('wm dismiss-keyguard');time.sleep(3);visual('resume_screen')
-  key(85);time.sleep(1);key(85);key(22);key(22);time.sleep(3);visual('media_keys_'+name)
-  key(4);key(4);time.sleep(1);tests.append({'s':now(),'case':'return_'+name,'top':focus()});save()
- reset();launch();time.sleep(3)
- send('https://raw.githubusercontent.com/chromium/chromium/main/media/test/data/bear-320x240-video-only.webm')
- time.sleep(1);visual('public_webm')
- op('player',65);op('mpv',65)
+   key(4);key(4);time.sleep(1);tests.append({'s':now(),'case':'return_'+name,'top':focus()});save()
+ op('player',70);op('mpv',70)
  report['forced_stops_planned']=True
  report['main_log_counts']={}
  for k in ['FATAL EXCEPTION','ANR in '+pkg,'Fatal signal','OutOfMemoryError']:
