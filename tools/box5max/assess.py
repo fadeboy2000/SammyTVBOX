@@ -12,18 +12,22 @@ def assess(r):
  if not mem:missing.append('memory')
  req=r.get('requests',{})
  for n in ['v264.mp4','v265.mp4','index.m3u8']:
-  if not req.get(n) or not (motion('open_'+n) or motion('view_'+n)):missing.append('initial_motion_'+n)
+  if not req.get(n) or not motion('open_'+n):missing.append('initial_motion_'+n)
+  if n.endswith('.mp4') and not (motion('view_'+n) and tests.get('view_'+n,{}).get('new_requests',0)>0):missing.append('view_dispatch_'+n)
  d=r.get('decoder',{})
  if not (d.get('tapped') and {d.get('before'),d.get('after')}=={'soft','hard'} and motion('after_decode')):
   missing.append('decoder_mode_change_and_motion')
+ if not (r.get('mpv_label') and motion('after_engine_action')):missing.append('mpv_selection_and_motion')
  for mode in ['player','mpv']:
   v=r.get('operation',{}).get(mode,{})
   if not v.get('position_advanced'):missing.append(mode+'_no_verified_position')
   if v.get('begin')!=v.get('end'):missing.append(mode+'_partial_round')
+  if v.get('empty_selection') or v.get('driver_error'):missing.append(mode+'_empty_or_driver_error')
   if v.get('exceptions') or v.get('issues'):missing.append(mode+'_flags')
  if not motion('resume_screen'):missing.append('standby_motion')
  if not motion('resume_home'):missing.append('resume_home_motion')
  reasons=r.get('exit_reason_counts',{})
+ if any(r.get('main_log_counts',{}).values()):missing.append('log_signal_needs_attribution')
  if any(k in reasons for k in ('ANR','CRASH','CRASH_NATIVE','LOW_MEMORY')):missing.append('abnormal_exit')
  return {'missing_or_flagged':missing,'rows_with_main':len(mem),'guest_MiB':round((r.get('total_kib') or 0)/1024,1),
  'main_peak_MiB':high('pss_kib'),'main_native_peak_MiB':high('native_kib'),'main_java_peak_MiB':high('java_kib'),

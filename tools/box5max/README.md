@@ -6,8 +6,9 @@
 
 - [API 31 安裝前檢查](https://github.com/fadeboy2000/SammyTVBOX/actions/runs/52488476162) 的系統僅宣告 x86_64 和 arm64-v8a，安裝失敗。這部分不計播放回合。
 - [API 30 實際執行工作](https://github.com/fadeboy2000/SammyTVBOX/actions/runs/52489161476) 固定 [8eaec4b](https://github.com/fadeboy2000/SammyTVBOX/tree/8eaec4baa6fcc39c53d7152d9f84a08c31b5be59) 的測試程式。兩台全新的 1080p AVD 使用不同 RAM、相同 4 vCPU 與預設動畫。並行工作落在不同宿主，無法推出效能因果。流程只上傳數值及分類結果，不上傳畫面、記憶體傾印或原始 logcat。
+- [4 GB 補驗工作](https://github.com/fadeboy2000/SammyTVBOX/actions/runs/52490323223) 使用 [4295243](https://github.com/fadeboy2000/SammyTVBOX/tree/42952439479e11d641f0c2428b60ed097008fbb9)，補查前景辨識、操作與站點輸入。只送受控站網址。補驗不能算第二組獨立硬體樣本。
 - [既有站點實連工作](https://github.com/fadeboy2000/SammyTVBOX/actions/runs/51873284186) 與本次不同。history_stats.py 只讀取其四份封存中的 stress.jsonl 和 memory.txt，需將工作 artifacts 的清單存為 history/list.json，四個原始 ZIP 依 ID 放在 history/ 下。既有封存可能含敏感紀錄，僅保留在私人分析目錄，勿上傳。附上的 historical.json 已只留統計。
-- 這一版另加直播清單支援、結果判讀、選配長測及實機採樣。完整重現首輪請使用上述 8eaec4b。沒有自動排程，只有本測試分支的 tools/box5max/RUN 檔變動會啟動兩組工作。請在有意重新測試時才變更該檔。
+- 分支現行腳本整合前景辨識修正，並將 VIEW 與 SEND 入口獨立驗收，保留兩種記憶體設定。已增加結果檢查、選配長測和唯讀採樣，整合後的長測未另行啟動。完整重現首輪請使用上述 8eaec4b。沒有自動排程，只有本測試分支的 tools/box5max/RUN 檔變動會啟動兩組工作。請在有意重新測試時才變更該檔。
 
 ## 在 Linux 驗證測試站
 
@@ -21,7 +22,11 @@ python3 tools/box5max/visual_test.py
 python3 tools/box5max/assess.py result/stats.json
 ```
 
-最後一個指令讀取模擬器工作下載的統計檔。結束碼 2 表示覆蓋不完整或發現警示，不直接代表 App 有 bug。結果中的 pattern_motion 只適用本色塊試片。Chromium 公開短片僅做一次外網意圖測試，不適用色塊判斷。播放鍵、解碼器按鈕、時間軸、畫面、實際輸出硬體是不同證據。
+最後一個指令讀取模擬器工作下載的統計檔。結束碼 2 表示覆蓋不完整或發現警示，不直接代表 App 有 bug。結果中的 pattern_motion 只適用本色塊試片。首輪每台對 Chromium 公開短片僅做一次外網意圖測試，不適用色塊判斷。播放鍵、解碼器按鈕、時間軸、畫面、實際輸出硬體是不同證據。
+
+## 入口分派驗證
+
+在有 b196 發行提交的 Git 工作目錄以 JDK 21 與 Python 執行 `python3 tools/box5max/intent_probe.py`。程式透過 git show 擷取 HomeActivity、FileChooser 與 VideoActivity 的固定方法片段，權限及播放呼叫用計數器替代。HTTP(S) 回傳 0 代表沒有進播放入口，並非讀取失敗。candidate 只用於比較路徑，未改 APK。播放意圖案例只驗證基本 MP4，未驗證所有協定與檔案類型。
 
 ## 延長操作測試（選配，未執行長測）
 

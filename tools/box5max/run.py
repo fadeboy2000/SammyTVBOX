@@ -91,7 +91,7 @@ def op(mode,seconds):
   data=sh('tail -n 15 '+folder+'/stress.jsonl 2>/dev/null')
   if '"kind":"'+mode+'"' in data and any(('"kind":"'+mode+'"') in x and '"ev":"end"' in x for x in data.splitlines()):break
   if not sh('pidof '+pkg):break
-  if STATS['config']==0 and time.monotonic()>deadline-seconds+30:break
+  if STATS['config']==0 and time.monotonic()>deadline-seconds+45:break
  visual('ops_'+mode)
  counters=collections.Counter()
  for line in sh('tail -n 300 '+folder+'/stress.jsonl').splitlines():
@@ -102,6 +102,7 @@ def op(mode,seconds):
   if r.get('kind')!=mode:continue
   counters[r.get('ev','?')]+=1
   if r.get('ev')!='end':continue
+  counters['empty_selection']+=int(r.get('played') is False and not r.get('tried'))
   counters['attempts']+=len(r.get('tried',[]))
   counters['position_advanced']+=int(r.get('played') is True)
   counters['issues']+=len(r.get('issues',[]))
@@ -147,12 +148,12 @@ def experiment():
  report['plan_readback']=sh('cat /data/data/'+pkg+'/files/search.json')==plan
  monitor.start();launch();time.sleep(6)
  report['initial']=focus();save()
- for idx,name in enumerate(MEDIA[:1]):
+ for idx,name in enumerate(MEDIA):
   if idx:reset();launch();time.sleep(3)
   send(ROOT+'/'+name);time.sleep(7)
   base=visual('open_'+name)
-  if not base['pattern_motion'] and base['top']!='VideoActivity':continue
-  if idx==0:
+  # Keep SEND and VIEW independent, even if the foreground detector is inconclusive.
+  if idx==0 and base['top']=='VideoActivity':
    ui=controls()
    if 'decode' not in ui:
     if 'row2' in ui:
@@ -171,10 +172,21 @@ def experiment():
     e=ui.get('player')
     report['mpv_label']=e is not None and 'mpv' in e.get('text','').lower()
    key(85);time.sleep(1);key(85);key(22);key(22);time.sleep(5);visual('media_keys_'+name)
-   key(223);time.sleep(3);key(224);sh('wm dismiss-keyguard');time.sleep(5);visual('resume_screen')
+  if idx==1 and base['top']=='VideoActivity':
    key(3);time.sleep(2);report['background']=focus();launch();time.sleep(4);visual('resume_home')
-   key(4);key(4);time.sleep(1);tests.append({'s':now(),'case':'return_'+name,'top':focus()});save()
- op('player',70);op('mpv',70)
+  if idx==2 and base['top']=='VideoActivity':
+   key(223);time.sleep(3);key(224);sh('wm dismiss-keyguard');time.sleep(5);visual('resume_screen')
+  if focus()=='VideoActivity':
+   key(4);key(4);time.sleep(1)
+  tests.append({'s':now(),'case':'return_'+name,'top':focus()});save()
+  reset();launch();time.sleep(4)
+  before=dict(STATS)
+  mime='application/vnd.apple.mpegurl' if name.endswith('.m3u8') else 'video/mp4'
+  adb('shell','am','start','-W','-a','android.intent.action.VIEW','-n',pkg+'/.ui.activity.HomeActivity','-t',mime,'-d',ROOT+'/'+name)
+  time.sleep(7);view=visual('view_'+name)
+  view['new_requests']=STATS[name]-before.get(name,0)
+  save()
+ op('player',180);op('mpv',180)
  report['forced_stops_planned']=True
  report['main_log_counts']={}
  for k in ['FATAL EXCEPTION','ANR in '+pkg,'Fatal signal','OutOfMemoryError']:
