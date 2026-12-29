@@ -1,0 +1,46 @@
+name: Box5 Max b196 lab
+on:
+  push:
+    branches: ['lab/box5max-b196']
+    paths: ['tools/box5max/RUN']
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        ram: [4096, 2048]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare public release and silent test streams
+        run: |
+          test -c /dev/kvm
+          sudo chown "$(id -u)" /dev/kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pil
+          curl -fsSL --retry 3 --max-time 120 'https://github.com/fadeboy2000/SammyTVBOX/releases/download/b10196-leanback/SammyTV-TV-armv7-b196.apk' -o tv.apk
+          echo '3f160d5c4b67d21847149a21715db2a8937217f3da1aef32de0291112b6832a3  tv.apk' | sha256sum -c -
+          bash tools/box5max/media.sh
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          cores: 4
+          ram-size: ${{ matrix.ram }}M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          disable-animations: false
+          script: /usr/bin/python3 tools/box5max/run.py ${{ matrix.ram }}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: box5max-${{ matrix.ram }}
+          path: result/*.json
+          retention-days: 7
+          if-no-files-found: warn
