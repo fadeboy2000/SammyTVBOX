@@ -28,7 +28,7 @@ jobs:
           bash tools/box5max/media.sh
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
-          api-level: 31
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: tv_1080p

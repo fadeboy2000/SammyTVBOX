@@ -1,4 +1,4 @@
-"""Run on a fresh, disposable API 31 AVD only. No raw screenshots or logs leave the runner."""
+"""Run on a fresh, disposable API 30 AVD only. No raw screenshots or logs leave the runner."""
 import collections,io,json,re,subprocess,sys,time,threading,xml.etree.ElementTree as ET
 from pathlib import Path
 from PIL import Image,ImageChops,ImageStat
@@ -85,10 +85,10 @@ def op(mode,seconds):
  deadline=time.monotonic()+seconds
  while time.monotonic()<deadline:
   time.sleep(5)
-  data=sh('tail -n 15 '+folder+'/stress.jsonl')
+  data=sh('tail -n 15 '+folder+'/stress.jsonl 2>/dev/null')
   if '"kind":"'+mode+'"' in data and any(('"kind":"'+mode+'"') in x and '"ev":"end"' in x for x in data.splitlines()):break
   if not sh('pidof '+pkg):break
-  if STATS['config']==0 and time.monotonic()>deadline-seconds+30:break
+  if STATS['config']==0 and time.monotonic()>deadline-seconds+38:break
  visual('ops_'+mode)
  counters=collections.Counter()
  for line in sh('tail -n 300 '+folder+'/stress.jsonl').splitlines():
@@ -112,20 +112,33 @@ def experiment():
  report['screen']=sh('wm size');report['heaplimit']=sh('getprop dalvik.vm.heapgrowthlimit')
  save()
  if not re.fullmatch(r'sdk_gphone.*|.*Emulator.*|Android SDK built for.*',sh('getprop ro.product.model')) and 'emulator' not in sh('getprop ro.build.fingerprint') and not sh('getprop ro.build.fingerprint').startswith('generic'):raise SystemExit('Unrecognized emulator')
+ if 'armeabi-v7a' not in report['abi']:raise SystemExit('Image lacks ARMv7 translation')
+ if report['api']=='30':
+  adb('root');adb('wait-for-device');time.sleep(3)
  res=adb('install','-r','-g','tv.apk',timeout=90)
- report['installed']='Success' in res;save()
+ report['installed']='Success' in res
+ report['install_error']=re.findall('INSTALL_[A-Z_]+',res)
+ save()
  if not report['installed']:raise SystemExit('Official armeabi-v7a build not installed')
  info=sh('dumpsys package '+pkg)
  report['version']=num(info,r'versionCode=(\d+)');report['armv7']='primaryCpuAbi=armeabi-v7a' in info
  sh('appops set '+pkg+' MANAGE_EXTERNAL_STORAGE allow')
  sh('settings put secure immersive_mode_confirmations confirmed')
  sh('setprop debug.sammytv.noauto 1')
+ launch();time.sleep(6);reset()
  sh('mkdir -p '+folder)
  plan=json.dumps({'depots':[{'name':'BoxLab','url':ROOT+'/config.json'}]})
  Path('search.json').write_text(plan)
  adb('push','search.json',folder+'/search.json')
  sh("run-as "+pkg+" sh -c 'mkdir -p files; cp "+folder+"/search.json files/search.json'")
- monitor.start();launch();time.sleep(9)
+ if report['api']=='30':
+  uid=sh('stat -c %u /data/data/'+pkg)
+  if uid.isdigit() and int(uid)>=10000:
+   sh('chown -R '+uid+' /data/media/0/Android/data/'+pkg)
+   sh('chown '+uid+' /data/data/'+pkg+'/files/search.json 2>/dev/null || true')
+   sh('chmod 644 /data/media/0/Android/data/'+pkg+'/files/search.json')
+ if 'Success' not in res:raise SystemExit('Install failed')
+ monitor.start();launch();time.sleep(6)
  report['initial']=focus();save()
  for idx,name in enumerate(MEDIA):
   if idx:reset();launch();time.sleep(3)
@@ -136,8 +149,11 @@ def experiment():
    time.sleep(6);base=visual('view_'+name)
   if base['top']!='VideoActivity':continue
   if idx==0:
-   if not base['pattern_motion']:key(23);time.sleep(2)
+   if not base['pattern_motion']:
+    key(23);time.sleep(3);visual('fullscreen_attempt')
    ui=controls()
+   if 'decode' not in ui:
+    key(23);time.sleep(1);ui=controls()
    report['decoder']={'before':decode(ui),'tapped':tap(ui.get('decode'))}
    time.sleep(4);visual('after_decode')
    ui=controls();report['decoder']['after']=decode(ui)
@@ -155,6 +171,10 @@ def experiment():
  time.sleep(1);visual('public_webm')
  op('player',65);op('mpv',65)
  report['forced_stops_planned']=True
+ report['main_log_counts']={}
+ for k in ['FATAL EXCEPTION','ANR in '+pkg,'Fatal signal','OutOfMemoryError']:
+  report['main_log_counts'][k]=num(sh('logcat -d -b crash -b main -b system | grep -F -c "'+k+'"'),r'(\d+)')
+
  sh("setprop debug.sammytv.stress ''")
  report['exit_reason_counts']=dict(collections.Counter(re.findall(r'reason=\d+ \(([A-Z_]+)\)',sh('dumpsys activity exit-info '+pkg))))
  report['complete']=True
