@@ -13,7 +13,14 @@ class Lab(BaseHTTPRequestHandler):
   u=urlsplit(self.path);path=u.path.lstrip('/');q=parse_qs(u.query)
   if path=='config.json':
    data=dict(sites=[dict(key='Lab'+str(i),name='Lab'+str(i),type=1,api=ROOT+'/cms/'+str(i),searchable=1,filterable=0,quickSearch=1) for i in range(3)])
+   if getattr(self,'include_live',False):data['lives']=[dict(name='Lab',type=0,url=ROOT+'/channels.m3u')]
    STATS['config']+=1
+  elif path=='channels.m3u':
+   STATS['playlist']+=1
+   b=('#EXTM3U\n'+''.join('#EXTINF:-1 group-title="Lab",Channel '+str(i)+'\n'+ROOT+'/'+key+'\n' for i,key in enumerate(MEDIA))).encode()
+   self.send_response(200);self.send_header('Content-Type','audio/x-mpegurl');self.send_header('Content-Length',str(len(b)));self.end_headers()
+   if self.command!='HEAD':self.wfile.write(b)
+   return
   elif re.fullmatch('cms/[012]',path):
    n=int(path[-1]);items=[dict(vod_id=str(i),vod_pic='',vod_name='Lab '+str(i),vod_remarks='test') for i in range(1,13)]
    if 'ids' in q:
