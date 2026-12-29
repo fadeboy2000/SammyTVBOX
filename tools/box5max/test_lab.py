@@ -1,6 +1,14 @@
 import json,unittest,urllib.request
 import station,soak,assess
 class Tests(unittest.TestCase):
+ def test_duplicate_player_id(self):
+  from run import index_ui
+  surface='<node package="com.fongmi.android.tv" resource-id="app:id/player" class="android.view.View" clickable="true"/>'
+  action=surface.replace('android.view.View','android.widget.TextView')
+  self.assertNotIn('player',index_ui(surface))
+  for pair in (surface+action,action+surface):
+   ui=index_ui('<hierarchy>'+pair+'</hierarchy>')
+   self.assertEqual(ui['player'].get('class'),'android.widget.TextView')
  def test_gate_unfinished(self):
   self.assertIn('unfinished',assess.assess({})['missing_or_flagged'])
  def test_empty(self):

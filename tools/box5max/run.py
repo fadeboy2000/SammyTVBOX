@@ -51,9 +51,19 @@ def visual(label):
  active=focus()
  r={'s':now(),'case':label,'top':active,'delta':deltas,'colour':saturation,'pattern_motion':active=='VideoActivity' and len(frames)==3 and min(saturation)>.14 and min(deltas)>.18}
  tests.append(r);save();return r
+def index_ui(xml):
+ ui={}
+ for v in ET.fromstring(xml).iter('node'):
+  if v.get('package')!=pkg:continue
+  k=v.get('resource-id','').split('/')[-1]
+  # The surface widget and the engine action share id/player. Don't tap the surface.
+  if k=='player' and not (v.get('class','').endswith('TextView') and v.get('clickable')=='true'):
+   k='player_surface'
+  if k:ui[k]=v
+ return ui
 def dump():
  s=sh('uiautomator dump /sdcard/boxlab.xml >/dev/null && cat /sdcard/boxlab.xml')
- try:return {v.get('resource-id','').split('/')[-1]:v for v in ET.fromstring(s).iter('node') if v.get('package')==pkg}
+ try:return index_ui(s)
  except ET.ParseError:return {}
 def tap(node):
  if node is None:return False
@@ -61,11 +71,12 @@ def tap(node):
  if len(b)!=4:return False
  sh('input tap %d %d'%((b[0]+b[2])//2,(b[1]+b[3])//2));return True
 def controls():
- for k in (20,82):
+ ui={}
+ for k in (20,82,20):
   key(k);ui=dump()
   report.setdefault('ui_signals',[]).append(sorted(set(ui)&set(['decode','player','exo','mpv','video','row2','opening','speed','next','prev'])))
-  if 'decode' in ui or 'player' in ui:return ui
- return {}
+  if 'decode' in ui:return ui
+ return ui
 def decode(ui):
  v=ui.get('decode')
  if v is None:return 'unseen'
