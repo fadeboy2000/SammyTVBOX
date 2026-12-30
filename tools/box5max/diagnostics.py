@@ -30,7 +30,7 @@ def picker(alt):
   for i,label in enumerate(station.NAMES[alt]):
    if label.lower() in v.get('text','').lower():labels[i]=v
  return labels,flags
-def navigate(ram):
+def navigate(ram,preload=None):
  layer.start(ram,'sitepick',7)
  assert 'Success' in L.adb('install','-r','probe.apk')
  L.report['events']=[]
@@ -41,6 +41,7 @@ def navigate(ram):
  uid=L.sh('stat -c %u /data/data/'+L.pkg)
  assert uid.isdigit() and int(uid)>=10000
  L.adb('push','health.json',p);L.sh('chown '+uid+' '+p+' && restorecon '+p)
+ if preload:preload()
  L.launch();time.sleep(8)
  rounds=L.report['rounds']=[]
  for alt,target in enumerate(('cms','oak')):
