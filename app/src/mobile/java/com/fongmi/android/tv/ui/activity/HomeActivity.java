@@ -20,7 +20,6 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
-import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.ActivityHomeBinding;
 import com.fongmi.android.tv.db.BackupManager;
 import com.fongmi.android.tv.bean.History;
@@ -42,11 +41,10 @@ import com.fongmi.android.tv.ui.fragment.SettingFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPreloadFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
-import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.ExternalOpen;
 import com.fongmi.android.tv.utils.NetAwait;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
-import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 
 import java.util.List;
@@ -275,21 +273,11 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     private void checkAction(Intent intent) {
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
-            VideoActivity.push(this, intent.getStringExtra(Intent.EXTRA_TEXT));
-        } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
-            PermissionUtil.requestFile(this, allGranted -> checkType(intent));
+        if (ExternalOpen.isPending(intent)) {
+            ExternalOpen.handle(this, intent);
         } else if (Intent.ACTION_SEARCH.equals(intent.getAction())) {
             String keyword = intent.getStringExtra(SearchManager.QUERY);
             if (!TextUtils.isEmpty(keyword)) SearchActivity.start(this, keyword);
-        }
-    }
-
-    private void checkType(Intent intent) {
-        if ("text/plain".equals(intent.getType()) || UrlUtil.path(intent.getData()).endsWith(".m3u")) {
-            FileChooser.getUri(intent, uri -> loadLive(UrlUtil.toLocalUrl(uri)));
-        } else {
-            FileChooser.getUri(intent, uri -> VideoActivity.file(this, uri));
         }
     }
 
@@ -616,16 +604,6 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
                 && !Intent.ACTION_SEARCH.equals(action);
     }
 
-    private void loadLive(String url) {
-        if (isFinishing() || isDestroyed()) return;
-        LiveConfig.load(Config.find(url, 1), new Callback() {
-            @Override
-            public void success() {
-                openLive();
-            }
-        });
-    }
-
     private void setNavigation() {
         mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
         mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
@@ -768,7 +746,17 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     @Override
+    protected boolean handOver() {
+        return ExternalOpen.handOver(this);
+    }
+
+    @Override
     protected void onDestroy() {
+        // 轉交後立刻結束的多餘首頁：什麼都沒建立，也不能去收掉真正那個首頁還在用的東西
+        if (isHandedOver()) {
+            super.onDestroy();
+            return;
+        }
         cancelConfigAwait();
         bootDirectAwait.cancel();
         bootDirectAwait = NetAwait.Handle.NONE;

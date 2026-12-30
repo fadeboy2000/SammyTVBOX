@@ -178,7 +178,7 @@ public class VodConfig extends BaseConfig {
             if (inDepot() || isCanceled(e) || config.isEmpty() || isStale()) throw e;
             SourceManager.get().onLoadFailed(config, e);
             if (!isLoaded() && loadLast(config)) return;
-            if (SourceSetting.isEnabled() && !com.fongmi.android.tv.api.source.SelfTest.isRunning() && failover(config)) return;
+            if (SourceSetting.isEnabled() && !com.fongmi.android.tv.api.source.TestMode.isRunning() && failover(config)) return;
             // b104：記憶體裡還有上一份可用配置（例如冷啟動快取的 A，排定切到 B 但 B 失敗）時，
             //       config 指回那一份，畫面上的站點和倉口名稱才對得上；沒有可用配置才停在失敗的這一份。
             Config keep = applied;

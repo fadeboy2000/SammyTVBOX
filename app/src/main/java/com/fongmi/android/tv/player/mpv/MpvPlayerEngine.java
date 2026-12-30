@@ -7,6 +7,7 @@ import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
 import androidx.media3.mpvplayer.MpvPlayer;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.player.effect.PlayerEffect;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
@@ -18,6 +19,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     private final MpvErrorMessageProvider provider;
     private final MpvPlayerEffect effect;
     private final MpvPlayer player;
+    private final Runnable videoOutput;
     private PlaySpec spec;
 
     public MpvPlayerEngine(int decode, Player.Listener listener) {
@@ -26,6 +28,8 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
         this.effect = new MpvPlayerEffect(player);
         this.player.setAudioOutputListener(effect::applyAudioEffect);
         this.player.addListener(this);
+        this.videoOutput = effect::applyVideoEffect;
+        MpvReads.setVideoOutputListener(videoOutput);
     }
 
     public static boolean isAvailable() {
@@ -54,6 +58,8 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
 
     @Override
     public void release() {
+        MpvReads.clearVideoOutputListener(videoOutput);
+        App.removeCallbacks(videoOutput);
         player.removeListener(this);
         player.setAudioOutputListener(null);
         player.release();

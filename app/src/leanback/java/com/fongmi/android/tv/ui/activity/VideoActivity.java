@@ -337,7 +337,12 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (TextUtils.isEmpty(intent.getStringExtra("id")) || isSameVideo(intent)) return;
+        if (TextUtils.isEmpty(intent.getStringExtra("id"))) return;
+        if (isSameVideo(intent)) {
+            // 同一部片又送來一次：正常播放中不打斷；停在錯誤畫面時當成再試一次
+            mVod.retryFailedStart();
+            return;
+        }
         saveHistory(true);
         mVod.reset();
         // ⚠ 2026-10-16 审计修复（P2/P9）：换片复用同一 Activity 实例（singleTop），三个会话级
@@ -1167,6 +1172,8 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private void onVideo() {
+        // 小畫面停在起播失敗：按確定鍵就是再試一次（畫面上的提示這樣寫）
+        if (mVod.retryFailedStart()) return;
         if (!isFullscreen()) enterFullscreen();
     }
 
@@ -1665,6 +1672,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     }
 
     private void onPlay() {
+        if (mVod.retryFailedStart()) return;
         if (controller() == null) return;
         if (mHistory != null && isEnded()) controller().seekTo(mHistory.getOpening());
         if (!player().isEmpty() && isIdle()) controller().prepare();
@@ -1709,6 +1717,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (KeyUtil.isMediaPlay(event) && KeyUtil.isActionDown(event) && event.getRepeatCount() == 0 && mVod.retryFailedStart()) return true;
         if (isFullscreen() && KeyUtil.isMenuKey(event)) onToggle();
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
         if (isVisible(mBinding.control.getRoot())) mFocus2 = getCurrentFocus();
@@ -1790,6 +1799,7 @@ public class VideoActivity extends PlaybackActivity implements VodPlaybackHost, 
     @Override
     public void onKeyCenter() {
         if (player().isPlaying()) onPaused();
+        else if (mVod.retryFailedStart()) hideInfo();
         else if (player().isEmpty()) onRefresh();
         else onPlay();
         hideControl();

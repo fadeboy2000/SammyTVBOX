@@ -391,7 +391,7 @@ final class OperationStress {
     private static final String[] PAGES = {"SettingActivity", "SettingPlayerActivity", "SettingDecodeActivity", "SettingPreloadActivity", "SettingDanmakuActivity",
             "ElderSettingsActivity", "SiteManageActivity", "CloudAccountActivity", "GuideActivity", "PushActivity", "SearchActivity", "HistoryActivity", "KeepActivity", "FileActivity", "ElderLockActivity"};
     /** 會離開程式、開始長時間測試、或整個還原資料的項目不按。 */
-    private static final List<String> SKIP = List.of("selfTest", "restore", "version", "backup", "autoUpdate");
+    private static final List<String> SKIP = List.of("selfTest", "deviceStress", "restore", "version", "backup", "autoUpdate");
 
     private static void settings(JsonObject out, int round, Random random) throws Exception {
         if (round % (PAGES.length + 1) == PAGES.length) {
@@ -512,7 +512,7 @@ final class OperationStress {
 
     // ---- 手機版 ---------------------------------------------------------------------------------
 
-    private static final java.util.regex.Pattern NO_TOUCH = java.util.regex.Pattern.compile("自主測試|還原|備份|版本|更新|安裝|分享|外部|瀏覽器|GitHub");
+    private static final java.util.regex.Pattern NO_TOUCH = java.util.regex.Pattern.compile("連線測試|壓力測試|還原|備份|版本|更新|安裝|分享|外部|瀏覽器|GitHub");
 
     private static void touch(JsonObject out, Random random) throws Exception {
         if (random.nextInt(3) == 0) {

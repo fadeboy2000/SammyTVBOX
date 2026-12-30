@@ -68,6 +68,9 @@ public class PlayerManager implements ParseCallback {
     private boolean danmakuEnabled;
     private boolean initTrack;
     private int retry;
+    /** 最近一次播放失敗的原因；開始播新的內容就清掉。 */
+    @Nullable
+    private PlaybackFailure failure;
     private int decode;
     /** 起播逾時的計時窗：每窗 {@link #timeoutWindow} 毫秒，窗內有收到 ≥100KB 就再等一窗。 */
     private long timeoutWindow;
@@ -95,11 +98,20 @@ public class PlayerManager implements ParseCallback {
         }
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger alive = new java.util.concurrent.atomic.AtomicInteger();
+    private boolean released;
+
     private static boolean isLowMemory() {
         return android.os.SystemClock.elapsedRealtime() < lowMemoryUntil;
     }
 
+    /** 目前還沒釋放的播放器數（實機壓力測試檢查有沒有留下來）。 */
+    public static int alive() {
+        return alive.get();
+    }
+
     public PlayerManager(Callback callback) {
+        alive.incrementAndGet();
         active = new java.lang.ref.WeakReference<>(this);
         this.callback = callback;
         this.decode = PlayerEngine.HARD;
@@ -113,6 +125,8 @@ public class PlayerManager implements ParseCallback {
     }
 
     public void release() {
+        if (!released) alive.decrementAndGet();
+        released = true;
         App.removeCallbacks(runnable);
         if (player != null) player.removeListener(listener);
         if (engine != null) engine.release();
@@ -514,6 +528,15 @@ public class PlayerManager implements ParseCallback {
         if (player.isCommandAvailable(Player.COMMAND_SET_AUDIO_OFFSET)) player.setAudioOffsetMs(offsetMs);
     }
 
+    @Nullable
+    public PlaybackFailure getFailure() {
+        return failure;
+    }
+
+    public void clearFailure() {
+        failure = null;
+    }
+
     public void reset() {
         App.removeCallbacks(runnable);
         retry = 0;
@@ -608,6 +631,7 @@ public class PlayerManager implements ParseCallback {
             App.post(runnable, timeoutWindow);
             return;
         }
+        failure = PlaybackFailure.TEMPORARY;
         callback.onError(ResUtil.getString(R.string.error_play_timeout));
         stop();
     }
@@ -646,6 +670,7 @@ public class PlayerManager implements ParseCallback {
     }
 
     public void start(PlaySpec spec, long timeout, long startPositionMs) {
+        this.failure = null;
         this.spec = spec;
         setMediaItem(timeout, startPositionMs);
     }
@@ -656,6 +681,7 @@ public class PlayerManager implements ParseCallback {
 
     public void parse(String key, Result result, boolean useParse, MediaMetadata metadata, long startPositionMs) {
         stopParse();
+        failure = null;
         pendingStartPositionMs = startPositionMs;
         spec = PlaySpec.fromParse(result, key, metadata);
         parseJob = ParseJob.create(this).start(result, useParse);
@@ -810,6 +836,7 @@ public class PlayerManager implements ParseCallback {
         @Override
         public void onPlayerError(@NonNull PlaybackException e) {
             if (spec == null) return;
+            failure = PlaybackFailure.from(e);
             PlayerEngine.ErrorAction action = engine.handleError(e);
             if (action != PlayerEngine.ErrorAction.RECOVERED) App.removeCallbacks(runnable);
             switch (action) {

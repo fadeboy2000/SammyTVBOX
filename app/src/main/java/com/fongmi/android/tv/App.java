@@ -258,7 +258,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
         com.fongmi.android.tv.utils.CloudLoginWatcher.start();
         // 站點視窗要疊在這個畫面上；剛建立的畫面要等系統加好視窗才有識別碼，所以排到這次處理之後
         post(() -> com.fongmi.android.tv.api.remote.SpiderRemote.site().showOn(activity()));
-        // 自主測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測
+        com.fongmi.android.tv.api.source.DeviceStress.onResumed(activity);
+        if (com.fongmi.android.tv.api.source.DeviceStress.isRunning()) return;
+        // 站點連線測試被站點中斷（App 被關掉、跳回首頁）：剛剛還在測，就自動接著測
         if (!(activity instanceof com.fongmi.android.tv.ui.activity.SelfTestActivity) && com.fongmi.android.tv.api.source.SelfTest.shouldResume()) {
             com.fongmi.android.tv.ui.activity.SelfTestActivity.startResume(activity);
         }
@@ -274,11 +276,13 @@ public class App extends Application implements Application.ActivityLifecycleCal
 
     @Override
     public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
+        com.fongmi.android.tv.utils.OpenPages.add(activity);
         com.fongmi.android.tv.utils.LifeTrace.activity(activity, savedInstanceState == null ? "created" : "created(restored)");
     }
 
     @Override
     public void onActivityDestroyed(@NonNull Activity activity) {
+        com.fongmi.android.tv.utils.OpenPages.remove(activity);
         com.fongmi.android.tv.utils.LifeTrace.activity(activity, "destroyed");
     }
 

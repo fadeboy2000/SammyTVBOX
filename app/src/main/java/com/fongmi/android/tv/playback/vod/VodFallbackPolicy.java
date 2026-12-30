@@ -293,12 +293,13 @@ class VodFallbackPolicy {
 
     /** 整條順序鏈都失敗、要把錯誤顯示給使用者：記一筆 E301（輕微，只計數，每天彙總）。 */
     private void giveUp(String msg) {
+        if (controller.scheduleStartRetry(msg)) return;
         try {
             com.fongmi.android.tv.utils.problem.ProblemLog.report(com.fongmi.android.tv.utils.problem.ErrorCode.VOD_ALL_FAILED, null,
                     "site", host.getSite() == null ? "" : host.getSite().getKey(), "vod", host.getVodName(), "msg", msg, "depotHops", String.valueOf(depotHops));
         } catch (Throwable ignored) {
         }
-        host.resetPlaybackForError(msg);
+        host.resetPlaybackForError(controller.finalErrorMessage(msg));
     }
 
     /**
@@ -358,6 +359,11 @@ class VodFallbackPolicy {
         if (seq <= lastAdvancedSeq) return;
         lastAdvancedSeq = seq;
         reason = msg == null || msg.isEmpty() ? ResUtil.getString(R.string.error_no_playable_line) : msg;
+        // 正在做起播失敗後的重試：直接排下一次（或結束），不要再把線路和站點全部找一遍
+        if (controller.isStartRetrying()) {
+            giveUp(reason);
+            return;
+        }
         if (!Setting.isAutoFallback() && !host.getSite().isIndex()) {
             // msg 为空 = 这个源压根没有可播的东西（详情空 / 没有线路），不是超时也不是网络问题，
             // 提示「连接超时」会把老人往错误的方向上引，所以要分开说。
@@ -368,6 +374,11 @@ class VodFallbackPolicy {
             return;
         }
         if (fallbackToNextLine()) return;
+        // 別的 App 送來的網址或檔案：沒有片名，拿網址去各站點搜尋一定找不到，只會讓人多等
+        if (isPushedAddress()) {
+            giveUp(reason);
+            return;
+        }
         addSiteFail();
         if (state.hasSources()) {
             nextSource();
@@ -376,6 +387,11 @@ class VodFallbackPolicy {
         // 找其他站點可能要二、三十秒，先說一聲，不要只有轉圈
         Notify.show(R.string.detail_switch_searching);
         search(host.getVodName());
+    }
+
+    private boolean isPushedAddress() {
+        String id = host.getVodId();
+        return com.fongmi.android.tv.api.SiteApi.PUSH.equals(host.getVodKey()) && (id.equals(host.getVodName()) || id.startsWith("file:") || id.startsWith("content:"));
     }
 
     /**

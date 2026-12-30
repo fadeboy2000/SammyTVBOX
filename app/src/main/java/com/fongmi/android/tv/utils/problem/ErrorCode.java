@@ -27,6 +27,9 @@ public final class ErrorCode {
     /** 新版本第一次開啟時傳一份報到（確認上傳正常、知道哪台裝了哪一版）。不是問題。 */
     public static final String HELLO = "E000";
 
+    /** 實機壓力測試的報告（使用者自己在設定裡跑的）。不是問題。 */
+    public static final String DEVICE_STRESS = "E002";
+
     // ---- E1xx 程式被關掉／閃退 -----------------------------------------------------------------
     /** 前景閃退（Java 錯誤，有出現錯誤畫面）。 */
     public static final String APP_CRASH = "E101";
@@ -75,6 +78,7 @@ public final class ErrorCode {
 
     static {
         add(HELLO, SEVERE, "新版本第一次開啟（報到，不是問題）");
+        add(DEVICE_STRESS, SEVERE, "實機壓力測試報告（不是問題）");
         add(APP_CRASH, SEVERE, "前景閃退");
         add(APP_CRASH_BACKGROUND, SEVERE, "待機或背景閃退");
         add(KILLED_MEMORY, SEVERE, "前景記憶體不足被關");

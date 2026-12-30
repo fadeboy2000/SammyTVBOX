@@ -32,7 +32,6 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Cache;
 import com.fongmi.android.tv.bean.Class;
-import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Filter;
 import com.fongmi.android.tv.bean.Func;
 import com.fongmi.android.tv.bean.History;
@@ -70,14 +69,13 @@ import com.fongmi.android.tv.ui.presenter.ProgressPresenter;
 import com.fongmi.android.tv.ui.presenter.VodPresenter;
 import com.fongmi.android.tv.utils.BootSession;
 import com.fongmi.android.tv.utils.Clock;
-import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.ExternalOpen;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.NetAwait;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.TouchGridAlign;
-import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.github.catvod.net.OkHttp;
 import com.google.common.collect.Lists;
@@ -811,18 +809,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     }
 
     private void checkAction(Intent intent) {
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
-            VideoActivity.push(this, intent.getStringExtra(Intent.EXTRA_TEXT));
-        } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
-            PermissionUtil.requestFile(this, allGranted -> checkType(intent));
-        }
-    }
-
-    private void checkType(Intent intent) {
-        if ("text/plain".equals(intent.getType()) || UrlUtil.path(intent.getData()).endsWith(".m3u")) {
-            FileChooser.getUri(intent, uri -> loadLive(UrlUtil.toLocalUrl(uri)));
-        } else {
-            FileChooser.getUri(intent, uri -> VideoActivity.file(this, uri));
+        if (ExternalOpen.isPending(intent)) {
+            ExternalOpen.handle(this, intent);
         }
     }
 
@@ -1842,16 +1830,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     @Override
     protected boolean autoRecreateOnSizeChange() {
         return false;
-    }
-
-    private void loadLive(String url) {
-        if (isFinishing() || isDestroyed()) return;
-        LiveConfig.load(Config.find(url, 1), new Callback() {
-            @Override
-            public void success() {
-                LiveActivity.start(getActivity());
-            }
-        });
     }
 
     /**
@@ -3176,7 +3154,17 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     }
 
     @Override
+    protected boolean handOver() {
+        return ExternalOpen.handOver(this);
+    }
+
+    @Override
     protected void onDestroy() {
+        // 轉交後立刻結束的多餘首頁：什麼都沒建立，也不能去收掉真正那個首頁還在用的東西
+        if (isHandedOver()) {
+            super.onDestroy();
+            return;
+        }
         // 使用者真正離開 App（首頁是任務根且正在結束）才換桌面圖示；開著的時候換會把任務整個收掉（見 UiStyle）
         if (isFinishing() && isTaskRoot()) com.fongmi.android.tv.utils.UiStyle.applyLauncher();
         if (mDecor != null) mDecor.release();

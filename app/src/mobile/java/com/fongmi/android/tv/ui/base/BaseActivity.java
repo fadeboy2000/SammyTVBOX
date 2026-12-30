@@ -32,6 +32,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     /** 本页创建时的图片尺寸档位：用于回前台时检测「图片尺寸是否已变」，变了就重建以应用新列数。 */
     private int sizeOnCreate;
 
+    private boolean handedOver;
+
     protected abstract ViewBinding getBinding();
 
     /**
@@ -42,11 +44,25 @@ public abstract class BaseActivity extends AppCompatActivity {
         return true;
     }
 
+    /** 多出來的頁面把工作轉交給已經在的那一頁，自己不建立畫面直接結束（首頁用，見 ExternalOpen）。 */
+    protected boolean handOver() {
+        return false;
+    }
+
+    protected boolean isHandedOver() {
+        return handedOver;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         enableEdgeToEdge();
         enableDynamicColor();
         super.onCreate(restoreDialogs() ? savedInstanceState : null);
+        if (savedInstanceState == null && handOver()) {
+            handedOver = true;
+            finish();
+            return;
+        }
         sizeOnCreate = PlayerSetting.getSize();
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);
@@ -172,7 +188,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        EventBus.getDefault().unregister(this);
+        if (!handedOver) EventBus.getDefault().unregister(this);
         super.onDestroy();
     }
 }

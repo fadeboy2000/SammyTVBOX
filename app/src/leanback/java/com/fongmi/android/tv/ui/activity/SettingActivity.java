@@ -189,6 +189,8 @@ public class SettingActivity extends BaseActivity implements ConfigListener, Liv
         mBinding.cloudAccount.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.CloudAccountActivity.start(this));
         mBinding.selfTest.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.SelfTestActivity.start(this));
         mBinding.selfTestReport.setOnClickListener(view -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.self_test_report).setMessage(com.fongmi.android.tv.api.source.SelfTest.reportText()).setPositiveButton(R.string.dialog_positive, null).show());
+        mBinding.deviceStress.setOnClickListener(view -> com.fongmi.android.tv.ui.activity.DeviceStressActivity.start(this));
+        mBinding.deviceStressReport.setOnClickListener(view -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.device_stress_report).setMessage(com.fongmi.android.tv.api.source.DeviceStress.reportText()).setPositiveButton(R.string.dialog_positive, null).show());
         mBinding.autoUpdate.setOnClickListener(view -> {
             com.fongmi.android.tv.update.AutoUpdate.toggle();
             mBinding.autoUpdateText.setText(com.fongmi.android.tv.setting.Setting.getSwitch(com.fongmi.android.tv.update.AutoUpdate.isOn()));
