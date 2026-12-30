@@ -2,7 +2,7 @@ name: Box5 Max b201 equal time HLS recovery control
 on:
   push:
     branches: ['lab/box5max-b201']
-    paths: ['tools/box5max/RECOVERY']
+    paths: ['tools/box5max/EQUAL_WAIT']
 permissions:
   contents: read
 concurrency:
