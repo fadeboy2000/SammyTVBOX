@@ -483,8 +483,16 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private ListRow mHistoryRow;
     /** 使用者按過遙控器了：之後「最近觀看」才載入好時，不再把焦點移上去。 */
     private boolean mKeyPressed;
-    /** 正在捲回最上面，等第 0 列（標題）排好版再決定焦點：0 = 沒有，1 = 只捲動，2 = 焦點也移到「最近觀看」。 */
-    private int mPendingTop;
+    /** 正在捲回最上面（見 {@link #scrollToTop}）：到這個時刻為止都會檢查位置；0 = 沒有在做。 */
+    private long mTopUntil;
+    /** 捲回最上面時焦點也要移到「最近觀看」。 */
+    private boolean mTopFocus;
+    /** 已經捲到位、選好影片列：之後除非列表又變動，不再捲動。 */
+    private boolean mTopSettled;
+    private final Runnable mTopTick = this::tickTop;
+    private static final long TOP_CHECK_MS = 3000L;
+    private static final long TOP_STEP_MS = 50L;
+    private long mResumedAt;
     /** 首頁現在是否在最前面（看片、設定時不是）。 */
     private boolean mResumed;
     /** {@link #mHomeTypes} 是哪個站點的分類。 */
@@ -771,9 +779,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 换源入口全站唯一 = 「设置 → 长辈设置 → 一键锁定」（ElderLockActivity，入口见 ElderSettingsActivity）。
         // ⛔ 2026-10-29（R99）：标题已退化为纯 MaterialTextView（CustomTitleView 整个类已删除），
         //   连「可注册点击」这个能力都不存在了 —— 标题从此只有展示职责。
-        mBinding.recycler.addOnLayoutChangeListener((v, l, t, rr, b, ol, ot, or, ob) -> {
-            if (mPendingTop != 0) v.post(this::finishTop);
-        });
         mBinding.recycler.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
@@ -1906,6 +1911,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             // 功能区还没绑上/还没有项时返回 false ⇒ 退回列表默认落点，至少保证遥控器有反应。
             if (!focusTopRow()) mBinding.recycler.requestFocus();
         }
+        // 側邊面板的風格焦點在面板上，列表另外捲回最上面，露出「最近觀看」
+        if (!mKeyPressed && hasHistoryRow() && mDecor.hasPanel()) scrollToTop();
         // ⚠ 2026-10-22 修「冷启动后焦点在功能区、但视角看不到最上方标题区域」：
         // requestFocus() 只保证「焦点项可见」，**不保证可视区从第 0 行开始**；
         // 内容行又是异步插入的（onContentResult → addAll），插入后重新布局还会再把标题挤出去。
@@ -1940,6 +1947,9 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
      * 捲回最上面。有「最近觀看」時第 0 列是不能停焦點的標題、第 1 列才是影片，要分兩步：
      * 先選第 0 列讓它排出來（列表才知道頂端在哪，否則會把影片列擺到畫面中間、上面空一大塊），
      * 排好後再選第 1 列（選在標題上的話，從按鈕按方向鍵進列表會找不到落點）。
+     *
+     * <p>開 App 和換風格時，紀錄、分類、影片是分批插進列表的，做一次不夠：後面插進來的列又會把它擠上去。
+     * 所以接下來 3 秒內持續檢查，跑掉就再捲一次；使用者一按遙控器就停。</p>
      */
     private void scrollToTop() {
         scrollToTop(false);
@@ -1948,24 +1958,47 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private void scrollToTop(boolean focus) {
         mBinding.recycler.scrollToPosition(0);
         if (!hasHistoryRow()) return;
-        mPendingTop = focus || mPendingTop == 2 ? 2 : 1;
-        mBinding.recycler.post(this::finishTop);
+        mTopFocus |= focus;
+        mTopSettled = false;
+        mTopUntil = SystemClock.elapsedRealtime() + TOP_CHECK_MS;
+        mBinding.recycler.removeCallbacks(mTopTick);
+        mBinding.recycler.post(mTopTick);
     }
 
-    /** {@link #scrollToTop} 的第二步；還沒排好就等下一次排版（見 initEvent 的 layout 監聽）。 */
-    private void finishTop() {
-        if (mPendingTop == 0 || isFinishing() || isDestroyed() || mBinding == null) return;
-        if (!hasHistoryRow()) {
-            mPendingTop = 0;
+    private void stopTop() {
+        mTopUntil = 0;
+        mTopFocus = false;
+        if (mBinding != null) mBinding.recycler.removeCallbacks(mTopTick);
+    }
+
+    private void tickTop() {
+        if (mTopUntil == 0 || isFinishing() || isDestroyed() || mBinding == null) return;
+        // 首頁不在最前面：不檢查，回來時 onResume 會接著做
+        if (!mResumed) return;
+        // 啟動畫面還沒收、列表看不到：時間不算
+        if (mBinding.progressLayout.isProgress()) mTopUntil = SystemClock.elapsedRealtime() + TOP_CHECK_MS;
+        else if (SystemClock.elapsedRealtime() > mTopUntil) {
+            stopTop();
             return;
+        } else stepTop();
+        mBinding.recycler.postDelayed(mTopTick, TOP_STEP_MS);
+    }
+
+    private void stepTop() {
+        RecyclerView recycler = mBinding.recycler;
+        if (!hasHistoryRow() || recycler.isComputingLayout() || recycler.isLayoutRequested() || recycler.hasPendingAdapterUpdates()) return;
+        int selected = mBinding.recycler.getSelectedPosition();
+        if (mTopSettled && selected == 1 && (!mTopFocus || isFocusIn(mHistoryRow))) return;
+        View header = recycler.getLayoutManager() == null ? null : recycler.getLayoutManager().findViewByPosition(0);
+        boolean top = header != null && header.getTop() >= 0 && header.getTop() <= recycler.getPaddingTop() + header.getHeight();
+        if (!top || findAttachedRow(mHistoryRow) == null) {
+            mTopSettled = false;
+            mBinding.recycler.scrollToPosition(0);
+        } else {
+            mTopSettled = true;
+            if (mTopFocus) focusRow(mHistoryRow);
+            else mBinding.recycler.scrollToPosition(1);
         }
-        if (mBinding.recycler.isLayoutRequested() || mBinding.recycler.isComputingLayout()) return;
-        RecyclerView.LayoutManager manager = mBinding.recycler.getLayoutManager();
-        if (manager == null || manager.findViewByPosition(0) == null || findAttachedRow(mHistoryRow) == null) return;
-        boolean focus = mPendingTop == 2;
-        mPendingTop = 0;
-        if (focus) focusRow(mHistoryRow);
-        else if (!isFocusInRecycler()) mBinding.recycler.scrollToPosition(1);
     }
 
     /** 回到最上面那一級：側邊面板的風格進面板；其他風格落「最近觀看」第一部，沒有紀錄才落功能按鈕。 */
@@ -2331,8 +2364,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             mAdapter.add(1, mHistoryRow = new ListRow(mHistoryAdapter));
         }
         mHistoryAdapter.setItems(items, new BaseDiffCallback<History>());
-        // 首頁不在最前面（正在看片）時才第一次出現這一列：回到首頁就停在最上面，不然它會藏在畫面上方
-        boolean back = need && !exist && !mResumed && isFocusInRecycler();
+        // 首頁不在最前面（正在看片）或剛回來時才第一次出現這一列：停在最上面，不然它會藏在畫面上方
+        boolean back = need && !exist && (!mResumed || SystemClock.elapsedRealtime() - mResumedAt < TOP_CHECK_MS);
         mBinding.recycler.post(() -> afterHistoryChanged(need, focused, back));
     }
 
@@ -2342,7 +2375,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 啟動畫面還沒收：進首頁時 setFocus 會處理
         if (mBinding.progressLayout.isProgress()) return;
         boolean start = shown && !mKeyPressed && !mDecor.hasPanel();
-        if (shown && (focused || back)) scrollToTop(true);
+        if (shown && (focused || back)) scrollToTop(focused || !mDecor.hasPanel() || isFocusInRecycler());
         else if (focused || start) focusTopRow();
         else if (shown && !isFocusInRecycler()) scrollToTop();
     }
@@ -2976,8 +3009,11 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) mKeyPressed = true;
-        // 使用者已經在移動了：不要再把焦點拉回最上面
-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() != KeyEvent.KEYCODE_BACK && mPendingTop == 2) mPendingTop = 1;
+        // 使用者已經在操作了：不要再捲動或移焦點；選在標題上會讓方向鍵進不了列表，改選影片列
+        if (event.getAction() == KeyEvent.ACTION_DOWN && mTopUntil != 0) {
+            stopTop();
+            if (hasHistoryRow() && !isFocusInRecycler() && mBinding.recycler.getSelectedPosition() == 0) mBinding.recycler.scrollToPosition(1);
+        }
         // 復古電視／電影院：影片區和側邊按鈕面板之間的方向鍵
         if (mDecor != null && mDecor.dispatchKey(event)) return true;
         // 2026-10-17：菜单键 = 打开「筛选」弹窗（复刻手机端首页的筛选能力）。
@@ -3011,6 +3047,12 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     protected void onResume() {
         super.onResume();
         mResumed = true;
+        mResumedAt = SystemClock.elapsedRealtime();
+        if (mTopUntil != 0) {
+            mTopUntil = mResumedAt + TOP_CHECK_MS;
+            mBinding.recycler.removeCallbacks(mTopTick);
+            mBinding.recycler.post(mTopTick);
+        }
         // 換介面風格會重建首頁，但不會再有紀錄更新的通知：回到首頁時補讀一次（內容沒變就不動畫面）
         getHistory();
         // 自動更新：回到首頁時檢查新版，下載好就跳出安裝（看片時不打斷）
