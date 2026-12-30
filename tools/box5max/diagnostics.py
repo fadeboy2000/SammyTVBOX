@@ -30,7 +30,7 @@ def picker(alt):
   for i,label in enumerate(station.NAMES[alt]):
    if label.lower() in v.get('text','').lower():labels[i]=v
  return labels,flags
-def navigate(ram,preload=None):
+def navigate(ram,preload=None,select=None):
  layer.start(ram,'sitepick',7)
  assert 'Success' in L.adb('install','-r','probe.apk')
  L.report['events']=[]
@@ -54,7 +54,8 @@ def navigate(ram,preload=None):
    labels,flags=picker(alt)
    hit=desired in labels
    stats=STATS.copy()
-   if hit:L.tap(labels[desired])
+   if select:select(alt,desired,i,labels)
+   elif hit:L.tap(labels[desired])
    else:
     for _ in range(3):L.key(19)
     for _ in range(desired):L.key(20)
@@ -63,6 +64,7 @@ def navigate(ram,preload=None):
    post=saved(alt)
    delta=[STATS[target+'/'+str(k)]-stats[target+'/'+str(k)] for k in range(3)]
    row=dict(depot=target,target=desired,pre=pre,post=post,labels=sorted(labels),widgets=flags,requests=delta,tap=hit)
+   if select:row.update(tap=False,method='accessibility' if hit and i%2 else 'dpad')
    row['verified']=pre>=0 and post==desired and pre!=post and delta[desired]>0
    if not row['verified']:L.report['flags'].append('check_'+target+str(i))
    rounds.append(row);L.save()
