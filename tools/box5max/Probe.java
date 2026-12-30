@@ -55,12 +55,27 @@ public class Probe extends Instrumentation {
     boolean ok=click("player");SystemClock.sleep(600);
     out.putBoolean("acted",ok && click(action.substring(4)));
    }
+  }else if(action.startsWith("pick")){
+   String name="txt"+action.substring(4);
+   boolean ok=click(name);
+   if(!ok){
+    key(19);key(19);
+    for(int i=0;i<3&&!ok;i++){
+     ok=click(name);
+     if(!ok && i<2)key(20);
+    }
+   }
+   out.putBoolean("acted",ok);
   }else if(action.equals("type")){
    AccessibilityNodeInfo a=node("keyword");
    if(a==null)return;
    a.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
    Bundle b=new Bundle();b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"Lab");
-   out.putBoolean("acted",a.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,b));SystemClock.sleep(300);if(!a.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId()))key(66);
+   out.putBoolean("acted",a.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,b));SystemClock.sleep(300);AccessibilityNodeInfo grid=node("keyboard");
+   if(grid!=null && grid.getChildCount()>=6){
+    AccessibilityNodeInfo search=grid.getChild(4);
+    out.putBoolean("submit",search!=null && search.performAction(AccessibilityNodeInfo.ACTION_CLICK));
+   }
   }else out.putBoolean("acted",click(action));
  }
  public void onStart(){

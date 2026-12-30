@@ -53,9 +53,11 @@ def main(mode,ram):
  while time.monotonic()-start<1200:
   time.sleep(5)
   if not pid or pid!=L.sh('pidof '+L.pkg):
-   end=parse(L.sh('tail -n 1 '+path))
-   if mode=='search' and end and end[0].get('ev')=='kill' and L.report['scripted_kills']<8:
-    L.report['scripted_kills']+=1;L.launch();time.sleep(4);pid=L.sh('pidof '+L.pkg);continue
+   end=parse(L.sh('tail -n 5000 '+path))
+   if mode=='search' and sum(t.get('ev')=='kill' for t in end)>L.report['scripted_kills'] and L.report['scripted_kills']<8:
+    L.report['scripted_kills']+=1;time.sleep(5)
+    if not L.sh('pidof '+L.pkg):L.launch()
+    time.sleep(5);pid=L.sh('pidof '+L.pkg);continue
    reason='process_changed';break
   new=L.sh('stat -c %s '+path+' 2>/dev/null')
   if size!=new:size=new;last=time.monotonic()
@@ -71,6 +73,8 @@ def main(mode,ram):
  L.sh("setprop debug.sammytv.stress ''")
  rows=parse(L.adb('exec-out','tail','-n','5000',path,timeout=40))
  L.report['driver_errors']=[[t for t in ['SearchStress.run','search.json','EACCES','Permission denied','NoSuchFileException','FileNotFoundException','SecurityException','NullPointerException','JsonSyntaxException','IOException','IllegalStateException'] if t in str(r.get('msg',''))] for r in rows if r.get('ev')=='error']
+ L.report['kill_marks']=sum(t.get('ev')=='kill' for t in rows)
+ L.report['recoveries']=[dict(returned=t.get('page')=='CollectActivity',backMs=t.get('backMs'),issues=len(t.get('issues',[]))) for t in rows if t.get('kind')=='killed' and t.get('ev')=='end']
  counts=soak.assess_rows(mode,rows)
  rounds=[safe(r) for r in rows if r.get('ev')=='end']
  L.report.update(seed=201,reason=reason,driver_s=round(time.monotonic()-start),counts=counts,rounds=rounds,

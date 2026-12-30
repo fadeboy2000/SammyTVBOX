@@ -6,6 +6,7 @@ from urllib.parse import urlsplit,parse_qs
 ROOT='http://10.0.2.2:8766'
 MEDIA=['v264.mp4','v265.mp4','index.m3u8']
 STATS=collections.Counter()
+NAMES=[['Maple','Cedar','Willow'],['Birch','Aspen','Spruce']]
 class Lab(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_HEAD(self):self.do_GET()
@@ -18,6 +19,9 @@ class Lab(BaseHTTPRequestHandler):
    if path=='alt.json':
     STATS['alt']+=1
     for i,site in enumerate(data['sites']):site.update(name='Oak'+str(i),key='Oak'+str(i),api=ROOT+'/oak/'+str(i))
+   for i,site in enumerate(data['sites']):
+    label=NAMES[int(path=='alt.json')][i]
+    site.update(name=label,key=label)
   elif path=='channels.m3u':
    STATS['playlist']+=1
    b=('#EXTM3U\n'+''.join('#EXTINF:-1 group-title="Lab",Channel '+str(i)+'\n'+ROOT+'/'+key+'\n' for i,key in enumerate(MEDIA))).encode()

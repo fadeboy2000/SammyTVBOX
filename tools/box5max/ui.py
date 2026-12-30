@@ -6,7 +6,7 @@ import layer,station,run as L
 from station import STATS,ROOT
 def act(op):
  s=L.adb('shell','am','instrument','-w','-e','op',op,'lab.screentest/.Probe',timeout=22)
- row=dict(re.findall(r'INSTRUMENTATION_RESULT: (ran|acted|dec|eng)=(true|false|soft|hard|unknown|exo|mpv)',s))
+ row=dict(re.findall(r'INSTRUMENTATION_RESULT: (ran|acted|dec|eng|submit)=(true|false|soft|hard|unknown|exo|mpv)',s))
  row.update(s=L.now(),op=op)
  L.report['events'].append(row);L.save();print(row,flush=True)
  if row.get('ran')!='true':L.report['flags'].append('probe_failure')
@@ -47,7 +47,7 @@ def switch():
   rounds.append(row)
   for k in (1,2,0):
    pre=STATS[target+'/'+str(k)]
-   act('switchSite');time.sleep(.6);site=act(('txtOak' if alt else 'txtLab')+str(k))
+   act('switchSite');time.sleep(.6);site=act('pick'+station.NAMES[alt][k])
    time.sleep(3)
    row['site'+str(k)]=STATS[target+'/'+str(k)]-pre if site.get('acted')=='true' else -1
    if site.get('acted')!='true':L.key(4);time.sleep(1)
@@ -59,9 +59,10 @@ def switch():
   row['results']=L.focus()=='CollectActivity'
   if not row['results'] or not row['search_requests']:L.report['flags'].append('verify_search_'+str(i))
   before=STATS['detail']
-  act('txtLab_1');time.sleep(6)
+  act('txtLab_1');time.sleep(7)
+  row['from_results']=L.focus()=='VideoActivity' and row['results']
   if L.focus()!='VideoActivity':
-   home();act('txtLab_1');time.sleep(6)
+   home();act('txtLab_1');time.sleep(7)
   row['detail']=STATS['detail']-before
   row['moving']=L.visual('vod'+str(i))['pattern_motion']
   if L.focus()=='VideoActivity':
