@@ -457,6 +457,7 @@ if [ "$FLAVOR" = "leanback" ]; then
     key KEYCODE_BACK
     sleep 3
     # 截圖用海報模式（按鈕寫「海報模式」代表現在是純文字列表）
+    adb exec-out screencap -p > "$OUT/05-style$n-return.png"
     if tap_text '海報模式' "poster-$n"; then
       sleep 2
       adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
