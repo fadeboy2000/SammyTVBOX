@@ -1931,6 +1931,7 @@
     </string-array>
 
     <string name="history_switch_depot">正在切換到這部片原本的倉口…</string>
+    <string name="error_play_lost">連線中斷</string>
     <string name="play_start_retry">%1$d 秒後自動再試（第 %2$d／%3$d 次），按確定鍵立刻再試</string>
     <string name="play_start_retry_key">按確定鍵或播放鍵可以再試一次</string>
     <string name="open_nothing">收到的內容裡沒有可以播放的影片或網址</string>
@@ -2038,6 +2039,7 @@
     <string name="device_stress_busy">站點連線測試正在進行，等它結束或先停止，再開始實機壓力測試。</string>
     <string name="device_stress_leave">按上下鍵看報告，按返回離開。之後可以在「設定 → 實機壓力測試報告」再看一次。</string>
     <string name="device_stress_reason_leave">離開了程式</string>
+    <string name="device_stress_reason_dark">螢幕關掉了（待機）</string>
     <string name="device_stress_reason_killed">測試途中程式被關掉</string>
     <string name="device_stress_report">實機壓力測試報告</string>
     <string name="device_stress_report_none">還沒有跑過實機壓力測試。</string>

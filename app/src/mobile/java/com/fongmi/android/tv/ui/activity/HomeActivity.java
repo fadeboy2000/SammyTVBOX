@@ -204,6 +204,11 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         super.onNewIntent(intent);
         // 首页是 singleTop：实例被复用时 getIntent() 会一直停在「创建那一刻」的那份，必须同步过来。
         setIntent(intent);
+        // 正在結束的多餘首頁又收到下一部（很快連送好幾次）：它沒有畫面，一樣轉交給真正的首頁
+        if (isHandedOver()) {
+            handOver();
+            return;
+        }
         // 回退标记必须在这里消费掉：实例复用不会走 checkBootDirect，留着的标记会污染下一次真正冷启动。
         boolean backHome = consumeBackHome() || intent.getBooleanExtra(EXTRA_BACK_HOME, false);
         consumeInternalRecreate();

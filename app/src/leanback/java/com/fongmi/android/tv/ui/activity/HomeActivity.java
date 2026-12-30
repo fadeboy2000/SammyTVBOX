@@ -609,6 +609,11 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // 首页是 singleTop：实例被复用时 getIntent() 会一直停在「创建那一刻」的那份，
         // 必须同步过来，否则后面所有基于 getIntent() 的判断（含开机直达）都在拿旧数据。
         setIntent(intent);
+        // 正在結束的多餘首頁又收到下一部（很快連送好幾次）：它沒有畫面，一樣轉交給真正的首頁
+        if (isHandedOver()) {
+            handOver();
+            return;
+        }
         // R124：开机会话期间系统可能重复投递 HOME 意图（部分 ROM 开机时会多次 resolve 桌面）。
         //   那不是「用户按了主页键」：不能因此把场景降成 WARM_HOME，更不能把进行中的续播清掉。
         //   ⚠ 默认桌面形态下「系统开机投递的 HOME」与「用户按主页键投递的 HOME」在 intent 上完全一样，

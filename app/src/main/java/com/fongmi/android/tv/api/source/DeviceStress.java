@@ -245,6 +245,21 @@ public final class DeviceStress {
         return true;
     }
 
+    /** 模擬器驗證：先載入測試倉口、放一部片（讓「最近看過的影片」有東西），再開始。背景執行緒呼叫。 */
+    public static void prepareCi(String url) {
+        try {
+            if (url.isEmpty()) return;
+            android.util.Log.i("DeviceStress", "ci depot " + load(url, "CI"));
+            Site site = VodConfig.get().getHome();
+            com.fongmi.android.tv.bean.Vod vod = SiteApi.homeContent(site).getList().get(0);
+            StressTest.open(StressTest.intent(VIDEO).putExtra("key", site.getKey()).putExtra("id", vod.getId()).putExtra("name", vod.getName()));
+            SystemClock.sleep(20_000);
+            closeVideo();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
     public static void stop(String reason) {
         if (!running.get() || stop) return;
         stopReason = reason;
@@ -344,6 +359,7 @@ public final class DeviceStress {
         Listener target = listener;
         App.post(() -> {
             hideBanner(App.activity());
+            releaseBack();
             if (target != null) target.onFinish(text);
         });
     }
@@ -359,11 +375,12 @@ public final class DeviceStress {
         long end = SystemClock.elapsedRealtime() + ms;
         do {
             check();
-            boolean away = !standby && !ci && App.activity() == null && MemoryWatch.isInteractive();
+            boolean dark = !MemoryWatch.isInteractive();
+            boolean away = !standby && !ci && (dark || App.activity() == null);
             if (!away) awaySince = 0;
             else if (awaySince == 0) awaySince = SystemClock.elapsedRealtime();
             else if (SystemClock.elapsedRealtime() - awaySince > 30_000) {
-                stop(ResUtil.getString(R.string.device_stress_reason_leave));
+                stop(ResUtil.getString(dark ? R.string.device_stress_reason_dark : R.string.device_stress_reason_leave));
                 throw new Stopped();
             }
             SystemClock.sleep(Math.max(1, Math.min(200, end - SystemClock.elapsedRealtime())));
@@ -479,6 +496,8 @@ public final class DeviceStress {
         }
         long first = PlayStats.firstFrameAt == 0 ? -1 : PlayStats.firstFrameAt - openedAt;
         if (!hard) {
+            // EXO 要打開「影片優先用軟體解碼」才會真的換成軟體解碼器，測完還原
+            DecodeSetting.putVideoPrefer(true);
             StressTest.onMain(() -> {
                 PlayerManager player = player();
                 if (player != null) player.toggleDecode();
@@ -490,6 +509,7 @@ public final class DeviceStress {
                 return;
             }
         }
+        DecodeSetting.putVideoPrefer(state.get("videoPrefer").getAsBoolean());
         int dropped = PlayStats.dropped, underruns = PlayStats.underruns;
         long cpu = Process.getElapsedCpuTime();
         long time = SystemClock.elapsedRealtime();
@@ -503,8 +523,15 @@ public final class DeviceStress {
                 (Process.getElapsedCpuTime() - cpu) * 100 / Math.max(1, wall) / Runtime.getRuntime().availableProcessors(), mainPss() >> 10, moving == null ? "畫面讀不到" : moving ? "畫面有在動" : "畫面沒有變化");
         if (watch.engineLost(engine)) stage.bad("%s（實際變成 %s）", text, label(watch.engine));
         else if (watch.played < wall * 8 / 10 || Boolean.FALSE.equals(moving)) stage.bad("%s", text);
+        else if (isSoftware(PlayStats.decoder) == hard) stage.skip("%s，但實際用的是%s體解碼器", text, hard ? "軟" : "硬");
         else stage.line("%s", text);
         closeVideo();
+    }
+
+    private static boolean isSoftware(String decoder) {
+        if (decoder.startsWith("MPV ")) return decoder.endsWith("軟解");
+        for (String mime : new String[]{"video/avc", "video/hevc"}) if (hardware(mime).contains(decoder + "（")) return false;
+        return !decoder.isEmpty();
     }
 
     // ---- 4 進出 ---------------------------------------------------------------------------------
@@ -522,7 +549,8 @@ public final class DeviceStress {
             nap(1500);
             closeVideo();
             if (OpenPages.alive(VIDEO) > 0) stuck++;
-            if (i == Math.min(4, plan.opens / 3)) before = mainPss();
+            // 前面幾次在載入播放器和字型，記憶體本來就會增加；跑過三分之一再開始比
+            if (i == plan.opens / 3) before = mainPss();
         }
         nap(3000);
         System.gc();
@@ -619,9 +647,11 @@ public final class DeviceStress {
         launch("hd", engine, 120);
         nap(10_000);
         int hits = StressMedia.failed();
-        judge(stage, name, hits, 10);
+        judge(stage, name, hits, 10, 0);
         closeVideo();
     }
+
+    private static final long FAULT_AT = 120 * 60_000L;
 
     private static void playFault(Stage stage, int engine, Fault fault, String title) throws Exception {
         String name = label(engine) + " " + title;
@@ -635,21 +665,23 @@ public final class DeviceStress {
         StressMedia.setFault(fault);
         // 播放器會先下載一大段放著，跳到還沒下載的地方才會真的碰到故障
         StressTest.onMain(() -> {
-            if (player() != null) player().seekTo(120 * 60_000L);
+            if (player() != null) player().seekTo(FAULT_AT);
             return null;
         });
         nap(12_000);
-        judge(stage, name, StressMedia.failed(), 12);
+        judge(stage, name, StressMedia.failed(), 12, FAULT_AT);
         closeVideo();
     }
 
     /** 恢復正常後，看它能不能自己接回來（不按任何鍵）。 */
-    private static void judge(Stage stage, String name, int hits, int seconds) throws Exception {
+    private static void judge(Stage stage, String name, int hits, int seconds, long target) throws Exception {
         StressMedia.setFault(Fault.NONE);
         long time = SystemClock.elapsedRealtime();
         boolean ok = waitPlaying(75_000);
         long took = SystemClock.elapsedRealtime() - time;
+        long away = (position() - target) / 1000 - seconds - took / 1000;
         if (hits == 0) stage.skip("%s：故障沒有真的碰到", name);
+        else if (ok && Math.abs(away) > 30) stage.bad("%s %d 秒：恢復後有接著播，但位置差了 %d 秒", name, seconds, away);
         else if (ok) stage.line("%s %d 秒（擋掉 %d 個請求）：恢復後 %.1f 秒自己接著播", name, seconds, hits, took / 1000f);
         else stage.bad("%s %d 秒（擋掉 %d 個請求）：恢復後 75 秒還是不動（%s）", name, seconds, hits, playerState());
     }
@@ -699,7 +731,8 @@ public final class DeviceStress {
     private static void depots(Stage stage) throws Exception {
         sites(stage);
         List<String[]> items = SelfTest.depots();
-        String current = VodConfig.getUrl();
+        String current = VodConfig.getUrl() == null ? "" : VodConfig.getUrl();
+        if (ci) items.add(new String[]{current + "?b=1", "CI 2"});
         items.removeIf(item -> item[0].equals(current));
         if (items.isEmpty()) stage.skip("沒有其他可用的倉口可以切換");
         int ok = 0, total = Math.min(plan.depots, items.size());
@@ -1218,6 +1251,7 @@ public final class DeviceStress {
         state.addProperty("engine", PlayerSetting.getEngine());
         state.addProperty("render", PlayerSetting.getRender());
         state.addProperty("tunnel", DecodeSetting.isTunnel());
+        state.addProperty("videoPrefer", DecodeSetting.isVideoPrefer());
         Config config = VodConfig.get().getConfig();
         state.addProperty("depot", config.getUrl() == null ? "" : config.getUrl());
         state.addProperty("depotName", config.getName() == null ? "" : config.getName());
@@ -1230,6 +1264,7 @@ public final class DeviceStress {
             PlayerSetting.putEngine(saved.get("engine").getAsInt());
             PlayerSetting.putRender(saved.get("render").getAsInt());
             DecodeSetting.putTunnel(saved.get("tunnel").getAsBoolean());
+            DecodeSetting.putVideoPrefer(saved.get("videoPrefer").getAsBoolean());
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -1495,6 +1530,7 @@ public final class DeviceStress {
         }
         showBanner(activity);
         Window window = activity.getWindow();
+        catchBack(activity);
         if (!(window.getCallback() instanceof Keys)) window.setCallback(new Keys(window.getCallback()));
     }
 
@@ -1516,6 +1552,22 @@ public final class DeviceStress {
             root.addView(view, params);
         }
         view.setText(ResUtil.getString(R.string.device_stress_banner, progress));
+    }
+
+    /** Android 13 以上的返回鍵不一定會經過按鍵分派（小米盒子 5 Max 是 Android 14），另外攔。主執行緒。 */
+    private static final Map<Activity, Runnable> backs = new java.util.WeakHashMap<>();
+
+    public static void catchBack(Activity activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !running.get() || backs.containsKey(activity)) return;
+        android.window.OnBackInvokedCallback callback = () -> stop(ResUtil.getString(R.string.self_test_reason_key, "BACK"));
+        android.window.OnBackInvokedDispatcher dispatcher = activity.getOnBackInvokedDispatcher();
+        dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback);
+        backs.put(activity, () -> dispatcher.unregisterOnBackInvokedCallback(callback));
+    }
+
+    private static void releaseBack() {
+        for (Runnable release : new ArrayList<>(backs.values())) release.run();
+        backs.clear();
     }
 
     private static void hideBanner(Activity activity) {

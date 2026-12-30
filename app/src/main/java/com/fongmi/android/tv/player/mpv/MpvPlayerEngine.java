@@ -21,6 +21,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     private final MpvPlayer player;
     private final Runnable videoOutput;
     private PlaySpec spec;
+    private java.util.function.LongConsumer lost;
 
     public MpvPlayerEngine(int decode, Player.Listener listener) {
         this.player = MpvUtil.buildPlayer(decode, listener);
@@ -59,6 +60,7 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     @Override
     public void release() {
         MpvReads.clearVideoOutputListener(videoOutput);
+        MpvReads.clearLostListener(lost);
         App.removeCallbacks(videoOutput);
         player.removeListener(this);
         player.setAudioOutputListener(null);
@@ -114,6 +116,16 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     @Override
     public String getErrorMessage(PlaybackException e) {
         return provider.get(e);
+    }
+
+    @Override
+    public boolean hadNetworkTrouble() {
+        return MpvReads.hadNetworkTrouble();
+    }
+
+    @Override
+    public void setLostListener(java.util.function.LongConsumer listener) {
+        MpvReads.setLostListener(lost = listener);
     }
 
     @Override

@@ -16,6 +16,7 @@ adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 adb shell setprop debug.sammytv.noauto 1
+adb shell pm disable-user --user 0 com.google.android.apps.messaging >/dev/null 2>&1
 adb logcat -G 8M
 adb logcat -v threadtime 2>/dev/null | gzip > "$OUT/logcat.txt.gz" &
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
@@ -61,9 +62,11 @@ if [ "$MODE" = open ]; then
   exit 0
 fi
 
+python3 scripts/ci_mock_api.py > "$OUT/mock.log" 2>&1 &
 device; sleep 5; shot 01-menu; key KEYCODE_BACK
 adb shell am start -n "$PKG/.ui.activity.SettingActivity" >/dev/null 2>&1; sleep 2; shot 02-setting
 settings=$(prefs); before=$(main)
+adb shell setprop debug.sammytv.depot http://10.0.2.2:8765/config.json
 adb shell setprop debug.sammytv.device CI; device
 sleep 40; shot 03-running
 for i in $(seq 200); do
@@ -92,7 +95,7 @@ if [ "$FLAVOR" = leanback ]; then
   hard_key 158; sleep 3; shot 09-stopping
   expect "按實體按鍵會停" 'wait_done 20'
   sleep 3; shot 10-stopped; report device_stress_report.txt | tee "$OUT/report-stopped.txt"
-  expect "報告寫了停止原因" 'grep -q 遙控器按鍵 "$OUT/report-stopped.txt"'
+  expect "報告寫了停止原因" 'grep -q "遙控器按鍵（BACK" "$OUT/report-stopped.txt"'
 fi
 
 # 測到一半程式被關掉

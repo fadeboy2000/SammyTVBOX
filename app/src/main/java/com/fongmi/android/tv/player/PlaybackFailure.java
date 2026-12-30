@@ -19,10 +19,16 @@ import java.util.TimeZone;
  *
  * @param recoverable  值得等一下再試；格式不支援、檔案不存在、沒有權限不算
  * @param retryAfterMs 伺服器要求的等待時間（Retry-After），沒有就是 0
+ * @param positionMs   應該接著播的位置；播放器自己的位置還能用時是 0
  */
-public record PlaybackFailure(boolean recoverable, long retryAfterMs) {
+public record PlaybackFailure(boolean recoverable, long retryAfterMs, long positionMs) {
 
-    public static final PlaybackFailure TEMPORARY = new PlaybackFailure(true, 0);
+    public static final PlaybackFailure TEMPORARY = new PlaybackFailure(true, 0, 0);
+
+    /** 播放器跳過一大段沒下載到的內容（見 MpvReads）：要回到跳過之前的位置。 */
+    static PlaybackFailure lostAt(long positionMs) {
+        return new PlaybackFailure(true, 0, positionMs);
+    }
 
     @NonNull
     static PlaybackFailure from(PlaybackException error) {
@@ -32,12 +38,12 @@ public record PlaybackFailure(boolean recoverable, long retryAfterMs) {
         return new PlaybackFailure(switch (error.errorCode) {
             case PlaybackException.ERROR_CODE_IO_UNSPECIFIED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT, PlaybackException.ERROR_CODE_TIMEOUT -> true;
             default -> false;
-        }, 0);
+        }, 0, 0);
     }
 
     static PlaybackFailure fromHttp(int code, @Nullable Map<String, List<String>> headers) {
         boolean recoverable = code == 408 || code == 425 || code == 429 || code >= 500;
-        return new PlaybackFailure(recoverable, recoverable ? retryAfter(headers) : 0);
+        return new PlaybackFailure(recoverable, recoverable ? retryAfter(headers) : 0, 0);
     }
 
     private static long retryAfter(@Nullable Map<String, List<String>> headers) {

@@ -76,6 +76,7 @@ public class VodPlaybackController {
     private long bufferRxBytes;
     private int bufferTicks;
     private int reconnects;
+    private long lostAt;
     private long reconnectWindowStart;
     /** 開播後重看畫質的時間點：自適應串流常常先從低畫質開始，一次 8 秒就判死會誤換。 */
     private static final long[] QUALITY_RECHECK_MS = {12000L, 20000L};
@@ -487,6 +488,7 @@ public class VodPlaybackController {
 
     /** 播放器回報錯誤（onError）。已經看到畫面後才斷：先原地重連，見 {@link #MAX_RECONNECTS}。 */
     public void playbackError(String msg) {
+        restoreLostPosition();
         if (started && tryReconnect()) return;
         if (!started) recordLineFailure();
         startRetry.record(host.getPlaybackFailure());
@@ -496,6 +498,19 @@ public class VodPlaybackController {
     /** 最愛線路起播失敗（畫質太低、播到一半斷線不算），長期都失敗時由 Favorites 移除。 */
     private void recordLineFailure() {
         if (state.hasFlags()) Favorites.lineFail(host.getSite(), state.getFlag());
+    }
+
+    /** 剛剛才因為跳過一大段而重新連線：播放器晚到的「播完了」不算數。 */
+    private boolean lostNow() {
+        return lostAt > 0 && android.os.SystemClock.elapsedRealtime() - lostAt < 3000;
+    }
+
+    /** 斷線時播放器跳過了一大段：觀看位置改回跳過之前。 */
+    private void restoreLostPosition() {
+        com.fongmi.android.tv.player.PlaybackFailure failure = host.getPlaybackFailure();
+        if (failure == null || failure.positionMs() <= 0 || host.isLivePlayback()) return;
+        lostAt = android.os.SystemClock.elapsedRealtime();
+        if (state.getHistory() != null) state.getHistory().setPosition(failure.positionMs());
     }
 
     private void resetReconnects() {
@@ -518,7 +533,7 @@ public class VodPlaybackController {
         reconnects++;
         App.removeCallbacks(qualityCheck);
         // 位置：onTimeChanged 每秒寫進 history，斷線後 player 位置可能已歸零，所以只在有效時補寫
-        long position = host.getPlayerPosition();
+        long position = lostNow() ? 0 : host.getPlayerPosition();
         History history = state.getHistory();
         if (history != null && position > 0 && !host.isLivePlayback()) history.setPosition(position);
         com.fongmi.android.tv.utils.Notify.show(R.string.play_reconnect);
@@ -543,6 +558,7 @@ public class VodPlaybackController {
     }
 
     public void playbackEnded() {
+        if (lostNow()) return;
         nextEpisode(true);
     }
 

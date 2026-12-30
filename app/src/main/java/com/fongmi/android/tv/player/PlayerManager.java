@@ -122,6 +122,14 @@ public class PlayerManager implements ParseCallback {
         this.danmakuConfig = DanmakuSetting.getConfig();
         this.danmakuEnabled = DanmakuSetting.isEnabled();
         this.player = engine.getPlayer();
+        this.engine.setLostListener(this::onLost);
+    }
+
+    /** MPV 斷線時跳過了一大段：不能當成播完，回到跳過之前的位置重新連線。直播沒有「之前的位置」，不處理。 */
+    private void onLost(long positionMs) {
+        if (spec == null || isReleased() || !isVod()) return;
+        failure = PlaybackFailure.lostAt(Math.max(1, positionMs));
+        callback.onError(ResUtil.getString(R.string.error_play_lost));
     }
 
     public void release() {
@@ -654,6 +662,7 @@ public class PlayerManager implements ParseCallback {
         PlayerEngine old = engine;
         player.removeListener(listener);
         engine = PlayerEngineFactory.create(decode, spec, listener);
+        engine.setLostListener(this::onLost);
         setPlayer(engine.getPlayer());
         old.release();
     }
@@ -837,6 +846,7 @@ public class PlayerManager implements ParseCallback {
         public void onPlayerError(@NonNull PlaybackException e) {
             if (spec == null) return;
             failure = PlaybackFailure.from(e);
+            if (!failure.recoverable() && engine.hadNetworkTrouble()) failure = PlaybackFailure.TEMPORARY;
             PlayerEngine.ErrorAction action = engine.handleError(e);
             if (action != PlayerEngine.ErrorAction.RECOVERED) App.removeCallbacks(runnable);
             switch (action) {

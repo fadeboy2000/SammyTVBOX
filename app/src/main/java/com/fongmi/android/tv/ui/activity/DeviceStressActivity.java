@@ -14,10 +14,12 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.DeviceStress;
 import com.fongmi.android.tv.api.source.DeviceStress.Plan;
 import com.fongmi.android.tv.api.source.SelfTest;
+import com.fongmi.android.tv.utils.Util;
 
 /**
  * 實機壓力測試畫面（設定 → 實機壓力測試）：選測試長度 → 測試中 → 報告。
@@ -55,8 +57,15 @@ public class DeviceStressActivity extends Activity implements DeviceStress.Liste
         scroll.addView(list);
         setContentView(scroll);
         if (DeviceStress.isRunning()) showRunning(DeviceStress.progress());
-        else if (isCi() && DeviceStress.start(Plan.CI, this)) showRunning("");
-        else showMenu();
+        else if ("CI".equals(property("debug.sammytv.device"))) {
+            showText("CI");
+            new Thread(() -> {
+                DeviceStress.prepareCi(property("debug.sammytv.depot"));
+                App.post(() -> {
+                    if (DeviceStress.start(Plan.CI, this)) showRunning("");
+                });
+            }, "DeviceStressCi").start();
+        } else showMenu();
     }
 
     @Override
@@ -85,6 +94,7 @@ public class DeviceStressActivity extends Activity implements DeviceStress.Liste
             int pad = dp(14);
             item.setPadding(pad, pad, pad, pad);
             item.setFocusable(true);
+            item.setFocusableInTouchMode(Util.isLeanback());
             item.setClickable(true);
             item.setBackground(shape(false));
             item.setOnFocusChangeListener((view, focus) -> view.setBackground(shape(focus)));
@@ -102,6 +112,7 @@ public class DeviceStressActivity extends Activity implements DeviceStress.Liste
 
     private void showRunning(String text) {
         showText(getString(R.string.device_stress_banner, text));
+        DeviceStress.catchBack(this);
     }
 
     private void showText(String text) {
@@ -159,11 +170,11 @@ public class DeviceStressActivity extends Activity implements DeviceStress.Liste
         return true;
     }
 
-    private static boolean isCi() {
+    private static String property(String name) {
         try {
-            return "CI".equals(Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, "debug.sammytv.device"));
+            return String.valueOf(Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, name));
         } catch (Throwable e) {
-            return false;
+            return "";
         }
     }
 }

@@ -48,6 +48,15 @@ public interface PlayerEngine {
 
     ErrorAction handleError(PlaybackException e);
 
+    /** 這次失敗前有沒有連線問題（斷線、503）；錯誤代碼只說「格式不認得」時用來分辨。 */
+    default boolean hadNetworkTrouble() {
+        return false;
+    }
+
+    /** 連線出問題時播放器跳過了一大段，參數是跳過之前的位置（毫秒），主執行緒呼叫。 */
+    default void setLostListener(java.util.function.LongConsumer listener) {
+    }
+
     enum ErrorAction {
         RECOVERED,
         DECODE,

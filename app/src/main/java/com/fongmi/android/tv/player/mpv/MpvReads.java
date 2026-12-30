@@ -30,6 +30,11 @@ import is.xyz.mpv.MPVLib;
  *   <li>換片（START_FILE）時清掉上一部的值，不會拿舊片的結果用在新片上；還沒有值就回傳 null，播放器套件本來就會處理。</li>
  *   <li>{@code idle-active} 固定回傳 null：播放器套件會改用自己記錄的播放狀態決定要不要送停止命令，不必問核心。</li>
  * </ul>
+ *
+ * <p>也在這裡看連線問題（2026-12-30 實機壓力測試在模擬器上抓到的）：伺服器回 503 時，MPV 的 HLS 會一段接一段跳過，
+ * 每段只花幾毫秒，十幾秒就把整部片跳完，看起來像「播完了」，還會自動跳下一集。所以連續跳過好幾段、
+ * 而且位置真的往前跳或直接到結尾時，回報成斷線並附上跳過之前的位置，由播放頁回到那裡重新連線。
+ * 單獨缺一兩段、或伺服器明確說沒有這段（404）照舊跳過。</p>
  */
 @Keep
 public final class MpvReads {
@@ -57,9 +62,32 @@ public final class MpvReads {
     @Nullable
     private static volatile Runnable videoOutputListener;
 
+    private static final java.util.regex.Pattern HTTP_ERROR = java.util.regex.Pattern.compile("HTTP error (\\d{3})");
+    /** 連續跳過幾段才算斷線。 */
+    private static final int LOST_SEGMENTS = 3;
+    /** 位置一次往前跳超過幾秒才算真的跳過。 */
+    private static final double LOST_SECONDS = 15;
+    @Nullable
+    private static volatile java.util.function.LongConsumer lostListener;
+    private static volatile boolean trouble;
+
+    static void setLostListener(java.util.function.LongConsumer listener) {
+        lostListener = listener;
+    }
+
+    static void clearLostListener(java.util.function.LongConsumer listener) {
+        if (lostListener == listener) lostListener = null;
+    }
+
+    static boolean hadNetworkTrouble() {
+        return trouble;
+    }
+
     static {
         // 比播放器套件自己的觀察者早註冊，同一個事件先到這裡
-        MPVLib.addObserver(new Observer());
+        Observer observer = new Observer();
+        MPVLib.addObserver(observer);
+        MPVLib.addLogObserver(observer);
     }
 
     private MpvReads() {
@@ -134,9 +162,52 @@ public final class MpvReads {
         return cached && Looper.myLooper() == Looper.getMainLooper();
     }
 
-    private static final class Observer implements MPVLib.EventObserver {
+    private static final class Observer implements MPVLib.EventObserver, MPVLib.LogObserver {
 
         private long statsAt;
+        // 以下只在 MPV 的事件執行緒讀寫
+        /** 目前應該播到的位置（秒）；拖動時是目標位置。 */
+        @Nullable
+        private Double expected;
+        private boolean seeking;
+        private boolean missing;
+        private int skipped;
+
+        @Override
+        public void logMessage(String prefix, int level, String text) {
+            if (text == null) return;
+            if (text.contains("failed too many times, skipping")) {
+                if (!missing) skipped++;
+                return;
+            }
+            boolean curl = "curl".equals(prefix);
+            if (!curl) return;
+            java.util.regex.Matcher matcher = HTTP_ERROR.matcher(text);
+            if (matcher.find()) {
+                int code = Integer.parseInt(matcher.group(1));
+                missing = code < 500 && code != 408 && code != 425 && code != 429;
+                trouble |= !missing;
+            } else if (text.contains("transfer failed") && !text.contains("Failed writing received data")) {
+                missing = false;
+                trouble = true;
+            }
+        }
+
+        private void track(double value) {
+            Double before = expected;
+            expected = value;
+            if (seeking || before == null || value - before < LOST_SECONDS) return;
+            if (skipped >= LOST_SEGMENTS) lost(before);
+            skipped = 0;
+        }
+
+        private void lost(double seconds) {
+            skipped = 0;
+            java.util.function.LongConsumer listener = lostListener;
+            if (listener != null) App.post(() -> {
+                if (lostListener == listener) listener.accept(Math.round(seconds * 1000));
+            });
+        }
 
         @Override
         public void event(int id) {
@@ -144,11 +215,20 @@ public final class MpvReads {
                 case MPVLib.MpvEvent.MPV_EVENT_START_FILE -> {
                     clear();
                     cached = true;
+                    expected = null;
+                    seeking = false;
+                    missing = false;
+                    trouble = false;
+                    skipped = 0;
                 }
                 case MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN -> {
                     clear();
                     videoOutput = null;
                     cached = false;
+                }
+                case MPVLib.MpvEvent.MPV_EVENT_SEEK -> {
+                    seeking = true;
+                    expected = null;
                 }
                 case MPVLib.MpvEvent.MPV_EVENT_AUDIO_RECONFIG -> {
                     audioChannels = MPVLib.getPropertyInt(AUDIO_CHANNELS);
@@ -157,6 +237,7 @@ public final class MpvReads {
                 case MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG, MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED, MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> {
                     readVideoOutput();
                     if (id == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+                        seeking = false;
                         PlayStats.firstFrame();
                         readStats(true);
                     }
@@ -213,11 +294,14 @@ public final class MpvReads {
         public void eventProperty(String name, double value) {
             if (!POSITION.equals(name)) return;
             position = value;
+            track(value);
             readStats(false);
         }
 
         @Override
         public void eventEndFile(int reason, int error, @Nullable String message) {
+            // reason 0 = 播到結尾
+            if (reason == 0 && expected != null && skipped >= LOST_SEGMENTS) lost(expected);
         }
     }
 }
