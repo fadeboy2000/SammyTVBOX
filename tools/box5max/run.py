@@ -145,7 +145,7 @@ def prepare():
  sh('setprop debug.sammytv.noauto 1')
  launch();time.sleep(6);reset()
  sh('mkdir -p '+folder)
- plan=json.dumps({'depots':[{'name':'BoxLab','url':ROOT+'/config.json'}]})
+ plan=json.dumps({'words':['Lab','Lab 1','Lab 2'],'depots':[{'name':'BoxLab','url':ROOT+'/config.json'}]})
  Path('search.json').write_text(plan)
  adb('push','search.json',folder+'/search.json')
  sh("run-as "+pkg+" sh -c 'mkdir -p files; cp "+folder+"/search.json files/search.json'")

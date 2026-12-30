@@ -23,6 +23,8 @@ class Lab(BaseHTTPRequestHandler):
    return
   elif re.fullmatch('cms/[012]',path):
    n=int(path[-1]);items=[dict(vod_id=str(i),vod_pic='',vod_name='Lab '+str(i),vod_remarks='test') for i in range(1,13)]
+   STATS['site_'+str(n)]+=1
+   if 'wd' in q:STATS['search']+=1
    if 'ids' in q:
     STATS['detail']+=1
     urls=['E'+str(i+1)+'$'+ROOT+'/'+MEDIA[(i+n)%3] for i in range(3)]
