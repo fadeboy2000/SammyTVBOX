@@ -37,7 +37,7 @@ def search_start(path):
   L.report['plan_repaired']=L.sh('cat '+L.folder+'/search.json')==open('search.json').read()
   L.save()
   L.launch();return
-def main(mode,ram):
+def main(mode,ram,seconds=1200):
  station.Lab.include_live=mode=='live'
  layer.start(ram,mode,13)
  if not L.report['plan_readback']:raise RuntimeError('test plan missing')
@@ -50,7 +50,7 @@ def main(mode,ram):
  start=last=time.monotonic();snap=start+35;size=None;sent=False
  flags=L.report['flags'];reason='time_limit'
  pid=L.sh('pidof '+L.pkg)
- while time.monotonic()-start<1200:
+ while time.monotonic()-start<seconds:
   time.sleep(5)
   if not pid or pid!=L.sh('pidof '+L.pkg):
    end=parse(L.sh('tail -n 5000 '+path))
