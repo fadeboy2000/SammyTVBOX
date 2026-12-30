@@ -16,6 +16,27 @@ def safe(r):
  if 'exception' in r:x['issues'].append('exception')
  x['tries']=[{k:t[k] for k in ['ms','played'] if isinstance(t.get(k),(int,float))} for t in r.get('tried',[])+[r[k] for k in r if k.startswith('play') and isinstance(r[k],dict)]]
  return x
+def search_start(path):
+ # Match file ownership/context to a fresh file written by the app itself.
+ # Only used on isolated emulators with synthetic data and no personal files.
+ flags=L.report['flags']
+ L.report['preflight']=[]
+ for n in range(3):
+  time.sleep(4)
+  tail=parse(L.sh('tail -n 30 '+path+' 2>/dev/null'))
+  errors=[r for r in tail if r.get('ev')=='error']
+  if not errors:continue
+  raw=str(errors[0].get('msg',''))
+  kinds=['AccessDeniedException','FileNotFoundException','NoSuchFileException','IOException','EACCES','ENOENT','EPERM','Permission denied','SecurityException','IllegalStateException','JsonSyntaxException','NullPointerException','search.json','SearchStress.run']
+  L.report['preflight'].append([k for k in kinds if k in raw])
+  if not ('search.json' in raw or 'SearchStress.run' in raw):break
+  L.reset()
+  base='/data/media/0/Android/data/'+L.pkg+'/files/'
+  assert L.sh('id -u')=='0' and L.report['api']=='30'
+  L.sh('mv -f '+base+'stress.jsonl '+base+'search.json && cat /data/data/'+L.pkg+'/files/search.json > '+base+'search.json')
+  L.report['plan_repaired']=L.sh('cat '+L.folder+'/search.json')==open('search.json').read()
+  L.save()
+  L.launch();return
 def main(mode,ram):
  station.Lab.include_live=mode=='live'
  layer.start(ram,mode,13)
@@ -24,12 +45,18 @@ def main(mode,ram):
  path=L.folder+'/stress.jsonl'
  L.sh('setprop debug.sammytv.stress "'+soak.plan(mode,201)+'"')
  L.launch()
+ if mode=='search':search_start(path)
+ L.report['scripted_kills']=0
  start=last=time.monotonic();snap=start+35;size=None;sent=False
  flags=L.report['flags'];reason='time_limit'
  pid=L.sh('pidof '+L.pkg)
  while time.monotonic()-start<1200:
   time.sleep(5)
-  if not pid or pid!=L.sh('pidof '+L.pkg):reason='process_changed';break
+  if not pid or pid!=L.sh('pidof '+L.pkg):
+   end=parse(L.sh('tail -n 1 '+path))
+   if mode=='search' and end and end[0].get('ev')=='kill' and L.report['scripted_kills']<8:
+    L.report['scripted_kills']+=1;L.launch();time.sleep(4);pid=L.sh('pidof '+L.pkg);continue
+   reason='process_changed';break
   new=L.sh('stat -c %s '+path+' 2>/dev/null')
   if size!=new:size=new;last=time.monotonic()
   if time.monotonic()-last>365:reason='no_progress';break
@@ -43,6 +70,7 @@ def main(mode,ram):
    print('seconds',int(snap-60-start),'recent',soak.assess_rows(mode,rows),dict(station.STATS),flush=True)
  L.sh("setprop debug.sammytv.stress ''")
  rows=parse(L.adb('exec-out','tail','-n','5000',path,timeout=40))
+ L.report['driver_errors']=[[t for t in ['SearchStress.run','search.json','EACCES','Permission denied','NoSuchFileException','FileNotFoundException','SecurityException','NullPointerException','JsonSyntaxException','IOException','IllegalStateException'] if t in str(r.get('msg',''))] for r in rows if r.get('ev')=='error']
  counts=soak.assess_rows(mode,rows)
  rounds=[safe(r) for r in rows if r.get('ev')=='end']
  L.report.update(seed=201,reason=reason,driver_s=round(time.monotonic()-start),counts=counts,rounds=rounds,
