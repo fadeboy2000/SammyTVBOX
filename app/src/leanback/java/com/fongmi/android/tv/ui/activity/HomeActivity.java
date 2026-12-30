@@ -2607,9 +2607,11 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         if (row == null) return null;
         if (row.isFocusable()) return row;
         if (!(row instanceof ViewGroup group)) return null;
+        // 橫向一列的外面包了兩層不能停焦點的容器，只看直接子項會找不到，焦點就留在標題列的按鈕上：要一路往裡找
         for (int c = 0; c < group.getChildCount(); c++) {
             View v = group.getChildAt(c);
-            if (v != null && v.isFocusable()) return v;
+            View target = v == null || v.getVisibility() != View.VISIBLE ? null : firstFocusableIn(v);
+            if (target != null) return target;
         }
         return null;
     }

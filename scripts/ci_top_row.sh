@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 首頁第一列測試（提交說明含 [首列測試] 才跑）：每種介面風格剛開 App、換風格後、按返回後，
-# 「最近觀看」標題都要在分類與功能按鈕上面，而且影片沒有被切掉。結果在 top-row-check.txt。
+# 「最近觀看」標題都要在分類與功能按鈕上面，而且影片沒有被切掉；沒有側邊面板的風格焦點要停在第一部。結果在 top-row-check.txt。
 set -u
 PKG="com.fongmi.android.tv"
 OUT="shots/toprow"
@@ -60,6 +60,11 @@ for n in nodes:
     if attr(n, "resource-id").endswith("id/recycler"): rec = box(n); break
 ok = bool(head and rec and 0 <= head[1] - rec[1] <= 60 and (not chip or head[1] < chip[1]))
 focus = [(attr(n, "resource-id").split("/")[-1], attr(n, "text"), attr(n, "bounds")) for n in nodes if attr(n, "focused") == "true"]
+# 沒有側邊面板的風格：焦點要停在「最近觀看」第一部影片上
+style = re.search(r"\d+", name[2:])
+if ok and (not style or style.group() not in "34789"):
+    spots = [box(n) for n in nodes if attr(n, "focused") == "true"]
+    ok = any(head[3] <= b[1] <= head[3] + 60 and abs(b[0] - head[0]) <= 40 for b in spots)
 print("OK  " if ok else "FAIL", name, "header", head, "list", rec, "chip", chip, "focus", focus)
 PY
 }
