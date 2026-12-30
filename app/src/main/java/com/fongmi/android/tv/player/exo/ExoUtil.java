@@ -7,6 +7,8 @@ import androidx.annotation.NonNull;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.decoder.ffmpeg.FfmpegLibrary;
+import androidx.media3.common.Format;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.audio.AudioProcessor;
@@ -100,8 +102,11 @@ public class ExoUtil {
         return decode == PlayerEngine.SOFT && DecodeSetting.isAudioPrefer();
     }
 
+    /** 有些裝置的軟體解碼器畫不出畫面，硬切過去只剩聲音（2026-12-30 實機壓力測試在模擬器上抓到）⇒ 留在硬體解碼。 */
+    private static final Format H264 = new Format.Builder().setSampleMimeType(MimeTypes.VIDEO_H264).build();
+
     private static boolean isVideoSoftwareDecode(int decode) {
-        return decode == PlayerEngine.SOFT && DecodeSetting.isVideoPrefer();
+        return decode == PlayerEngine.SOFT && DecodeSetting.isVideoPrefer() && FfmpegLibrary.supportsVideoOutput(H264);
     }
 
     static RenderersFactory buildRenderersFactory() {

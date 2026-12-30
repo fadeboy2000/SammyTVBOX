@@ -250,7 +250,7 @@ public final class DeviceStress {
         try {
             if (url.isEmpty()) return;
             android.util.Log.i("DeviceStress", "ci depot " + load(url, "CI"));
-            Site site = VodConfig.get().getHome();
+            Site site = VodConfig.get().getSite("ci_mock");
             com.fongmi.android.tv.bean.Vod vod = SiteApi.homeContent(site).getList().get(0);
             StressTest.open(StressTest.intent(VIDEO).putExtra("key", site.getKey()).putExtra("id", vod.getId()).putExtra("name", vod.getName()));
             SystemClock.sleep(20_000);
@@ -1227,6 +1227,7 @@ public final class DeviceStress {
     private static void memoryLine(Stage stage, String name, int before, int after) {
         if (before < 0) return;
         stage.line("%s：%d → %d MB", name, before >> 10, after >> 10);
+        if (plan.opens < 15) return; // 次數太少，看不出有沒有一直增加
         if (after - before > Math.max(60 << 10, before * 30 / 100)) stage.bad("%s增加太多，可能沒有釋放", name);
     }
 

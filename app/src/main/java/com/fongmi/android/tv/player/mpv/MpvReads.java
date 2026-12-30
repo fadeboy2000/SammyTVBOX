@@ -65,7 +65,9 @@ public final class MpvReads {
     private static final java.util.regex.Pattern HTTP_ERROR = java.util.regex.Pattern.compile("HTTP error (\\d{3})");
     /** 連續跳過幾段才算斷線。 */
     private static final int LOST_SEGMENTS = 3;
-    /** 位置一次往前跳超過幾秒才算真的跳過。 */
+    /** 位置一次往前跳超過幾秒算是少了內容（正常播放時位置每次只前進一點點）。 */
+    private static final double GAP_SECONDS = 1.5;
+    /** 一共少了幾秒才算真的跳過一大段。 */
     private static final double LOST_SECONDS = 15;
     @Nullable
     private static volatile java.util.function.LongConsumer lostListener;
@@ -172,6 +174,10 @@ public final class MpvReads {
         private boolean seeking;
         private boolean missing;
         private int skipped;
+        /** 第一次少了內容的位置、到目前為止少了幾秒、最後一次少了內容之後的位置。 */
+        private double lostFrom;
+        private double lostTotal;
+        private double lostEnd;
 
         @Override
         public void logMessage(String prefix, int level, String text) {
@@ -188,21 +194,37 @@ public final class MpvReads {
                 missing = code < 500 && code != 408 && code != 425 && code != 429;
                 trouble |= !missing;
             } else if (text.contains("transfer failed") && !text.contains("Failed writing received data")) {
+                // 一段只收到一部分：後半段會被跳過
                 missing = false;
                 trouble = true;
+                if (text.contains("partial file")) skipped++;
             }
         }
 
         private void track(double value) {
             Double before = expected;
             expected = value;
-            if (seeking || before == null || value - before < LOST_SECONDS) return;
-            if (skipped >= LOST_SEGMENTS) lost(before);
+            if (seeking || before == null) return;
+            if (value - before < GAP_SECONDS) {
+                // 順順播了一分鐘：前面少的那一點不再計較
+                if (lostTotal > 0 && value - lostEnd > 60) forget();
+                return;
+            }
+            if (lostTotal == 0) lostFrom = before;
+            lostTotal += value - before;
+            lostEnd = value;
+            if (lostTotal < LOST_SECONDS) return;
+            if (skipped >= LOST_SEGMENTS) lost(lostFrom);
+            else forget();
+        }
+
+        private void forget() {
             skipped = 0;
+            lostTotal = 0;
         }
 
         private void lost(double seconds) {
-            skipped = 0;
+            forget();
             java.util.function.LongConsumer listener = lostListener;
             if (listener != null) App.post(() -> {
                 if (lostListener == listener) listener.accept(Math.round(seconds * 1000));
@@ -219,7 +241,7 @@ public final class MpvReads {
                     seeking = false;
                     missing = false;
                     trouble = false;
-                    skipped = 0;
+                    forget();
                 }
                 case MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN -> {
                     clear();
@@ -229,6 +251,7 @@ public final class MpvReads {
                 case MPVLib.MpvEvent.MPV_EVENT_SEEK -> {
                     seeking = true;
                     expected = null;
+                    lostTotal = 0;
                 }
                 case MPVLib.MpvEvent.MPV_EVENT_AUDIO_RECONFIG -> {
                     audioChannels = MPVLib.getPropertyInt(AUDIO_CHANNELS);
@@ -301,7 +324,7 @@ public final class MpvReads {
         @Override
         public void eventEndFile(int reason, int error, @Nullable String message) {
             // reason 0 = 播到結尾
-            if (reason == 0 && expected != null && skipped >= LOST_SEGMENTS) lost(expected);
+            if (reason == 0 && expected != null && skipped >= LOST_SEGMENTS) lost(lostTotal > 0 ? lostFrom : expected);
         }
     }
 }
