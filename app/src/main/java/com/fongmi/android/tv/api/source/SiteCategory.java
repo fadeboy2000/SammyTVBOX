@@ -2,9 +2,7 @@ package com.fongmi.android.tv.api.source;
 
 import android.text.TextUtils;
 
-import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
-import com.github.catvod.utils.Prefers;
 import com.github.catvod.utils.Trans;
 
 import java.util.ArrayList;
@@ -18,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
- * 站點大分類（Mina 2026-12-25）：首頁頻道、換站點視窗、搜尋範圍都用這一套。
+ * 站點大分類（Mina 2026-12-25）：換站點視窗、搜尋範圍都用這一套。
  *
  * <p>只看站點名稱判斷，不連線；順序就是優先順序，前面的規則先中先算，都沒中就是「影片」。
  * 判錯只會放錯格子，站點不會消失。</p>
@@ -149,34 +147,10 @@ public enum SiteCategory {
         return items;
     }
 
-    /** 這一類列得出來的站點：排除隱藏的，最愛與分數高的在前。 */
-    public static List<Site> ranked(SiteCategory category, String currentKey) {
-        return SiteStatus.sortByServer(SiteStatus.visible(filter(VodConfig.get().getSites(), category), currentKey));
-    }
-
-    /* ---------- 每一類上次看的站點 ---------- */
-
-    private static String lastKey(SiteCategory category) {
-        return "site_channel_" + VodConfig.getCid() + "_" + category.name();
-    }
-
-    public static void remember(Site site) {
-        if (site == null || site.isEmpty()) return;
-        Prefers.put(lastKey(of(site)), site.getKey());
-    }
-
-    /** 按下頻道要打開的站點：上次看的那個還在就用它，否則用排第一的；這一類沒有站點回傳 null。 */
-    public static Site pick(SiteCategory category) {
-        List<Site> sites = ranked(category, "");
-        String last = Prefers.getString(lastKey(category), "");
-        if (!last.isEmpty()) for (Site site : sites) if (site.getKey().equals(last)) return site;
-        return sites.isEmpty() ? null : sites.get(0);
-    }
-
     /* ---------- 搜尋範圍 ---------- */
 
     /**
-     * 找片名先搜的站點：看劇看片類＋最愛＋目前那個站點的同類（在兒童頻道裡搜尋就要搜得到兒童站）。
+     * 找片名先搜的站點：看劇看片類＋最愛＋目前那個站點的同類（正在看兒童站時搜尋就要搜得到兒童站）。
      * 順序不變；一個都沒有就全部都搜。
      */
     public static List<Site> searchFirst(List<Site> sites, Site current) {

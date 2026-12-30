@@ -29,7 +29,6 @@ import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
-import com.fongmi.android.tv.api.source.SiteCategory;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Cache;
 import com.fongmi.android.tv.bean.Class;
@@ -482,17 +481,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private com.fongmi.android.tv.ui.custom.HomeDecor mDecor;
     private ListRow mChipRow;
     private ListRow mHistoryRow;
-    /** 頻道列（影片、短劇、兒童學習、體育…）：按下去才換站；倉口只有一種類別或已鎖定時不顯示。 */
-    private ListRow mChannelRow;
-    private ArrayObjectAdapter mChannelAdapter;
-    private HomeChipPresenter mChannelPresenter;
-    private List<Object> mChannelItems = new ArrayList<>();
-    /** 頻道下面的站點列：影片類站點太多，不顯示（用「換站點」選）。 */
-    private ListRow mSiteRow;
-    private ArrayObjectAdapter mSiteAdapter;
-    private HomeChipPresenter mSitePresenter;
-    private List<Object> mSiteItems = new ArrayList<>();
-    private int mChannelToken;
+    /** 使用者按過遙控器了：之後「最近觀看」才載入好時，不再把焦點移上去。 */
+    private boolean mKeyPressed;
     /** {@link #mHomeTypes} 是哪個站點的分類。 */
     private String mTypesSite = "";
     /**
@@ -837,8 +827,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16, FocusHighlight.ZOOM_FACTOR_NONE), VodPresenter.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16), FuncPresenter.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16), HomeChipPresenter.class);
-        selector.addPresenter(ListRow.class, new CustomRowPresenter(16), HomeChipPresenter.Channel.class);
-        selector.addPresenter(ListRow.class, new CustomRowPresenter(16), HomeChipPresenter.SiteRow.class);
         selector.addPresenter(ListRow.class, new CustomRowPresenter(16, FocusHighlight.ZOOM_FACTOR_NONE, HorizontalGridView.FOCUS_SCROLL_ALIGNED), HistoryPresenter.class);
         TouchGridAlign.attach(mBinding.recycler);
         mBinding.recycler.setAdapter(new ItemBridgeAdapter(mAdapter = new ArrayObjectAdapter(selector)));
@@ -911,11 +899,8 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             addVideo(mResult = result);
         }
         Cache.clear().put(result);
-        // 讀首頁時站點可能被自動換掉（HomePicker）：頻道與站點的選中狀態跟著更新
-        if (!getHome().getKey().equals(mTypesSite)) {
-            mTypesSite = getHome().getKey();
-            updateChannels();
-        }
+        // 讀首頁時站點可能被自動換掉（HomePicker）
+        mTypesSite = getHome().getKey();
         // 推荐内容（homeContent）会携带站源分类 class 列表，用它重建 chips（分类/翻页内容不带 types）。
         // 部分源 homeContent 只返回分类、推荐列表为空，此时也必须采纳 result 的分类，
         // 否则 mResult 仍是空 Result，分类 chips 会丢失（手机版因无条件更新而无此问题）。
@@ -933,8 +918,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         if (!mDecor.hasPanel()) mAdapter.add(mFuncRow);
         mChipRow = new ListRow(mChipAdapter = new ArrayObjectAdapter(mChipPresenter = new HomeChipPresenter(this::onItemClick, this::onItemFocus)));
         mAdapter.add(mChipRow);
-        mChannelRow = new ListRow(mChannelAdapter = new ArrayObjectAdapter(mChannelPresenter = new HomeChipPresenter.Channel(this::onChannelClick)));
-        mSiteRow = new ListRow(mSiteAdapter = new ArrayObjectAdapter(mSitePresenter = new HomeChipPresenter.SiteRow(this::onSiteClick)));
         buildChips();
     }
 
@@ -961,93 +944,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             boolean keep = items.contains(mChipSelected);
             selectChip(keep ? mChipSelected : "");
         }
-    }
-
-    // ---------------------------------------------------------------- 首頁頻道（Mina 2026-12-25）
-
-    private static final int MAX_CHANNEL_SITES = 12;
-
-    /** 重算頻道列與站點列。排序要查分數與隱藏紀錄，放背景算，回主執行緒再換列。 */
-    private void updateChannels() {
-        int token = ++mChannelToken;
-        Task.execute(() -> {
-            List<Object> channels = new ArrayList<>();
-            List<Object> sites = new ArrayList<>();
-            com.fongmi.android.tv.bean.Site home = VodConfig.get().getHome();
-            SiteCategory current = SiteCategory.of(home);
-            List<SiteCategory> available = SiteCategory.available(new ArrayList<>(VodConfig.get().getSites()));
-            if (available.size() > 1 && !com.fongmi.android.tv.utils.ElderLock.isLocked()) {
-                channels.addAll(available);
-                if (current != SiteCategory.FILM && home != null) {
-                    List<com.fongmi.android.tv.bean.Site> heads = new ArrayList<>(SiteCategory.merge(SiteCategory.ranked(current, home.getKey()), home.getKey()).keySet());
-                    int index = heads.indexOf(home);
-                    if (index >= MAX_CHANNEL_SITES) heads.add(0, heads.remove(index));
-                    sites.addAll(heads.subList(0, Math.min(heads.size(), MAX_CHANNEL_SITES)));
-                    if (heads.size() > MAX_CHANNEL_SITES) sites.add(getString(R.string.site_more));
-                    // 只有一個站點沒得選：不佔一整列
-                    if (sites.size() < 2) sites.clear();
-                }
-            }
-            App.post(() -> applyChannels(token, channels, sites, current, home));
-        });
-    }
-
-    private void applyChannels(int token, List<Object> channels, List<Object> sites, SiteCategory current, com.fongmi.android.tv.bean.Site home) {
-        if (token != mChannelToken || isFinishing() || isDestroyed() || mBinding == null) return;
-        if (mBinding.recycler.isComputingLayout()) {
-            mBinding.recycler.post(() -> applyChannels(token, channels, sites, current, home));
-            return;
-        }
-        mChannelPresenter.setSelected(current);
-        mSitePresenter.setSelected(home);
-        mChannelItems = applyChannelItems(mChannelAdapter, mChannelItems, channels);
-        mSiteItems = applyChannelItems(mSiteAdapter, mSiteItems, sites);
-        boolean changed = showRow(mChannelRow, !channels.isEmpty(), mAdapter.indexOf(mFuncRow) + 1);
-        changed |= showRow(mSiteRow, !sites.isEmpty(), mAdapter.indexOf(mChannelRow) + 1);
-        // 頻道列插在最上面：遙控器還沒進到列表時把列表捲回頂端，否則這一列會藏在畫面上方
-        if (changed && (!isFocusInRecycler() || isFocusInFuncRow())) mBinding.recycler.scrollToPosition(0);
-    }
-
-    private List<Object> applyChannelItems(ArrayObjectAdapter adapter, List<Object> old, List<Object> items) {
-        if (!items.equals(old)) adapter.setItems(items, null);
-        else if (adapter.size() > 0) adapter.notifyArrayItemRangeChanged(0, adapter.size());
-        return items;
-    }
-
-    private boolean showRow(ListRow row, boolean show, int position) {
-        int index = mAdapter.indexOf(row);
-        if (show == index >= 0) return false;
-        if (show) mAdapter.add(position, row);
-        else mAdapter.removeItems(index, 1);
-        return true;
-    }
-
-    /** 按頻道：換到這一類上次看的站點（沒有就用排第一的）；已經在這一類就打開站點清單。 */
-    private void onChannelClick(Object item) {
-        bootInteracted = true;
-        if (!(item instanceof SiteCategory category)) return;
-        if (category == SiteCategory.of(VodConfig.get().getHome())) {
-            pickSite(category);
-            return;
-        }
-        com.fongmi.android.tv.bean.Site site = SiteCategory.pick(category);
-        if (site == null) {
-            Notify.show(R.string.site_channel_empty);
-            return;
-        }
-        // 記住現在這個站點（可能是自動挑的），等一下按回來還是同一個
-        SiteCategory.remember(VodConfig.get().getHome());
-        VodConfig.get().setHomeChannel(site);
-    }
-
-    private void onSiteClick(Object item) {
-        bootInteracted = true;
-        if (item instanceof com.fongmi.android.tv.bean.Site site) VodConfig.get().setHome(site);
-        else pickSite(SiteCategory.of(VodConfig.get().getHome()));
-    }
-
-    private void pickSite(SiteCategory category) {
-        com.fongmi.android.tv.ui.dialog.SitePickDialog.create().current(VodConfig.get().getHome().getKey()).category(category).show(this);
     }
 
     // ⛔⛔ 2026-10-29（R99）：原 setTitle() 已整体删除。它的取值链是
@@ -1997,9 +1893,10 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         // R169：标题栏现在有可聚焦控件（刷新首页）⇒ 守卫必须同时含「焦点在标题栏」，
         //   否则后台配置重载完成 → showContent → setFocus 会把老人手里的焦点抢回功能区
         //   （与 ③④ R101 的同一条守卫对齐）。
-        if (!isFocusInFuncRow() && !isFocusInToolbar()) {
+        // Mina 2026-12-30：「最近觀看」固定在最上面一列，有紀錄時就先停在那裡（還沒按過遙控器才移）。
+        if ((!isFocusInTopRows() || (!mKeyPressed && !isFocusIn(mHistoryRow))) && !isFocusInToolbar()) {
             // 功能区还没绑上/还没有项时返回 false ⇒ 退回列表默认落点，至少保证遥控器有反应。
-            if (!focusFuncRow()) mBinding.recycler.requestFocus();
+            if (!focusTopRow()) mBinding.recycler.requestFocus();
         }
         // ⚠ 2026-10-22 修「冷启动后焦点在功能区、但视角看不到最上方标题区域」：
         // requestFocus() 只保证「焦点项可见」，**不保证可视区从第 0 行开始**；
@@ -2013,14 +1910,47 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         mBinding.recycler.postDelayed(this::scrollHomeToTop, HOME_TOP_DELAY);
     }
 
-    /** 焦点是否正停在第 0 行「功能区」里（含「行视图本身获得焦点」这种情形）。 */
+    /** 焦點是否在某一列裡。 */
+    private boolean isFocusIn(ListRow row) {
+        View focused = getCurrentFocus();
+        View view = focused == null || row == null ? null : findAttachedRow(row);
+        return view != null && isDescendantOf(focused, view);
+    }
+
+    /** 「最近觀看」這一列目前有沒有在首頁上（沒有紀錄或沒有網路時不顯示）。 */
+    private boolean hasHistoryRow() {
+        return mHistoryRow != null && mAdapter.indexOf(mHistoryRow) != -1;
+    }
+
+    /** 焦點是否在最上面那一級：側邊面板的風格看面板；其他風格是「最近觀看」和功能按鈕兩列。 */
+    private boolean isFocusInTopRows() {
+        if (isFocusInFuncRow()) return true;
+        return mDecor != null && !mDecor.hasPanel() && isFocusIn(mHistoryRow);
+    }
+
+    /**
+     * 捲回最上面。有「最近觀看」時第 0 列是不能停焦點的標題，要選第 1 列：
+     * 選到標題的話，之後從按鈕按方向鍵進列表會找不到落點（焦點不動）。標題會跟著露出來。
+     */
+    private void scrollToTop() {
+        mBinding.recycler.scrollToPosition(hasHistoryRow() ? 1 : 0);
+    }
+
+    /** 回到最上面那一級：側邊面板的風格進面板；其他風格落「最近觀看」第一部，沒有紀錄才落功能按鈕。 */
+    private boolean focusTopRow() {
+        if (mDecor != null && mDecor.hasPanel()) return mDecor.focusFirst();
+        if (hasHistoryRow() && mHistoryAdapter.size() > 0) return focusRow(mHistoryRow);
+        return focusFuncRow();
+    }
+
+    /** 焦点是否正停在「功能区」里（含「行视图本身获得焦点」这种情形）。 */
     private boolean isFocusInFuncRow() {
         if (mFuncRow == null || mBinding == null) return false;
         if (mDecor != null && mDecor.hasPanel()) return mDecor.isInPanel(getCurrentFocus());
         // R167：判据放宽到「选中行 == 功能区」。原来只看焦点视图是否在该行内：首帧 / 列表重建 /
         // 焦点暂缺时 getCurrentFocus() 为 null ⇒ 恒 false ⇒ 返回键每次都走「落功能区 + 清零」
         // ⇒ 连续按很多次也退不出去、而且没有任何提示。
-        if (mBinding.recycler.getSelectedPosition() == 0) return true;
+        if (mBinding.recycler.getSelectedPosition() == mAdapter.indexOf(mFuncRow)) return true;
         View focused = getCurrentFocus();
         if (focused == null) return false;
         View row = findAttachedRow(mFuncRow);
@@ -2038,13 +1968,18 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private boolean focusFuncRow() {
         if (mDecor != null && mDecor.hasPanel()) return mDecor.focusFirst();
         if (mFuncRow == null || mFuncAdapter == null || mFuncAdapter.size() <= 0) return false;
-        View row = findAttachedRow(mFuncRow);
+        return focusRow(mFuncRow);
+    }
+
+    private boolean focusRow(ListRow item) {
+        View row = findAttachedRow(item);
         if (row == null) {
-            int index = mAdapter.indexOf(mFuncRow);
+            int index = mAdapter.indexOf(item);
             if (index < 0) return false;
             mBinding.recycler.scrollToPosition(index);
             mBinding.recycler.post(() -> {
-                View target = firstFocusableIn(findAttachedRow(mFuncRow));
+                if (isFinishing() || isDestroyed() || mBinding == null) return;
+                View target = firstFocusableIn(findAttachedRow(item));
                 if (target != null) target.requestFocus();
             });
             return true;
@@ -2064,7 +1999,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
     private void scrollHomeToTop() {
         if (isFinishing() || isDestroyed() || mBinding == null) return;
         if (mBinding.recycler.getSelectedPosition() > 1) return;
-        mBinding.recycler.scrollToPosition(0);
+        scrollToTop();
     }
 
     /**
@@ -2103,7 +2038,6 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             mHomeTypes = new ArrayList<>();
             buildChips();
         }
-        updateChannels();
         // 推荐内容直接加载：焦点随后落到「推荐」chip 时不再重复请求（去重键与 loadChip 同一套）
         App.removeCallbacks(mChipRunnable);
         mShownChip = getString(R.string.home_recommend);
@@ -2353,14 +2287,26 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             mHistoryAdapter.setItems(items, new BaseDiffCallback<History>());
             return;
         }
+        boolean focused = exist && isFocusIn(mHistoryRow);
         if (exist) mAdapter.removeItems(mAdapter.indexOf(mHistoryRow), 1);
         if (headerExist) mAdapter.removeItems(mAdapter.indexOf(R.string.home_history), 1);
         if (need) {
-            int chipIndex = mAdapter.indexOf(mChipRow);
-            mAdapter.add(chipIndex, R.string.home_history);
-            mAdapter.add(chipIndex + 1, mHistoryRow = new ListRow(mHistoryAdapter));
+            // Mina 2026-12-30：不管哪種介面風格，最上面一列都是「最近觀看」
+            mAdapter.add(0, R.string.home_history);
+            mAdapter.add(1, mHistoryRow = new ListRow(mHistoryAdapter));
         }
         mHistoryAdapter.setItems(items, new BaseDiffCallback<History>());
+        mBinding.recycler.post(() -> afterHistoryChanged(need, focused));
+    }
+
+    /** 「最近觀看」加進來或拿掉以後：新的一列插在最上面，不處理的話會藏在畫面上方。 */
+    private void afterHistoryChanged(boolean shown, boolean focused) {
+        if (isFinishing() || isDestroyed() || mBinding == null) return;
+        // 啟動畫面還沒收：進首頁時 setFocus 會處理
+        if (mBinding.progressLayout.isProgress()) return;
+        boolean start = shown && !mKeyPressed && !mDecor.hasPanel() && (getCurrentFocus() == null || isFocusInFuncRow());
+        if (focused || start) focusTopRow();
+        else if (shown && !isFocusInRecycler()) scrollToTop();
     }
 
     private void setHistoryDelete(boolean delete) {
@@ -2378,9 +2324,10 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         History.clearAll();
         mPresenter.setDelete(false);
         mHistoryAdapter.clear();
+        focusTopRow();
     }
 
-    /** 移除「最近观看」标题行与其下的历史行（均位于分类 chips 行之前）。 */
+    /** 移除「最近观看」标题行与其下的历史行（固定在列表最上面）。 */
     private void removeHistorySection() {
         if (mAdapter.indexOf(mHistoryRow) != -1) mAdapter.removeItems(mAdapter.indexOf(mHistoryRow), 1);
         if (mAdapter.indexOf(R.string.home_history) != -1) mAdapter.removeItems(mAdapter.indexOf(R.string.home_history), 1);
@@ -2899,6 +2846,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         if (mHistoryAdapter.size() > 0) return;
         removeHistorySection();
         mPresenter.setDelete(false);
+        focusTopRow();
     }
 
     @Override
@@ -2989,6 +2937,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) mKeyPressed = true;
         // 復古電視／電影院：影片區和側邊按鈕面板之間的方向鍵
         if (mDecor != null && mDecor.dispatchKey(event)) return true;
         // 2026-10-17：菜单键 = 打开「筛选」弹窗（复刻手机端首页的筛选能力）。
@@ -3083,7 +3032,7 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
             return;
         }
         // ③ 导航：焦点不在功能区 ⇒ 回到最上面那一级（三包共用；不计退出、不提示）
-        if (!isFocusInFuncRow()) {
+        if (!isFocusInTopRows()) {
             resetBackTaps();
             scrollToTopAndFocus();
             return;
@@ -3124,10 +3073,10 @@ public class HomeActivity extends BaseActivity implements VodPresenter.OnClickLi
         });
     }
 
-    /** 滚回列表顶部并把焦点落到第 0 行（功能区）第一个可聚焦项。R158 D3 断点 B-2 的落点。 */
+    /** 滚回列表顶部并把焦点落到最上面一级（見 {@link #focusTopRow()}）。R158 D3 断点 B-2 的落点。 */
     private void scrollToTopAndFocus() {
-        mBinding.recycler.scrollToPosition(0);
-        if (!focusFuncRow()) {
+        scrollToTop();
+        if (!focusTopRow()) {
             // 功能区没有可落焦项（极端空态）：退而求其次落分类行，再不行落回收站里任一可聚焦视图
             if (!focusChipRow() && getCurrentFocus() == null) mBinding.recycler.requestFocus();
         }

@@ -749,8 +749,8 @@ public class HomeDecor {
     }
 
     private void focusFirstContent() {
-        View first = binding.recycler.getChildAt(0);
-        if (first != null) first.requestFocus();
+        // 第一列可能是不能停焦點的標題（最近觀看），往下找第一個停得住的
+        for (int i = 0; i < binding.recycler.getChildCount(); i++) if (binding.recycler.getChildAt(i).requestFocus()) return;
     }
 
     /** 焦點是否已在它那一列最靠面板的那一格。 */

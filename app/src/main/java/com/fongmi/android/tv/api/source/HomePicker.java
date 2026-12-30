@@ -28,13 +28,11 @@ import java.util.concurrent.TimeUnit;
  * 沒有鎖定，就同時試讀其他站點，挑設定檔順序最前、分類最多（至少 {@link #GOOD_TYPES} 個優先）的那個，
  * 存成這個倉口的首頁站並直接回傳它的首頁內容。</p>
  *
- * <p>使用者在「換站點」親手選的站點（{@link #markManual}）只有在完全讀不到內容時，才會換成<b>同名</b>的另一個來源；
- * 從首頁頻道進來的（{@link #markChannel}）讀不到內容時，先換同名來源，再換同一類的其他站點。</p>
+ * <p>使用者在「換站點」親手選的站點（{@link #markManual}）只有在完全讀不到內容時，才會換成<b>同名</b>的另一個來源。</p>
  */
 public final class HomePicker {
 
     private static final String KEY_MANUAL = "home_manual_";
-    private static final String KEY_CHANNEL = "home_channel_";
     private static final int MIN_TYPES = 2;
     private static final int GOOD_TYPES = 3;
     private static final int MAX_PROBE = 10;
@@ -46,17 +44,7 @@ public final class HomePicker {
     }
 
     public static void markManual(int configId) {
-        Prefers.put(KEY_CHANNEL + configId, false);
         Prefers.put(KEY_MANUAL + configId, true);
-    }
-
-    public static void markChannel(int configId) {
-        Prefers.put(KEY_MANUAL + configId, true);
-        Prefers.put(KEY_CHANNEL + configId, true);
-    }
-
-    private static boolean isChannel(int configId) {
-        return Prefers.getBoolean(KEY_CHANNEL + configId, false);
     }
 
     private static boolean isManual(int configId) {
@@ -67,7 +55,7 @@ public final class HomePicker {
         return result == null ? 0 : result.getTypes().size();
     }
 
-    /** 分類數；使用者自己選過站點或頻道時只問「有沒有東西看」（體育、直播站常常只有影片、沒有分類）。 */
+    /** 分類數；使用者自己選過站點時只問「有沒有東西看」（體育、直播站常常只有影片、沒有分類）。 */
     private static int weight(Result result, boolean manual) {
         if (!manual || result == null) return types(result);
         if (result.hasMsg()) return 0;
@@ -103,29 +91,23 @@ public final class HomePicker {
     }
 
     /** 可以換過去的站點，依優先順序。 */
-    private static List<Site> candidates(Site home, boolean manual, boolean channel) {
-        List<Site> same = new ArrayList<>();
-        List<Site> rest = new ArrayList<>();
-        SiteCategory category = SiteCategory.of(home);
+    private static List<Site> candidates(Site home, boolean manual) {
+        List<Site> items = new ArrayList<>();
         for (Site site : SiteStatus.sortByServer(VodConfig.get().getSites())) {
             if (site.getKey().equals(home.getKey()) || SiteStatus.isHidden(site)) continue;
             if (!manual) {
                 // 自動挑的首頁一定是看劇看片的站點，不會變成兒童或體育
-                if (SiteCategory.of(site) == SiteCategory.FILM) rest.add(site);
+                if (SiteCategory.of(site) == SiteCategory.FILM) items.add(site);
             } else if (SiteCategory.isSame(site, home)) {
-                same.add(site);
-            } else if (channel && SiteCategory.of(site) == category) {
-                rest.add(site);
+                items.add(site);
             }
         }
-        same.addAll(rest);
-        return same.size() > MAX_PROBE ? new ArrayList<>(same.subList(0, MAX_PROBE)) : same;
+        return items.size() > MAX_PROBE ? new ArrayList<>(items.subList(0, MAX_PROBE)) : items;
     }
 
     private static Result pick(Site home, boolean manual) {
         int cid = VodConfig.getCid();
-        boolean channel = isChannel(cid);
-        List<Site> candidates = candidates(home, manual, channel);
+        List<Site> candidates = candidates(home, manual);
         if (candidates.isEmpty()) return null;
         ExecutorService pool = Executors.newFixedThreadPool(Math.min(4, candidates.size()));
         try {
@@ -164,11 +146,10 @@ public final class HomePicker {
             if (bestIndex < 0) return null;
             // 寫回前再確認：沒被取消、倉口沒換、使用者這段時間沒有親手選站
             if (Thread.currentThread().isInterrupted()) return null;
-            if (VodConfig.getCid() != cid || isManual(cid) != manual || isChannel(cid) != channel) return null;
+            if (VodConfig.getCid() != cid || isManual(cid) != manual) return null;
             Site current = VodConfig.get().getHome();
             if (current == null || !home.getKey().equals(current.getKey())) return null;
             VodConfig.get().setHomeAuto(candidates.get(bestIndex));
-            if (manual) SiteCategory.remember(candidates.get(bestIndex));
             return results[bestIndex];
         } catch (InterruptedException e) {
             // 被取消（換倉口、離開首頁）：立刻退出，不改首頁站
