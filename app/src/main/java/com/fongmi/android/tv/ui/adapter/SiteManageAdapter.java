@@ -137,9 +137,9 @@ public class SiteManageAdapter extends RecyclerView.Adapter<SiteManageAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Site item = items.get(position);
-        // 選擇模式給人看：好認的名稱＋最愛記號；管理模式保留原名與分數
-        if (pickMode) holder.binding.text.setText(com.fongmi.android.tv.api.source.SiteCategory.cleanName(item) + (com.fongmi.android.tv.api.source.Favorites.isFavorite(item) ? " ♥" : ""));
-        else holder.binding.text.setText(item.getName() + com.fongmi.android.tv.api.source.SiteScore.label(item.getKey()) + com.fongmi.android.tv.api.source.SiteStatus.scoreLabel(item));
+        // 選擇模式給人看：好認的名稱；管理模式保留原名。兩種都要帶最愛記號與分數（Mina 2026-12-30：分數不能拿掉）
+        String name = pickMode ? com.fongmi.android.tv.api.source.SiteCategory.cleanName(item) : item.getName();
+        holder.binding.text.setText(name + com.fongmi.android.tv.api.source.SiteScore.label(item.getKey()) + com.fongmi.android.tv.api.source.SiteStatus.scoreLabel(item));
         if (pickMode) {
             // 选择模式：列表里全是已启用的源，「已开/已关」没有意义；当前正在使用的源
             // 用主色「使用中」标出来，老人一眼知道哪个是正在看的站。

@@ -48,8 +48,6 @@ public class SitePickDialog extends BaseAlertDialog {
     private SiteManageAdapter adapter;
     /** 选择模式下标「使用中」的站源 key：锁定页传入当前锁定/生效源；空 = 不标。 */
     private String currentKey;
-    /** 打開時先停在哪一類（{@link SiteCategory} 名稱）；空 = 目前站點那一類。 */
-    private String category;
     private SiteCategoryAdapter categories;
     private List<Site> sites;
     private boolean empty;
@@ -65,16 +63,8 @@ public class SitePickDialog extends BaseAlertDialog {
         return this;
     }
 
-    /** 首頁頻道列「更多」：直接停在那一類。 */
-    public SitePickDialog category(SiteCategory item) {
-        category = item == null ? "" : item.name();
-        persist("category", category);
-        return this;
-    }
-
     @Override
     protected void restoreArguments() {
-        category = persistedString("category", "");
         currentKey = persistedString("currentKey", "");
     }
 
@@ -130,7 +120,6 @@ public class SitePickDialog extends BaseAlertDialog {
         SiteCategory start = null;
         if (items.size() > 1) {
             start = SiteCategory.of(VodConfig.get().getSite(currentKey));
-            for (SiteCategory item : items) if (item.name().equals(category)) start = item;
             if (!items.contains(start)) start = null;
             int[] counts = new int[items.size() + 1];
             counts[0] = SiteCategory.merge(sites, currentKey).size();
@@ -181,7 +170,8 @@ public class SitePickDialog extends BaseAlertDialog {
     public void onStart() {
         super.onStart();
         if (!LEANBACK || categories == null || getDialog() == null) return;
-        setWidth(0.62f);
+        // 站點名稱後面有三種分數，要寬一點才放得下
+        setWidth(0.76f);
         setListHeight();
         // 左右鍵固定在「目前類別」和「站點」之間來回：照系統的找法會跳到同高度的別的類別，清單就跟著換掉
         getDialog().setOnKeyListener((dialog, keyCode, event) -> {

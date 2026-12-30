@@ -159,30 +159,24 @@ if [ "$FLAVOR" = "leanback" ]; then
   key KEYCODE_BACK
   sleep 3
   shot 06-mock-home 3
-  # 首頁頻道（Mina 2026-12-25）：影片／兒童學習／體育；點一下只移焦點，再按確定才換站
-  press_text() {
-    tap_text "$1" "$2" || return 1
+  # 換站點視窗：左邊類別、右邊站點（首頁不放類別按鈕，Mina 2026-12-30）
+  open_site_dialog() {
+    tap_id switchSite "$1" || return 1
     sleep 2
-    # 點一下有時就直接按下去了（那顆已經變成選中）：不要再按，否則會打開換站點視窗
     adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
-    adb shell cat /sdcard/f.xml | tr '>' '\n' | grep "text=\"$1\"" | grep -q 'selected="true"' || key KEYCODE_DPAD_CENTER
+    adb shell cat /sdcard/f.xml | grep -q '兒童學習' || key KEYCODE_DPAD_CENTER
+    sleep 2
   }
-  press_text '[^"]*兒童學習' cat-1 && shot 15-cat-1-kids 20
-  # 站點列往右走到底是「更多…」：打開換站點視窗
-  key KEYCODE_DPAD_DOWN; for i in $(seq 1 13); do key KEYCODE_DPAD_RIGHT; done; shot 15-cat-1b-more 1
-  key KEYCODE_DPAD_CENTER; shot 15-cat-1c-more-dialog 2; key KEYCODE_BACK; sleep 1
-  press_text '[^"]*體育' cat-2 && shot 15-cat-2-sport 12
-  key KEYCODE_DPAD_CENTER; shot 15-cat-3-dialog 3
-  key KEYCODE_DPAD_LEFT; shot 15-cat-4-dialog-left 1
-  key KEYCODE_DPAD_UP; shot 15-cat-5-dialog-up 1
-  key KEYCODE_DPAD_RIGHT; shot 15-cat-6-dialog-right 1
-  key KEYCODE_BACK; sleep 2
-  # 遙控器走法：從頻道列往下到站點列、分類列、影片，再一路往上回來
   focus_cat() { adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1; adb shell cat /sdcard/f.xml | tr '>' '\n' | grep 'focused="true"' | grep -o 'text="[^"]*"\|resource-id="[^"]*"' | tr '\n' ' '; }
-  echo "start: $(focus_cat)" | tee "$OUT/cat-check.txt"
-  for i in 1 2 3 4; do key KEYCODE_DPAD_DOWN; sleep 1; echo "down$i: $(focus_cat)" | tee -a "$OUT/cat-check.txt"; done
-  for i in 1 2 3 4 5; do key KEYCODE_DPAD_UP; sleep 1; echo "up$i: $(focus_cat)" | tee -a "$OUT/cat-check.txt"; done
-  press_text '[^"]*影片' cat-3 && shot 15-cat-7-film 12
+  adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
+  echo "category chips on home (expect 0): $(adb shell cat /sdcard/f.xml | grep -c '兒童學習')" | tee "$OUT/cat-check.txt"
+  if open_site_dialog cat-1; then
+    shot 15-cat-3-dialog 1
+    key KEYCODE_DPAD_LEFT; shot 15-cat-4-dialog-left 1
+    key KEYCODE_DPAD_UP; shot 15-cat-5-dialog-up 1
+    key KEYCODE_DPAD_RIGHT; shot 15-cat-6-dialog-right 1
+    key KEYCODE_BACK; sleep 2
+  fi
 fi
 
 # 篩選面板：找一個有篩選的分類，打開篩選後連按右鍵 20 次，焦點必須還在面板的同一列裡
@@ -312,6 +306,23 @@ if [ "$FLAVOR" = "leanback" ]; then
     fi
   fi
   go_home
+  # 播過之後：換站點清單要看得到 ★ 分數
+  if open_site_dialog score-1; then
+    shot 16-site-scores 1
+    adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
+    echo "scores in dialog: $(adb shell cat /sdcard/f.xml | grep -o 'text="[^"]*★[^"]*"' | head -3 | tr '\n' ' ')" | tee "$OUT/top-row-check.txt"
+    key KEYCODE_BACK; sleep 2
+  fi
+  # 看過影片後重開 App：最上面一列是「最近觀看」，焦點直接停在上面；上下走一遍再按返回要回到最上面
+  adb shell am force-stop "$PKG"; sleep 2
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherJapan" >/dev/null 2>&1
+  shot 17-top-1-relaunch 20
+  echo "start: $(focus_cat)" | tee -a "$OUT/top-row-check.txt"
+  for i in 1 2 3 4; do key KEYCODE_DPAD_DOWN; sleep 1; echo "down$i: $(focus_cat)" | tee -a "$OUT/top-row-check.txt"; done
+  shot 17-top-2-down 1
+  key KEYCODE_BACK; sleep 2
+  echo "back: $(focus_cat)" | tee -a "$OUT/top-row-check.txt"
+  shot 17-top-3-back 1
 fi
 
 if [ -n "${CONFIG_URL:-}" ]; then
@@ -452,6 +463,9 @@ if [ "$FLAVOR" = "leanback" ]; then
       adb shell cat /sdcard/ui.xml | grep -q 'text="海報模式"' && key KEYCODE_DPAD_CENTER
     fi
     shot "05-style$n-home" 3
+    # 每種風格的第一列都要是「最近觀看」：標題的位置要在分類列與功能按鈕列上面
+    adb shell uiautomator dump /sdcard/f.xml >/dev/null 2>&1
+    echo "style $n: $(adb shell cat /sdcard/f.xml | tr '>' '\n' | grep -E 'text="(最近觀看|推薦)"' | grep -o 'text="[^"]*"\|bounds="[^"]*"' | tr '\n' ' ')" | tee -a "$OUT/top-row-check.txt"
     # 換倉口對話框在每種風格下都要看得清楚（深色風格曾經白底淺字）
     if tap_text '換倉口' "depot-$n"; then
       sleep 2
