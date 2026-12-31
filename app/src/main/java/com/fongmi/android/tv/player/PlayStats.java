@@ -19,6 +19,9 @@ public final class PlayStats {
     /** EXO：影格平均提早多少毫秒送到畫面（負數 = 來不及）；MPV：聲音與畫面的時間差（毫秒）。沒有數據時是 null。 */
     public static volatile Long avMs;
 
+    /** EXO：到目前為止送到畫面的張數；不知道時是 null。 */
+    public static volatile java.util.function.IntSupplier rendered;
+
     private PlayStats() {
     }
 
@@ -28,6 +31,7 @@ public final class PlayStats {
         dropped = 0;
         underruns = 0;
         avMs = null;
+        rendered = null;
     }
 
     public static void firstFrame() {
