@@ -311,7 +311,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (TextUtils.isEmpty(intent.getStringExtra("id")) || isSameVideo(intent)) return;
+        if (TextUtils.isEmpty(intent.getStringExtra("id"))) return;
+        if (isSameVideo(intent)) {
+            // 同一部片又送來一次：正常播放中不打斷；停在錯誤畫面時當成再試一次
+            mVod.retryFailedStart();
+            return;
+        }
         mBinding.swipeLayout.setRefreshing(true);
         saveHistory(true);
         mVod.reset();
@@ -1602,6 +1607,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onPlay() {
+        if (mVod.retryFailedStart()) return;
         if (controller() == null) return;
         if (mHistory != null && isEnded()) controller().seekTo(mHistory.getOpening());
         if (!player().isEmpty() && isIdle()) controller().prepare();

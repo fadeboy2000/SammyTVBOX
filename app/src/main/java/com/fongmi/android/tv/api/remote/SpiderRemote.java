@@ -512,7 +512,7 @@ public final class SpiderRemote {
         if (com.github.catvod.Proxy.getPort() <= 0) com.fongmi.android.tv.server.Server.get().start();
         int port = com.github.catvod.Proxy.getPort();
         String doh = com.fongmi.android.tv.setting.Setting.getDoh();
-        boolean testing = com.fongmi.android.tv.api.source.SelfTest.isActive();
+        boolean testing = com.fongmi.android.tv.api.source.TestMode.isActive();
         List<String> extra;
         synchronized (extraJars) {
             extra = new ArrayList<>(extraJars);

@@ -83,6 +83,11 @@ public interface VodPlaybackHost {
 
     void resetPlaybackForError(String msg);
 
+    /** 剛剛這次播放失敗的原因；null = 不是播放連線的問題（例如站點沒給網址）。 */
+    default com.fongmi.android.tv.player.PlaybackFailure getPlaybackFailure() {
+        return null;
+    }
+
     void replay(long position);
 
     void startPlayback(Result result, boolean useParse, long startPositionMs, MediaMetadata metadata);

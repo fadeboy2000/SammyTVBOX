@@ -8,6 +8,7 @@ name: Search stress test (emulator)
 # 提交說明含 [崩潰測試]：搜尋→瀏覽→播放的過程中，一直讓站點程序以訊號 11 結束，主程式不能受影響（約 1 小時）
 # 提交說明含 [操作測試]：首頁、播放、觀看紀錄、設定、直播、手機觸控、壞掉的站點內容，不同 Android 版本（約 1.5 小時）
 # 提交說明含 [操作重驗]：同上，只跑手邊正在查的幾台
+# 提交說明含 [實機測試]：實機壓力測試的縮小版、待機喚醒、中途被關掉、外部連續開片（scripts/ci_device.sh，約 40 分鐘）
 # 提交說明含 [搜尋長測]：總倉口 + 20 個倉口全部 10 個片名各 30 輪（約 10 小時）
 on:
   push:
@@ -18,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[操作測試]') || contains(github.event.head_commit.message, '[操作重驗]') || contains(github.event.head_commit.message, '[崩潰測試]') || contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
+    if: contains(github.event.head_commit.message, '[實機測試]') || contains(github.event.head_commit.message, '[操作測試]') || contains(github.event.head_commit.message, '[操作重驗]') || contains(github.event.head_commit.message, '[崩潰測試]') || contains(github.event.head_commit.message, '[重現]') || contains(github.event.head_commit.message, '[修正驗證]') || contains(github.event.head_commit.message, '[搜尋短測]') || contains(github.event.head_commit.message, '[干擾測試]') || contains(github.event.head_commit.message, '[搜尋操作測]') || contains(github.event.head_commit.message, '[搜尋長測]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -85,6 +86,9 @@ jobs:
               jobs = [ops(m, d, s, a, e, 40) for m, d, s, a, e in (
                   ("remote", -1, 1, 34, ""), ("remote", -1, 2, 31, ""),
                   ("player", 17, 6, 31, ""), ("mpv", 17, 6, 31, ""), ("player", 8, 10, 31, ""), ("player", 4, 9, 31, ""))]
+          if "[實機測試]" in os.environ["MESSAGE"]:
+              jobs = [{"name": f"device-{f}-{m}-api{a}", "script": "ci_device.sh", "args": f"{f} {m}", "api": a, "ram": "3072M", **({"profile": "pixel_6"} if f == "mobile" else {})}
+                      for f, m, a in (("leanback", "all", 31), ("leanback", "all", 34), ("mobile", "all", 34), ("leanback", "open", 31), ("mobile", "open", 34))]
           print("matrix=" + json.dumps(jobs))
           PY
 
@@ -155,7 +159,7 @@ jobs:
           profile: ${{ matrix.job.profile || 'tv_1080p' }}
           ram-size: ${{ matrix.job.ram || '2048M' }}
           disable-animations: true
-          script: bash scripts/ci_search.sh ${{ matrix.job.args }}
+          script: bash scripts/${{ matrix.job.script || 'ci_search.sh' }} ${{ matrix.job.args }}
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.fongmi.gradle.AbiApkPackaging
+import com.fongmi.gradle.PatchMpvAarTask
 
 plugins {
     alias libs.plugins.android.application
@@ -124,8 +125,15 @@ android {
 
 AbiApkPackaging.configure(project, SingleArtifact.APK.INSTANCE)
 
+// issue 13（2026-12-30）：MPV 套件讀屬性時會卡住主執行緒，編譯時改接到 player/mpv/MpvReads。
+def patchMpvAar = tasks.register('patchMpvAar', PatchMpvAarTask) {
+    inputAar = layout.projectDirectory.file('libs/lib-mpvplayer-release.aar')
+    outputAar = layout.buildDirectory.file('patched-libs/lib-mpvplayer-patched.aar')
+}
+
 dependencies {
-    implementation fileTree(dir: "libs", include: ["*.aar"])
+    implementation fileTree(dir: "libs", include: ["*.aar"], exclude: ["lib-mpvplayer-release.aar"])
+    implementation files(patchMpvAar.flatMap { it.outputAar })
     implementation project(':catvod')
     implementation project(':chaquo')
     implementation project(':quickjs')

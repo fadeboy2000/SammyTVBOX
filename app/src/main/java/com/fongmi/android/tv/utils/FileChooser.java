@@ -94,6 +94,19 @@ public final class FileChooser {
         Task.execute(() -> resolveFileUri(uri, callback));
     }
 
+    /** 同 {@link #getFileUri}，但讀不到時也會回呼（null），呼叫的一方才知道結束了。 */
+    public static void getFileUriOrNull(Uri uri, Consumer<Uri> callback) {
+        Task.execute(() -> {
+            Uri file = null;
+            try {
+                file = resolveFileUri(uri);
+            } catch (IOException | RuntimeException e) {
+                App.post(() -> Notify.show(e.getMessage()));
+            }
+            deliver(callback, file);
+        });
+    }
+
     private static void resolveFileUri(Uri uri, Consumer<Uri> callback) {
         try {
             deliver(callback, resolveFileUri(uri));

@@ -44,6 +44,10 @@ public class KeyUtil {
         return isActionUp(event) && event.getKeyCode() == KeyEvent.KEYCODE_MENU;
     }
 
+    public static boolean isMediaPlay(KeyEvent event) {
+        return event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+    }
+
     public static boolean isMediaRewind(KeyEvent event) {
         return isActionUp(event) && event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_REWIND;
     }

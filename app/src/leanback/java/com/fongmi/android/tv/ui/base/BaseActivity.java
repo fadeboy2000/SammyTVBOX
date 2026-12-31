@@ -73,6 +73,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (oldFocus != null && newFocus != null && oldFocus != newFocus) SoundFx.tick();
     };
 
+    private boolean handedOver;
+
     protected abstract ViewBinding getBinding();
 
     /**
@@ -83,12 +85,26 @@ public abstract class BaseActivity extends AppCompatActivity {
         return true;
     }
 
+    /** 多出來的頁面把工作轉交給已經在的那一頁，自己不建立畫面直接結束（首頁用，見 ExternalOpen）。 */
+    protected boolean handOver() {
+        return false;
+    }
+
+    protected boolean isHandedOver() {
+        return handedOver;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // 介面風格（明亮清爽／影院深色／長輩大字）：必須在 super.onCreate 與 setContentView 之前套用
         styleOnCreate = com.fongmi.android.tv.utils.UiStyle.get();
         setTheme(com.fongmi.android.tv.utils.UiStyle.getTheme());
         super.onCreate(restoreDialogs() ? savedInstanceState : null);
+        if (savedInstanceState == null && handOver()) {
+            handedOver = true;
+            finish();
+            return;
+        }
         scaleOnCreate = Setting.getFontScale();
         sizeOnCreate = PlayerSetting.getSize();
         setContentView(getBinding().getRoot());
@@ -406,7 +422,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        EventBus.getDefault().unregister(this);
+        if (!handedOver) EventBus.getDefault().unregister(this);
         super.onDestroy();
     }
 }

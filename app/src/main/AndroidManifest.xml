@@ -92,12 +92,27 @@
             android:exported="false"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
 
-        <!-- 自主測試。exported：伺服器每晚的模擬器測試要用 adb am start 帶參數啟動。 -->
+        <!-- 站點連線測試。exported：伺服器每晚的模擬器測試要用 adb am start 帶參數啟動。 -->
         <activity
             android:name=".ui.activity.SelfTestActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="true"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <!-- 實機壓力測試。exported：模擬器驗證要用 adb am start 打開；沒有設系統屬性時只會顯示選單。 -->
+        <activity
+            android:name=".ui.activity.DeviceStressActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <!-- 首頁已經開著時，接手別的 App 送來的影片（ExternalOpen），沒有畫面 -->
+        <activity
+            android:name=".ui.activity.OpenActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- 搜尋站點用的獨立程序：站點的原生程式崩潰只會關掉這個程序，不會讓整個 App 被關閉 -->
         <service

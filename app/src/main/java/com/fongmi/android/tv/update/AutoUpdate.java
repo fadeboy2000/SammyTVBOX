@@ -10,7 +10,7 @@ import androidx.fragment.app.FragmentManager;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.api.source.SelfTest;
+import com.fongmi.android.tv.api.source.TestMode;
 import com.fongmi.android.tv.api.source.SourceManager;
 import com.fongmi.android.tv.ui.dialog.UpdateProgressDialog;
 import com.fongmi.android.tv.utils.Notify;
@@ -136,7 +136,7 @@ public final class AutoUpdate implements UpdateState.Listener {
     private static void checkNow() {
         scheduled = false;
         if (!isOn() || UpdateState.isBusy()) return;
-        if (SelfTest.isActive()) return;
+        if (TestMode.isActive()) return;
         // b103：使用者已經在設定頁手動查到新版、正在選下載來源：自動更新不插手（以前會同時再開一個下載）。
         //       不記「查過」，下次回首頁再排。
         if (UpdateState.getPhase() == UpdateState.PHASE_AVAILABLE) return;
@@ -158,7 +158,7 @@ public final class AutoUpdate implements UpdateState.Listener {
     /** 等首頁配置（倉口、站點）載完才開始下載：開機時兩者一起跑，盒子的網路和儲存會被佔滿，畫面卡住。 */
     private static void startWhenIdle(int tries) {
         if (UpdateState.getPhase() != UpdateState.PHASE_AVAILABLE) return;
-        boolean busy = com.fongmi.android.tv.api.config.VodConfig.get().isLoading() || SelfTest.isActive();
+        boolean busy = com.fongmi.android.tv.api.config.VodConfig.get().isLoading() || TestMode.isActive();
         if (busy && tries < IDLE_TRIES) {
             App.post(() -> startWhenIdle(tries + 1), IDLE_STEP);
             return;

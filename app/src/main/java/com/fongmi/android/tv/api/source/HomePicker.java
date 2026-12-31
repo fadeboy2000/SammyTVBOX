@@ -87,7 +87,7 @@ public final class HomePicker {
         VodConfig config = VodConfig.get();
         if (config.getSites().size() < 2) return false;
         if (ElderLock.isLocked()) return false;
-        return !SelfTest.isRunning();
+        return !TestMode.isRunning();
     }
 
     /** 可以換過去的站點，依優先順序。 */

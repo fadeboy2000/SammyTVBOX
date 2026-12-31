@@ -32,6 +32,7 @@ import androidx.media3.ui.danmaku.DanmakuConfig;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.playback.PlaybackIntent;
+import com.fongmi.android.tv.player.PlaybackFailure;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.media.PlaySpec;
 import com.fongmi.android.tv.service.PlaybackService;
@@ -39,6 +40,7 @@ import com.fongmi.android.tv.setting.DanmakuSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.SubtitleSetting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.utils.NetAwait;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.net.OkHttp;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -222,6 +224,13 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
     protected void onError(String msg) {
     }
 
+    /** 播放失敗的原因（點播頁的重試規則用，見 VodStartRetry）；站點沒給網址時只有斷網才算暫時性問題。 */
+    @Nullable
+    public PlaybackFailure getPlaybackFailure() {
+        PlaybackFailure failure = mService == null ? null : player().getFailure();
+        return failure == null && !NetAwait.isOnline() ? PlaybackFailure.TEMPORARY : failure;
+    }
+
     protected void onPlayingChanged(boolean isPlaying) {
     }
 
@@ -257,6 +266,7 @@ public abstract class PlaybackActivity extends BaseActivity implements MediaCont
 
     protected void startPlayer(String key, Result result, boolean useParse, long timeout, long startPositionMs, MediaMetadata metadata) {
         String error = getPlaybackError(result);
+        if (error != null && mService != null) player().clearFailure();
         if (error != null) onError(error);
         else startPlayerInternal(key, result, useParse, timeout, startPositionMs, metadata);
     }

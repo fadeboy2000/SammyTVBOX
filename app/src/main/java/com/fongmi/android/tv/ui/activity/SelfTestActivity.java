@@ -17,6 +17,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.source.SelfTest;
 import com.fongmi.android.tv.api.source.SiteStatus;
+import com.fongmi.android.tv.utils.RemoteKey;
 import com.github.catvod.net.OkHttp;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -27,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 自主測試畫面（設定 → 自主測試）。
+ * 站點連線測試畫面（設定 → 站點連線測試；2026-12-30 由「自主測試」改名，實機壓力測試另外在 DeviceStressActivity）。
  *
  * <p>開始前先說明；按 OK 開始。測試中按遙控器任何鍵（或點一下畫面）就停止，並載回原本的倉口。
  * 測試期間保持螢幕不關。</p>
@@ -246,41 +247,10 @@ public class SelfTestActivity extends Activity implements SelfTest.Listener {
         if (event.getRepeatCount() > 0) return true;
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) return super.onKeyDown(keyCode, event);
         // 測試中只認遙控器上真的會按到的鍵；電視或系統自己送來的鍵（喚醒、HDMI 控制等）不算，免得沒人按也停掉
-        if (state == State.RUNNING && !isRemoteKey(keyCode)) return true;
+        if (state == State.RUNNING && !RemoteKey.isRemote(keyCode)) return true;
         // 站點程式或 App 自己（關彈窗時）送出的「返回」是程式做出來的假按鍵，不是遙控器：測試中不理它
-        if (state == State.RUNNING && !isRealKey(event)) return true;
+        if (state == State.RUNNING && !RemoteKey.isReal(event)) return true;
         return onAnyKey(keyCode);
-    }
-
-    /** 真的從遙控器／鍵盤來的按鍵：有實體輸入裝置。程式自己 new 出來的按鍵沒有裝置（虛擬鍵盤 -1）。 */
-    private static boolean isRealKey(KeyEvent event) {
-        if (event.getDeviceId() == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) return false;
-        android.view.InputDevice device = event.getDevice();
-        return device == null || !device.isVirtual();
-    }
-
-    private static boolean isRemoteKey(int keyCode) {
-        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) return true;
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_BACK:
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_DPAD_UP:
-            case KeyEvent.KEYCODE_DPAD_DOWN:
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-            case KeyEvent.KEYCODE_MENU:
-            case KeyEvent.KEYCODE_ESCAPE:
-            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-            case KeyEvent.KEYCODE_MEDIA_PLAY:
-            case KeyEvent.KEYCODE_MEDIA_PAUSE:
-            case KeyEvent.KEYCODE_MEDIA_STOP:
-            case KeyEvent.KEYCODE_SPACE:
-                return true;
-            default:
-                return false;
-        }
     }
 
     @Override

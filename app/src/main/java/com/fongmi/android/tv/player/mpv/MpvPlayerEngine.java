@@ -7,6 +7,7 @@ import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
 import androidx.media3.mpvplayer.MpvPlayer;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.player.effect.PlayerEffect;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
@@ -18,7 +19,9 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     private final MpvErrorMessageProvider provider;
     private final MpvPlayerEffect effect;
     private final MpvPlayer player;
+    private final Runnable videoOutput;
     private PlaySpec spec;
+    private java.util.function.LongConsumer lost;
 
     public MpvPlayerEngine(int decode, Player.Listener listener) {
         this.player = MpvUtil.buildPlayer(decode, listener);
@@ -26,6 +29,8 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
         this.effect = new MpvPlayerEffect(player);
         this.player.setAudioOutputListener(effect::applyAudioEffect);
         this.player.addListener(this);
+        this.videoOutput = effect::applyVideoEffect;
+        MpvReads.setVideoOutputListener(videoOutput);
     }
 
     public static boolean isAvailable() {
@@ -54,6 +59,9 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
 
     @Override
     public void release() {
+        MpvReads.clearVideoOutputListener(videoOutput);
+        MpvReads.clearLostListener(lost);
+        App.removeCallbacks(videoOutput);
         player.removeListener(this);
         player.setAudioOutputListener(null);
         player.release();
@@ -108,6 +116,16 @@ public class MpvPlayerEngine implements PlayerEngine, Player.Listener {
     @Override
     public String getErrorMessage(PlaybackException e) {
         return provider.get(e);
+    }
+
+    @Override
+    public boolean hadNetworkTrouble() {
+        return MpvReads.hadNetworkTrouble();
+    }
+
+    @Override
+    public void setLostListener(java.util.function.LongConsumer listener) {
+        MpvReads.setLostListener(lost = listener);
     }
 
     @Override

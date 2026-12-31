@@ -76,6 +76,7 @@ public class VodPlaybackController {
     private long bufferRxBytes;
     private int bufferTicks;
     private int reconnects;
+    private long lostAt;
     private long reconnectWindowStart;
     /** 開播後重看畫質的時間點：自適應串流常常先從低畫質開始，一次 8 秒就判死會誤換。 */
     private static final long[] QUALITY_RECHECK_MS = {12000L, 20000L};
@@ -87,6 +88,7 @@ public class VodPlaybackController {
     private final VodHistoryPolicy historyPolicy;
     private final VodFallbackPolicy fallbackPolicy;
     private final VodPreloader preloader;
+    private final VodStartRetry startRetry;
     private History lastHistory;
     /** 本次线路请求的发出时刻（0 表示当前没有待统计的请求）；也是起播看门狗的守卫标记。 */
     private long playRequestTime;
@@ -136,6 +138,7 @@ public class VodPlaybackController {
         this.historyPolicy = new VodHistoryPolicy();
         this.fallbackPolicy = new VodFallbackPolicy(this, state, host, dataSource);
         this.preloader = new VodPreloader(host, dataSource, state);
+        this.startRetry = new VodStartRetry(host, this::requestAgain);
     }
 
     public void reset() {
@@ -145,6 +148,7 @@ public class VodPlaybackController {
         playRequestTime = 0L;
         started = false;
         cancelStartWatchdog();
+        startRetry.cancel();
         fallbackPolicy.cancelSearch();
         preloader.clear();
         state.reset();
@@ -177,6 +181,7 @@ public class VodPlaybackController {
             App.post(qualityCheck, QUALITY_RECHECK_MS[qualityChecks++]);
             return;
         }
+        startRetry.record(null);
         String need = com.fongmi.android.tv.api.source.MinQuality.getName();
         fail(ResUtil.getString(R.string.error_quality_low, need));
     }
@@ -196,6 +201,7 @@ public class VodPlaybackController {
             return;
         }
         recordLineFailure();
+        startRetry.record(com.fongmi.android.tv.player.PlaybackFailure.TEMPORARY);
         // ⚠ 文案只描述「发生了什么」，不带「正在尝试…」这类过程性措辞 ——
         // 这条消息一路传到顺序链的终点才展示，那时已经不再尝试，写着「正在尝试」会自相矛盾。
         if (now < 0 || now - watchdogRxBytes < TRANSFER_MIN_BYTES) fail(ResUtil.getString(R.string.error_play_no_data, START_TIMEOUT_MS / 1000));
@@ -220,6 +226,7 @@ public class VodPlaybackController {
     /** 播放真正开始（首帧已出）：撤销起播看门狗，并重置「已试线路」——下一集若出问题，从全部线路重新顺序试。 */
     public void playbackStarted() {
         if (playRequestTime == 0L) return;
+        startRetry.cancel();
         recordStartScore();
         playRequestTime = 0L;
         started = true;
@@ -261,6 +268,7 @@ public class VodPlaybackController {
     public void requestDetail() {
         String key = host.getVodKey();
         String id = host.getVodId();
+        startRetry.cancel();
         attemptSeq++;   // R171：空详情 / 详情异常都属于「这一次尝试失败」，见 VodFallbackPolicy#advance
         state.setDetailRequest(key, id);
         dataSource.detailContent(key, id);
@@ -367,6 +375,7 @@ public class VodPlaybackController {
         attemptSeq++;
         Flag selected = resolveFlag(item);
         if (!force && selected.isSelected()) return;
+        startRetry.cancel();
         preloader.clear();
         for (Flag flag : state.getFlags()) flag.setSelected(selected);
         host.renderFlagSelection(selected);
@@ -386,6 +395,7 @@ public class VodPlaybackController {
      */
     private void selectEpisode(Episode item, boolean notify) {
         if (!state.hasFlags()) return;
+        startRetry.cancel();
         resetReconnects();
         saveCurrentHistory();
         Flag selected = state.getFlag();
@@ -425,6 +435,7 @@ public class VodPlaybackController {
 
     public void selectQuality(Result result) {
         if (!state.hasEpisode()) return;
+        startRetry.cancel();
         attemptSeq++;   // R171：换清晰度直接起播（不经 armStartGuard），失败也必须能推进
         state.setQuality(result);
         state.setQualityPosition(result.getUrl().getPosition());
@@ -471,19 +482,35 @@ public class VodPlaybackController {
     }
 
     public void manualSwitchSource() {
+        startRetry.cancel();
         fallbackPolicy.manualSwitchSource();
     }
 
     /** 播放器回報錯誤（onError）。已經看到畫面後才斷：先原地重連，見 {@link #MAX_RECONNECTS}。 */
     public void playbackError(String msg) {
+        restoreLostPosition();
         if (started && tryReconnect()) return;
         if (!started) recordLineFailure();
+        startRetry.record(host.getPlaybackFailure());
         fail(msg);
     }
 
     /** 最愛線路起播失敗（畫質太低、播到一半斷線不算），長期都失敗時由 Favorites 移除。 */
     private void recordLineFailure() {
         if (state.hasFlags()) Favorites.lineFail(host.getSite(), state.getFlag());
+    }
+
+    /** 剛剛才因為跳過一大段而重新連線：播放器晚到的「播完了」不算數。 */
+    private boolean lostNow() {
+        return lostAt > 0 && android.os.SystemClock.elapsedRealtime() - lostAt < 3000;
+    }
+
+    /** 斷線時播放器跳過了一大段：觀看位置改回跳過之前。 */
+    private void restoreLostPosition() {
+        com.fongmi.android.tv.player.PlaybackFailure failure = host.getPlaybackFailure();
+        if (failure == null || failure.positionMs() <= 0 || host.isLivePlayback()) return;
+        lostAt = android.os.SystemClock.elapsedRealtime();
+        if (state.getHistory() != null) state.getHistory().setPosition(failure.positionMs());
     }
 
     private void resetReconnects() {
@@ -506,7 +533,7 @@ public class VodPlaybackController {
         reconnects++;
         App.removeCallbacks(qualityCheck);
         // 位置：onTimeChanged 每秒寫進 history，斷線後 player 位置可能已歸零，所以只在有效時補寫
-        long position = host.getPlayerPosition();
+        long position = lostNow() ? 0 : host.getPlayerPosition();
         History history = state.getHistory();
         if (history != null && position > 0 && !host.isLivePlayback()) history.setPosition(position);
         com.fongmi.android.tv.utils.Notify.show(R.string.play_reconnect);
@@ -531,6 +558,7 @@ public class VodPlaybackController {
     }
 
     public void playbackEnded() {
+        if (lostNow()) return;
         nextEpisode(true);
     }
 
@@ -541,11 +569,42 @@ public class VodPlaybackController {
     }
 
     public void refresh() {
+        startRetry.cancel();
+        requestAgain();
+    }
+
+    /** 同一集重新向站點要網址再播（重新整理、起播失敗後重試共用）。 */
+    private void requestAgain() {
         saveCurrentHistory();
         preloader.clear();
         host.stopPlaybackForRefresh();
         restorePlaybackSelection(state.getPlayingRequest());
         requestSelectedEpisode();
+    }
+
+    /**
+     * 按了確定鍵、播放鍵，或同一部片又被送來一次：起播失敗停在錯誤畫面時重新要求。
+     * 那時播放器裡已經沒有東西可以「繼續播」，只叫播放器播放不會有任何反應。
+     *
+     * @return false = 現在不是起播失敗，照一般的播放／暫停處理
+     */
+    public boolean retryFailedStart() {
+        if (!startRetry.canRetryNow() || !state.hasEpisode()) return false;
+        refresh();
+        return true;
+    }
+
+    /** 換線路、換站點都走完了：能重試就先重試。 */
+    boolean scheduleStartRetry(String msg) {
+        return startRetry.schedule(msg, state.hasEpisode());
+    }
+
+    boolean isStartRetrying() {
+        return startRetry.isRunning();
+    }
+
+    String finalErrorMessage(String msg) {
+        return startRetry.finalMessage(msg);
     }
 
     public void onPlaybackServiceReady() {
