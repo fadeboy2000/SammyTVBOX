@@ -513,17 +513,22 @@ public final class DeviceStress {
         int dropped = PlayStats.dropped, underruns = PlayStats.underruns;
         long cpu = Process.getElapsedCpuTime();
         long time = SystemClock.elapsedRealtime();
+        int frames = rendered();
         Watch watch = watch(plan.seconds * 1000L);
+        frames = frames < 0 ? -1 : Math.max(0, rendered() - frames);
+        int lost = Math.max(0, PlayStats.dropped - dropped);
         long wall = SystemClock.elapsedRealtime() - time;
         Boolean moving = picture();
         String text = String.format(Locale.TAIWAN, "%s：%s起播 %.1f 秒%s，%d 秒內播了 %d 秒，解碼器 %s，掉幀 %d，聲音中斷 %d 次%s，處理器 %d%%，主程式 %d MB，%s",
                 name, hard ? "" : "（先硬解起播再切換）", start / 1000f, first < 0 ? "" : String.format(Locale.TAIWAN, "（首幀 %.1f 秒）", first / 1000f), wall / 1000, watch.played / 1000,
                 PlayStats.decoder.isEmpty() ? "不明" : PlayStats.decoder, Math.max(0, PlayStats.dropped - dropped), Math.max(0, PlayStats.underruns - underruns),
                 PlayStats.avMs == null ? "" : engine == EXO ? "，影格提早 " + PlayStats.avMs + " 毫秒" : "，影音差 " + PlayStats.avMs + " 毫秒",
-                (Process.getElapsedCpuTime() - cpu) * 100 / Math.max(1, wall) / Runtime.getRuntime().availableProcessors(), mainPss() >> 10, moving == null ? "畫面讀不到" : moving ? "畫面有在動" : "畫面沒有變化");
+                (Process.getElapsedCpuTime() - cpu) * 100 / Math.max(1, wall) / Runtime.getRuntime().availableProcessors(), mainPss() >> 10, moving == null ? "程式讀不到這台的畫面" + (frames < 0 ? "" : "（播放器送出 " + frames + " 張）") + "，請看電視上有沒有在動" : moving ? "畫面有在動" : "畫面沒有變化");
         if (watch.engineLost(engine)) stage.bad("%s（實際變成 %s）", text, label(watch.engine));
         else if (watch.played < wall * 8 / 10 || Boolean.FALSE.equals(moving)) stage.bad("%s", text);
+        else if (watch.played > 0 && lost * 1000L > watch.played * 5) stage.bad("%s，掉幀太多，會看到一頓一頓的", text);
         else if (isSoftware(PlayStats.decoder) == hard) stage.skip("%s，但實際用的是%s體解碼器", text, hard ? "軟" : "硬");
+        else if (moving == null) stage.skip("%s", text);
         else stage.line("%s", text);
         closeVideo();
     }
@@ -571,6 +576,7 @@ public final class DeviceStress {
 
     private static void switching(Stage stage) throws Exception {
         Random random = new Random(started);
+        int unseen = 0;
         Map<String, int[]> counts = new TreeMap<>();
         List<String> problems = new ArrayList<>();
         if (open("hd", EXO, 240) < 0) {
@@ -609,6 +615,7 @@ public final class DeviceStress {
             boolean ok = waitPlaying(25_000);
             Integer actual = StressTest.onMain(() -> player() == null ? -1 : player().getEngine());
             Boolean moving = ok ? picture() : null;
+            if (ok && moving == null) unseen++;
             if (ok && actual != null && actual == engine && !Boolean.FALSE.equals(moving)) continue;
             count[1]++;
             if (problems.size() < 5) problems.add("第 " + (i + 1) + " 次" + name + "：" + (!ok ? "25 秒內沒有繼續播" : actual == null || actual != engine ? "播放器沒有切過去" : "位置有前進但畫面沒變") + "（" + playerState() + "）");
@@ -624,6 +631,7 @@ public final class DeviceStress {
             if (item.getValue()[1] > 0) stage.bad("%s：%d 次，失敗 %d 次", item.getKey(), item.getValue()[0], item.getValue()[1]);
             else stage.line("%s：%d 次都接著播", item.getKey(), item.getValue()[0]);
         }
+        if (unseen > 0) stage.line("其中 %d 次程式讀不到這台的畫面，只確認播放位置有前進", unseen);
         for (String problem : problems) stage.line("%s", problem);
         closeVideo();
     }
@@ -922,7 +930,7 @@ public final class DeviceStress {
             if (!back) stage.bad("%s，沒有回到播放頁（目前是 %s）", text, StressTest.top().isEmpty() ? "別的程式" : StressTest.top());
             else if (!ok) stage.bad("%s，有回到播放頁但播不動（%s）", text, playerState());
             else if (Boolean.FALSE.equals(moving)) stage.bad("%s，聲音有繼續但畫面沒變", text);
-            else stage.line("%s，%s", text, pressed ? "回到播放頁，按播放後接著播" : "自己接著播");
+            else stage.line("%s，%s", text, (pressed ? "回到播放頁，按播放後接著播" : "自己接著播") + (moving == null ? "（程式讀不到這台的畫面，請看電視上有沒有在動）" : ""));
             closeVideo();
         }
         state.remove("standby");
@@ -1095,9 +1103,16 @@ public final class DeviceStress {
 
     // ---- 畫面有沒有在動 -------------------------------------------------------------------------
 
-    /** 隔 0.7 秒抓兩張影片畫面比較：true 有變、false 沒變、null 讀不到（有些機型的硬體圖層不給讀）。 */
+    /**
+     * 隔 0.7 秒抓兩張影片畫面比較：true 有變、false 沒變、null 讀不到（有些機型的硬體圖層不給讀）。
+     *
+     * <p>小米盒子（Amlogic）用 EXO 硬解時，每次抓到的都是同一張舊畫面（2026-12-31 實機測試），看起來像停格。
+     * 所以抓到的沒變、但播放器這段時間一直有新的影格送到畫面 ⇒ 算「讀不到」，不能說畫面停住。</p>
+     */
     private static Boolean picture() {
         try {
+            long time = SystemClock.elapsedRealtime();
+            int frames = rendered();
             for (int i = 0; i < 3; i++) {
                 int[] a = capture();
                 nap(700);
@@ -1113,12 +1128,19 @@ public final class DeviceStress {
                 // 整片同一個顏色：可能是這台不給讀硬體圖層，不能說畫面沒動
                 if (flat && i == 2) return null;
             }
-            return false;
+            // 每秒至少 10 張才算有持續送出
+            return frames >= 0 && (rendered() - frames) * 1000L >= (SystemClock.elapsedRealtime() - time) * 10 ? null : false;
         } catch (Stopped e) {
             throw e;
         } catch (Throwable e) {
             return null;
         }
+    }
+
+    /** EXO 送到畫面的張數，-1 = 不知道。 */
+    private static int rendered() {
+        java.util.function.IntSupplier supplier = PlayStats.rendered;
+        return supplier == null ? -1 : supplier.getAsInt();
     }
 
     private static int[] capture() throws Exception {
@@ -1391,7 +1413,7 @@ public final class DeviceStress {
             case ApplicationExitInfo.REASON_CRASH -> "程式錯誤";
             case ApplicationExitInfo.REASON_CRASH_NATIVE -> "原生程式錯誤";
             case ApplicationExitInfo.REASON_LOW_MEMORY -> "記憶體不足";
-            case ApplicationExitInfo.REASON_SIGNALED -> "被系統終止（訊號 " + info.getStatus() + "）";
+            case ApplicationExitInfo.REASON_SIGNALED -> "被終止（訊號 " + info.getStatus() + "）";
             case ApplicationExitInfo.REASON_EXIT_SELF -> "自己結束";
             case ApplicationExitInfo.REASON_USER_REQUESTED -> "強制停止或從最近使用清單關掉";
             case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "用掉太多資源";
@@ -1460,7 +1482,7 @@ public final class DeviceStress {
                 counts.merge((process.isEmpty() ? "主程式" : "站點程序 " + process) + " " + reason(info), 1, Integer::sum);
             }
             if (counts.isEmpty()) text.append("\n・測試中沒有程序被關掉");
-            else for (Map.Entry<String, Integer> item : counts.entrySet()) text.append("\n・").append(item.getKey()).append(" ").append(item.getValue()).append(" 次");
+            else for (Map.Entry<String, Integer> item : counts.entrySet()) text.append("\n・").append(item.getKey()).append(" ").append(item.getValue()).append(" 次").append(item.getKey().contains("訊號 9") && item.getKey().startsWith("站點") ? "（閒置時程式自己收掉來省記憶體也算在內）" : "");
         }
         return text.toString();
     }

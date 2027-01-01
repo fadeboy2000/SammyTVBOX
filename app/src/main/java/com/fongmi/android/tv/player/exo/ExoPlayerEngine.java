@@ -52,6 +52,14 @@ public class ExoPlayerEngine implements PlayerEngine, AnalyticsListener {
     }
 
     @Override
+    public void onVideoEnabled(@NonNull EventTime eventTime, @NonNull androidx.media3.exoplayer.DecoderCounters counters) {
+        if (PlayStats.enabled) PlayStats.rendered = () -> {
+            counters.ensureUpdated();
+            return counters.renderedOutputBufferCount;
+        };
+    }
+
+    @Override
     public void onVideoDecoderInitialized(@NonNull EventTime eventTime, @NonNull String decoderName, long initializedTimestampMs, long initializationDurationMs) {
         if (PlayStats.enabled) PlayStats.decoder = decoderName;
     }
