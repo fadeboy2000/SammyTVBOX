@@ -1586,7 +1586,7 @@ public final class DeviceStress {
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) view.getLayoutParams();
         params.gravity = big ? Gravity.CENTER : Gravity.TOP | Gravity.START;
         view.setLayoutParams(params);
-        view.setText(big ? ResUtil.getString(R.string.device_stress_ask, progress.substring(progress.lastIndexOf('\n') + 1)) : ResUtil.getString(R.string.device_stress_banner, progress));
+        view.setText(big ? ResUtil.getString(R.string.device_stress_ask, progress.substring(progress.indexOf('\n') + 1)) : ResUtil.getString(R.string.device_stress_banner, progress));
     }
 
     /** Android 13 以上的返回鍵不一定會經過按鍵分派（小米盒子 5 Max 是 Android 14），另外攔。主執行緒。 */

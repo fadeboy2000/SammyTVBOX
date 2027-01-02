@@ -2025,7 +2025,7 @@
     <string name="device_stress_overnight">長時間</string>
     <string name="device_stress_overnight_note">約 11 小時，連續播放 8 小時，適合晚上不看的時候</string>
     <string name="device_stress_sleep">待機喚醒</string>
-    <string name="device_stress_sleep_note">約 3 分鐘，照畫面說明按電源鍵待機再打開，共兩次</string>
+    <string name="device_stress_sleep_note">約 3 分鐘，照畫面說明按盒子遙控器的電源鍵關掉再打開（不是關電視），共兩次</string>
     <string name="device_stress_ask">%1$s\n（3 分鐘內沒有按就跳過）</string>
     <string name="device_stress_banner">實機壓力測試中\n%1$s\n按遙控器任何鍵停止</string>
     <string name="device_stress_progress">第 %1$d／%2$d 項：%3$s</string>
@@ -2033,7 +2033,7 @@
     <string name="device_stress_site">站點 %1$d／%2$d：%3$s</string>
     <string name="device_stress_depot">倉口 %1$d／%2$d：%3$s</string>
     <string name="device_stress_long">%1$s 播了 %2$d／%3$d 分鐘</string>
-    <string name="device_stress_standby">%1$s：現在請按電源鍵關掉盒子，等 10 秒，再按一次電源鍵打開</string>
+    <string name="device_stress_standby">%1$s：請按「盒子遙控器」的電源鍵（不是關電視）\n等 10 秒，再按一次打開</string>
     <string name="device_stress_waking">已經喚醒，看看能不能接著播…</string>
     <string name="device_stress_stopping">正在停止…</string>
     <string name="device_stress_restoring">正在還原設定…</string>
