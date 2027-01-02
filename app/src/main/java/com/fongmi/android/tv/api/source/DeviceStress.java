@@ -158,6 +158,8 @@ public final class DeviceStress {
     private static History watched;
     /** 待機測試時螢幕關著是正常的。 */
     private static volatile boolean standby;
+    /** 正在等使用者按電源鍵：提示放大到畫面中間（2027-01-02 實機測試時左上角的小字沒有人注意到）。 */
+    private static volatile boolean asking;
     private static volatile long screenOffAt, screenOnAt;
 
     private static final List<Sample> samples = Collections.synchronizedList(new ArrayList<>());
@@ -900,9 +902,12 @@ public final class DeviceStress {
             screenOffAt = screenOnAt = 0;
             state.addProperty("standby", true);
             saveState();
+            asking = true;
             step(ResUtil.getString(R.string.device_stress_standby, name));
-            if (!await(120_000, () -> screenOffAt > 0)) {
-                stage.skip("%s：2 分鐘內沒有進入待機", name);
+            boolean asleep = await(180_000, () -> screenOffAt > 0);
+            asking = false;
+            if (!asleep) {
+                stage.skip("%s：3 分鐘內沒有收到待機（沒有按電源鍵，或這台不會通知程式）", name);
                 closeVideo();
                 continue;
             }
@@ -1378,7 +1383,8 @@ public final class DeviceStress {
                 JsonObject item = new JsonObject();
                 item.addProperty("name", saved.has("stage") ? saved.get("stage").getAsString() : "開始");
                 item.addProperty("status", BAD);
-                item.addProperty("text", "・【有問題】" + (saved.has("standby") ? "待機時程式被關掉" : "做到一半程式被關掉") + "。系統記錄的原因：" + mainExit(saved.get("started").getAsLong()));
+                item.addProperty("text", "・【有問題】" + (saved.has("standby") ? "待機時程式被關掉" : "做到一半程式被關掉") + "。系統記錄的原因：" + mainExit(saved.get("started").getAsLong())
+                        + (saved.has("standby") ? "\n・如果是按電源鍵後盒子自己把程式關掉，這是盒子的行為，程式擋不了" : ""));
                 items.add(item);
                 saveReport(buildReport(ResUtil.getString(R.string.device_stress_reason_killed), saved, items, true), sleep);
             } catch (Throwable e) {
@@ -1506,7 +1512,7 @@ public final class DeviceStress {
 
     private static void saveReport(String text, boolean standby) {
         write(reportFile(standby), text);
-        ProblemLog.reportText(ErrorCode.DEVICE_STRESS, stallStack.isEmpty() ? text : text + "\n\n最久那次停頓時主執行緒在做：\n" + stallStack, "run", String.valueOf(System.currentTimeMillis()));
+        ProblemLog.reportText(ErrorCode.DEVICE_STRESS, stallStack.isEmpty() ? text : text + "\n\n最久那次停頓時主執行緒在做：\n" + stallStack, "kind", String.valueOf(System.currentTimeMillis()));
         if (!ci) return;
         try {
             File dir = App.get().getExternalFilesDir(null);
@@ -1574,7 +1580,13 @@ public final class DeviceStress {
             params.setMargins(pad * 2, pad * 2, pad * 2, 0);
             root.addView(view, params);
         }
-        view.setText(ResUtil.getString(R.string.device_stress_banner, progress));
+        boolean big = asking;
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, big ? 32 : 16);
+        view.setGravity(big ? Gravity.CENTER : Gravity.START);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) view.getLayoutParams();
+        params.gravity = big ? Gravity.CENTER : Gravity.TOP | Gravity.START;
+        view.setLayoutParams(params);
+        view.setText(big ? ResUtil.getString(R.string.device_stress_ask, progress.substring(progress.indexOf('\n') + 1)) : ResUtil.getString(R.string.device_stress_banner, progress));
     }
 
     /** Android 13 以上的返回鍵不一定會經過按鍵分派（小米盒子 5 Max 是 Android 14），另外攔。主執行緒。 */
