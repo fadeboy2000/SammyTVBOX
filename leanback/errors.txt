@@ -1,0 +1,88 @@
+19840:01-02 06:12:31.730  2795  2795 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+19841-01-02 06:12:31.753  1138  2662 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.tron.metrics, using defaults.
+19842-01-02 06:12:31.765  1138  2655 D EGL_emulation: eglCreateContext: 0x7e2c44693590: maj 3 min 0 rcv 3
+19843-01-02 06:12:31.766   323  2864 D resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10102 0}
+19844-01-02 06:12:31.766   323  2864 D resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+19845-01-02 06:12:31.766   323  2864 D resolv  : android_getaddrinfofornetcontext: explore_numeric: ai_family=10 ai_socktype=1 ai_protocol=6
+19846-01-02 06:12:31.766   323  2864 D resolv  : explore_numeric_scope
+19847-01-02 06:12:31.766   323  2864 D resolv  : android_getaddrinfofornetcontext: explore_numeric: ai_family=2 ai_socktype=1 ai_protocol=6
+19848-01-02 06:12:31.766   323  2864 D resolv  : explore_numeric_scope
+19849-01-02 06:12:31.766   323  2864 I ResolverController: No valid NAT64 prefix (100, <unspecified>/0)
+19850-01-02 06:12:31.779  1138  2655 D EGL_emulation: eglMakeCurrent: 0x7e2c44693590: ver 3 0 (tinfo 0x7e2e59beb100) (first time)
+19851-01-02 06:12:31.782  1022  1032 I s.nexuslaunche: Background young concurrent copying GC freed 52518(2225KB) AllocSpace objects, 40(2156KB) LOS objects, 44% free, 5285KB/9519KB, paused 11us,9us total 330.137ms
+19852-01-02 06:12:31.784  1138  2655 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+19853-01-02 06:12:31.784  2406  2418 W SystemServiceRegistry: No service published for: persistent_data_block
+19854-01-02 06:12:31.797  1138  2484 I NearbySharing: onBindSlice failed since shareTargets is empty [CONTEXT service_id=194 ]
+19855-01-02 06:12:31.809  1138  2658 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_PERIODIC_SCHEDULE success. [CONTEXT service_id=265 ]
+19856-01-02 06:12:31.810  1138  2746 I NearbySharing: onBindSlice failed since shareTargets is empty [CONTEXT service_id=194 ]
+19857-01-02 06:12:31.812   521  1056 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+19858-01-02 06:12:31.813   521  1056 D PackageManager: Clear ephemeral installer activity
+19859-01-02 06:12:31.814   521  1056 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+19860-01-02 06:12:31.814   521  1056 D PackageManager: Clear ephemeral installer activity
+19861-01-02 06:12:31.818  1138  2658 I SmsRetrieverModuleInitI: enable sms code autofill feature components
+19862-01-02 06:12:31.818   521  1056 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+19863-01-02 06:12:31.818   521  1056 D PackageManager: Clear ephemeral installer activity
+19864-01-02 06:12:31.819   521  1056 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+19865-01-02 06:12:31.819   521  1056 D PackageManager: Clear ephemeral installer activity
+--
+25360:01-02 06:12:50.243  3754  3754 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+25361-01-02 06:12:50.250  1053  2421 I GCoreUlr: DispatchingService ignoring Intent { act=android.net.wifi.WIFI_STATE_CHANGED flg=0x44000010 (has extras) } because ULR inactive
+25362-01-02 06:12:50.260  1053  1053 I GCoreUlr: Unbound from all signal providers.
+25363-01-02 06:12:50.260  1053  1053 I GCoreUlr: Stopping handler for UlrDispSvcFast
+25364-01-02 06:12:50.279  1138  2656 I SyncIntentOperation: Handling the intent: Intent { act=com.google.gservices.intent.action.GSERVICES_CHANGED flg=0x1000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+25365-01-02 06:12:50.280   521  1050 D CleanupManager: Storing serial number for user 0.
+25366-01-02 06:12:50.331  1138  3619 I RecoverableKeyStoreGms: [RecoverableKeyStoreGmsInitOperation] Initializing auth_folsom
+25367-01-02 06:12:50.333  1138  3619 I RecoverableKeyStoreGms: [RecoverableKeyStoreGmsInitOperation] Enabling com.google.android.gms.auth.folsom.service.FolsomPublicKeyUpdateService.
+25368-01-02 06:12:50.334   521   818 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+25369-01-02 06:12:50.334   521   818 D PackageManager: Clear ephemeral installer activity
+25370-01-02 06:12:50.336  1138  3619 I RecoverableKeyStoreGms: [RecoverableKeyStoreGmsInitOperation] Enabling com.google.android.gms.auth.folsom.service.GcmReceiverService.
+25371-01-02 06:12:50.336   521   818 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+25372-01-02 06:12:50.337   521   818 D PackageManager: Clear ephemeral installer activity
+25373-01-02 06:12:50.367  1138  1138 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+25374-01-02 06:12:50.387  1138  2658 I MobileDataHub: Scheduling periodic tasks
+25375-01-02 06:12:50.388  1138  2918 I GmsModuleFndr: Beginning GMS chimera module scan
+25376-01-02 06:12:50.389  1138  2918 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:224400003100000], [Cronetdynamite:225014190800], [Dynamiteloader:225014190000], [Dynamitemodulesa:225014190000], [Dynamitemodulesc:225014190000], [Googlecertificates:225014190000], [Mapsdynamite:225014190000], [Measurementdynamite:225014190000]]
+25377-01-02 06:12:50.394   521   818 I RecoverableKeyStoreMgr: Initialized secret types.
+25378-01-02 06:12:50.395  3754  3754 I BootSession: process start, elapsed=70937, screenOff=0, screenOn=0, withSelf=false
+25379-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature appsearch_dynamite_impl is disabled.
+25380-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature brella_dynamite is disabled.
+25381-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+25382-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature tflite_dynamite is disabled.
+25383-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature dck_management is disabled.
+25384-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature easyunlock is disabled.
+25385-01-02 06:12:50.395  1138  2918 I ModuleSetMgr: Download of container feature enterprise is disabled.
+--
+58619:01-02 06:21:04.724  6545  6545 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+58620-01-02 06:21:04.814  6545  6545 I BootSession: process start, elapsed=565339, screenOff=0, screenOn=0, withSelf=false
+58621-01-02 06:21:04.849   521  1210 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10145; state: DISABLED
+58622-01-02 06:21:04.849   521  1210 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10145; state: DISABLED
+58623-01-02 06:21:04.849   521  1210 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10145; state: DISABLED
+58624-01-02 06:21:04.849   521  1210 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10145; state: ENABLED
+58625-01-02 06:21:04.850   521   565 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10145; state: ENABLED
+58626-01-02 06:21:04.855   327   327 D Zygote  : Forked child process 6567
+58627-01-02 06:21:04.855   521   565 I ActivityManager: Start proc 6567:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+58628-01-02 06:21:04.861  6567  6567 I android.tv:sit: Late-enabling -Xcheck:jni
+58629-01-02 06:21:04.872  6567  6567 W android.tv:sit: Unexpected CPU variant for X86 using defaults: x86_64
+58630-01-02 06:21:04.896  6567  6567 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+58631-01-02 06:21:04.897  6545  6545 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+58632-01-02 06:21:04.902  6545  6570 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+58633-01-02 06:21:04.904  6545  6570 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+58634-01-02 06:21:04.906  6545  6570 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+58635-01-02 06:21:04.929   764   799 W Looper  : Drained
+58636-01-02 06:21:04.934   421   442 I adbd    : jdwp connection from 6567
+58637-01-02 06:21:04.945  6567  6567 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10145; state: ENABLED
+58638-01-02 06:21:05.013  6545  6545 W ngmi.android.t: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+58639-01-02 06:21:05.071   521  2703 W WindowManager: Failed looking up window session=Session{7142f0d 6545:u0a10145} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5599 com.android.server.wm.Session.insetsModified:629 android.view.IWindowSession$Stub.onTransact:1151 
+58640-01-02 06:21:05.151  6545  6568 D HostConnection: createUnique: call
+58641-01-02 06:21:05.160  6545  6568 D HostConnection: HostConnection::get() New Host Connection established 0x7e2c4467ded0, tid 6568
+58642-01-02 06:21:05.163  6545  6568 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+58643-01-02 06:21:05.217   174   174 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+58644-01-02 06:21:05.218  6545  6568 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 06:12:08.279   824   824 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 06:12:30.120   521   565 I ActivityManager: Start proc 2795:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+01-02 06:12:31.910   521   565 I ActivityManager: Start proc 2878:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:12:49.257   521   565 I ActivityManager: Start proc 3754:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+01-02 06:12:50.446   521   565 I ActivityManager: Start proc 3844:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:13:02.949   171   171 I lowmemorykiller: Kill 'com.android.managedprovisioning' (2460), uid 10067, oom_score_adj 985 to free 69148kB rss, 22740kB swap; reason: device is not responding
+01-02 06:21:03.854   521   565 I ActivityManager: Start proc 6545:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.LauncherJapan}
+01-02 06:21:04.855   521   565 I ActivityManager: Start proc 6567:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}

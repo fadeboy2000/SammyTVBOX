@@ -1,0 +1,35 @@
+    mResumedActivity: ActivityRecord{3f5a9c2 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{3f5a9c2 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{befa343 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{befa343 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{b0fd6c9 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{b0fd6c9 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{83d6d01 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{83d6d01 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{804cd6c u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{804cd6c u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{58f42bd u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{58f42bd u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{b86b9af u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{b86b9af u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{aaf5206 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{aaf5206 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+    mResumedActivity: ActivityRecord{1131985 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+  ResumedActivity: ActivityRecord{1131985 u0 com.fongmi.android.tv/.ui.activity.SettingActivity t15}
+6545
+still running after back
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.fongmi.android.tv/.LauncherJapan }
+Status: ok
+LaunchState: WARM
+Activity: com.fongmi.android.tv/.ui.activity.HomeActivity
+TotalTime: 509
+WaitTime: 510
+Complete

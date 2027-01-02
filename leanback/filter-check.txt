@@ -1,0 +1,2 @@
+try chip 1: 日劇 ▾
+focused: 2007 com.fongmi.android.tv:id/text [1272,483][1384,541]

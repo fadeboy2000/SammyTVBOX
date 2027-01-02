@@ -1,0 +1,68 @@
+18104:01-02 06:08:11.150  2713  2713 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+18105-01-02 06:08:11.155  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18106-01-02 06:08:11.155  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18107-01-02 06:08:11.155  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18108-01-02 06:08:11.186  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18109-01-02 06:08:11.186  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18110-01-02 06:08:11.186  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18111-01-02 06:08:11.190  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18112-01-02 06:08:11.190  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18113-01-02 06:08:11.190  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18114-01-02 06:08:11.190  1059  1059 I rcs     : [RcsBindingManager] Checking if we should rebind to previous service. Attempt 0
+18115-01-02 06:08:11.193  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18116-01-02 06:08:11.193  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18117-01-02 06:08:11.193  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18118-01-02 06:08:11.198  1174  2737 W Icing   : Failed to get Lockbox signed-in status: java.util.concurrent.TimeoutException: Timed out waiting for Task
+18119-01-02 06:08:11.198  1174  2737 W Icing   : getSignedInAccountName: Falling back to default value
+18120-01-02 06:08:11.202  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18121-01-02 06:08:11.202  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18122-01-02 06:08:11.203  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18123-01-02 06:08:11.216  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18124-01-02 06:08:11.216  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18125-01-02 06:08:11.216  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18126-01-02 06:08:11.224  1174  2661 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+18127-01-02 06:08:11.224  1174  2661 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+18128-01-02 06:08:11.224  1174  2661 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+18129-01-02 06:08:11.230  1174  2661 I GmsModuleFndr: Beginning GMS chimera module scan
+--
+24356:01-02 06:08:31.961  3518  3518 I CustomActivityOnCrash: CustomActivityOnCrash has been installed.
+24357-01-02 06:08:31.969  1174  3274 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+24358-01-02 06:08:31.970  1174  3274 I Icing   : Indexing done com.google.android.gms-apps
+24359-01-02 06:08:31.974   523  1062 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+24360-01-02 06:08:31.974   523  1062 D PackageManager: Clear ephemeral installer activity
+24361-01-02 06:08:31.976  1059  3618 W ChimeraUtils: Module com.google.android.gms.nearby_en has empty metadata display_name_string_id
+24362-01-02 06:08:32.011  1174  3270 I Wear_Controller: Wearable module requires a companion app to be installed.
+24363-01-02 06:08:32.011  1174  3270 I Wear_Controller: onStartup - Wear is not available on this device.
+24364-01-02 06:08:32.098  1174  2428 I SystemUpdate: [Execution,InstallationEventIntentOperation] Handling event of type 1.
+24365-01-02 06:08:32.110  1174  3270 I SystemUpdate: [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+24366-01-02 06:08:32.119  3518  3518 I BootSession: process start, elapsed=76725, screenOff=0, screenOn=0, withSelf=false
+24367-01-02 06:08:32.127  1059  1261 W ChimeraUtils: Module com.google.android.gms.nearby_en has empty metadata display_name_string_id
+24368-01-02 06:08:32.139  1059  1261 W ChimeraUtils: Module com.google.android.gms.nearby_en has empty metadata display_name_string_id
+24369-01-02 06:08:32.152  1059  1261 W ChimeraUtils: Module com.google.android.gms.nearby_en has empty metadata display_name_string_id
+24370-01-02 06:08:32.171  1174  3278 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+24371-01-02 06:08:32.172  1174  3278 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+24372-01-02 06:08:32.172  1174  3278 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+24373-01-02 06:08:32.198  1174  3270 I SystemUpdate: [Control,InstallationControl] Installation progress updated to (0x000, -1.000).
+24374-01-02 06:08:32.216  1174  3278 I Icing   : Indexing done com.google.android.gms-apps
+24375-01-02 06:08:32.227   523  2525 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10145; state: DISABLED
+24376-01-02 06:08:32.227   523  2525 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10145; state: DISABLED
+24377-01-02 06:08:32.227   523  2525 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10145; state: DISABLED
+24378-01-02 06:08:32.227   523  2525 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10145; state: ENABLED
+24379-01-02 06:08:32.228   523   567 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10145; state: ENABLED
+24380-01-02 06:08:32.235   328   328 D Zygote  : Forked child process 3629
+24381-01-02 06:08:32.235   523   567 I ActivityManager: Start proc 3629:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:07:44.930   824   824 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 06:08:09.766   523   567 I ActivityManager: Start proc 2713:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+01-02 06:08:11.354   523   567 I ActivityManager: Start proc 2796:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:08:30.352   523   567 I ActivityManager: Start proc 3518:com.fongmi.android.tv/u0a145 for pre-top-activity {com.fongmi.android.tv/com.fongmi.android.tv.ui.activity.HomeActivity}
+01-02 06:08:32.235   523   567 I ActivityManager: Start proc 3629:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:08:36.221   523   567 I ActivityManager: Start proc 3798:com.fongmi.android.tv:spider/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SpiderService}
+01-02 06:08:40.968  3629  3906 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 06:08:41.066   523   567 I ActivityManager: Start proc 3936:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:08:49.029  3798  4232 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 06:08:49.654   523   567 I ActivityManager: Start proc 4251:com.fongmi.android.tv:spider/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SpiderService}
+01-02 06:08:53.450  3936  4313 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 06:08:54.748   523   567 I ActivityManager: Start proc 4385:com.fongmi.android.tv:site/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SiteService}
+01-02 06:08:59.477  4251  4580 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 06:08:59.595   523   567 I ActivityManager: Start proc 4587:com.fongmi.android.tv:spider/u0a145 for service {com.fongmi.android.tv/com.fongmi.android.tv.api.remote.SpiderService}
+01-02 06:09:10.734   172   172 I lowmemorykiller: Kill 'com.android.managedprovisioning' (2662), uid 10066, oom_score_adj 965 to free 69140kB rss, 23336kB swap; reason: device is not responding

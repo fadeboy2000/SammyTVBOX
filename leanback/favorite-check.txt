@@ -1,0 +1,7 @@
+opened: ui.activity.VideoActivity
+text="CI測試站"
+text="CI第二站"
+text="CI測試站 ♥ ★83 · 1080P"
+text="CI測試站 ♥ ★83 · 1080P"
+search page: ui.activity.CollectActivity
+back: ui.activity.VideoActivity
